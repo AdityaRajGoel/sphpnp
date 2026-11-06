@@ -52,7 +52,7 @@ const Index = () => (
   <PageTransition>
     <div className="min-h-svh bg-background">
       <SEOHead
-        title="Rajat Finance Panipat: Markets, IPOs and Research"
+        title="Best Stock Broker in Panipat | Rajat Finance"
         description="Live NSE prices, IPO GMP, a stock screener, F&O and FII/DII data, plus an office in Panipat to open your trading account with."
         breadcrumbs={[{ name: "Home", url: "/" }]}
       />

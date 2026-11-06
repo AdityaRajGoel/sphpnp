@@ -59,7 +59,7 @@ const SIPCalculatorPage = () => (
                 A child's education, a home, retirement: each goal has its own date and its own risk. Our Panipat team helps you split one monthly amount across funds that fit each goal, then review it as life changes.
               </p>
               <Link to="/contact#contact-form" className="group mt-6 inline-flex items-center gap-3 rounded-full bg-secondary py-1.5 pl-5 pr-1.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/90 pressable">
-                Plan my SIPs with an advisor
+                Talk to our Panipat team
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 transition-transform duration-base group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
               </Link>
             </div>

@@ -1,6 +1,6 @@
 import { CheckCircle2, TrendingUp, Users, Award, BarChart2 } from "lucide-react";
 import { motion, Variants } from "motion/react";
-import { EASE_IN_OUT, EASE_OUT, revealItemX, revealPop, revealSection } from "@/lib/motion";
+import { EASE_OUT, revealItemX, revealSection } from "@/lib/motion";
 
 const features = [
   "Live NSE prices, charts and F&O data",
@@ -51,7 +51,7 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
   };
 
   return (
-    <section id="about" className="py-12 md:py-24 bg-background overflow-hidden relative">
+    <section id="about" className="py-12 md:pb-24 bg-background overflow-hidden relative">
 
       <div className="container mx-auto px-4 relative z-10">
         {/* What the site is for, in place of claims about scale */}
@@ -179,24 +179,6 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
                 ))}
               </ul>
             </motion.div>
-
-            {/* Decorative elements */}
-            <motion.div
-              className="absolute -bottom-4 -right-4 w-24 h-24 bg-secondary/20 rounded-2xl -z-10"
-              {...revealPop()}
-              animate={{ rotate: [0, 5, -5, 0] }}
-            />
-            <motion.div
-              className="absolute -top-4 -left-4 w-16 h-16 bg-brand-gold/20 rounded-xl -z-10"
-              {...revealPop()}
-              animate={{ rotate: [0, -8, 8, 0] }}
-            />
-            {/* Extra floating dot */}
-            <motion.div
-              className="absolute top-1/2 -right-8 w-6 h-6 bg-secondary/40 rounded-full -z-10"
-              animate={{ y: [-10, 10, -10], opacity: [0.4, 0.9, 0.4] }}
-              transition={{ duration: 3, repeat: Infinity, ease: EASE_IN_OUT }}
-            />
           </motion.div>
         </div>
 

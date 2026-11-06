@@ -23,30 +23,30 @@ const teamMembers = [
   {
     name: "Anil Kumar Goel",
     role: "Director",
-    description: "35+ years experience in financial services and long-term investment guidance. Expert in equity portfolio management and wealth planning for HNIs.",
-    longBio: "Anil Kumar Goel has been the cornerstone of Rajat Finance's Panipat office since the late 1980s. With deep expertise in equity markets and a disciplined approach to wealth creation, he has guided hundreds of families through market cycles - from the Harshad Mehta era to modern algorithmic trading.",
+    description: "35+ years in Indian financial services. Helps families and HNI clients with their equity accounts, IPO applications and the paperwork around them.",
+    longBio: "Anil Kumar Goel has been the cornerstone of Rajat Finance's Panipat office since the late 1980s. With deep expertise in equity markets and a disciplined approach to wealth creation, he has helped hundreds of families with their accounts through every market cycle - from the Harshad Mehta era to modern algorithmic trading.",
     phone: "+91 9416400314",
     email: "anil@sphpnp.com",
     icon: Award,
     accent: "from-secondary to-brand-green",
     statValue: "35+",
     statLabel: "Years",
-    specialties: ["Equity Advisory", "Wealth Planning", "HNI Services", "Portfolio Review"],
-    achievements: ["Managed 500+ client portfolios", "SEBI-registered advisor since 1989"],
+    specialties: ["Equity Markets", "Account Services", "HNI Services", "IPO Applications"],
+    achievements: ["35+ years in financial services", "Serving Panipat investors since 1989"],
   },
   {
     name: "Ajay Gupta",
     role: "Director",
-    description: "30+ years experience in client advisory and financial product services. Specializes in mutual funds, SIPs, and retirement planning for families.",
-    longBio: "Ajay Gupta brings three decades of experience in making financial products accessible to everyday investors. His strength lies in simplifying complex investment choices and creating goal-based financial plans that families can rely on for generations.",
+    description: "30+ years in financial product services. Helps families with mutual fund and SIP paperwork and with tax-saving products.",
+    longBio: "Ajay Gupta brings three decades of experience in making financial products accessible to everyday investors. His strength lies in explaining how financial products work in plain language and keeping families' paperwork in order.",
     phone: "+91 9416400277",
     email: "ajay@sphpnp.com",
     icon: Users,
     accent: "from-brand-gold to-secondary",
     statValue: "30+",
     statLabel: "Years",
-    specialties: ["Mutual Funds", "SIP Planning", "Retirement Advisory", "Tax Saving"],
-    achievements: ["₹100Cr+ AUM in mutual funds", "Top advisor for SIP enrollments"],
+    specialties: ["Mutual Funds", "SIP Set-up", "Retirement Products", "Tax Saving"],
+    achievements: ["30+ years in financial services", "Mutual fund and SIP paperwork"],
   },
   {
     name: "Aditya Raj Goel",
@@ -79,8 +79,8 @@ const teamMembers = [
 ];
 
 const teamFAQs = [
-  { q: "Can I request a specific advisor?", a: "Yes, you can request to work with any of our team members. While all our advisors are well-equipped, we're happy to match you with someone whose expertise aligns with your goals." },
-  { q: "Do your advisors provide personalized recommendations?", a: "Absolutely. Our advisors take the time to understand your financial situation, risk appetite, and goals before making any recommendations. All advice is SEBI-compliant." },
+  { q: "Can I ask for a specific person?", a: "Yes. Call any team member directly on the numbers above, or ask for them when you visit the office." },
+  { q: "Do you tell me which stocks or funds to buy?", a: "No. Rajat Finance is an Authorised Person, not a SEBI-registered Research Analyst or Investment Adviser, so we do not give buy or sell recommendations. We explain how products, charges and processes work, and help with accounts, KYC and transactions; the investment decisions stay yours." },
   { q: "How do I schedule a consultation?", a: "You can call any team member directly using the numbers listed above, or visit our office during office hours. For first-time consultations, we recommend calling ahead." },
   { q: "Is there a minimum investment amount to get started?", a: "No. We welcome investors of all sizes. Whether you want to start a ₹500 monthly SIP or invest ₹50 lakhs in equities, our team is here to help." },
   { q: "What are your office hours?", a: "Our office is open Monday to Friday from 9:00 AM to 6:00 PM, and Saturday from 9:00 AM to 4:00 PM IST. We are closed on Sundays and stock exchange holidays." },
@@ -168,8 +168,8 @@ const TeamPage = () => {
     <PageTransition>
       <div className="min-h-svh bg-background">
       <SEOHead
-        title="Our Team | Financial Advisors Panipat - Rajat Finance"
-        description="Meet the experienced financial advisors at Rajat Finance. 35+ years of combined expertise in equity, mutual funds, IPOs, and wealth management."
+        title="Our Team in Panipat | Rajat Finance"
+        description="Meet the Rajat Finance team in Panipat: who to call for account opening, KYC, mutual fund paperwork, transactions and service questions."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Our Team" },
@@ -317,7 +317,7 @@ const TeamPage = () => {
               Ready to Start Your Investment Journey?
             </h2>
             <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
-              Schedule a free consultation with any of our advisors. No commitments, no minimum investment.
+              Call or visit any of us for help with your account. No commitments, no minimum investment.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button asChild size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold ">
