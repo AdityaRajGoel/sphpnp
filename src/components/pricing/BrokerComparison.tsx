@@ -10,7 +10,7 @@ const rate = (id: Parameters<typeof rateRule>[0]) => formatRule(rateRule(id));
 // Rival columns are typical published ranges, never a named broker (the user's
 // call - exchange advertising rules and stale figures). Checked October 2026
 // against Zerodha, ICICI Direct, HDFC Securities and Kotak Securities pricing
-// pages; re-check when updating. Our column is the branch's confirmed terms.
+// pages; re-check when updating. Our column is our confirmed terms.
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Brokerage",
@@ -45,7 +45,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     title: "Service",
     rows: [
       { label: "Research", ours: "Daily reports and stock recommendations from SEBI-registered analysts", fullService: "Included, often tiered by account size", discount: "None, or a paid add-on" },
-      { label: "Point of contact", ours: "Your own dealer and the Panipat branch", fullService: "Relationship manager, often for larger accounts", discount: "App, chat and support tickets" },
+      { label: "Point of contact", ours: "Your own dealer and the Panipat office", fullService: "Relationship manager, often for larger accounts", discount: "App, chat and support tickets" },
       { label: "Algo trading", ours: "Free algo registration and setup, help building and deploying strategies, custom exposure plans", fullService: "Varies; platforms often paid", discount: "Self-serve APIs; data feeds often paid" },
       { label: "Margin trading (MTF)", ours: "Custom exposure by risk profile, no fixed cap", fullService: "Standard limits set by the broker", discount: "Standard limits set by the broker" },
       { label: "Paperwork & account services", ours: "Free for every client: KYC updates, nominations, transmissions, account changes and pledges", fullService: "At branches; offline requests may be charged", discount: "Online self-service; offline requests often charged" },
@@ -55,7 +55,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   },
 ];
 
-const COLUMNS = ["Parasram India", "Typical full-service broker", "Typical discount broker"] as const;
+const COLUMNS = ["Rajat Finance", "Typical full-service broker", "Typical discount broker"] as const;
 
 const REASONS = [
   {
@@ -74,11 +74,11 @@ const REASONS = [
 
 export default function BrokerComparison() {
   return (
-    <motion.section aria-labelledby="broker-comparison" className="rounded-2xl border border-border/50 bg-card" {...revealSection}>
+    <motion.section aria-labelledby="broker-comparison" className="rounded-2xl bg-card" {...revealSection}>
       <div className="p-5 sm:p-6">
         <h2 id="broker-comparison" className="font-heading text-lg font-bold">How we compare with other brokers</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Parasram India against a typical full-service broker and a typical discount broker, including the fees that don't make the headline rate.
+          Rajat Finance against a typical full-service broker and a typical discount broker, including the fees that don't make the headline rate.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export default function BrokerComparison() {
         <table className="w-full min-w-[640px] text-sm">
           <caption className="sr-only">Brokerage, account charges, other fees and services compared</caption>
           <thead>
-            <tr className="border-b border-border/50 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border/50 text-left text-xs text-muted-foreground">
               <th scope="col" className="sticky left-0 z-10 w-[24%] bg-card px-4 py-3 font-medium sm:px-5"><span className="sr-only">Item</span></th>
               {COLUMNS.map((c, i) => (
                 <th key={c} scope="col" className={`w-[25.33%] px-4 py-3 font-semibold ${i === 0 ? "bg-secondary/10 text-foreground" : ""}`}>{c}</th>
@@ -97,7 +97,7 @@ export default function BrokerComparison() {
           {GROUPS.map((g) => (
             <tbody key={g.title}>
               <tr className="border-b border-border/40 bg-muted/40">
-                <th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary sm:px-5">{g.title}</th>
+                <th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-xs font-semibold text-secondary sm:px-5">{g.title}</th>
               </tr>
               {g.rows.map((r) => (
                 <tr key={r.label} className="border-b border-border/30 align-top last:border-0">

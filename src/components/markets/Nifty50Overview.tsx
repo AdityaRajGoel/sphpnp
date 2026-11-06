@@ -15,7 +15,7 @@ const BROAD = ["NIFTY NEXT 50", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250", "NIFTY
 const SECTORS = ["NIFTY BANK", "NIFTY IT", "NIFTY AUTO", "NIFTY PHARMA", "NIFTY FMCG", "NIFTY METAL", "NIFTY REALTY", "NIFTY ENERGY", "NIFTY MEDIA", "NIFTY PSU BANK", "NIFTY FINANCIAL SERVICES", "NIFTY CONSUMER DURABLES", "NIFTY OIL & GAS", "NIFTY HEALTHCARE"];
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const byName = (rows: IndexBoardRow[] | undefined) => new Map((rows ?? []).map((r) => [r.name.toUpperCase(), r]));
 
 /**
@@ -60,7 +60,7 @@ export default function Nifty50Overview() {
           {nifty ? (
             <>
               <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{nifty.price}</p>
-              <p className={`text-sm font-semibold tabular-nums ${nifty.up ? "text-secondary" : "text-destructive"}`}>{nifty.changeValue ? `${nifty.changeValue} ` : ""}({nifty.change})</p>
+              <p className={`text-sm font-semibold tabular-nums ${nifty.up ? "text-gain" : "text-destructive"}`}>{nifty.changeValue ? `${nifty.changeValue} ` : ""}({nifty.change})</p>
             </>
           ) : <Skeleton className="mt-2 h-12 w-40" />}
 
@@ -76,7 +76,7 @@ export default function Nifty50Overview() {
               <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
                 {([["Top gainers", sorted.slice(0, 3)], ["Top losers", sorted.slice(-3).reverse()]] as const).map(([label, list]) => (
                   <div key={label}>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{label}</p>
                     <ul className="mt-2 space-y-1.5">
                       {list.map((s) => (
                         <li key={s.symbol} className="flex items-baseline justify-between gap-2">
@@ -133,7 +133,7 @@ export default function Nifty50Overview() {
                     <Link to={`/indices/${listSlug(name)}`} className="group grid grid-cols-[8.5rem_1fr_4rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_4.5rem]">
                       <span className="truncate group-hover:text-secondary">{indexTitle(name).replace(/^Nifty /, "")}</span>
                       <span className="relative h-2 rounded-full bg-muted" aria-hidden>
-                        <span className={`absolute top-0 h-2 rounded-full ${v >= 0 ? "bg-secondary/70" : "bg-destructive/70"}`} style={v >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }} />
+                        <span className={`absolute top-0 h-2 rounded-full ${v >= 0 ? "bg-gain/70" : "bg-destructive/70"}`} style={v >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }} />
                         <span className="absolute left-1/2 top-[-2px] h-3 w-px bg-border" />
                       </span>
                       <span className={`text-right text-xs font-semibold tabular-nums ${tone(v)}`}>{pct(v)}</span>

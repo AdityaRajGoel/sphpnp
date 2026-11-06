@@ -1,142 +1,35 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import SEOHead from "@/components/SEOHead";
-import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
-import PageTransition from "@/components/PageTransition";
-import { motion } from "motion/react";
-import { Vault, Share2, FileDigit, Link as LinkIcon, ShieldAlert } from "lucide-react";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import ScrollProgress from "@/components/ScrollProgress";
-import SplitHero from "@/components/SplitHero";
+import { Vault } from "lucide-react";
+import ServiceInfoPage from "@/components/ServiceInfoPage";
 
-import { revealSection } from "@/lib/motion";
-const features = [
-  { icon: Vault, title: "Secure Account Maintenance", desc: "Safe keeping of your securities in electronic form fully backed by CDSL/NSDL." },
-  { icon: Share2, title: "Fast Transfers", desc: "Transfer shares instantly, without the hassle of physical share certificates." },
-  { icon: FileDigit, title: "Corporate Action Tracking", desc: "Automatic credit of bonuses, splits, and tracking of dividend payments directly to your linked bank account." },
-  { icon: LinkIcon, title: "Easy Pledging (Margin)", desc: "Pledge your existing holdings electronically to get trading margin without selling." },
-  { icon: ShieldAlert, title: "SMS Alerts", desc: "Real-time automated alerts for all depository transactions ensuring highest transparency." },
-];
-
-const DepositoryServicesPage = () => {
-  return (
-    <PageTransition>
-      <SEOHead 
-        title="Depository Services | NSDL & CDSL | Parasram India Panipat" 
-        description="Open a Demat account with Parasram India. Transfer shares, pledge holdings for margin, and track corporate actions."
-        breadcrumbs={[
-          { name: "Home", url: "/" },
-          { name: "Depository Services" },
-        ]}
-        faqItems={[
-          { question: "What is a Depository Participant (DP)?", answer: "A Depository Participant is a SEBI-registered intermediary that provides electronic holding of your shares and securities through NSDL or CDSL. Parasram India is a registered DP with both." },
-          { question: "What is the difference between NSDL and CDSL?", answer: "NSDL (National Securities Depository Limited) and CDSL (Central Depository Services Limited) are the two depositories in India. Both are safe; Parasram India offers access to either based on your preference." },
-          { question: "Can I pledge my shares for trading margin?", answer: "Yes, you can pledge your existing holdings electronically to obtain trading margin without selling your shares. The pledge is created through your Demat account." },
-          { question: "Will I automatically receive bonus shares and dividends?", answer: "Yes, bonus shares are automatically credited to your Demat account and dividends are directly sent to your linked bank account without any manual intervention." },
-          { question: "Is it free to open a Demat account with Parasram India?", answer: "Yes, Demat account opening is free with Parasram India Panipat. There are no account opening charges." },
-        ]}
-        jsonLd={{
-          "@type": "Service",
-          "name": "Depository Services - Demat Account",
-          "description": "Parasram India offers NSDL & CDSL depository participant services including Demat account opening, share transfers, corporate action tracking, and margin pledging in Panipat, Haryana.",
-          "serviceType": "Depository Participant Services",
-          "provider": {
-            "@type": "FinancialService",
-            "name": "Shri Parasram Holdings Panipat",
-            "url": "https://www.sphpnp.com",
-            "telephone": "+919416400314",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "Shakuntala Complex, Palika Bazaar",
-              "addressLocality": "Panipat",
-              "addressRegion": "Haryana",
-              "postalCode": "132103",
-              "addressCountry": "IN"
-            }
-            // aggregateRating + review removed: self-authored, and not rendered
-            // on the page - both barred by Google's review-snippet policy.
-          },
-          "areaServed": {
-            "@type": "City",
-            "name": "Panipat",
-            "sameAs": "https://www.wikidata.org/wiki/Q1484275"
-          },
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Depository Services",
-            "itemListElement": [
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Demat Account Opening" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "NSDL Depository Services" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "CDSL Depository Services" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Share Transfer & Pledging" } },
-              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Corporate Action Tracking" } }
-            ]
-          }
-        }}
-      />
-      <div className="min-h-screen bg-background flex flex-col">
-        <ScrollProgress />
-        <Header />
-        <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Depository Services" }]} />
-        
-        {/* Hero Section */}
-        <SplitHero
-          eyebrow="CDSL · NSDL Depository Participant"
-          title={<>Depository Services</>}
-          subtitle="Hold, transfer, and manage your electronic securities safely and simply."
-          illustration="demat-network"
-          badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">One demat account</span><span className="font-semibold">NSE · BSE · CDSL · NSDL</span></p>}
-        />
-
-        {/* Info Content Section */}
-        <section className="py-10 md:py-20 relative">
-          <div className="container mx-auto px-4">
-            
-            <motion.div 
-              className="mb-16 bg-card p-8 md:p-12 rounded-3xl border border-border overflow-hidden relative"
-              {...revealSection}
-            >
-
-              <div className="relative z-10 max-w-3xl">
-                <h2 className="text-3xl font-bold font-heading text-foreground mb-6">Why Open a Demat With Us?</h2>
-                <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                  Parasram India acts as a Depository Participant (DP) with both NSDL and CDSL. 
-                  Our depository services form the cornerstone of all your investment activities, 
-                  allowing you to hold shares, mutual funds, bonds, and ETFs electronically in a single, secure account.
-                </p>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  Coupled with our integrated trading platforms, our depository services ensure zero lags during settlement. You have full transparency through regular holding statements, online viewing capabilities, and direct margin pledging mechanisms.
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {features.map((feature, idx) => (
-                <motion.div 
-                  key={feature.title}
-                  className="bg-muted/30 p-6 rounded-2xl border border-border/50 hover:bg-muted/60 hover:border-secondary/30 transition-[color,background-color,border-color,transform] ease-out duration-base transform"
-                  {...revealSection}
-                  transition={{ delay: idx * 0.1 }}
-                >
-                  <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center mb-4 text-secondary">
-                    <feature.icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground mb-2">{feature.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {feature.desc}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-
-          </div>
-        </section>
-
-        <Footer />
-        <WhatsAppButton />
-      </div>
-    </PageTransition>
-  );
-};
+const DepositoryServicesPage = () => (
+  <ServiceInfoPage
+    seoTitle="Demat Accounts Explained"
+    seoDescription="What a demat account is, how NSDL and CDSL hold your shares, and how pledging, transfers and corporate actions work. Help in person in Panipat."
+    crumb="Demat Accounts"
+    eyebrow={<><Vault className="h-3.5 w-3.5" aria-hidden /> Demat accounts</>}
+    title="Demat accounts, explained"
+    intro="A demat account holds your shares and other securities electronically, with one of India's two depositories, NSDL or CDSL, through a depository participant. Accounts opened through Rajat Finance are held with our stockbroker's depository participant."
+    sections={[
+      {
+        title: "What sits in it",
+        body: "Shares, ETFs, bonds, government securities and mutual fund units in demat form. Each holding is in your name at the depository, separate from the broker's own assets.",
+      },
+      {
+        title: "Pledging for margin",
+        body: "You can pledge holdings to get margin for trading without selling them. The pledge is created and released online, each time confirmed by you with an OTP.",
+      },
+      {
+        title: "Transfers and nominees",
+        body: "Move shares between your own demat accounts or gift them, and add up to ten nominees. We help fill and submit the forms.",
+      },
+      {
+        title: "Statements you can check",
+        body: "NSDL and CDSL each send a consolidated account statement every month you transact, so you can check every holding independently.",
+      },
+    ]}
+    ctaLabel="Open an account"
+    ctaHref="/open-account"
+  />
+);
 
 export default DepositoryServicesPage;

@@ -38,7 +38,7 @@ function Positioning({ rows }: { rows: ParticipantOi[] }) {
                   <span className="font-medium">{PARTICIPANT_LABEL[p]}</span>
                   <span className="tabular-nums text-muted-foreground">
                     Long {lakhs(r.fut_idx_long)} · Short {lakhs(r.fut_idx_short)} ·{" "}
-                    <strong className={netIdx !== null && netIdx >= 0 ? "text-secondary" : "text-destructive"}>
+                    <strong className={netIdx !== null && netIdx >= 0 ? "text-gain" : "text-destructive"}>
                       net {netIdx !== null && netIdx >= 0 ? "long" : "short"} {lakhs(netIdx === null ? null : Math.abs(netIdx))}
                     </strong>
                   </span>
@@ -125,7 +125,7 @@ function ChainView({ chains, snapshots, symbol, onSymbol }: ChainProps) {
             <button key={c.symbol} type="button" onClick={() => onSymbol(c.symbol)} aria-pressed={c.symbol === chain.symbol}
               className={`rounded-lg border p-2 text-left transition-colors ${c.symbol === chain.symbol ? "border-primary bg-primary/5" : "hover:border-primary/50"}`}>
               <div className="text-xs font-semibold">{c.symbol}</div>
-              <div className="text-sm tabular-nums">PCR <strong className={c.pcr !== null && c.pcr >= 1 ? "text-secondary" : "text-destructive"}>{c.pcr?.toFixed(2) ?? "—"}</strong></div>
+              <div className="text-sm tabular-nums">PCR <strong className={c.pcr !== null && c.pcr >= 1 ? "text-gain" : "text-destructive"}>{c.pcr?.toFixed(2) ?? "—"}</strong></div>
             </button>
           ))}
         </div>

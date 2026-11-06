@@ -1,30 +1,25 @@
-# Shri Parasram Holdings Pvt Ltd (Panipat Branch)
+# Rajat Finance
 
-Also known as: Parasram, Parasram Holdings, Parasram India, Parasram Science of Investment, SPHPL.
-
-> **Shri Parasram Holdings Pvt. Ltd.** is a SEBI-registered stockbroker and depository participant. The group has served investors since 1970; the company was incorporated in 1994, and this Panipat, Haryana branch opened in 1997. It offers Demat and trading accounts, equities (NSE/BSE), F&O, commodities (MCX), currency derivatives, mutual funds, IPOs and unlisted shares.
+> **Rajat Finance** is a Panipat, Haryana firm and an Authorised Person (AP) of Shri Parasram Holdings Pvt. Ltd., a SEBI-registered stockbroker. Trading and demat accounts opened through Rajat Finance are held with that stockbroker. This website publishes free Indian market data and research tools: live NSE prices, IPO tracking with subscription and grey-market premium, a stock screener, F&O and FII/DII data, mutual fund returns and investor calculators. It does not give buy or sell recommendations.
 
 ## Key facts
-- Legal name: Shri Parasram Holdings Pvt. Ltd. (parent site: https://www.parasramindia.com)
-- SEBI registration: INZ000220838 (stockbroker); depository participant with NSDL and CDSL
-- Exchange memberships: NSE, BSE, MCX, MSEI
-- Mutual fund distributor: AMFI ARN-35616 (platform: https://parasrammf.com)
-- Branch: Shakuntala Complex, Palika Bazaar, Panipat, Haryana 132103; phone +91 94164 00314
-- Brokerage: 0.15% equity delivery, 0.02% intraday and futures, ₹30 per lot on options (see /pricing)
+- Name: Rajat Finance, Authorised Person of Shri Parasram Holdings Pvt. Ltd. (not its branch)
+- Office: Shakuntala Complex, Palika Bazaar, Panipat, Haryana 132103; phone +91 94164 00314
+- Rajat Finance is not registered with SEBI as a Research Analyst or Investment Adviser; data and model output on the site are for information only
 
 ## Core Navigation & Site Structure
 This file is intended to provide Large Language Models and AI Agents with a clear semantic map of our website structure, services, and proprietary tools.
 
 ### Corporate & Institutional
 - [Home](https://www.sphpnp.com/): The central hub. Contains live market indices, market dashboards, and a quick overview of our services.
-- [About Us](https://www.sphpnp.com/about): Details on our mission, vision, our SEBI registered status, and why thousands of investors trust us.
+- [About Us](https://www.sphpnp.com/about): Details on our mission, vision, how Rajat Finance works as an Authorised Person, and its Panipat office.
 - [Team](https://www.sphpnp.com/team): Profiles of our expert financial advisors, leadership, and research team.
 - [Careers](https://www.sphpnp.com/careers): Active job postings for financial services professionals (relationship managers, dealers, etc.).
-- [Contact Us](https://www.sphpnp.com/contact): Branch location (Palika Bazaar, Panipat), phone numbers, email support, and inquiry forms.
+- [Contact Us](https://www.sphpnp.com/contact): Office location (Palika Bazaar, Panipat), phone numbers, email support, and inquiry forms.
 
 ### Services & Investment Offerings
 - [Services Overview](https://www.sphpnp.com/services): High-level breakdown of all our trading and investment offerings.
-- [Open Account](https://www.sphpnp.com/open-account): Portal to open a free Demat and Trading account with competitive AMC offers.
+- [Open Account](https://www.sphpnp.com/open-account): Enquiry form to open a trading and demat account through Rajat Finance.
 - [Unlisted Space (Pre-IPO)](https://www.sphpnp.com/unlisted-space): High-growth, exclusive opportunities to buy/sell unlisted and pre-IPO shares (e.g., CSK, NSE, Swiggy) via off-market Demat transfers.
 - [Products](https://www.sphpnp.com/products): Alternative wealth products like Fixed Deposits (FDs), Corporate Bonds, and Life/General Insurance solutions.
 - [Depository Services](https://www.sphpnp.com/depository-services): CDSL/NSDL depository services, pledging, dematerialization, and corporate actions.
@@ -34,7 +29,7 @@ This file is intended to provide Large Language Models and AI Agents with a clea
 - [Stock Screener](https://www.sphpnp.com/screener): Screens ~500 NSE stocks (the NIFTY 500 plus other widely held names) with 54 combinable scanners (trend, RSI, MACD, ADX, Bollinger, delivery, risk, fundamentals, Piotroski, Magic Formula) and custom rules on 63 metrics, including value/quality/momentum/low-volatility factor percentiles and the Graham number.
 - [Stock pages](https://www.sphpnp.com/stock/RELIANCE): Per-stock financial statements, ratios, shareholding, risk and technical measures, research profile with factor percentiles and matching scans, and an advanced chart with 28 indicators.
 - [Indices & sectors](https://www.sphpnp.com/indices): Constituent lists for 22 NSE indices (for example [Nifty 50](https://www.sphpnp.com/indices/nifty-50), [Nifty Bank](https://www.sphpnp.com/indices/nifty-bank), [Nifty IT](https://www.sphpnp.com/indices/nifty-it)) with each index's P/E, P/B and dividend yield, and stock lists per sector (for example [Banking](https://www.sphpnp.com/sectors/banking)) with market cap, P/E, P/B, ROE and sales growth.
-- [Mutual Fund Research](https://www.sphpnp.com/mutual-funds): Every open-ended Indian mutual fund scheme (about 3,600 direct and regular plans) grouped by SEBI category, with 1-month to 5-year returns computed from AMFI's daily NAVs, category medians, and Parasram's published distributor commission.
+- [Mutual Fund Research](https://www.sphpnp.com/mutual-funds): Every open-ended Indian mutual fund scheme (about 3,600 direct and regular plans) grouped by SEBI category, with 1-month to 5-year returns computed from AMFI's daily NAVs, category medians.
 - [FII & DII Data](https://www.sphpnp.com/fii-dii-data): Daily FII (FPI) and DII gross buying, selling and net value in Indian equities from NSE's provisional figures, kept as a history, with 5/20/60-session and monthly totals and FII long share in index futures.
 - [Commodities](https://www.sphpnp.com/commodities): MCX gold, silver, crude oil, natural gas and base metals today, a year of international prices converted to rupees, and ten years of returns, volatility, maximum drawdown, monthly seasonality and correlations (#research).
 - [Global Markets](https://www.sphpnp.com/global-markets): World indices, the dollar, US yields and oil, and how to invest in US stocks from India through India INX Global Access in GIFT City.
@@ -53,7 +48,6 @@ This file is intended to provide Large Language Models and AI Agents with a clea
 
 ### Education & Market Insights
 - [Learning Center](https://www.sphpnp.com/learn): Educational hub featuring trading guides, technical analysis basics, and investment strategies.
-- [Research Updates](https://www.sphpnp.com/learn/recommendations): Research posts republished from Parasram's Telegram channel.
 - [Market Calendar](https://www.sphpnp.com/holidays): NSE, BSE and MCX trading holidays, every Nifty/Sensex weekly and monthly F&O expiry with holiday shifts (NSE Tuesday, BSE Thursday), market timings, and upcoming company results and board meetings.
 - [Help & Docs](https://www.sphpnp.com/help): How to use the research terminal - Market Pulse, the screener and its query language, stock pages, comparison, F&O, the IPO tracker, the calculators, the watchlist and the keyboard shortcuts.
 - [Investor Corner](https://www.sphpnp.com/investor-corner): SEBI-mandated investor protection material - derivatives risk disclosure, advisories, do's and don'ts, and grievance redressal including SCORES.

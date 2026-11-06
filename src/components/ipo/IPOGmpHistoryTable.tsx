@@ -13,7 +13,7 @@ export default function IPOGmpHistoryTable({ history }: { history: GmpSnapshot[]
   const rows = [...history].reverse();
 
   return (
-    <div className="mt-4 max-h-64 overflow-y-auto overflow-x-auto rounded-lg border border-border">
+    <div className="mt-4 max-h-64 overflow-y-auto overflow-x-auto rounded-lg bg-card">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

@@ -16,14 +16,14 @@ const RANGES = [{ key: "6M", days: 182 }, { key: "1Y", days: 365 }, { key: "All"
 type RangeKey = (typeof RANGES)[number]["key"];
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const level = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const monthLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 
 function MoverList({ title, movers }: { title: string; movers: IndexMover[] }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+      <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
       <ol className="mt-2 divide-y">
         {movers.map((m) => (
           <li key={m.symbol} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
@@ -131,7 +131,7 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
           </div>
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Returns">
             {returns.map((r) => (
-              <li key={r.key} className="rounded-md border px-2 py-1.5 text-center">
+              <li key={r.key} className="rounded-md px-2 py-1.5 text-center bg-card">
                 <span className="block text-[0.6875rem] text-muted-foreground">{r.label}</span>
                 <span className={`block text-sm font-semibold tabular-nums ${tone(r.pct)}`}>{pct(r.pct)}</span>
               </li>

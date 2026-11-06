@@ -51,5 +51,5 @@ export function SectionHeading({ id, title, subtitle, children }: { id: string; 
 }
 
 export function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{text}</p>;
+  return <p className="rounded-lg border-dashed p-6 text-center text-sm text-muted-foreground bg-card">{text}</p>;
 }

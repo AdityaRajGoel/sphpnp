@@ -41,12 +41,12 @@ function Block({ title, rows }: { title: string; rows: Row[] }) {
   if (rows.every((row) => row.value === "—")) return null;
   return (
     <div className="min-w-0">
-      <h4 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{title}</h4>
+      <h4 className="text-[0.6875rem] font-semibold text-muted-foreground">{title}</h4>
       <dl className="mt-2 divide-y divide-border/70">
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3 py-1.5">
             <dt className="text-sm text-muted-foreground" title={row.hint}>{row.label}</dt>
-            <dd className={`text-sm font-semibold tabular-nums ${row.tone === "up" ? "text-secondary" : row.tone === "down" ? "text-destructive" : ""}`}>
+            <dd className={`text-sm font-semibold tabular-nums ${row.tone === "up" ? "text-gain" : row.tone === "down" ? "text-destructive" : ""}`}>
               {row.value}
             </dd>
           </div>

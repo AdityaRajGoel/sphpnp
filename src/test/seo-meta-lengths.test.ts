@@ -47,7 +47,7 @@ describe("SEO titles and descriptions", () => {
 describe("stockPageTitle", () => {
   it("fits a normal name with the brand", () => {
     const title = stockPageTitle("Reliance Industries", "RELIANCE");
-    expect(title).toBe("Reliance Industries (RELIANCE) share price | Parasram");
+    expect(title).toBe("Reliance Industries (RELIANCE) share price | Rajat Finance");
     expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
   });
 
@@ -59,16 +59,16 @@ describe("stockPageTitle", () => {
   });
 
   it("falls back to the symbol alone when the name is unknown", () => {
-    expect(stockPageTitle(null, "TCS")).toBe("TCS share price and financials | Parasram");
+    expect(stockPageTitle(null, "TCS")).toBe("TCS share price and financials | Rajat Finance");
   });
 });
 
 describe("pageTitle", () => {
   it("adds the brand only while the title stays within 60 characters", async () => {
     const { pageTitle } = await import("@/lib/seo-title");
-    expect(pageTitle("Pricing")).toBe("Pricing | Parasram India");
+    expect(pageTitle("Pricing")).toBe("Pricing | Rajat Finance");
     const long = "Nifty Financial Services Stocks List 2026: 20 Companies";
     expect(pageTitle(long)).toBe(long);
-    expect(pageTitle("About Parasram")).toBe("About Parasram");
+    expect(pageTitle("About Rajat Finance")).toBe("About Rajat Finance");
   });
 });

@@ -27,7 +27,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
   const labelled = body.some((row) => (row[0] ?? "").length > 3);
   const pin = header !== null && header.length >= 3 && labelled ? "sticky left-0 z-[1]" : "";
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-lg bg-card">
       <table className="w-full text-sm">
         {header && (
           <thead className="bg-muted">
@@ -145,7 +145,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
               {showChart && chart && <IPOSectionInfographic chart={chart} title={decodeEntities(section.title)} />}
               {showTable && section.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
               {section.lines.length > 0 && section.lines.every((line) => DATED_STEP.test(line)) ? (
-                <dl className="text-sm divide-y divide-border rounded-lg border border-border">
+                <dl className="text-sm divide-y divide-border rounded-lg bg-card">
                   {section.lines.map((line) => {
                     const [, label, date] = DATED_STEP.exec(line)!;
                     return (

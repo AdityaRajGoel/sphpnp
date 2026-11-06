@@ -387,7 +387,7 @@ const AdvancedChart = ({
       <div className="space-y-2 mb-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:space-y-0">
         {([["Overlays", OVERLAY_INDICATORS], ["Oscillators", PANE_INDICATORS]] as const).map(([heading, names]) => (
           <div key={heading} className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:overflow-visible sm:basis-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+            <span className="shrink-0 text-xs font-bold text-muted-foreground mr-1">
               {heading}
             </span>
             {(names as readonly IndicatorName[])
@@ -410,7 +410,7 @@ const AdvancedChart = ({
         ))}
 
         <div className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+          <span className="shrink-0 text-xs font-bold text-muted-foreground mr-1">
             Draw
           </span>
           {DRAWING_TOOLS.map(({ name, label }) => (
@@ -436,7 +436,7 @@ const AdvancedChart = ({
         </div>
       </div>
 
-      <div className="relative rounded-xl border border-border/50 overflow-hidden bg-card">
+      <div className="relative rounded-xl overflow-hidden bg-card">
         <div ref={containerRef} style={{ height }} />
         {!ready && (
           <Skeleton className="absolute inset-0 rounded-none" aria-label="Loading chart" />

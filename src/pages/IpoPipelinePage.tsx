@@ -80,7 +80,7 @@ function CompanyRow({ company, hidden }: { company: PipelineCompany; hidden: boo
           )}
         </div>
         {open && (
-          <ul className="mt-3 divide-y divide-border rounded-lg border border-border text-sm">
+          <ul className="mt-3 divide-y divide-border rounded-lg text-sm bg-card">
             {company.filings.map((f) => (
               <li key={f.url} className="flex flex-wrap items-center justify-between gap-2 p-2.5">
                 <span>
@@ -148,7 +148,7 @@ export default function IpoPipelinePage() {
           title="IPO pipeline"
           description="Companies that have filed offer documents with SEBI - usually months before an issue opens. A draft (DRHP) is followed by SEBI's observations, often an updated draft, and then the red herring prospectus (RHP) days before the issue opens."
         />
-        <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+        <div className="mt-6 rounded-xl border-amber-500/30 bg-amber-500/10 p-4 text-sm">
           <strong>Note:</strong> Filing a draft does not mean an IPO will happen - SEBI may return it, and companies
           withdraw or let drafts lapse. Dates and prices are set only in the RHP. Information only; not investment advice.
         </div>

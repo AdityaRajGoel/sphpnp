@@ -91,8 +91,8 @@ export function ipoDataset(ipo: Ipo | null): Record<string, unknown> | null {
     url: `https://www.sphpnp.com/ipo/${ipo.slug}`,
     identifier: ipo.slug,
     isAccessibleForFree: true,
-    creditText: "Shri Parasram Holdings Pvt. Ltd.",
-    creator: { "@type": "Organization", name: "Shri Parasram Holdings Panipat", url: "https://www.sphpnp.com" },
+    creditText: "Rajat Finance",
+    creator: { "@type": "Organization", name: "Rajat Finance", url: "https://www.sphpnp.com" },
     ...(ipo.data_as_of ? { dateModified: ipo.data_as_of.slice(0, 10) } : {}),
     ...(ipo.open_date && ipo.close_date ? { temporalCoverage: `${ipo.open_date}/${ipo.close_date}` } : {}),
     variableMeasured: measures,
@@ -125,7 +125,7 @@ export function ipoMetaDescription(ipo: Ipo): string {
   const facts = [b && `price band ${b}`, lot, timing].filter(Boolean);
 
   let s = facts.length ? `${head}: ${facts.join(", ")}.` : `${head}: dates, price band and lot size.`;
-  for (const tail of ["GMP history, subscription and allotment details.", "Information only, not advice.", "Tracked by Parasram India."]) {
+  for (const tail of ["GMP history, subscription and allotment details.", "Information only, not advice.", "Tracked by Rajat Finance."]) {
     if (s.length >= DESC_MIN && tail !== "Information only, not advice.") continue;
     if (`${s} ${tail}`.length <= DESC_MAX) s = `${s} ${tail}`;
   }

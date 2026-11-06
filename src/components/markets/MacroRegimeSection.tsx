@@ -49,7 +49,7 @@ export default function MacroRegimeSection() {
     return classifyRegime({ ...data, breadthAbove200: breadth });
   }, [data, universe.data]);
 
-  const verdictTone = regime?.verdict === "Risk-on" ? "text-secondary" : regime?.verdict === "Risk-off" ? "text-destructive" : "text-foreground";
+  const verdictTone = regime?.verdict === "Risk-on" ? "text-gain" : regime?.verdict === "Risk-off" ? "text-destructive" : "text-foreground";
 
   return (
     <section id="regime" aria-labelledby="regime-heading" className="scroll-mt-28 space-y-4">
@@ -78,10 +78,10 @@ export default function MacroRegimeSection() {
                 <Card className="h-full p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold">{s.label}</span>
-                    <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${LEAN_STYLE[s.lean].className}`}>{LEAN_STYLE[s.lean].label}</span>
+                    <span className={`rounded-md border px-1.5 py-0.5 text-xs font-semibold ${LEAN_STYLE[s.lean].className}`}>{LEAN_STYLE[s.lean].label}</span>
                   </div>
                   <p className="mt-1.5 text-sm tabular-nums">{s.reading}</p>
-                  <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{s.rule}</p>
+                  <p className="mt-1 text-xs leading-snug text-muted-foreground">{s.rule}</p>
                 </Card>
               </li>
             ))}

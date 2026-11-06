@@ -78,7 +78,7 @@ export default function WatchlistPage() {
 
   return (
     <PageTransition>
-      <SEOHead title="My Watchlist | Shri Parasram Holdings" description="The stocks you follow, with prices, returns, valuation and quality in one table." noindex />
+      <SEOHead title="My Watchlist | Rajat Finance" description="The stocks you follow, with prices, returns, valuation and quality in one table." noindex />
       <Header />
       <main className="container mx-auto max-w-6xl px-4 py-8">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Stock Screener", url: "/screener" }, { name: "My Watchlist" }]} />
@@ -110,7 +110,7 @@ export default function WatchlistPage() {
             <Link to="/portfolio"><Briefcase className="mr-1.5 h-4 w-4" aria-hidden="true" /> Check my portfolio</Link>
           </Button>
         </PageHeader>
-        {telegram.error && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive">{telegram.error}</p>}
+        {telegram.error && <p role="alert" className="mt-3 rounded-lg border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive">{telegram.error}</p>}
 
         {watchlist.length === 0 ? (
           <motion.div {...revealSection}>
@@ -160,7 +160,7 @@ export default function WatchlistPage() {
                           if (!row) return <td key={m.id} className="p-3 text-right">{isLoading ? <Skeleton className="ml-auto h-4 w-12" /> : <span className="text-muted-foreground">—</span>}</td>;
                           const tone = m.id === "change_pct" || m.id.startsWith("return_") ? metricTone(m, m.get(row)) : null;
                           return (
-                            <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${tone === "up" ? "text-secondary" : tone === "down" ? "text-destructive" : ""}`}>
+                            <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : ""}`}>
                               {displayMetric(m, row)}
                             </td>
                           );

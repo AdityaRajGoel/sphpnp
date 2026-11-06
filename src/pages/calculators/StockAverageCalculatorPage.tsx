@@ -53,7 +53,7 @@ export default function StockAverageCalculatorPage() {
           <ol className="space-y-4">
             {rows.map((row, i) => (
               <li key={row.id}>
-                <fieldset className="grid grid-cols-2 gap-x-3 rounded-lg border p-3 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-start">
+                <fieldset className="grid grid-cols-2 gap-x-3 rounded-lg p-3 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-start bg-card">
                   <legend className="px-1 text-xs font-medium text-muted-foreground">Trade {i + 1}</legend>
                   <div className="col-span-2 mb-3 flex items-center justify-between sm:col-span-1 sm:mb-0 sm:pt-5">
                     <Segmented label={`Trade ${i + 1} side`} value={row.side} options={SIDES} onChange={(v) => update(row.id, { side: v })} />
@@ -72,7 +72,7 @@ export default function StockAverageCalculatorPage() {
               </li>
             ))}
           </ol>
-          <button type="button" onClick={add} className="mt-4 inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-secondary hover:text-secondary">
+          <button type="button" onClick={add} className="mt-4 inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary bg-card">
             <Plus className="h-4 w-4" aria-hidden="true" /> Add trade
           </button>
         </Card>

@@ -51,7 +51,7 @@ const GoogleReviews = () => {
   };
 
   return (
-    <section ref={sectionRef} id="google-reviews" className="py-10 md:py-20 bg-gradient-to-b from-background to-muted/30 relative overflow-hidden">
+    <section ref={sectionRef} id="google-reviews" className="py-10 md:py-20 relative overflow-hidden bg-background">
       {/* Background decorations */}
       <motion.div className="absolute inset-0 pointer-events-none" style={{ y: bgY }}>
               </motion.div>
@@ -78,14 +78,13 @@ const GoogleReviews = () => {
           {...revealSection}
         >
           <motion.span
-            className="inline-block text-secondary font-semibold text-sm uppercase tracking-wider mb-4"
+            className="inline-block text-secondary font-semibold text-sm mb-4"
             {...revealFade}
           >
             Google Reviews
           </motion.span>
-          {/* Worded for the search people make: "shri parasram holdings pvt ltd panipat reviews". */}
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
-            Shri Parasram Holdings Panipat reviews
+            What clients say about our Panipat office
           </h2>
 
           {/* Rating summary. The figures are either live from the GBP feed or,
@@ -93,7 +92,7 @@ const GoogleReviews = () => {
               below so a stale number is never passed off as today's. */}
           {(
           <motion.div
-            className="inline-flex items-center gap-4 bg-card border border-border rounded-2xl px-8 py-4 shadow-lg"
+            className="inline-flex items-center gap-4 bg-card rounded-2xl px-8 py-4"
             {...revealPop()}
           >
             <motion.div
@@ -161,12 +160,12 @@ const GoogleReviews = () => {
           {reviews.map((review) => (
             <motion.div
               key={`${review.name}-${review.time}`}
-              className="group bg-card rounded-2xl p-6 shadow-md hover:shadow-xl transition-shadow duration-slow border border-border/50 relative"
+              className="group bg-card rounded-2xl p-6 transition-shadow duration-slow relative"
               variants={cardVariants}
             >
               {/* Google icon badge */}
               <motion.div
-                className="absolute -top-2 -right-2 w-8 h-8 bg-card rounded-full border border-border shadow-md flex items-center justify-center"
+                className="absolute -top-2 -right-2 w-8 h-8 bg-card rounded-full flex items-center justify-center"
                 {...revealSpin()}
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4">

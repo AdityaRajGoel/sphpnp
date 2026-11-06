@@ -86,7 +86,7 @@ const EODDeliveryPanel = () => {
   // Returning null here was the single largest layout shift on this page.
   if (loading) {
     return (
-      <div className="mb-10 rounded-2xl border border-border/60 bg-card p-5" aria-busy="true">
+      <div className="mb-10 rounded-2xl bg-card p-5" aria-busy="true">
         <div className="flex items-center gap-2 text-foreground font-semibold">
           <Table2 className="w-5 h-5 text-secondary" /> EOD Delivery Data
         </div>
@@ -98,7 +98,7 @@ const EODDeliveryPanel = () => {
 
   if (!asOf || rows.length === 0) {
     return (
-      <div className="mb-10 rounded-2xl border border-border/60 bg-card p-5">
+      <div className="mb-10 rounded-2xl bg-card p-5">
         <div className="flex items-center gap-2 text-foreground font-semibold">
           <Table2 className="w-5 h-5 text-secondary" /> EOD Delivery Data
         </div>
@@ -119,7 +119,7 @@ const EODDeliveryPanel = () => {
   const leaders = rows.filter((r) => r.series === "EQ" && r.deliv_per != null).slice(0, 8);
 
   return (
-    <div className="mb-10 rounded-2xl border border-secondary/30 bg-secondary/5 p-5">
+    <div className="mb-10 rounded-2xl bg-secondary/5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 text-foreground font-bold">
@@ -141,7 +141,7 @@ const EODDeliveryPanel = () => {
         {leaders.map((r) => (
           <div key={r.symbol} className="flex items-center justify-between text-sm border-b border-border/30 py-1.5">
             <span className="font-medium text-foreground truncate">{r.symbol}</span>
-            <span className="font-mono text-secondary font-semibold">{r.deliv_per?.toFixed(1)}%</span>
+            <span className="tabular-nums text-secondary font-semibold">{r.deliv_per?.toFixed(1)}%</span>
           </div>
         ))}
       </div>
@@ -153,19 +153,19 @@ const ReportsPage = () => {
   return (
     <PageTransition>
       <SEOHead
-        title="Market Reports & Data Downloads | Parasram India Panipat"
-        description="Download NSE, BSE & MCX bhavcopy and end-of-day reports, track FII/DII activity and corporate actions, and export option-chain data. Parasram India Panipat."
+        title="Market Reports & Data Downloads | Rajat Finance"
+        description="Download NSE, BSE & MCX bhavcopy and end-of-day reports, track FII/DII activity and corporate actions, and export option-chain data. Rajat Finance."
         canonical="https://www.sphpnp.com/reports"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Reports & Downloads" }]}
         jsonLd={{
           "@type": "CollectionPage",
           name: "Market Reports & Data Downloads",
-          description: "Curated NSE, BSE and MCX end-of-day reports, bhavcopy downloads, FII/DII activity and market tools from Parasram India Panipat.",
-          provider: { "@type": "FinancialService", name: "Shri Parasram Holdings Panipat", url: "https://www.sphpnp.com" },
+          description: "Curated NSE, BSE and MCX end-of-day reports, bhavcopy downloads, FII/DII activity and market tools from Rajat Finance.",
+          provider: { "@type": "FinancialService", name: "Rajat Finance", url: "https://www.sphpnp.com" },
         }}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Reports & Downloads" }]} />
 
@@ -173,7 +173,7 @@ const ReportsPage = () => {
         <section className="pt-16 pb-8 md:pt-24 md:pb-14 bg-hero text-primary-foreground text-center">
           <div className="container mx-auto px-4">
             <motion.span
-              className="inline-flex items-center gap-1.5 text-brand-gold font-semibold text-sm uppercase tracking-[0.15em] mb-3"
+              className="inline-flex items-center gap-1.5 text-brand-gold font-semibold text-sm mb-3"
               initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
             >
               <FileDown className="w-4 h-4" /> Data &amp; Downloads
@@ -230,7 +230,7 @@ const ReportsPage = () => {
                       </div>
                     </>
                   );
-                  const cls = "group flex items-start gap-3 p-4 min-h-[44px] rounded-2xl bg-card border border-border/60 hover:border-secondary/50 hover:shadow-md transition-[color,background-color,border-color,box-shadow]";
+                  const cls = "group flex items-start gap-3 p-4 min-h-[44px] rounded-2xl bg-card border border-border/60 hover:border-secondary/50  transition-[color,background-color,border-color,box-shadow]";
                   return item.external ? (
                     <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
                       {inner}
@@ -246,7 +246,7 @@ const ReportsPage = () => {
           ))}
 
           {/* Data disclaimer */}
-          <div className="mt-4 rounded-xl border border-brand-orange/20 bg-brand-orange/5 p-4">
+          <div className="mt-4 rounded-xl border-brand-orange/20 bg-brand-orange/5 p-4">
             <p className="text-xs text-muted-foreground leading-relaxed">
               <Info className="inline w-3.5 h-3.5 -mt-0.5 mr-1 text-brand-orange" />
               Data on our own tools is delayed and provided for information only, not for trading or

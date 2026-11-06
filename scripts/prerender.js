@@ -45,7 +45,6 @@ const routes = [
   '/ipo-pipeline',
   '/fno',
   '/learn',
-  '/learn/recommendations',
   ...learnArticleRoutes,
   '/52-week-tracker',
   ...MARKET_MOVER_ROUTES,

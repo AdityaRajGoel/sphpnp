@@ -211,7 +211,7 @@ const GlobalStockSearch = ({ className }: Props) => {
             className="pl-9 pr-20"
           />
           {!query && (
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-muted/60 border border-border/50 rounded text-[10px] font-mono text-muted-foreground pointer-events-none">
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-muted/60 rounded text-xs font-mono text-muted-foreground pointer-events-none">
               ⌘K
             </kbd>
           )}
@@ -230,10 +230,10 @@ const GlobalStockSearch = ({ className }: Props) => {
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="absolute z-50 top-full mt-1 w-full bg-popover border border-border rounded-lg shadow-lg overflow-hidden max-h-[400px] overflow-y-auto"
+              className="absolute z-50 top-full mt-1 w-full bg-popover rounded-lg overflow-hidden max-h-[400px] overflow-y-auto"
             >
               {results.length > 0 && (
-                <div className="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider bg-muted/30 border-b border-border/30">
+                <div className="px-3 py-2 text-xs font-bold text-muted-foreground bg-muted/30 border-b border-border/30">
                   Quick Results
                 </div>
               )}
@@ -248,8 +248,8 @@ const GlobalStockSearch = ({ className }: Props) => {
                     <span className="text-xs text-muted-foreground ml-2">{stock.name}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm text-foreground">₹{stock.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                    <span className={`text-xs font-medium ${stock.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+                    <span className="tabular-nums text-sm text-foreground">₹{stock.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className={`text-xs font-medium ${stock.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                       {stock.change_pct >= 0 ? "+" : ""}{stock.change_pct.toFixed(2)}%
                     </span>
                   </div>
@@ -257,7 +257,7 @@ const GlobalStockSearch = ({ className }: Props) => {
               ))}
 
               {exchangeResults.length > 0 && (
-                <div className="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider bg-muted/30 border-y border-border/30">
+                <div className="px-3 py-2 text-xs font-bold text-muted-foreground bg-muted/30 border-y border-border/30">
                   NSE/BSE Exchange Results
                 </div>
               )}
@@ -270,13 +270,13 @@ const GlobalStockSearch = ({ className }: Props) => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm text-foreground">{stock.symbol}</span>
-                      <Badge variant="outline" className="text-[10px] h-4 px-1 leading-none uppercase">
+                      <Badge variant="outline" className="text-xs h-4 px-1 leading-none uppercase">
                         {stock.yahoo?.split('.')[1] ?? "NSE"}
                       </Badge>
                     </div>
                     <div className="text-xs text-muted-foreground">{stock.name}</div>
                   </div>
-                  <div className="text-[10px] text-brand-orange font-bold flex items-center gap-1">
+                  <div className="text-xs text-brand-orange font-bold flex items-center gap-1">
                     <Bot className="w-3 h-3" /> ANALYZE
                   </div>
                 </button>
@@ -286,7 +286,7 @@ const GlobalStockSearch = ({ className }: Props) => {
                 <div className="p-6 text-center">
                   <Bot className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-20" />
                   <p className="text-sm text-muted-foreground">No stocks matching "{query}"</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">Try a common ticker like RELIANCE, TCS, or MRF.</p>
+                  <p className="text-xs text-muted-foreground mt-1">Try a common ticker like RELIANCE, TCS, or MRF.</p>
                 </div>
               )}
             </motion.div>
@@ -294,7 +294,7 @@ const GlobalStockSearch = ({ className }: Props) => {
         </AnimatePresence>
 
         {showDropdown && query.length > 0 && results.length === 0 && !searching && query.length < 3 && (
-          <div className="absolute z-50 top-full mt-1 w-full bg-popover border border-border rounded-lg shadow-lg p-4 text-center text-sm text-muted-foreground">
+          <div className="absolute z-50 top-full mt-1 w-full bg-popover rounded-lg p-4 text-center text-sm text-muted-foreground">
             No stocks found for "{query}". Try entering full ticker.
           </div>
         )}
@@ -302,7 +302,7 @@ const GlobalStockSearch = ({ className }: Props) => {
 
       {/* Stock Detail Dialog */}
       <Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}>
-        <DialogContent hideClose className="w-[calc(100%-2rem)] max-w-2xl lg:max-w-4xl bg-background/95 backdrop-blur-xl border-border/50 shadow-2xl p-0 overflow-hidden">
+        <DialogContent hideClose className="w-[calc(100%-2rem)] max-w-2xl lg:max-w-4xl bg-background/95 border-border/50  p-0 overflow-hidden">
           {selected && (
             <div className="flex flex-col h-full max-h-[90vh]">
               {/* Premium Header */}
@@ -310,7 +310,7 @@ const GlobalStockSearch = ({ className }: Props) => {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <DialogTitle className="text-2xl font-black tracking-tight text-foreground">{selected.symbol}</DialogTitle>
-                    <Badge variant="secondary" className="bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-[10px] font-bold uppercase tracking-wider">
+                    <Badge variant="secondary" className="bg-brand-orange/10 text-brand-orange border-brand-orange/20 text-xs font-bold">
                       {selected.sector}
                     </Badge>
                   </div>
@@ -323,12 +323,12 @@ const GlobalStockSearch = ({ className }: Props) => {
                 {/* Live Price Section */}
                 <div className="flex items-end gap-6 mt-6">
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Current Price</p>
+                    <p className="text-xs font-bold text-muted-foreground mb-1">Current Price</p>
                     <div className="text-4xl font-bold tracking-tighter text-foreground">
                       ₹{selected.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
-                  <div className={`flex flex-col items-start pb-1 ${selected.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+                  <div className={`flex flex-col items-start pb-1 ${selected.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                     <div className="flex items-center gap-1 font-bold text-lg">
                       {selected.change_pct >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
                       {selected.change >= 0 ? "+" : ""}{selected.change.toFixed(2)}
@@ -344,10 +344,10 @@ const GlobalStockSearch = ({ className }: Props) => {
                 {/* Chart Section */}
                 <Card className="p-4 bg-muted/20 border-border/30 shadow-none">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div className="flex items-center gap-1 bg-background/50 p-1 rounded-lg border border-border/20 overflow-x-auto no-scrollbar max-w-full">
+                    <div className="flex items-center gap-1 bg-background/50 p-1 rounded-lg overflow-x-auto no-scrollbar max-w-full">
                       {TIME_RANGES.map(({ key, label }) => (
                         <Button key={key} variant={chartRange === key ? "secondary" : "ghost"} size="sm"
-                          className={`h-7 px-3 text-[10px] font-bold shrink-0 transition-[color,background-color,border-color,box-shadow] ${chartRange === key ? "shadow-sm" : ""}`} onClick={() => setChartRange(key)}>
+                          className={`h-7 px-3 text-xs font-bold shrink-0 transition-[color,background-color,border-color,box-shadow] ${chartRange === key ? "" : ""}`} onClick={() => setChartRange(key)}>
                           {label}
                         </Button>
                       ))}
@@ -357,13 +357,13 @@ const GlobalStockSearch = ({ className }: Props) => {
                        <Button
                         variant="default"
                         size="sm"
-                        className="bg-brand-orange hover:bg-brand-orange/90 text-white dark:text-brand-charcoal text-[10px] font-bold h-7 px-4 shadow-lg"
+                        className="bg-brand-orange hover:bg-brand-orange/90 text-white dark:text-brand-charcoal text-xs font-bold h-7 px-4 "
                         onClick={() => setAnalyzingStock(selected)}
                       >
                         <Bot className="w-3.5 h-3.5 mr-1.5" /> AI ANALYSIS
                       </Button>
 
-                      <div className="flex items-center gap-1 bg-background/50 p-1 rounded-lg border border-border/20">
+                      <div className="flex items-center gap-1 bg-background/50 p-1 rounded-lg">
                         <button
                           className={`p-1 rounded ${chartMode === "candle" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground"}`}
                           onClick={() => setChartMode("candle")}
@@ -392,7 +392,7 @@ const GlobalStockSearch = ({ className }: Props) => {
                     </div>
                   </div>
                   
-                  <div className="bg-background/40 backdrop-blur-md rounded-lg p-2 border border-border/10">
+                  <div className="bg-background/40 rounded-lg p-2">
                     {chartLoading ? (
                       <div className="h-[220px] w-full flex items-center justify-center">
                         <Loader2 className="h-6 w-6 animate-spin text-brand-orange opacity-50" />
@@ -425,7 +425,7 @@ const GlobalStockSearch = ({ className }: Props) => {
                 {/* Performance Visualizer (52W Range) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest pl-1">Market Statistics</h3>
+                    <h3 className="text-xs font-bold text-muted-foreground pl-1">Market Statistics</h3>
                     <div className="grid grid-cols-1 gap-1">
                       {[
                         { label: "Market Cap", value: selected.market_cap > 0 ? formatMarketCap(selected.market_cap) : "-" },
@@ -433,18 +433,18 @@ const GlobalStockSearch = ({ className }: Props) => {
                         { label: "Day Range", value: `₹${selected.day_low.toFixed(1)} - ₹${selected.day_high.toFixed(1)}` },
                         { label: "Volume (24h)", value: selected.volume > 0 ? `${(selected.volume / 1000000).toFixed(2)}M` : "-" },
                       ].map(({ label, value }) => (
-                        <div key={label} className="flex justify-between items-center px-3 py-2.5 rounded-lg bg-muted/10 border border-transparent hover:border-border/20 transition-colors">
+                        <div key={label} className="flex justify-between items-center px-3 py-2.5 rounded-lg bg-muted/10 transition-colors">
                           <span className="text-xs text-muted-foreground font-medium">{label}</span>
-                          <span className="text-xs font-bold text-foreground font-mono">{value}</span>
+                          <span className="text-xs font-bold text-foreground tabular-nums">{value}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <div className="space-y-4 text-center md:text-left">
-                    <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest pl-1">52-Week Range</h3>
+                    <h3 className="text-xs font-bold text-muted-foreground pl-1">52-Week Range</h3>
                     <Card className="p-5 bg-muted/10 border-border/30 flex flex-col justify-center h-[calc(100%-32px)]">
-                      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground mb-4">
+                      <div className="flex items-center justify-between text-xs font-bold text-muted-foreground mb-4">
                         <div className="flex flex-col items-start gap-1">
                           <span className="uppercase text-[8px] opacity-70">Low</span>
                           <span className="text-foreground">₹{selected.low_52.toLocaleString("en-IN")}</span>
@@ -454,13 +454,13 @@ const GlobalStockSearch = ({ className }: Props) => {
                           <span className="text-foreground">₹{selected.high_52.toLocaleString("en-IN")}</span>
                         </div>
                       </div>
-                      <div className="h-3 bg-muted rounded-full relative overflow-hidden shadow-inner">
-                        <div className="absolute left-0 top-0 h-full bg-gradient-to-r from-destructive/60 via-brand-orange/60 to-secondary/60"
+                      <div className="h-3 bg-muted rounded-full relative overflow-hidden ">
+                        <div className="absolute left-0 top-0 h-full bg-destructive/60"
                           style={{ width: `100%` }} />
-                        <div className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white shadow-xl rounded-full border-2 border-brand-orange z-10"
+                        <div className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full border-2 border-brand-orange z-10"
                           style={{ left: `${Math.min(95, Math.max(5, ((selected.price - selected.low_52) / (selected.high_52 - selected.low_52)) * 100))}%`, transform: "translate(-50%, -50%)" }} />
                       </div>
-                      <p className="text-[10px] text-center mt-4 text-muted-foreground font-medium">
+                      <p className="text-xs text-center mt-4 text-muted-foreground font-medium">
                         Stock is trading at <span className="text-foreground font-bold">{Math.round(((selected.price - selected.low_52) / (selected.high_52 - selected.low_52)) * 100)}%</span> of its 52-week range
                       </p>
                     </Card>
@@ -475,9 +475,9 @@ const GlobalStockSearch = ({ className }: Props) => {
                     { label: "Day High", value: selected.day_high },
                     { label: "Day Low", value: selected.day_low },
                   ].map(({ label, value }) => (
-                    <div key={label} className="p-3 bg-muted/5 rounded-xl border border-border/10">
-                      <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">{label}</p>
-                      <p className="text-xs font-bold font-mono text-foreground">₹{value.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                    <div key={label} className="p-3 bg-muted/5 rounded-xl">
+                      <p className="text-xs font-bold text-muted-foreground uppercase mb-1">{label}</p>
+                      <p className="text-xs font-bold tabular-nums text-foreground">₹{value.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
                     </div>
                   ))}
                 </div>
@@ -485,7 +485,7 @@ const GlobalStockSearch = ({ className }: Props) => {
 
               {/* Action Footer */}
               <div className="p-4 border-t border-border/20 bg-muted/10 flex items-center justify-between gap-4">
-                <p className="text-[10px] text-muted-foreground italic">
+                <p className="text-xs text-muted-foreground italic">
                   * Live data provided by Yahoo Finance exchanges. 
                 </p>
                 <div className="flex items-center gap-2">

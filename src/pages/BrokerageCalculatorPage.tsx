@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  IndianRupee, ArrowRight, TrendingUp, TrendingDown, Info, Calculator, BarChart3, ExternalLink, ChevronDown, ChevronUp, Scale, Minus, AlertCircle,
+  IndianRupee, ArrowRight, TrendingUp, TrendingDown, Info, Calculator, BarChart3, ChevronDown, ChevronUp, Scale, Minus, AlertCircle,
 } from "lucide-react";
 import { FieldMessage, fieldStateClass } from "@/components/ui/form-field";
 import PageTransition from "@/components/PageTransition";
@@ -77,7 +77,7 @@ const TONE = {
 } as const;
 
 const FieldLabel = ({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) => (
-  <Label htmlFor={htmlFor} className="text-xs uppercase tracking-wider text-muted-foreground mb-1 block">
+  <Label htmlFor={htmlFor} className="text-xs text-muted-foreground mb-1 block">
     {children}
   </Label>
 );
@@ -127,7 +127,7 @@ const BrokerageCalculatorPage = () => {
   const invalidProps = (id: string) => ({
     "aria-invalid": fieldErrors[id] ? true : undefined,
     "aria-describedby": `${id}-message`,
-    className: `font-mono ${fieldStateClass(fieldErrors[id])}`,
+    className: `tabular-nums ${fieldStateClass(fieldErrors[id])}`,
   });
   const priceWord = seg.isOption ? "premium" : "price";
 
@@ -151,23 +151,23 @@ const BrokerageCalculatorPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
-        title="Brokerage Calculator | Parasram India - Panipat"
-        description="Work out Parasram brokerage, STT, exchange charges, GST, stamp duty and net P&L for equity, F&O, currency and MCX trades at September 2026 rates."
+        title="Brokerage Calculator | Rajat Finance - Panipat"
+        description="Work out brokerage, STT, exchange charges, GST, stamp duty and net P&L for equity, F&O, currency and MCX trades at September 2026 rates."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Brokerage Calculator" },
         ]}
         jsonLd={{
           "@type": "WebApplication",
-          "name": "Brokerage Calculator - Parasram India",
-          "description": "Free brokerage calculator for Indian trades: Parasram brokerage, STT/CTT, exchange transaction charges, SEBI fee, GST, stamp duty and net P&L.",
+          "name": "Brokerage Calculator - Rajat Finance",
+          "description": "Free brokerage calculator for Indian trades: brokerage, STT/CTT, exchange transaction charges, SEBI fee, GST, stamp duty and net P&L.",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Web Browser",
           "url": "https://www.sphpnp.com/brokerage-calculator",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-          "provider": { "@type": "Organization", "name": "Shri Parasram Holdings Panipat", "url": "https://www.sphpnp.com" },
+          "provider": { "@type": "Organization", "name": "Rajat Finance", "url": "https://www.sphpnp.com" },
           "featureList": [
             "Equity delivery and intraday charges",
             "Equity futures and options, priced per lot",
@@ -186,7 +186,7 @@ const BrokerageCalculatorPage = () => {
           className="mb-10"
           eyebrow={<><Calculator className="h-3.5 w-3.5" aria-hidden="true" /> Calculator</>}
           title="Brokerage Calculator"
-          description={<>What a trade costs you: Parasram&apos;s brokerage plus every statutory charge, at <span className="font-semibold text-secondary">{RATES_AS_OF} rates</span>.</>}
+          description={<>What a trade costs you: brokerage on the standard plan plus every statutory charge, at <span className="font-semibold text-secondary">{RATES_AS_OF} rates</span>.</>}
         />
 
         {/* Segment picker */}
@@ -199,7 +199,7 @@ const BrokerageCalculatorPage = () => {
               onClick={() => chooseSegment(s.key)}
               className={`min-h-[40px] px-4 py-2 rounded-full text-sm font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${
                 segment === s.key
-                  ? "bg-primary text-primary-foreground shadow-md"
+                  ? "bg-primary text-primary-foreground "
                   : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -211,7 +211,7 @@ const BrokerageCalculatorPage = () => {
         <div className="grid lg:grid-cols-5 gap-6 [&>*]:min-w-0">
           {/* Inputs */}
           <div className="lg:col-span-2">
-            <Card className="p-6 space-y-5 border-border/60 bg-card shadow-lg">
+            <Card className="p-6 space-y-5 border-border/60 bg-card ">
               <div className="flex items-center gap-2 mb-1">
                 <BarChart3 className="w-5 h-5 text-primary" aria-hidden />
                 <h2 className="font-heading font-semibold text-lg text-foreground">Trade details</h2>
@@ -243,7 +243,7 @@ const BrokerageCalculatorPage = () => {
                     <FieldMessage id="lots-message" error={fieldErrors.lots} />
                   </div>
                   <p className="col-span-2 -mt-1 text-xs text-muted-foreground">
-                    Quantity: <span className="font-mono text-foreground">{quantity.toLocaleString("en-IN")}</span> units. Lot size is on the contract in your trading app.
+                    Quantity: <span className="tabular-nums text-foreground">{quantity.toLocaleString("en-IN")}</span> units. Lot size is on the contract in your trading app.
                   </p>
                 </div>
               ) : (
@@ -256,12 +256,12 @@ const BrokerageCalculatorPage = () => {
 
               <div className="grid grid-cols-2 gap-3 pt-2 [&>*]:min-w-0">
                 <div className="rounded-lg bg-muted/40 p-3 text-center">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Buy value</p>
-                  <p className="font-mono text-sm font-semibold text-foreground break-all">{fmt(charges.buyValue)}</p>
+                  <p className="text-xs text-muted-foreground mb-0.5">Buy value</p>
+                  <p className="tabular-nums text-sm font-semibold text-foreground break-all">{fmt(charges.buyValue)}</p>
                 </div>
                 <div className="rounded-lg bg-muted/40 p-3 text-center">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Sell value</p>
-                  <p className="font-mono text-sm font-semibold text-foreground break-all">{fmt(charges.sellValue)}</p>
+                  <p className="text-xs text-muted-foreground mb-0.5">Sell value</p>
+                  <p className="tabular-nums text-sm font-semibold text-foreground break-all">{fmt(charges.sellValue)}</p>
                 </div>
               </div>
             </Card>
@@ -277,7 +277,7 @@ const BrokerageCalculatorPage = () => {
               >
                 <span className="flex items-center gap-2">
                   <Info className="w-4 h-4 text-primary" aria-hidden />
-                  Parasram brokerage rate card
+                  Standard plan rate card
                 </span>
                 {showRateCard ? <ChevronUp className="w-4 h-4" aria-hidden /> : <ChevronDown className="w-4 h-4" aria-hidden />}
               </button>
@@ -291,12 +291,12 @@ const BrokerageCalculatorPage = () => {
                     transition={{ duration: 0.25 }}
                     className="overflow-hidden"
                   >
-                    <div className="mt-2 rounded-lg border border-border/50 bg-card p-4 text-xs">
+                    <div className="mt-2 rounded-lg bg-card p-4 text-xs">
                       <dl className="space-y-1.5">
                         {RATE_CARD.map((r) => (
                           <div key={r.id} className="flex justify-between gap-3">
                             <dt className="text-muted-foreground">{r.label}</dt>
-                            <dd className="font-mono font-medium text-foreground">{formatRule(r.rule)}</dd>
+                            <dd className="tabular-nums font-medium text-foreground">{formatRule(r.rule)}</dd>
                           </div>
                         ))}
                       </dl>
@@ -313,7 +313,7 @@ const BrokerageCalculatorPage = () => {
 
           {/* Results */}
           <div className="lg:col-span-3 space-y-6" aria-live="polite">
-            <Card className={`relative overflow-hidden border-0 shadow-xl ${tone.card}`}>
+            <Card className={`relative overflow-hidden border-0  ${tone.card}`}>
               <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-medium text-muted-foreground">Net profit / loss after charges</span>
@@ -322,17 +322,17 @@ const BrokerageCalculatorPage = () => {
                     {tone.label}
                   </span>
                 </div>
-                <p className={`text-4xl md:text-5xl font-bold font-mono tracking-tight tabular-nums ${tone.text}`}>
+                <p className={`text-4xl md:text-5xl font-bold tabular-nums tracking-tight tabular-nums ${tone.text}`}>
                   {isValid ? `${tone.sign}${fmt(netPnL)}` : <span aria-hidden="true">₹ –</span>}
                 </p>
                 {isValid ? (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-4 text-sm text-muted-foreground">
                     <span>
-                      Gross: <span className={`font-mono font-medium ${grossTone.text}`}>{grossTone.sign}{fmt(grossPnL)}</span>
+                      Gross: <span className={`tabular-nums font-medium ${grossTone.text}`}>{grossTone.sign}{fmt(grossPnL)}</span>
                     </span>
                     <ArrowRight className="w-3 h-3 opacity-40" aria-hidden />
                     <span>
-                      Charges: <span className="font-mono font-medium text-foreground">{fmt(charges.total)}</span>
+                      Charges: <span className="tabular-nums font-medium text-foreground">{fmt(charges.total)}</span>
                     </span>
                   </div>
                 ) : (
@@ -341,7 +341,7 @@ const BrokerageCalculatorPage = () => {
               </div>
             </Card>
 
-            <Card className="p-6 border-border/60 bg-card shadow-lg">
+            <Card className="p-6 border-border/60 bg-card ">
               <h2 className="font-heading font-semibold text-lg text-foreground mb-4 flex items-center gap-2">
                 <IndianRupee className="w-5 h-5 text-primary" aria-hidden />
                 Charge breakdown
@@ -351,24 +351,24 @@ const BrokerageCalculatorPage = () => {
                   <div key={row.label} className="flex items-center justify-between gap-4 py-3 border-b border-border/20 last:border-0">
                     <dt className="flex flex-col">
                       <span className="text-sm text-foreground">{row.label}</span>
-                      <span className="text-[11px] text-muted-foreground">{row.hint}</span>
+                      <span className="text-xs text-muted-foreground">{row.hint}</span>
                     </dt>
-                    <dd className="min-w-0 break-all text-right font-mono text-sm font-medium text-foreground tabular-nums">{fmt(row.value)}</dd>
+                    <dd className="min-w-0 break-all text-right tabular-nums text-sm font-medium text-foreground tabular-nums">{fmt(row.value)}</dd>
                   </div>
                 ))}
               </dl>
               <div className="mt-4 flex items-center justify-between bg-primary/5 rounded-xl px-4 py-3.5">
                 <span className="font-heading font-bold text-foreground">Total charges</span>
-                <span className="min-w-0 break-all text-right font-mono text-lg font-bold text-primary tabular-nums">{fmt(charges.total)}</span>
+                <span className="min-w-0 break-all text-right tabular-nums text-lg font-bold text-primary tabular-nums">{fmt(charges.total)}</span>
               </div>
               <dl className="mt-3 space-y-1 px-1 text-xs text-muted-foreground">
                 <div className="flex items-center justify-between">
                   <dt>Charges as % of turnover</dt>
-                  <dd className="font-mono">{charges.turnover > 0 ? ((charges.total / charges.turnover) * 100).toFixed(4) : "0.0000"}%</dd>
+                  <dd className="tabular-nums">{charges.turnover > 0 ? ((charges.total / charges.turnover) * 100).toFixed(4) : "0.0000"}%</dd>
                 </div>
                 <div className="flex items-center justify-between">
                   <dt>{seg.isOption ? "Premium" : "Price"} move needed to break even</dt>
-                  <dd className="font-mono">{quantity > 0 ? `₹${(charges.total / quantity).toFixed(4)} per unit` : "-"}</dd>
+                  <dd className="tabular-nums">{quantity > 0 ? `₹${(charges.total / quantity).toFixed(4)} per unit` : "-"}</dd>
                 </div>
               </dl>
             </Card>
@@ -386,7 +386,7 @@ const BrokerageCalculatorPage = () => {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Link
                   to="/margin-calculator"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-secondary"
+                  className="group flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 transition-colors"
                 >
                   <span>
                     <span className="block text-sm font-semibold text-foreground">Margin Calculator</span>
@@ -394,18 +394,6 @@ const BrokerageCalculatorPage = () => {
                   </span>
                   <ArrowRight className="w-4 h-4 text-secondary transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
-                <a
-                  href="https://webtrade.parasramindia.com/calculator#!/span"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-secondary"
-                >
-                  <span>
-                    <span className="block text-sm font-semibold text-foreground">SPAN calculator on Parasram Trade</span>
-                    <span className="block text-xs text-muted-foreground">webtrade.parasramindia.com</span>
-                  </span>
-                  <ExternalLink className="w-4 h-4 text-muted-foreground" aria-hidden />
-                </a>
               </div>
             </Card>
           </div>
@@ -414,7 +402,7 @@ const BrokerageCalculatorPage = () => {
         <motion.div {...revealFade} transition={{ delay: 0.3 }}>
           <Card className="mt-10 p-5 bg-muted/20 border-muted/50">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              <strong className="text-foreground">Disclaimer:</strong> An estimate on Parasram&apos;s standard plan and the statutory rates in force in {RATES_AS_OF}:
+              <strong className="text-foreground">Disclaimer:</strong> An estimate on the standard plan and the statutory rates in force in {RATES_AS_OF}:
               STT as revised from 1 April 2026, NSE and MCX transaction charges as revised from 1 October 2024, stamp duty on the buy side
               only. Your contract note rounds each charge and may differ by a few paise; DP charges on delivery sales, NSE&apos;s IPFT levy and
               any negotiated brokerage are not included. Please check with your Relationship Manager for exact charges.

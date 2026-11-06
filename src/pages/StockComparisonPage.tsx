@@ -64,9 +64,9 @@ function RangeBar({ price, low, high }: { price: number | null; low: number | nu
   const pct = Math.min(100, Math.max(0, ((price - low) / (high - low)) * 100));
   const fmtK = (n: number) => n >= 100000 ? `${(n / 100000).toFixed(0)}L` : `${(n / 1000).toFixed(0)}K`;
   return (
-    <div className="flex flex-col gap-1 text-[10px] items-center">
+    <div className="flex flex-col gap-1 text-xs items-center">
       <div className="relative w-24 h-1.5 bg-muted rounded-full">
-        <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary border-2 border-background shadow-sm"
+        <motion.div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary border-2 border-background "
           initial={{ left: "50%" }} animate={{ left: `${pct}%` }}
           transition={{ duration: 0.8, ease: EASE_OUT }} style={{ marginLeft: "-6px" }} />
       </div>
@@ -142,7 +142,7 @@ const StockComparisonPage = () => {
     const text = selected.map(s =>
       `${s.symbol}: ₹${s.price?.toLocaleString("en-IN")} | P/E: ${s.pe?.toFixed(1) ?? "-"} | MCap: ₹${s.market_cap != null ? (s.market_cap / 100000).toFixed(0) + "L Cr" : "-"}`
     ).join("\n");
-    const full = `Stock Comparison - Parasram Intelligence:\n${text}`;
+    const full = `Stock Comparison - Rajat Finance:\n${text}`;
     if (navigator.share) navigator.share({ title: "Stock Comparison", text: full });
     else navigator.clipboard.writeText(full);
   };
@@ -196,9 +196,9 @@ const StockComparisonPage = () => {
   const metrics: { label: string; key: keyof Stock; format: (s: Stock) => React.ReactNode; compare?: "higher" | "lower"; barkey?: keyof Stock }[] = [
     {
       label: "Current Price", key: "price", compare: undefined,
-      format: s => <div className="text-center"><div className="font-mono font-bold">{fmt(s.price)}</div>
+      format: s => <div className="text-center"><div className="tabular-nums font-bold">{fmt(s.price)}</div>
         {s.change_pct != null && (
-          <div className={`text-xs font-semibold flex items-center justify-center gap-1 mt-0.5 ${s.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+          <div className={`text-xs font-semibold flex items-center justify-center gap-1 mt-0.5 ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
             {s.change_pct >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%
           </div>)}
@@ -206,25 +206,25 @@ const StockComparisonPage = () => {
     },
     {
       label: "Market Cap", key: "market_cap", compare: "higher", barkey: "market_cap",
-      format: s => <div className="text-center"><div className="font-mono">{fmtCr(s.market_cap)}</div>
+      format: s => <div className="text-center"><div className="tabular-nums">{fmtCr(s.market_cap)}</div>
         <StatBar value={s.market_cap} max={Math.max(...selected.map(x => x.market_cap ?? 0))} color={STAT_BAR_COLORS[selected.indexOf(s)] ?? "bg-primary"} /></div>
     },
     {
       label: "P/E Ratio", key: "pe", compare: "lower",
       format: s => <div className="text-center">
-        <div className="font-mono">{s.pe != null && s.pe > 0 ? s.pe.toFixed(2) : "-"}</div>
-        {s.pe != null && s.pe > 0 && <div className={`text-[10px] mt-0.5 font-semibold ${s.pe < 20 ? "text-secondary" : s.pe > 50 ? "text-destructive" : "text-muted-foreground"}`}>
+        <div className="tabular-nums">{s.pe != null && s.pe > 0 ? s.pe.toFixed(2) : "-"}</div>
+        {s.pe != null && s.pe > 0 && <div className={`text-xs mt-0.5 font-semibold ${s.pe < 20 ? "text-gain" : s.pe > 50 ? "text-destructive" : "text-muted-foreground"}`}>
           {s.pe < 20 ? "Low" : s.pe > 50 ? "Premium" : "Fair"}
         </div>}
       </div>
     },
     {
       label: "Volume", key: "volume", compare: "higher", barkey: "volume",
-      format: s => <div className="text-center"><div className="font-mono">{fmtVol(s.volume)}</div>
+      format: s => <div className="text-center"><div className="tabular-nums">{fmtVol(s.volume)}</div>
         <StatBar value={s.volume} max={Math.max(...selected.map(x => x.volume ?? 0))} color={STAT_BAR_COLORS[selected.indexOf(s)] ?? "bg-primary"} /></div>
     },
-    { label: "Day High", key: "day_high", compare: "higher", format: s => <div className="font-mono text-center text-secondary">{fmt(s.day_high)}</div> },
-    { label: "Day Low", key: "day_low", compare: "lower", format: s => <div className="font-mono text-center text-destructive">{fmt(s.day_low)}</div> },
+    { label: "Day High", key: "day_high", compare: "higher", format: s => <div className="tabular-nums text-center text-secondary">{fmt(s.day_high)}</div> },
+    { label: "Day Low", key: "day_low", compare: "lower", format: s => <div className="tabular-nums text-center text-destructive">{fmt(s.day_low)}</div> },
     {
       label: "52W Range", key: "high_52", compare: undefined,
       format: s => <div className="flex justify-center"><RangeBar price={s.price} low={s.low_52} high={s.high_52} /></div>
@@ -234,9 +234,9 @@ const StockComparisonPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead 
-        title="Compare Stocks Side-by-Side NSE BSE | Parasram India" 
+        title="Compare Stocks Side-by-Side NSE BSE" 
         description="Compare up to 3 NSE/BSE stocks side-by-side with live price, P/E ratio, market cap, 52-week range, volume and AI-powered analysis. Free tool." 
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -244,7 +244,7 @@ const StockComparisonPage = () => {
         ]}
         jsonLd={{
           "@type": "WebApplication",
-          "name": "Stock Comparison Tool - Parasram India",
+          "name": "Stock Comparison Tool - Rajat Finance",
           "description": "Free tool to compare up to 3 NSE/BSE stocks side-by-side with live price, P/E ratio, market cap, volume, 52-week range, and AI-powered analysis.",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Web Browser",
@@ -252,7 +252,7 @@ const StockComparisonPage = () => {
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
           "provider": {
             "@type": "Organization",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com"
           },
           "featureList": [
@@ -285,7 +285,7 @@ const StockComparisonPage = () => {
           {PRESETS.map(p => (
             <button key={p.label} onClick={() => loadPreset(p.symbols)}
               disabled={allStocks.length === 0}
-              className="text-xs px-3 py-1.5 rounded-full border border-border bg-muted/50 hover:bg-muted hover:border-primary/30 transition-colors font-medium disabled:opacity-40">
+              className="text-xs px-3 py-1.5 rounded-full bg-muted/50 hover:bg-muted hover:border-primary/30 transition-colors font-medium disabled:opacity-40">
               {p.label}
             </button>
           ))}
@@ -323,7 +323,7 @@ const StockComparisonPage = () => {
                   <AnimatePresence>
                     {searchOpen === i && (
                       <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                        className="absolute top-full left-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-30 p-3">
+                        className="absolute top-full left-0 mt-1 w-72 bg-card rounded-xl z-30 p-3">
                         <Input autoFocus placeholder="Search stocks..." value={search}
                           onChange={e => setSearch(e.target.value)} className="mb-2 h-8 text-sm" />
                         <div className="max-h-52 overflow-y-auto space-y-0.5">
@@ -336,9 +336,9 @@ const StockComparisonPage = () => {
                               </div>
                               {stock.price != null && (
                                 <div className="text-right">
-                                  <div className="text-xs font-mono font-medium">₹{stock.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
+                                  <div className="text-xs tabular-nums font-medium">₹{stock.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
                                   {stock.change_pct != null && (
-                                    <div className={`text-[10px] font-semibold ${stock.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+                                    <div className={`text-xs font-semibold ${stock.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                                       {stock.change_pct >= 0 ? "+" : ""}{stock.change_pct.toFixed(2)}%
                                     </div>)}
                                 </div>)}
@@ -375,7 +375,7 @@ const StockComparisonPage = () => {
         {/* Winner banner */}
         {overallWinner !== null && selected.length >= 2 && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-            className="mb-6 flex items-center gap-3 bg-yellow-500/5 border border-yellow-500/20 rounded-xl px-5 py-3">
+            className="mb-6 flex items-center gap-3 bg-yellow-500/5 border-yellow-500/20 rounded-xl px-5 py-3">
             <Star className="w-5 h-5 text-yellow-500 fill-yellow-500 shrink-0" />
             <div>
               <span className="font-semibold text-foreground">{selected[overallWinner].symbol}</span>
@@ -405,7 +405,7 @@ const StockComparisonPage = () => {
             </Card>
           ) : (
             <motion.div key="table" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="overflow-x-auto rounded-xl border border-border/50 shadow-sm">
+              <Card className="overflow-x-auto rounded-xl bg-card">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/40">
@@ -419,7 +419,7 @@ const StockComparisonPage = () => {
                               {si === overallWinner && <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />}
                             </div>
                             <div className="text-xs font-normal text-muted-foreground truncate max-w-[150px]">{s.name}</div>
-                            <button className="text-[10px] text-brand-orange hover:underline flex items-center gap-0.5"
+                            <button className="text-xs text-brand-orange hover:underline flex items-center gap-0.5"
                               onClick={() => setAnalyzingStock({
                                 name: s.name, symbol: s.symbol, price: s.price ?? 0,
                                 change_pct: s.change_pct, pe: s.pe, high_52: s.high_52, low_52: s.low_52,
@@ -447,7 +447,7 @@ const StockComparisonPage = () => {
                               className={`px-5 py-3.5 text-center ${si === winner ? "font-semibold text-secondary" : ""}`}>
                               {m.format(s)}
                               {si === winner && m.compare && (
-                                <div className="text-[9px] text-secondary font-bold mt-0.5">
+                                <div className="text-xs text-secondary font-bold mt-0.5">
                                   {m.compare === "higher" ? "▲ Best" : "▼ Best"}
                                 </div>
                               )}

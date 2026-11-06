@@ -44,7 +44,7 @@ export default function IPOCompareDialog({ open, onOpenChange, ipos, onRemove }:
         <DialogHeader>
           <DialogTitle>Comparing {ipos.length} IPOs</DialogTitle>
         </DialogHeader>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
+        <div className="rounded-lg border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
           GMP is unofficial and unregulated. It is shown for information only and is not a prediction of listing performance.
         </div>
         {chart && <IPOSectionInfographic chart={chart} title={`Comparing ${ipos.length} IPOs`} />}

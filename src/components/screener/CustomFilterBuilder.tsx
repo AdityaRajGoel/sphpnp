@@ -68,7 +68,7 @@ export default function CustomFilterBuilder({ rules, onChange, matches, query, o
           <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Custom screen
           <span className="font-normal">· {METRICS.length} metrics</span>
         </div>
-        <div role="tablist" aria-label="Screen input" className="inline-flex rounded-lg border border-border p-0.5 text-xs font-medium">
+        <div role="tablist" aria-label="Screen input" className="inline-flex rounded-lg p-0.5 text-xs font-medium bg-card">
           {(["rules", "query"] as const).map((m) => (
             <button
               key={m}
@@ -76,7 +76,7 @@ export default function CustomFilterBuilder({ rules, onChange, matches, query, o
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`pressable rounded-md px-3 py-1.5 transition-colors ${mode === m ? "bg-secondary text-secondary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`pressable rounded-md px-3 py-1.5 transition-colors ${mode === m ? "bg-secondary text-secondary-foreground " : "text-muted-foreground hover:text-foreground"}`}
             >
               {m === "rules" ? "Pick rules" : "Type a query"}
             </button>
@@ -127,7 +127,7 @@ export default function CustomFilterBuilder({ rules, onChange, matches, query, o
               aria-invalid={parsed ? !parsed.ok : undefined}
               aria-describedby="screen-query-status"
               placeholder="ROCE > 20 AND Debt to equity < 0.5 AND Market cap > 5000"
-              className={`w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 font-mono text-sm leading-relaxed outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${parsed && !parsed.ok ? "border-destructive/60" : parsed?.ok ? "border-secondary/50" : "border-input"}`}
+              className={`w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 tabular-nums text-sm leading-relaxed outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${parsed && !parsed.ok ? "border-destructive/60" : parsed?.ok ? "border-secondary/50" : "border-input"}`}
             />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -151,7 +151,7 @@ export default function CustomFilterBuilder({ rules, onChange, matches, query, o
                   type="button"
                   onClick={() => { setDraft(ex.q); run(ex.q); }}
                   title={ex.q}
-                  className="pressable rounded-md border border-dashed border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-secondary/50 hover:text-secondary"
+                  className="pressable rounded-md border-dashed px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-secondary bg-card"
                 >
                   {ex.label}
                 </button>
@@ -167,7 +167,7 @@ export default function CustomFilterBuilder({ rules, onChange, matches, query, o
             const m = METRIC_BY_ID.get(rule.metric);
             return (
               <li key={`${rule.metric}${rule.op}`} className="inline-flex items-center gap-1 rounded-lg border border-secondary/40 bg-secondary/10 pl-3 pr-1 py-1 text-xs font-semibold text-secondary">
-                <span className="font-mono">{m?.label ?? rule.metric} {rule.op} {rule.value}{unitHint(rule.metric) === "%" ? "%" : ""}</span>
+                <span className="tabular-nums">{m?.label ?? rule.metric} {rule.op} {rule.value}{unitHint(rule.metric) === "%" ? "%" : ""}</span>
                 <button type="button" aria-label={`Remove rule ${m?.label ?? rule.metric} ${rule.op} ${rule.value}`} onClick={() => onChange(rules.filter((r) => r !== rule))} className="rounded p-1 hover:bg-secondary/20">
                   <X className="w-3 h-3" />
                 </button>

@@ -46,7 +46,7 @@ export default function MetricTable({ rows, limit, metricRows, columns, note, on
     <div className="space-y-2">
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm">
+          <thead className="sticky top-0 z-10 bg-card/95 ">
             <tr className="border-b border-border bg-muted/50">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Stock</th>
               {columns.map((c) => (
@@ -90,7 +90,7 @@ export default function MetricTable({ rows, limit, metricRows, columns, note, on
                     return (
                       <td
                         key={c.id}
-                        className={`px-3 py-2.5 text-right font-mono tabular-nums ${tone === "up" ? "text-secondary" : tone === "down" ? "text-destructive" : value === null ? "text-muted-foreground" : "text-foreground"}`}
+                        className={`px-3 py-2.5 text-right tabular-nums tabular-nums ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : value === null ? "text-muted-foreground" : "text-foreground"}`}
                       >
                         {displayMetric(c, row)}
                       </td>

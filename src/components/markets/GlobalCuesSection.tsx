@@ -13,7 +13,7 @@ const price = (v: number, unit: GlobalTicker["unit"]) =>
   unit === "percent" ? `${v.toFixed(2)}%` :
   unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}` : v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 function Spark({ values, up }: { values: number[]; up: boolean }) {
   if (values.length < 2) return null;
@@ -53,7 +53,7 @@ export default function GlobalCuesSection() {
               const tickers = GLOBAL_TICKERS.filter((t) => t.group === group);
               return (
                 <div key={group}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">{group}</h3>
+                  <h3 className="text-xs font-semibold text-muted-foreground mb-2">{group}</h3>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {tickers.map((t) => {
                       const s = summaries.get(t.ticker);

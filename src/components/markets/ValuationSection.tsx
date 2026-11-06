@@ -69,7 +69,7 @@ export default function ValuationSection() {
             <div className="flex bg-muted rounded-lg p-1" role="group" aria-label="Valuation measure">
               {(Object.keys(METRIC_LABEL) as Metric[]).map((m) => (
                 <button key={m} type="button" aria-pressed={metric === m} onClick={() => setMetric(m)}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${metric === m ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${metric === m ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
                   {METRIC_LABEL[m]}
                 </button>
               ))}
@@ -150,7 +150,7 @@ export default function ValuationSection() {
                         {r.index_name}
                       </button>
                     </td>
-                    <td className={`p-3 text-right tabular-nums ${r.change_pct === null ? "text-muted-foreground" : r.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+                    <td className={`p-3 text-right tabular-nums ${r.change_pct === null ? "text-muted-foreground" : r.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                       {r.change_pct === null ? "—" : `${r.change_pct >= 0 ? "+" : ""}${r.change_pct.toFixed(2)}%`}
                     </td>
                     <td className="p-3 text-right tabular-nums">{fmt(r.pe, "pe")}</td>
@@ -173,11 +173,11 @@ export default function ValuationSection() {
                 <li key={m.symbol}>
                   {tracked.data?.has(m.symbol) ? (
                     <Link to={`/stock/${encodeURIComponent(m.symbol)}`} title={[m.company, m.industry].filter(Boolean).join(" · ")}
-                      className="inline-block rounded-md border px-2 py-0.5 text-xs font-medium hover:border-primary hover:text-primary transition-colors">
+                      className="inline-block rounded-md px-2 py-0.5 text-xs font-medium hover:border-primary hover:text-primary transition-colors bg-card">
                       {m.symbol}
                     </Link>
                   ) : (
-                    <span title={[m.company, m.industry].filter(Boolean).join(" · ")} className="inline-block rounded-md border border-dashed px-2 py-0.5 text-xs text-muted-foreground">{m.symbol}</span>
+                    <span title={[m.company, m.industry].filter(Boolean).join(" · ")} className="inline-block rounded-md border-dashed px-2 py-0.5 text-xs text-muted-foreground bg-card">{m.symbol}</span>
                   )}
                 </li>
               ))}

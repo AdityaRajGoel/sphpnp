@@ -28,7 +28,7 @@ export default function ChargesBreakdown() {
   const rows = ROWS.map((r) => ({ ...r, c: calculateCharges(segmentByKey(r.key), { buyPrice: TRADE_VALUE, sellPrice: TRADE_VALUE, quantity: 1, lots: 1 }) }));
 
   return (
-    <section aria-labelledby="charges-breakdown" className="rounded-2xl border border-border/50 bg-card p-5 sm:p-6">
+    <section aria-labelledby="charges-breakdown" className="rounded-2xl bg-card p-5 sm:p-6">
       <h2 id="charges-breakdown" className="font-heading text-lg font-bold">What a ₹1 lakh trade costs</h2>
       <p className="mt-1 text-sm text-muted-foreground">Buying ₹1,00,000 of shares and selling them at the same price, at the rates above ({RATES_AS_OF}).</p>
 

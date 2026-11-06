@@ -1,13 +1,16 @@
+import { BRAND as SITE, TITLE_SUFFIX } from "@/config/brand";
+
+const SITE_NAME = SITE.name;
 /**
  * The <title> for a stock page.
  *
  * Search results and answer engines clip a title past ~60 characters, and the
- * old template (`${name} (${SYMBOL}) | Shri Parasram Holdings Panipat`) reached
+ * old template (`${name} (${SYMBOL})`) reached
  * 74 for Reliance alone. The symbol and the brand are what a reader scans for,
  * so the company name is what gives way when something has to.
  */
 const MAX = 60;
-const BRAND = "Parasram";
+const BRAND = SITE_NAME;
 
 export function stockPageTitle(name: string | null | undefined, symbol: string): string {
   const ticker = symbol.toUpperCase();
@@ -19,7 +22,7 @@ export function stockPageTitle(name: string | null | undefined, symbol: string):
   return `${trimmed}${suffix}`;
 }
 
-const SITE_SUFFIX = " | Parasram India";
+const SITE_SUFFIX = TITLE_SUFFIX;
 
 /**
  * Any page's <title>: the brand is appended only while the whole still fits.
@@ -28,6 +31,6 @@ const SITE_SUFFIX = " | Parasram India";
  * link anyway, so a long title does better without it.
  */
 export function pageTitle(title: string): string {
-  if (title.includes("Parasram")) return title;
+  if (title.includes(SITE_NAME)) return title;
   return title.length + SITE_SUFFIX.length <= MAX ? `${title}${SITE_SUFFIX}` : title;
 }

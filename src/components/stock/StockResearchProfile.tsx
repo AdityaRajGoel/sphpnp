@@ -69,20 +69,20 @@ export default function StockResearchProfile({ symbol }: { symbol: string }) {
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           {hasFactors && (
             <div className="space-y-3">
-              <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Factor percentiles</h3>
+              <h3 className="text-[0.6875rem] font-semibold text-muted-foreground">Factor percentiles</h3>
               {FACTORS.map((f) => <FactorBar key={f.id} label={f.label} row={row} id={f.id} />)}
             </div>
           )}
           {derived.length > 0 && (
             <div>
-              <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Derived metrics</h3>
+              <h3 className="text-[0.6875rem] font-semibold text-muted-foreground">Derived metrics</h3>
               <dl className="mt-2 divide-y divide-border/70">
                 {derived.map((m) => {
                   const tone = metricTone(m, m.get(row));
                   return (
                     <div key={m.id} className="flex items-baseline justify-between gap-3 py-1.5">
                       <dt className="text-sm text-muted-foreground" title={m.title}>{m.label}</dt>
-                      <dd className={`text-sm font-semibold tabular-nums ${tone === "up" ? "text-secondary" : tone === "down" ? "text-destructive" : ""}`}>{displayMetric(m, row)}</dd>
+                      <dd className={`text-sm font-semibold tabular-nums ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : ""}`}>{displayMetric(m, row)}</dd>
                     </div>
                   );
                 })}
@@ -93,14 +93,14 @@ export default function StockResearchProfile({ symbol }: { symbol: string }) {
 
         {scans.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Appears in {scans.length} scans</h3>
+            <h3 className="text-[0.6875rem] font-semibold text-muted-foreground">Appears in {scans.length} scans</h3>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {scans.map((s) => (
                 <li key={s.id}>
                   <Link
                     to={`/screener?scan=${s.id}`}
                     title={`${SCAN_GROUPS.find((g) => g.id === s.group)?.label}: ${s.desc}`}
-                    className="inline-block rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:border-secondary/50 hover:text-secondary transition-colors"
+                    className="inline-block rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:text-secondary transition-colors bg-card"
                   >
                     {s.name}
                   </Link>

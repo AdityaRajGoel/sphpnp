@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Calculator } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import PageHeader from "@/components/PageHeader";
 import ScrollProgress from "@/components/ScrollProgress";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -22,8 +22,8 @@ const crumbs = [{ name: "Home", url: "/" }, { name: "Calculators" }];
 export default function CalculatorsHubPage() {
   return (
     <PageTransition>
-      <div className="flex min-h-screen flex-col bg-background">
-        <SEOHead
+      <div className="flex min-h-svh flex-col bg-background">
+        <SEOHead ogImage={ogImageFor("calculators")}
           title="Investment, Trading & Tax Calculators"
           description="Free calculators for SIP, step-up SIP, lumpsum, SWP, CAGR, XIRR, stock average, option value, brokerage, margin, capital gains tax and income tax."
           breadcrumbs={crumbs}
@@ -48,7 +48,7 @@ export default function CalculatorsHubPage() {
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {CALCULATORS.filter((c) => c.group === g.key).map((c) => (
                     <li key={c.href}>
-                      <Link to={c.href} className="group flex h-full items-start gap-3 rounded-surface border bg-card p-4 shadow-sm transition-colors hover:border-secondary">
+                      <Link to={c.href} className="group flex h-full items-start gap-3 rounded-surface bg-card p-4 transition-colors">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-secondary/10 text-secondary">
                           <c.icon className="h-4 w-4" aria-hidden="true" />
                         </span>
@@ -66,7 +66,7 @@ export default function CalculatorsHubPage() {
           </div>
           <p className="mt-10 border-t pt-6 text-xs leading-relaxed text-muted-foreground">
             <strong className="font-semibold text-foreground">Illustration only, not investment advice.</strong> Returns in these calculators are assumptions you enter, not guarantees, and tax figures are estimates.
-            {" "}Questions about your own numbers? <Link to="/contact" className="font-medium text-secondary underline-offset-2 hover:underline">Talk to the branch</Link>.
+            {" "}Questions about your own numbers? <Link to="/contact" className="font-medium text-secondary underline-offset-2 hover:underline">Talk to us</Link>.
           </p>
         </main>
         <Footer />

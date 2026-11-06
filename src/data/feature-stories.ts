@@ -58,14 +58,14 @@ export const SERVICE_STORIES: StoryItem[] = [
   },
 ];
 
-/** Three rows for the home page: how the branch helps, beyond the tools. */
+/** Three rows for the home page: how our office helps, beyond the tools. */
 export const HOME_STORIES: StoryItem[] = [
   {
     slug: "advisor-consultation",
     eyebrow: "Personal advice",
     title: "An advisor who knows your goals, down the road in Panipat",
     body: "Sit down with our team to plan across shares, funds and fixed income, and come back whenever the market or your life changes.",
-    points: ["Face-to-face consultations at the branch", "One plan across shares, funds and fixed income", "The same team every time you call"],
+    points: ["Face-to-face consultations at our office", "One plan across shares, funds and fixed income", "The same team every time you call"],
     to: "/contact#contact-form",
     cta: "Talk to an advisor",
   },

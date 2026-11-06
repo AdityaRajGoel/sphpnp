@@ -55,7 +55,7 @@ export default function XirrCalculatorPage() {
           <ol className="space-y-4">
             {rows.map((r, i) => (
               <li key={r.id}>
-                <fieldset className="grid gap-x-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_auto]">
+                <fieldset className="grid gap-x-3 rounded-lg p-3 sm:grid-cols-[1fr_1fr_auto] bg-card">
                   <legend className="px-1 text-xs font-medium text-muted-foreground">Cash flow {i + 1}</legend>
                   <NumberField id={`xirr-date-${r.id}`} label="Date" type="date" value={r.date} onChange={(v) => update(r.id, { date: v })} error={dateError(r)} />
                   <NumberField id={`xirr-amount-${r.id}`} label="Amount (₹)" value={r.amount} onChange={(v) => update(r.id, { amount: v })} error={amountError(r)} />
@@ -70,7 +70,7 @@ export default function XirrCalculatorPage() {
               </li>
             ))}
           </ol>
-          <button type="button" onClick={add} className="mt-4 inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-secondary hover:text-secondary">
+          <button type="button" onClick={add} className="mt-4 inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary bg-card">
             <Plus className="h-4 w-4" aria-hidden="true" /> Add cash flow
           </button>
         </Card>

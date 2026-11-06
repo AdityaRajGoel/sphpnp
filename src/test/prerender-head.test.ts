@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { assertHeadCaptured, expectedCanonical } from "../../scripts/lib/prerender-html.mjs";
 
-const GENERIC = "Best Stock Broker in Panipat | Shri Parasram Holdings";
+const GENERIC = "Best Stock Broker in Panipat | Rajat Finance";
 
 function page(title: string, canonical?: string) {
   const link = canonical ? `<link data-rh="true" rel="canonical" href="${canonical}">` : "";
@@ -18,7 +18,7 @@ describe("expectedCanonical", () => {
 
 describe("assertHeadCaptured", () => {
   it("accepts a page whose head names that page", () => {
-    const html = page("Reliance Industries (RELIANCE) financials | Parasram India", "https://www.sphpnp.com/stock/RELIANCE");
+    const html = page("Reliance Industries (RELIANCE) financials", "https://www.sphpnp.com/stock/RELIANCE");
     expect(() => assertHeadCaptured("/stock/RELIANCE", html, { genericTitle: GENERIC })).not.toThrow();
   });
 
@@ -41,12 +41,12 @@ describe("assertHeadCaptured", () => {
   });
 
   it("compares URL-encoded symbols by their decoded form", () => {
-    const html = page("M&M financials | Parasram India", "https://www.sphpnp.com/stock/M%26M");
+    const html = page("M&M financials", "https://www.sphpnp.com/stock/M%26M");
     expect(() => assertHeadCaptured("/stock/M&M", html, { genericTitle: GENERIC })).not.toThrow();
   });
 
   it("skips the canonical match for the 404 route when asked", () => {
-    const html = page("Page not found | Parasram India", "https://www.sphpnp.com/");
+    const html = page("Page not found", "https://www.sphpnp.com/");
     expect(() => assertHeadCaptured("/404", html, { genericTitle: GENERIC, checkCanonical: false })).not.toThrow();
   });
 

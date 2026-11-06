@@ -82,9 +82,9 @@ function ChartCard({ title, subtitle, children, className = "", index }: { title
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "up" | "down" }) {
   return (
-    <div className="flex h-full flex-col justify-between gap-1 rounded-surface border bg-card p-4 shadow-sm">
+    <div className="flex h-full flex-col justify-between gap-1 rounded-surface bg-card p-4">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={`text-lg font-semibold tabular-nums ${tone === "up" ? "text-secondary" : tone === "down" ? "text-destructive" : ""}`}>{value}</div>
+      <div className={`text-lg font-semibold tabular-nums ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : ""}`}>{value}</div>
     </div>
   );
 }
@@ -94,7 +94,7 @@ const signed = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}
 
 /** A small panel label, for the lower half of a two-panel chart. */
 const PanelLabel = ({ children }: { children: ReactNode }) => (
-  <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{children}</p>
+  <p className="mt-2 text-xs font-medium text-muted-foreground">{children}</p>
 );
 
 /**

@@ -6,7 +6,7 @@ import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { BuildUpBadge } from "@/components/markets/FoBuildUp";
 
 const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 const price = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 
 /**
@@ -78,7 +78,7 @@ export default function StockFnO({ symbol }: { symbol: string }) {
           <h3 className="text-sm font-semibold">Futures open interest and price</h3>
           <p className="text-xs text-muted-foreground mb-2">Near-month future, day by day since collection began</p>
           {trend.length < 2 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">The daily history builds from each close.</p>
+            <p className="rounded-lg border-dashed p-6 text-center text-sm text-muted-foreground bg-card">The daily history builds from each close.</p>
           ) : (
             <>
               {/* Price over OI as two panels on one time axis, hover linked:
@@ -93,7 +93,7 @@ export default function StockFnO({ symbol }: { symbol: string }) {
                   <Line dataKey="close" name="Future" stroke={CHART.primary} strokeWidth={2} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
-              <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Open interest, shares</p>
+              <p className="mt-2 text-xs font-medium text-muted-foreground">Open interest, shares</p>
               <ResponsiveContainer width="100%" height={96}>
                 <ComposedChart data={trend} syncId="stock-fno-trend" margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke={CHART.grid} vertical={false} />

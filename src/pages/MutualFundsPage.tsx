@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ExternalLink, PieChart, Search } from "lucide-react";
+import { ArrowDown, PieChart, Search } from "lucide-react";
 import Header from "@/components/Header";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
 import Footer from "@/components/Footer";
@@ -16,8 +16,6 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
 import { MF_GROUPS, cleanFundName, loadSchemes, median, normalizeCategory, type MfGroup, type MfScheme } from "@/lib/mutual-funds";
 
-const PARASRAM_MF = "https://parasrammf.com";
-const ARN = "ARN-35616";
 type SortKey = "ret_1m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "ret_1m", label: "1M" }, { key: "ret_6m", label: "6M" }, { key: "ret_1y", label: "1Y" }, { key: "ret_3y", label: "3Y" }, { key: "ret_5y", label: "5Y" },
@@ -25,12 +23,13 @@ const SORTS: { key: SortKey; label: string }[] = [
 const PAGE = 50;
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 /**
  * /mutual-funds: every open-ended growth scheme from AMFI's daily files, by
- * category, with returns over a month to five years, and investing through
- * Parasram's mutual fund platform. Returns are NAV-based: absolute up to a
+ * category, with returns over a month to five years. Research only: Rajat Finance
+ * holds no AMFI distributor code (ARN), so nothing here sells or links to a
+ * transaction platform. Returns are NAV-based: absolute up to a
  * year, annualised beyond.
  */
 export default function MutualFundsPage() {
@@ -70,12 +69,12 @@ export default function MutualFundsPage() {
   const faq = [
     { q: "Where does this data come from?", a: "AMFI, the Association of Mutual Funds in India: its daily NAV file for every scheme, and its NAV history report for the NAVs used to work out returns. It covers open-ended schemes in their growth option." },
     { q: "How are the returns worked out?", a: "From NAVs only: the change in NAV up to one year, and the compound annual return over three and five years. They are before tax and exit loads, and include the scheme's expenses, which is why direct plans show higher returns than regular plans of the same fund." },
-    { q: "What is the difference between direct and regular plans?", a: "The same portfolio, with a lower expense ratio in the direct plan because no distributor commission is paid. Regular plans pay the distributor, who in return helps you choose and service your investments. Parasram's published trail commission, paid by the fund house from the scheme's expenses, is 0.60% to 1.30% a year on equity and hybrid funds, 0.10% to 0.60% on debt funds and 0.05% to 0.50% on liquid funds." },
-    { q: "How do I invest through Parasram?", a: `Through Parasram's mutual fund platform at parasrammf.com or its app. Shri Parasram Holdings is an AMFI-registered mutual fund distributor, ${ARN}.` },
+    { q: "What is the difference between direct and regular plans?", a: "The same portfolio, with a lower expense ratio in the direct plan because no distributor commission is paid. Regular plans pay the distributor a trail commission out of the scheme's expenses, in return for helping you choose and service your investments." },
+    { q: "Can I invest through Rajat Finance?", a: "Not in mutual funds for now: Rajat Finance is not an AMFI-registered mutual fund distributor. You can invest in direct plans with the fund house or a registered platform, and use this page to compare funds first." },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title="Mutual Fund Returns India: Compare Funds by Category"
         description="Every open-ended mutual fund by category, with 1-month to 5-year returns from AMFI's daily NAVs. Compare large cap, flexi cap, ELSS, debt and index funds."
@@ -88,7 +87,7 @@ export default function MutualFundsPage() {
           url: "https://www.sphpnp.com/mutual-funds",
           ...(navDate ? { dateModified: navDate } : {}),
           isBasedOn: "https://www.amfiindia.com/net-asset-value",
-          creator: { "@type": "Organization", name: "Shri Parasram Holdings Pvt. Ltd.", url: "https://www.sphpnp.com" },
+          creator: { "@type": "Organization", name: "Rajat Finance", url: "https://www.sphpnp.com" },
           license: "https://www.sphpnp.com/terms",
           isAccessibleForFree: true,
           spatialCoverage: "India",
@@ -102,7 +101,7 @@ export default function MutualFundsPage() {
           className="mb-8"
           eyebrow={<><PieChart className="h-3.5 w-3.5" aria-hidden /> Mutual funds</>}
           title="Mutual fund research"
-          description="Every open-ended scheme, grouped by SEBI category, with returns from AMFI's daily NAVs. Compare funds here; invest through Parasram's mutual fund platform."
+          description="Every open-ended scheme, grouped by SEBI category, with returns from AMFI's daily NAVs. Compare funds by category and plan."
         >
           {navDate && <HeaderStat label="NAVs as of" value={shortDate(navDate)} />}
           {tagged.length > 0 && <HeaderStat label={`${plan === "direct" ? "Direct" : "Regular"} plans`} value={tagged.length.toLocaleString("en-IN")} />}
@@ -149,7 +148,7 @@ export default function MutualFundsPage() {
             <>
               <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[["Funds", summary.count.toLocaleString("en-IN")], ["Median 1-year return", pct(summary.m1y)], ["Median 3-year, annualised", pct(summary.m3y)], ["Median 5-year, annualised", pct(summary.m5y)]].map(([k, v]) => (
-                  <div key={k} className="rounded-lg border bg-card px-4 py-3">
+                  <div key={k} className="rounded-lg bg-card px-4 py-3">
                     <dt className="text-xs text-muted-foreground">{k}</dt>
                     <dd className="mt-0.5 text-lg font-semibold tabular-nums">{v}</dd>
                   </div>
@@ -201,19 +200,11 @@ export default function MutualFundsPage() {
 
         <section aria-labelledby="invest-mf" className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-6">
-            <h2 id="invest-mf" className="text-xl font-bold">Invest through Parasram</h2>
+            <h2 id="invest-mf" className="text-xl font-bold">Comparing, not selling</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Parasram's mutual fund platform gives you every fund house under one login, ready-made SIP baskets, paperless transactions and one view of all your folios. Shri Parasram Holdings is an AMFI-registered mutual fund distributor, {ARN}.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                <a href={`${PARASRAM_MF}/new-user.asp`} target="_blank" rel="noopener noreferrer">Open a mutual fund account <ExternalLink className="ml-1.5 h-4 w-4" aria-hidden /></a>
-              </Button>
-              <Button asChild variant="outline"><a href={`${PARASRAM_MF}/login.html`} target="_blank" rel="noopener noreferrer">Log in</a></Button>
-              <Button asChild variant="outline"><a href={`${PARASRAM_MF}/basket/`} target="_blank" rel="noopener noreferrer">SIP baskets</a></Button>
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              App for <a className="underline underline-offset-4" href="https://play.google.com/store/apps/details?id=com.parasrammf" target="_blank" rel="noopener noreferrer">Android</a> and <a className="underline underline-offset-4" href="https://apps.apple.com/in/app/parasram-mutual-fund/id6452803270" target="_blank" rel="noopener noreferrer">iOS</a> · <a className="underline underline-offset-4" href={`${PARASRAM_MF}/downloads/`} target="_blank" rel="noopener noreferrer">forms</a> · <a className="underline underline-offset-4" href={`${PARASRAM_MF}/disclosure.html`} target="_blank" rel="noopener noreferrer">commission disclosure</a>
+              This page is research: every open-ended scheme, its returns and its category median, from AMFI's own files.
+              Rajat Finance is not an AMFI-registered mutual fund distributor and does not sell funds. Invest in a direct
+              plan with the fund house, or through a registered distributor or platform of your choice.
             </p>
           </Card>
           <Card className="p-6">
@@ -230,7 +221,7 @@ export default function MutualFundsPage() {
           Mutual fund investments are subject to market risks, read all scheme related documents carefully. Past performance may or may not be sustained in future and is not a guarantee of future returns. Data from AMFI; not investment advice.
         </p>
       </main>
-      <FAQ title="Mutual funds: common questions" subtitle="About the data on this page and investing through Parasram." items={faq} />
+      <FAQ title="Mutual funds: common questions" subtitle="About the data on this page and how to invest." items={faq} />
       <Footer />
       <WhatsAppButton />
     </div>

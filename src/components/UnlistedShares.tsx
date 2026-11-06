@@ -161,7 +161,7 @@ const UnlistedShares = () => {
         </div>
         <div className="container mx-auto max-w-6xl px-4 relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div className="text-center lg:text-left">
-          <motion.div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 mb-8" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
+          <motion.div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 mb-8" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
             <Sparkles className="w-4 h-4 text-brand-gold" />
             <span className="text-primary-foreground/90 text-sm font-medium">Pre-IPO & Unlisted Shares</span>
           </motion.div>
@@ -173,7 +173,7 @@ const UnlistedShares = () => {
           </motion.p>
           <motion.p className="text-secondary font-semibold text-lg mb-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Get started with just 1 share.</motion.p>
           <motion.div className="flex flex-wrap justify-center lg:justify-start gap-6 text-primary-foreground/60 text-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-            <div className="flex items-center gap-2"><BadgeCheck className="w-4 h-4 text-secondary" /> SEBI Registered</div>
+            <div className="flex items-center gap-2"><BadgeCheck className="w-4 h-4 text-secondary" /> Settled to your Demat</div>
             <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-brand-gold" /> Instant Transfer</div>
             <div className="flex items-center gap-2"><Star className="w-4 h-4 text-brand-gold" /> 5-Star Rated</div>
           </motion.div>
@@ -183,7 +183,7 @@ const UnlistedShares = () => {
             priority
             sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 92vw"
             frameClassName="mx-auto w-full max-w-xl lg:max-w-none"
-            badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Before the listing bell</span><span className="font-semibold">Pre-IPO &amp; unlisted shares</span></p>}
+            badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Before the listing bell</span><span className="font-semibold">Pre-IPO &amp; unlisted shares</span></p>}
           />
         </div>
       </section>
@@ -210,14 +210,14 @@ const UnlistedShares = () => {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search company or sector..."
                   aria-label="Search unlisted shares"
-                  className="w-full h-10 pl-10 pr-3 rounded-lg border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
+                  className="w-full h-10 pl-10 pr-3 rounded-lg bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
                 />
               </div>
               <select
                 value={sector}
                 onChange={(e) => setSector(e.target.value)}
                 aria-label="Filter by sector"
-                className="h-10 px-3 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
+                className="h-10 px-3 rounded-lg bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
               >
                 <option value="all">All sectors</option>
                 {sectors.map((sec) => (
@@ -228,7 +228,7 @@ const UnlistedShares = () => {
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
                 aria-label="Sort shares"
-                className="h-10 px-3 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
+                className="h-10 px-3 rounded-lg bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
               >
                 <option value="name">Name (A-Z)</option>
                 <option value="price-asc">Price (low to high)</option>
@@ -288,14 +288,14 @@ const UnlistedShares = () => {
             <motion.div key={`${sector}-${sort}-${visibleStocks.length}`} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}>
               {visibleStocks.map((stock, index) => (
                 <motion.div key={stock.name} variants={itemVariants}>
-                  <Card className="group cursor-pointer transition-[color,background-color,border-color,box-shadow] duration-base border-border/50 hover:border-secondary/50 hover:shadow-xl"
+                  <Card className="group cursor-pointer transition-[color,background-color,border-color,box-shadow] duration-base border-border/50 hover:border-secondary/50 "
                     onClick={() => setSelectedStock(stock)} {...pressable(() => setSelectedStock(stock))}>
                     <CardContent className="p-5">
                       <div className="flex items-start gap-4">
                         {stock.imageUrl ? (
-                          <img src={stock.imageUrl} alt={stock.short} width={56} height={56} className="w-14 h-14 rounded-xl object-contain border border-border bg-white shrink-0 shadow-lg" />
+                          <img src={stock.imageUrl} alt={stock.short} width={56} height={56} className="w-14 h-14 rounded-xl object-contain bg-white shrink-0" />
                         ) : (
-                          <div className={`w-14 h-14 bg-gradient-to-br ${stock.color} rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-lg`}>{stock.short}</div>
+                          <div className={`w-14 h-14 bg-gradient-to-br ${stock.color} rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 `}>{stock.short}</div>
                         )}
                         <div className="flex-1 min-w-0">
                           <h3 className="font-heading font-semibold text-foreground text-sm leading-tight group-hover:text-secondary transition-colors line-clamp-2">{stock.name}</h3>
@@ -310,10 +310,10 @@ const UnlistedShares = () => {
                             </div>
                           )}
                           <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${stock.tagColor}`}>{stock.tag}</span>
-                            {stock.sector && stock.sector !== "General" && <span className="text-[10px] text-muted-foreground">{stock.sector}</span>}
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${stock.tagColor}`}>{stock.tag}</span>
+                            {stock.sector && stock.sector !== "General" && <span className="text-xs text-muted-foreground">{stock.sector}</span>}
                           </div>
-                          <p className="text-[11px] text-muted-foreground mt-1">Min: {stock.minQty}</p>
+                          <p className="text-xs text-muted-foreground mt-1">Min: {stock.minQty}</p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-secondary transition-colors shrink-0 mt-4" />
                       </div>
@@ -339,19 +339,19 @@ const UnlistedShares = () => {
       {/* Stock Detail Modal */}
       <AnimatePresence>
         {selectedStock && (
-          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedStock(null)}>
-            <motion.div className="bg-card border border-border rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }} onClick={(e) => e.stopPropagation()}>
+          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 " initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedStock(null)}>
+            <motion.div className="bg-card rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }} onClick={(e) => e.stopPropagation()}>
               <div className="p-6">
                 <div className="flex items-start gap-4 mb-5">
                   {selectedStock.imageUrl ? (
-                    <img src={selectedStock.imageUrl} alt={selectedStock.short} width={64} height={64} className="w-16 h-16 rounded-xl object-contain border border-border bg-white" />
+                    <img src={selectedStock.imageUrl} alt={selectedStock.short} width={64} height={64} className="w-16 h-16 rounded-xl object-contain bg-white" />
                   ) : (
                     <div className={`w-16 h-16 bg-gradient-to-br ${selectedStock.color} rounded-xl flex items-center justify-center text-sm font-bold text-white`}>{selectedStock.short}</div>
                   )}
                   <div className="flex-1">
                     <h3 className="font-heading text-lg font-bold text-foreground">{selectedStock.name}</h3>
                     <div className="flex gap-2 mt-1">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${selectedStock.tagColor}`}>{selectedStock.tag}</span>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${selectedStock.tagColor}`}>{selectedStock.tag}</span>
                       {selectedStock.sector && <span className="text-xs text-muted-foreground">{selectedStock.sector}</span>}
                     </div>
                   </div>
@@ -360,11 +360,11 @@ const UnlistedShares = () => {
 
                 {/* Pricing */}
                 <div className="grid grid-cols-2 gap-3 mb-5">
-                  <div className="bg-secondary/5 border border-secondary/20 rounded-xl p-4 text-center">
+                  <div className="bg-secondary/5 rounded-xl p-4 text-center">
                     <div className="text-xs text-muted-foreground mb-1">Buy Rate</div>
                     <div className="text-xl font-bold text-secondary">{selectedStock.buyPrice || selectedStock.price}</div>
                   </div>
-                  <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4 text-center">
+                  <div className="bg-destructive/5 border-destructive/20 rounded-xl p-4 text-center">
                     <div className="text-xs text-muted-foreground mb-1">Sell Rate</div>
                     <div className="text-xl font-bold text-destructive">{selectedStock.sellPrice || selectedStock.price}</div>
                   </div>
@@ -425,7 +425,7 @@ const UnlistedShares = () => {
           <motion.div className="grid md:grid-cols-3 gap-6" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
             {benefits.map((b) => (
               <motion.div key={b.title} variants={itemVariants}>
-                <Card className="h-full border-border/50 hover:border-secondary/50 transition-[color,background-color,border-color,box-shadow] hover:shadow-xl group">
+                <Card className="h-full border-border/50 hover:border-secondary/50 transition-[color,background-color,border-color,box-shadow] group">
                   <CardContent className="p-8">
                     <div className="w-14 h-14 bg-secondary/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-secondary/20 transition-colors"><b.icon className="w-7 h-7 text-secondary" /></div>
                     <h3 className="font-heading text-xl font-semibold text-foreground mb-2">{b.title}</h3>
@@ -445,7 +445,7 @@ const UnlistedShares = () => {
       {/* Disclaimer */}
       <section className="py-8 bg-muted/20">
         <div className="container mx-auto px-4">
-          <motion.div className="bg-destructive/5 border border-destructive/20 rounded-2xl p-6 md:p-8" {...revealSection}>
+          <motion.div className="bg-destructive/5 border-destructive/20 rounded-2xl p-6 md:p-8" {...revealSection}>
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 bg-destructive/10 rounded-xl flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6 text-destructive" />
@@ -462,7 +462,7 @@ const UnlistedShares = () => {
                     <li>No guarantee of listing or IPO – the company may never go public</li>
                     <li>Risk of total loss of investment</li>
                   </ul>
-                  <p className="pt-2"><strong>Parasram India acts only as a facilitator</strong> for unlisted share transactions. We do not guarantee returns, listing timelines, or the accuracy of company information. Investors are advised to perform their own due diligence and consult a qualified financial advisor before investing.</p>
+                  <p className="pt-2"><strong>Rajat Finance acts only as a facilitator</strong> for unlisted share transactions. We do not guarantee returns, listing timelines, or the accuracy of company information. Investors are advised to perform their own due diligence and consult a qualified financial advisor before investing.</p>
                   <p className="text-xs text-foreground/80 pt-2">By proceeding, you acknowledge that you understand the risks involved in trading unlisted securities and that such investments are made at your own risk.</p>
                 </div>
               </div>

@@ -94,7 +94,7 @@ const MarginCalculatorPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead 
         title="F&O Margin Calculator: NSE SPAN, MCX & Margin List"
         description="Free F&O margin calculator: NSE SPAN and exposure margin, MCX commodity margin, and the margin list for every contract with current lot sizes."
@@ -105,7 +105,7 @@ const MarginCalculatorPage = () => {
         ]}
         jsonLd={{
           "@type": "WebApplication",
-          "name": "F&O Margin Calculator - Parasram India",
+          "name": "F&O Margin Calculator - Rajat Finance",
           "description": "Free F&O margin calculator: exact SPAN and exposure margin for any mix of NSE futures and options positions, from the exchanges' SPAN files, plus the NSE F&O margin list and equity margin.",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Web Browser",
@@ -117,7 +117,7 @@ const MarginCalculatorPage = () => {
           },
           "provider": {
             "@type": "Organization",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com"
           },
           "featureList": [
@@ -143,7 +143,7 @@ const MarginCalculatorPage = () => {
               so hedges and spreads get their offset, as they do at the exchange.
             </p>
             <p>
-              Margins come from the exchanges&apos; SPAN files, which Parasram&apos;s trading platform loads several times a day.
+              Margins come from the exchanges&apos; SPAN files, which the stockbroker&apos;s trading platform loads several times a day.
               Covers NSE F&amp;O, NSE currency and MCX commodity contracts; buying an option needs only its premium.
             </p>
           </div>
@@ -187,11 +187,11 @@ const MarginCalculatorPage = () => {
                 <div className="space-y-3">
                   <div className="flex justify-between py-2 border-b border-border/50">
                     <span className="text-sm text-muted-foreground">Trade Value</span>
-                    <span className="font-mono font-semibold break-all text-right">{fmt(equityMargin.totalValue)}</span>
+                    <span className="tabular-nums font-semibold break-all text-right">{fmt(equityMargin.totalValue)}</span>
                   </div>
                   <div className="flex justify-between py-3 bg-primary/5 rounded-lg px-3">
                     <span className="font-semibold text-foreground">Margin Required</span>
-                    <span className="font-mono font-bold text-lg text-primary break-all text-right">{fmt(equityMargin.required)}</span>
+                    <span className="tabular-nums font-bold text-lg text-primary break-all text-right">{fmt(equityMargin.required)}</span>
                   </div>
                   <div className="flex justify-between py-2">
                     <span className="text-sm text-muted-foreground">Leverage</span>
@@ -217,14 +217,14 @@ const MarginCalculatorPage = () => {
           <Card className="max-h-[28rem] overflow-auto p-0">
             <table className="w-full text-sm">
               <caption className="sr-only">NSE F&amp;O margin list</caption>
-              <thead className="sticky top-0 bg-card/95 backdrop-blur text-muted-foreground">
+              <thead className="sticky top-0 bg-card/95 text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-2 text-left font-medium">Symbol</th>
                   <th scope="col" className="px-3 py-2 text-left font-medium">Underlying</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Lot size</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Last close</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">1 lot value</th>
-                  <th scope="col" className="px-4 py-2 text-right font-medium" title="SPAN + exposure at the approximate rates above; Parasram's figure may differ">Approx. margin / lot</th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium" title="SPAN + exposure at the approximate rates above; the stockbroker's figure may differ">Approx. margin / lot</th>
                 </tr>
               </thead>
               <tbody>
@@ -232,7 +232,7 @@ const MarginCalculatorPage = () => {
                   .filter((c) => !lotFilter || `${c.symbol} ${c.underlying}`.toLowerCase().includes(lotFilter.toLowerCase()))
                   .map((c) => (
                     <tr key={c.symbol} className="border-t cursor-pointer hover:bg-muted/30" onClick={() => openInCalculator(c.symbol)} {...pressable(() => openInCalculator(c.symbol), { role: null })}>
-                      <td className="px-4 py-2 font-semibold">{c.symbol}{c.isIndex && <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">index</span>}</td>
+                      <td className="px-4 py-2 font-semibold">{c.symbol}{c.isIndex && <span className="ml-1.5 text-xs font-normal text-muted-foreground">index</span>}</td>
                       <td className="px-3 py-2 text-xs text-muted-foreground">{c.underlying}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{c.lot_size.toLocaleString("en-IN")}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{c.spot ? `₹${c.spot.toLocaleString("en-IN")}` : "—"}</td>
@@ -247,7 +247,7 @@ const MarginCalculatorPage = () => {
 
         <section aria-labelledby="margin-faq" className="mt-10">
           <h2 id="margin-faq" className="text-2xl font-heading font-bold mb-3">SPAN, exposure and option margin: common questions</h2>
-          <div className="divide-y rounded-lg border">
+          <div className="divide-y rounded-lg bg-card">
             {MARGIN_FAQ.map((f) => (
               <details key={f.question} className="group px-4 py-3">
                 <summary className="cursor-pointer list-none font-semibold marker:content-none flex items-center justify-between gap-3">
@@ -263,7 +263,7 @@ const MarginCalculatorPage = () => {
         {/* Disclaimer */}
         <Card className="mt-8 p-4 bg-muted/30 border-muted">
           <p className="text-xs text-muted-foreground">
-            <strong>Disclaimer:</strong> The SPAN calculator above uses the exchanges' SPAN files through Parasram's trading platform; Parasram may collect more than the exchange minimum. The margin list's per-lot figures are quick approximations at typical SPAN and exposure rates ({STOCK_RATE.span}% + {STOCK_RATE.exposure}% for stock futures, index-specific for indices); use the calculator for the exact figure. Lot sizes are NSE's current sizes. Not investment advice.
+            <strong>Disclaimer:</strong> The SPAN calculator above uses the exchanges' SPAN files through the stockbroker's trading platform; the stockbroker may collect more than the exchange minimum. The margin list's per-lot figures are quick approximations at typical SPAN and exposure rates ({STOCK_RATE.span}% + {STOCK_RATE.exposure}% for stock futures, index-specific for indices); use the calculator for the exact figure. Lot sizes are NSE's current sizes. Not investment advice.
           </p>
         </Card>
         </div>

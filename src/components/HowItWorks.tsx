@@ -4,7 +4,7 @@ import ScrollySteps, { ScrollyStep } from "@/components/ScrollySteps";
 import { revealSection } from "@/lib/motion";
 
 const steps: ScrollyStep[] = [
-  { icon: Globe, title: "Visit Our Branch Or Call Us", desc: "Walk into our Panipat office at Shakuntala Complex, call us or fill out the form for us to contact you.", num: "01", accent: "pulse" },
+  { icon: Globe, title: "Visit Our Office Or Call Us", desc: "Walk into our Panipat office at Shakuntala Complex, call us or fill out the form for us to contact you.", num: "01", accent: "pulse" },
   { icon: Shield, title: "KYC Verification", desc: "Complete your KYC with Aadhaar, PAN, and bank details.", num: "02", accent: "check" },
   { icon: Users, title: "Account Opening", desc: "Open your Demat & Trading account in minutes.", num: "03", accent: "sparkle" },
   { icon: Rocket, title: "Start Trading", desc: "Begin investing in stocks, F&O, mutual funds, IPOs and more.", num: "04", accent: "chart" },
@@ -19,7 +19,7 @@ const HowItWorks = () => {
           className="text-center mb-14"
           {...revealSection}
         >
-          <span className="inline-block text-secondary font-semibold text-sm uppercase tracking-wider mb-3">
+          <span className="inline-block text-secondary font-semibold text-sm mb-3">
             Get Started
           </span>
           <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">

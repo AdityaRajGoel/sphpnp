@@ -108,7 +108,7 @@ export async function getIpos(slug?: string): Promise<Ipo[]> {
 
 /** Colour for a signed figure; zero and unknown stay neutral (a ₹0 GMP is not "up"). */
 export const signTone = (value: number | null): string =>
-  value === null || value === 0 ? "text-muted-foreground" : value > 0 ? "text-secondary" : "text-destructive";
+  value === null || value === 0 ? "text-muted-foreground" : value > 0 ? "text-gain" : "text-destructive";
 
 export const formatRupees = (value: number | null, fractionDigits = 0) =>
   value === null ? "—" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: fractionDigits }).format(value);

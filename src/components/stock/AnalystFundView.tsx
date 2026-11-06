@@ -11,7 +11,7 @@ const GROUPS: { key: keyof Omit<Holding, "date" | "dii">; label: string; color: 
   { key: "fii", label: "Foreign institutions", color: "bg-sky-500" },
   { key: "mutual_funds", label: "Mutual funds", color: "bg-secondary" },
   { key: "insurance", label: "Insurance", color: "bg-brand-gold" },
-  { key: "other_dii", label: "Other domestic institutions", color: "bg-violet-500" },
+  { key: "other_dii", label: "Other domestic institutions", color: "bg-secondary" },
   { key: "retail", label: "Retail", color: "bg-brand-orange" },
   { key: "others", label: "Others", color: "bg-muted-foreground/50" },
 ];
@@ -85,7 +85,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
                 {latest?.mutual_funds != null && (
                   <span className="text-xs text-muted-foreground">
                     Mutual funds {latest.mutual_funds.toFixed(2)}%
-                    {mfChange !== null && <span className={mfChange >= 0 ? "text-secondary" : "text-destructive"}> ({pp(mfChange)})</span>}
+                    {mfChange !== null && <span className={mfChange >= 0 ? "text-gain" : "text-destructive"}> ({pp(mfChange)})</span>}
                   </span>
                 )}
               </div>
@@ -138,7 +138,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{f.pct_of_company === null ? "—" : `${f.pct_of_company.toFixed(2)}%`}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{f.weight_in_fund === null ? "—" : `${f.weight_in_fund.toFixed(2)}%`}</td>
-                        <td className={`px-3 py-2 text-right tabular-nums ${f.change_3m === null ? "text-muted-foreground" : f.change_3m >= 0 ? "text-secondary" : "text-destructive"}`}>
+                        <td className={`px-3 py-2 text-right tabular-nums ${f.change_3m === null ? "text-muted-foreground" : f.change_3m >= 0 ? "text-gain" : "text-destructive"}`}>
                           {f.change_3m === null ? "—" : pp(f.change_3m)}
                         </td>
                       </tr>
@@ -167,7 +167,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Analyst coverage, holdings and scorecard from market data; not a recommendation by Parasram India.
+        Analyst coverage, holdings and scorecard from market data; not a recommendation by Rajat Finance.
       </p>
     </motion.section>
   );

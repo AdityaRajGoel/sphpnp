@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import PageTransition from "@/components/PageTransition";
@@ -14,7 +14,7 @@ import { INDEX_NAMES, indexTitle, listSlug, loadIndexBoard, tally } from "@/lib/
 import { shortDate } from "@/lib/market-data";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 /** /indices: every index and sector list page, so each is one click from a crawlable hub. */
 export default function MarketListsHubPage() {
@@ -30,8 +30,8 @@ export default function MarketListsHubPage() {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
-        <SEOHead
+      <div className="min-h-svh bg-background">
+        <SEOHead ogImage={ogImageFor("indices")}
           title="NSE Indices Today: Nifty 50, Bank, IT Levels, Returns & P/E"
           description="Closing levels, day and one-year change and P/E for 22 NSE indices, from the Nifty 50 to the Smallcap 250, with charts, constituents and sector lists."
           breadcrumbs={crumbs}

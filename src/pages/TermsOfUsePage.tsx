@@ -13,8 +13,8 @@ const TermsOfUsePage = () => {
   return (
     <PageTransition>
       <SEOHead
-        title="Terms of Use | Parasram India Panipat"
-        description="Terms of Use for the Shri Parasram Holdings Panipat website - eligibility, account obligations, brokerage, market-risk disclosure and grievance redressal."
+        title="Terms of Use | Rajat Finance"
+        description="Terms of Use for the Rajat Finance website - eligibility, account obligations, brokerage, market-risk disclosure and grievance redressal."
         canonical="https://www.sphpnp.com/terms"
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -22,7 +22,7 @@ const TermsOfUsePage = () => {
         ]}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Terms of Use" }]} />
 
@@ -37,32 +37,32 @@ const TermsOfUsePage = () => {
               </div>
               <button
                 onClick={() => window.print()}
-                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors bg-card"
               >
                 <Printer className="w-4 h-4" /> Print / Save PDF
               </button>
             </div>
 
             <div className="prose prose-slate dark:prose-invert max-w-none space-y-8">
-              <div className="bg-card p-6 md:p-8 rounded-2xl border border-border shadow-sm">
+              <div className="bg-card p-6 md:p-8 rounded-2xl">
                 <p className="text-sm text-muted-foreground mb-6">
                   Last Updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mb-4">1. Acceptance of These Terms</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  This website (www.sphpnp.com) is operated by the Panipat branch of Shri Parasram Holdings Pvt. Ltd.
-                  ("Parasram", "we", "us", "our"), a SEBI-registered stock broker and depository participant. By accessing
+                  This website (www.sphpnp.com) is operated by Rajat Finance, Panipat
+                  ("Rajat Finance", "we", "us", "our"), an Authorised Person of Shri Parasram Holdings Pvt. Ltd., a SEBI-registered stock broker. By accessing
                   or using this website, you agree to be bound by these Terms of Use and by all applicable laws and regulations.
                   If you do not agree with any part of these terms, please do not use this website.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">2. Scope of the Website</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  This website is an informational and service-facilitation platform for the Panipat branch. It provides
-                  details of our broking, depository, and investment-facilitation services, market information, educational
+                  This website is an informational and service-facilitation platform for the Panipat office. It provides
+                  details of the broking and depository services offered through us, market information, educational
                   content, and tools such as calculators and screeners. Trading, settlement, and depository operations are
-                  carried out through the regulated systems of Shri Parasram Holdings Pvt. Ltd. and the relevant exchanges
+                  carried out through the regulated systems of Rajat Finance and the relevant exchanges
                   and depositories (NSE, BSE, MCX, NSDL, CDSL), and are governed by the separate account-opening documents
                   you sign at onboarding.
                 </p>
@@ -96,7 +96,7 @@ const TermsOfUsePage = () => {
                   Investments in securities markets are subject to market risks. Read all the related documents carefully
                   before investing. The value of investments in equity shares, derivatives, debentures, mutual funds, and
                   other instruments can go up or down, and past performance is not indicative of future results. Investments
-                  are not obligations of, nor guaranteed by, Parasram. Derivatives and margin trading carry a high level of
+                  are not obligations of, nor guaranteed by, Rajat Finance. Derivatives and margin trading carry a high level of
                   risk and may not be suitable for all investors.
                 </p>
 
@@ -120,7 +120,7 @@ const TermsOfUsePage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">9. Intellectual Property</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  All content on this website - text, graphics, logos, tools, and software - is the property of Parasram or
+                  All content on this website - text, graphics, logos, tools, and software - is the property of Rajat Finance or
                   its licensors and is protected by applicable intellectual-property laws. You may view and print content for
                   personal, non-commercial use only. Any other use requires our prior written permission.
                 </p>
@@ -134,7 +134,7 @@ const TermsOfUsePage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">11. Limitation of Liability</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  To the maximum extent permitted by law, Parasram shall not be liable for any direct, indirect, incidental,
+                  To the maximum extent permitted by law, Rajat Finance shall not be liable for any direct, indirect, incidental,
                   special, or consequential loss or damage arising from your use of, or inability to use, this website,
                   including losses due to reliance on information, delays, interruptions, or errors. We do not warrant that
                   the website will be uninterrupted, error-free, or free of viruses or other harmful components. Nothing in
@@ -143,7 +143,7 @@ const TermsOfUsePage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">12. Indemnity</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  You agree to indemnify and hold harmless Parasram, its directors, employees, and representatives from any
+                  You agree to indemnify and hold harmless Rajat Finance, its directors, employees, and representatives from any
                   claims, losses, or expenses arising out of your breach of these Terms of Use or your misuse of the website.
                 </p>
 
@@ -158,7 +158,7 @@ const TermsOfUsePage = () => {
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">14. Grievance Redressal</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   For any complaint or grievance, please contact our compliance team at{" "}
-                  <a href="mailto:compliance@sphpl.com" className="text-secondary hover:underline">compliance@sphpl.com</a>.
+                  <a href="mailto:rajat@sphpnp.com" className="text-secondary hover:underline">rajat@sphpnp.com</a>.
                   If your grievance is not resolved satisfactorily, you may escalate it to the exchanges or through SEBI's
                   online complaint platform, SCORES, at{" "}
                   <a href="https://scores.sebi.gov.in" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline">scores.sebi.gov.in</a>.
@@ -179,7 +179,7 @@ const TermsOfUsePage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">17. Contact</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  For questions about these Terms of Use, contact the Panipat branch at{" "}
+                  For questions about these Terms of Use, contact our Panipat office at{" "}
                   <a href={`mailto:${PRIMARY_EMAIL}`} className="text-secondary hover:underline">{PRIMARY_EMAIL}</a>{" "}
                   or see our <Link to="/contact" className="text-secondary hover:underline">Contact page</Link>.
                 </p>

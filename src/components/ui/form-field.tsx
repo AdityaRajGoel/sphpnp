@@ -33,7 +33,7 @@ export function FieldMessage({ id, error, hint }: { id: string; error?: string |
   );
 }
 
-const BAR_TONE = ["bg-destructive", "bg-destructive", "bg-brand-orange", "bg-secondary", "bg-secondary"];
+const BAR_TONE = ["bg-destructive", "bg-destructive", "bg-brand-orange", "bg-gain", "bg-gain"];
 
 /** Four-segment strength meter; segments fill as the password gets harder to guess. */
 export function PasswordMeter({ value }: { value: string }) {

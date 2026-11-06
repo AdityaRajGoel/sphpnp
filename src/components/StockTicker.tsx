@@ -60,7 +60,7 @@ const PriceCell = ({ item }: { item: LiveStock }) => {
 
   return (
     <span
-      className={`font-mono transition-colors duration-slow ${
+      className={`tabular-nums transition-colors duration-slow ${
         flash === "up" ? "text-emerald-300" : flash === "down" ? "text-red-300" : "text-white/85"
       }`}
     >
@@ -76,8 +76,8 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
   return (
     <div className={`${bgClass} ${textClass} py-1 md:py-1.5 overflow-hidden whitespace-nowrap relative border-b border-black/5 dark:border-white/5`}>
       {/* Edge fade masks */}
-      <div className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-gradient-to-r from-[#1a1f2e] dark:from-[hsl(220,20%,10%)] to-transparent" />
-      <div className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-gradient-to-l from-[#1a1f2e] dark:from-[hsl(220,20%,10%)] to-transparent" />
+      <div className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-[#1a1f2e]" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-[#1a1f2e]" />
 
       {/* autoFill repeats the items until one copy spans the row: without it each copy
           is stretched to the row's width, and the 10 commodities (2,288px) left a blank
@@ -100,11 +100,11 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
             onClick={() => navigate("/screener")}
           >
             <span className="font-semibold text-white">{item.name}</span>
-            {item.unit ? <span className="opacity-50 text-[10px] md:text-xs">{item.unit}</span> : null}
+            {item.unit ? <span className="opacity-50 text-xs md:text-xs">{item.unit}</span> : null}
             <PriceCell item={item} />
             {/* Green up, red down, as on every exchange screen: gold and orange were
                 both warm and hard to tell apart at a glance. Mono so digits hold still. */}
-            <span className={`font-mono text-[11px] md:text-xs ${item.up ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`tabular-nums text-xs md:text-xs ${item.up ? "text-emerald-400" : "text-red-400"}`}>
               {item.change}
             </span>
             <span className="text-white/20 text-sm mx-0.5">·</span>
@@ -183,7 +183,7 @@ const CountdownTimer = ({ fetchedAt, marketOpen }: { fetchedAt: string | null, m
   if (!isMounted || !marketOpen) return null;
 
   return (
-    <span className="text-[9px] text-primary-foreground/40 font-medium">
+    <span className="text-xs text-primary-foreground/40 font-medium">
       {countdown > 0 ? `↻ ${countdown}s` : "Updating..."}
     </span>
   );
@@ -196,8 +196,8 @@ const TickerSkeleton = ({ rows = 2 }: { rows?: number }) => {
     <div aria-live="polite" aria-busy="true" className="flex h-full flex-col bg-[#1a1f2e] dark:bg-brand-charcoal text-white">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className={`flex flex-1 items-center gap-4 md:gap-6 px-4 overflow-hidden ${r > 0 ? "border-t border-white/5" : ""}`}>
-          <span className="text-[10px] text-white/70 font-medium shrink-0 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-gold animate-pulse" /> Loading live prices…
+          <span className="text-xs text-white/70 font-medium shrink-0 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-gold" /> Loading live prices…
           </span>
           {pills.map((_, i) => (
             <div key={i} className="inline-flex items-center gap-1.5 shrink-0">
@@ -251,7 +251,7 @@ const StockTicker = () => {
           badge starts, or text reads through underneath it. */}
       {/* On a phone the badge alone, one word: the countdowns and a 56px fade used to
           cover most of the single ticker row. */}
-      <div className="absolute top-0 right-0 h-full md:h-7 flex items-center gap-2 z-20 pl-6 md:pl-14 pr-2 bg-gradient-to-l from-[#1a1f2e] from-60% via-[#1a1f2e] to-transparent dark:from-brand-charcoal dark:via-brand-charcoal">
+      <div className="absolute top-0 right-0 h-full md:h-7 flex items-center gap-2 z-20 pl-6 md:pl-14 pr-2 bg-[#1a1f2e]">
         {/* Status badge */}
         <div title={statusLabel} aria-label={statusLabel} role="status" className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full ${
           marketOpen 
@@ -259,19 +259,19 @@ const StockTicker = () => {
             : marketStatusText === "Pre-Market"
               ? "bg-brand-orange/20 border border-brand-orange/30"
               : marketStatusText === "After Hours"
-                ? "bg-purple-500/20 border border-purple-500/30"
+                ? "bg-secondary/20 border border-secondary/30"
                 : "bg-destructive/15 border border-destructive/20"
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${
             marketOpen ? "bg-secondary animate-pulse" 
             : marketStatusText === "Pre-Market" ? "bg-brand-orange animate-pulse"
-            : marketStatusText === "After Hours" ? "bg-purple-400 animate-pulse"
+            : marketStatusText === "After Hours" ? "bg-secondary animate-pulse"
             : "bg-destructive/60"
           }`} />
-          <span className={`text-[9px] font-semibold ${
+          <span className={`text-xs font-semibold ${
             marketOpen ? "text-secondary" 
             : marketStatusText === "Pre-Market" ? "text-brand-orange"
-            : marketStatusText === "After Hours" ? "text-purple-300"
+            : marketStatusText === "After Hours" ? "text-secondary"
             : "text-[#ff8a8a]"
           }`}>
             <span className="md:hidden" aria-hidden>{SHORT_STATUS[marketStatusText] ?? "Closed"}</span>

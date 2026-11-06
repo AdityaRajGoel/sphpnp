@@ -34,10 +34,10 @@ const unlistedFAQs = [
 const UnlistedSpacePage = () => {
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
       <SEOHead
-        title="Buy Pre-IPO & Unlisted Shares in India | Parasram India"
-        description="Buy pre-IPO and unlisted shares via Parasram India. Secure SEBI-registered framework, instant Demat transfers, verified companies. Invest before the IPO."
+        title="Buy Pre-IPO & Unlisted Shares in India"
+        description="Buy pre-IPO and unlisted shares via Rajat Finance. Secure SEBI-registered framework, instant Demat transfers, verified companies. Invest before the IPO."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Unlisted Space" },
@@ -46,8 +46,8 @@ const UnlistedSpacePage = () => {
         jsonLd={{
           "@type": "Product",
           "name": "Unlisted Space - Pre-IPO Shares",
-          "description": "Pre-IPO and unlisted shares through Parasram India's Unlisted Space. A SEBI registered facilitator handling Demat transfers.",
-          "brand": { "@type": "Brand", "name": "Parasram India" },
+          "description": "Pre-IPO and unlisted shares through Rajat Finance's Unlisted Space. A SEBI registered facilitator handling Demat transfers.",
+          "brand": { "@type": "Brand", "name": "Rajat Finance" },
           "offers": {
             "@type": "AggregateOffer",
             "priceCurrency": "INR",
@@ -57,7 +57,7 @@ const UnlistedSpacePage = () => {
             "highPrice": 50000,
             "seller": {
               "@type": "Organization",
-              "name": "Shri Parasram Holdings Panipat",
+              "name": "Rajat Finance",
               "telephone": "+919416400314",
             },
           },
@@ -78,7 +78,7 @@ const UnlistedSpacePage = () => {
             className="text-center mb-14"
             {...revealSection}
           >
-            <span className="inline-block text-secondary font-semibold text-sm uppercase tracking-wider mb-3">
+            <span className="inline-block text-secondary font-semibold text-sm mb-3">
               Simple & Secure
             </span>
             <h2 id="unlisted-how-heading" className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">

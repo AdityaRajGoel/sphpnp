@@ -12,15 +12,15 @@ const PrivacyPolicyPage = () => {
   return (
     <PageTransition>
       <SEOHead 
-        title="Privacy Policy | Parasram India Panipat" 
-        description="Read the privacy policy of Parasram India Panipat Branch to understand how we manage, protect, and use your personal and financial data."
+        title="Privacy Policy | Rajat Finance" 
+        description="Read the privacy policy of Rajat Finance to understand how we manage, protect, and use your personal and financial data."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Privacy Policy" },
         ]}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Privacy Policy" }]} />
         
@@ -35,19 +35,19 @@ const PrivacyPolicyPage = () => {
               </div>
               <button
                 onClick={() => window.print()}
-                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors bg-card"
               >
                 <Printer className="w-4 h-4" /> Print / Save PDF
               </button>
             </div>
 
             <div className="prose prose-slate dark:prose-invert max-w-none space-y-8">
-              <div className="bg-card p-6 md:p-8 rounded-2xl border border-border shadow-sm">
+              <div className="bg-card p-6 md:p-8 rounded-2xl">
                 <p className="text-sm text-muted-foreground mb-6">Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
                 
                 <h3 className="text-xl font-bold text-foreground mb-4">1. Introduction</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  At Shri Parasram Holdings Pvt. Ltd. (Panipat Branch), we value your trust and respect your privacy. This Privacy Policy outlines our practices regarding the collection, use, and disclosure of your information through our platform and services.
+                  At Rajat Finance, we value your trust and respect your privacy. This Privacy Policy outlines our practices regarding the collection, use, and disclosure of your information through our platform and services.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">2. Information We Collect</h3>

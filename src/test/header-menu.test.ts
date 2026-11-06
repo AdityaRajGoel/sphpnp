@@ -26,7 +26,7 @@ describe("header menu", () => {
     const hrefs = new Set([...megaMenuItems.map((i) => i.href), ...megaMenuItems.flatMap(menuLinks).map((l) => l.href.split("#")[0])]);
     for (const page of ["/services", "/pricing", "/open-account", "/unlisted-space", "/products", "/depository-services", "/market-pulse", "/indices",
       "/reports", "/screener", "/compare", "/52-week-tracker", "/fno", "/ipo", "/ipo-pipeline", "/brokerage-calculator", "/margin-calculator",
-      "/sip-calculator", "/watchlist", "/portfolio", "/holidays", "/apps", "/learn", "/learn/recommendations", "/help", "/about", "/team",
+      "/sip-calculator", "/watchlist", "/portfolio", "/holidays", "/apps", "/learn", "/help", "/about", "/team",
       "/careers", "/investor-corner", "/contact", "/fund-transfer", "/downloads"]) expect(hrefs.has(page), page).toBe(true);
   });
 });

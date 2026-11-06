@@ -64,7 +64,7 @@ const HolidayCalendarPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title={`NSE Holidays ${HOLIDAY_YEAR}: Stock Market Holiday List & F&O Expiry`}
         description={`NSE, BSE and MCX trading holidays for ${HOLIDAY_YEAR}, Nifty and Sensex F&O expiry dates with holiday shifts, market timings and upcoming results.`}
@@ -128,11 +128,11 @@ const HolidayCalendarPage = () => {
                       <td className="px-4 py-2 whitespace-nowrap">
                         <span className="font-semibold tabular-nums">{dayMonth(e.date)}</span>
                         <span className="ml-2 text-xs text-muted-foreground">{dayName(e.date).slice(0, 3)}</span>
-                        {e.shifted && <span className="ml-2 rounded bg-brand-orange/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-orange" title={`Scheduled ${dayMonth(e.scheduled)}, a holiday`}>shifted</span>}
+                        {e.shifted && <span className="ml-2 rounded bg-brand-orange/15 px-1.5 py-0.5 text-xs font-semibold text-brand-orange" title={`Scheduled ${dayMonth(e.scheduled)}, a holiday`}>shifted</span>}
                         {/* Phones: four columns overflowed 375px, so Contracts stacks here. */}
                         <span className="mt-0.5 block whitespace-normal text-xs text-muted-foreground sm:hidden">{e.contracts}</span>
                       </td>
-                      <td className="px-3 py-2"><Badge className={`text-[10px] ${EXCHANGE_BADGE[e.exchange]}`}>{e.exchange}</Badge></td>
+                      <td className="px-3 py-2"><Badge className={`text-xs ${EXCHANGE_BADGE[e.exchange]}`}>{e.exchange}</Badge></td>
                       <td className={`px-3 py-2 text-xs font-semibold ${e.kind === "monthly" ? "text-secondary" : "text-muted-foreground"}`}>{e.kind === "monthly" ? "Monthly" : "Weekly"}</td>
                       <td className="hidden px-4 py-2 text-xs text-muted-foreground sm:table-cell">{e.contracts}</td>
                     </tr>
@@ -149,7 +149,7 @@ const HolidayCalendarPage = () => {
                 {SESSIONS.map((s) => (
                   <div key={s.name} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
                     <div><div className="text-sm font-semibold">{s.name}</div><div className="text-xs text-muted-foreground">{s.note}</div></div>
-                    <div className="font-mono text-sm tabular-nums whitespace-nowrap">{s.start}–{s.end}</div>
+                    <div className="tabular-nums text-sm tabular-nums whitespace-nowrap">{s.start}–{s.end}</div>
                   </div>
                 ))}
               </Card>
@@ -164,7 +164,7 @@ const HolidayCalendarPage = () => {
                 <Card className="max-h-[28rem] overflow-y-auto p-0">
                   {eventsByDate.map(([date, list]) => (
                     <div key={date} className="border-b last:border-b-0">
-                      <div className="sticky top-0 bg-card/95 px-4 py-1.5 text-xs font-semibold text-muted-foreground backdrop-blur">{dayMonth(date)} · {dayName(date)} · {list.length}</div>
+                      <div className="sticky top-0 bg-card/95 px-4 py-1.5 text-xs font-semibold text-muted-foreground ">{dayMonth(date)} · {dayName(date)} · {list.length}</div>
                       <ul>
                         {list.slice(0, 12).map((e) => (
                           <li key={e.event_key} className="flex items-baseline justify-between gap-3 px-4 py-1.5 text-sm">
@@ -199,14 +199,14 @@ const HolidayCalendarPage = () => {
                   {/* Past holidays are flat and grey, not faded: opacity-45 put their text at 2-2.8:1. */}
                   <Card className={`flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40 ${isPast ? "bg-muted/40 shadow-none" : ""} ${isToday ? "ring-1 ring-secondary bg-secondary/5" : ""}`}>
                     <div className="w-12 shrink-0 rounded-lg bg-muted/60 py-1 text-center">
-                      <div className="text-[10px] font-semibold uppercase text-muted-foreground">{MONTHS[d.getUTCMonth()]}</div>
+                      <div className="text-xs font-semibold uppercase text-muted-foreground">{MONTHS[d.getUTCMonth()]}</div>
                       <div className="text-lg font-bold leading-none tabular-nums">{d.getUTCDate()}</div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className={`font-medium truncate ${isPast ? "text-muted-foreground" : ""}`}>{h.name}{isToday && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-secondary-foreground">TODAY</span>}</div>
+                      <div className={`font-medium truncate ${isPast ? "text-muted-foreground" : ""}`}>{h.name}{isToday && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">TODAY</span>}</div>
                       <div className="text-xs text-muted-foreground">{dayName(h.date)}{isPast ? " · past" : !isToday && ` · in ${daysFrom(today, h.date)} days`}</div>
                     </div>
-                    <div className="flex shrink-0 flex-wrap justify-end gap-1">{h.exchanges.map((ex) => <Badge key={ex} className={`px-1.5 text-[10px] ${EXCHANGE_BADGE[ex]}`}>{ex}</Badge>)}</div>
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1">{h.exchanges.map((ex) => <Badge key={ex} className={`px-1.5 text-xs ${EXCHANGE_BADGE[ex]}`}>{ex}</Badge>)}</div>
                   </Card>
                 </motion.div>
               );

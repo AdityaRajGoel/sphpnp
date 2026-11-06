@@ -140,7 +140,7 @@ describe("scraped section cells", () => {
   it("keeps zero and unknown neutral", () => {
     expect(signTone(0)).toBe("text-muted-foreground");
     expect(signTone(null)).toBe("text-muted-foreground");
-    expect(signTone(5)).toBe("text-secondary");
+    expect(signTone(5)).toBe("text-gain");
     expect(signTone(-1)).toBe("text-destructive");
   });
 });

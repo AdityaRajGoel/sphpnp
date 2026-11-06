@@ -34,7 +34,7 @@ const MONTH_CUTS = [0.5, 2, 5] as const;
 
 const tenYearsAgo = () => new Date(Date.now() - 10.1 * 365.25 * 86_400_000).toISOString().slice(0, 10);
 const pct = (v: number | null, d = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 20 ? 3 : 2 })}`;
 const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v < 1000 ? 2 : 0 })}`;
 const yearLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -128,7 +128,7 @@ export default function CommodityResearchSection() {
                   <div>
                     <dt className="text-xs text-muted-foreground">Worst fall, {years} years</dt>
                     <dd className="font-semibold tabular-nums text-destructive">{stats.dd ? pct(stats.dd.pct) : "—"}</dd>
-                    {stats.dd && <dd className="text-[11px] text-muted-foreground">{shortDate(stats.dd.peakDate)} to {shortDate(stats.dd.troughDate)}</dd>}
+                    {stats.dd && <dd className="text-xs text-muted-foreground">{shortDate(stats.dd.peakDate)} to {shortDate(stats.dd.troughDate)}</dd>}
                   </div>
                 </dl>
                 <p className="mt-4 text-xs text-muted-foreground">{onMcx ? MCX_NOTE : c.note}</p>
@@ -163,7 +163,7 @@ export default function CommodityResearchSection() {
                     {/* Page text, not muted grey: grey on the tinted cells measured 3.1:1. */}
                     <div className="text-xs font-semibold text-foreground">{MONTHS[m.month]}</div>
                     <div className="mt-1 text-sm font-semibold tabular-nums">{pct(m.avg)}</div>
-                    <div className="text-[11px] text-foreground">{m.up} of {m.years} up</div>
+                    <div className="text-xs text-foreground">{m.up} of {m.years} up</div>
                   </div>
                 ))}
               </div>

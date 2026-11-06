@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { BarChart3, ChevronDown, ExternalLink, LogIn } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { megaMenuItems, type SubItem } from "./megaMenuData";
-import { TRADING_PLATFORMS } from "@/lib/trading-platforms";
 import { useT } from "@/i18n/LanguageContext";
 
 type Props = {
@@ -13,7 +12,6 @@ type Props = {
   onClose: () => void;
 };
 
-const CLIENT_LOGIN = "https://dashboard.parasramindia.com/Account/Login";
 // The header's menu button carries aria-controls with this id; Escape returns focus to it.
 const MENU_ID = "mobile-menu";
 const XL = "(min-width: 1280px)";
@@ -122,7 +120,7 @@ const MobileMenu = ({ activeLabel, navLabel, onClose }: Props) => {
                       <div className="space-y-3 pb-3">
                         {item.groups.map((g) => (
                           <div key={g.title}>
-                            <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{g.title}</p>
+                            <p className="px-2 pb-1 text-xs font-bold text-muted-foreground">{g.title}</p>
                             {g.items.map((it) => (
                               <MobileLink key={it.label} item={it} isCurrent={it.href === pathname + hash} onClose={onClose} />
                             ))}
@@ -148,21 +146,6 @@ const MobileMenu = ({ activeLabel, navLabel, onClose }: Props) => {
             ),
           )}
 
-          {/* Log in and both web platforms as plain buttons: a dropdown inside an open menu is a menu in a menu. */}
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <Button asChild variant="outline" className="min-h-11 w-full border-primary/50 font-semibold text-primary hover:bg-primary hover:text-primary-foreground sm:col-span-2">
-              <a href={CLIENT_LOGIN} target="_blank" rel="noopener noreferrer" onClick={onClose}>
-                <LogIn className="mr-1 h-4 w-4" aria-hidden />{t("cta.clientLogin")}
-              </a>
-            </Button>
-            {TRADING_PLATFORMS.map((platform) => (
-              <Button key={platform.href} asChild className="min-h-11 w-full bg-secondary font-semibold text-secondary-foreground hover:bg-secondary/90">
-                <a href={platform.href} target="_blank" rel="noopener noreferrer" onClick={onClose}>
-                  <BarChart3 className="mr-1 h-4 w-4" aria-hidden />{t(platform.labelKey)}
-                </a>
-              </Button>
-            ))}
-          </div>
         </div>
       </div>
 

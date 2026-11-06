@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  *   something, and exactly when a main-thread animation drops frames.
  * - There is no hover scale. Hover is seen dozens of times a session; growing
  *   the button every time is noise. Hover reads through colour alone.
- * - Only transform, colour and shadow transition. Never `all`.
+ * - Only transform, colour and  transition. Never `all`.
  */
 const buttonVariants = cva(
   [

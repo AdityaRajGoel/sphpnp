@@ -50,7 +50,7 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
                       title={`${periods[i]}: ${v ?? "not reported"}`}
                       style={{ height: `${v === null ? 4 : Math.max(6, (Math.abs(v) / max) * 100)}%`, transformOrigin: "bottom" }}
                       // Below-zero days get a neutral grey, not red: a negative cycle is a fact, not a verdict.
-                      className={`flex-1 rounded-sm ${v === null ? "bg-muted" : v < 0 ? (i === values.length - 1 ? "bg-muted-foreground/70" : "bg-muted-foreground/30") : i === values.length - 1 ? "bg-secondary" : "bg-secondary/35"}`}
+                      className={`flex-1 rounded-sm ${v === null ? "bg-muted" : v < 0 ? (i === values.length - 1 ? "bg-muted-foreground/70" : "bg-muted-foreground/30") : i === values.length - 1 ? "bg-gain" : "bg-gain/35"}`}
                     />
                   ))}
                 </div>

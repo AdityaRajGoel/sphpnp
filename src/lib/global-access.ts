@@ -1,15 +1,13 @@
 /**
- * Investing abroad through India INX Global Access (IFSC, GIFT City), as Shri
- * Parasram Holdings' member page there publishes it (checked 2 Oct 2026).
+ * Investing abroad through India INX Global Access (IFSC, GIFT City), as its
+ * published member pricing reads (checked 2 Oct 2026).
  * Charges and terms are copied, not paraphrased; if the page changes, change
  * this file and CHECKED_ON together - the page shows both.
  */
-export const INXGA_MEMBER_PAGE = "https://www.indiainxga.com/member/index.aspx?memberCode=100183";
 export const INXGA_CHECKED_ON = "2 Oct 2026";
 
 export const INXGA_LINKS = {
-  openAccount: "https://trade.clientbridge.in/register?SPHP",
-  login: "https://trade.clientbridge.in/login?SPHP",
+  login: "https://trade.clientbridge.in/login",
   about: "https://www.indiainx.com/download/About_INXGA.pdf",
   faq: "https://www.indiainx.com/download/GAFAQFinal.pdf",
   residentManual: "https://www.indiainx.com/download/INXGA-Account-Registration-UserManual-for-Resident-Indian-Clients.pdf",
@@ -36,10 +34,3 @@ export const INXGA_CHARGES = [
   { item: "IFSCA turnover fee", charge: "0.00005 × trade value" },
   { item: "GST", charge: "At GST rates, resident Indian clients only" },
 ] as const;
-
-export const INXGA_CONTACT = {
-  phone: "011-4700-0006",
-  mobile: "9999796251",
-  email: "raaj@sphpl.com",
-  address: "Parasram House, B-7, Nimri Shopping Centre, Bharat Nagar, Ashok Vihar Phase IV, Delhi 110052",
-} as const;

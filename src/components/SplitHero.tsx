@@ -32,7 +32,7 @@ export default function SplitHero({ eyebrow, title, subtitle, children, illustra
       <div className="container relative z-10 mx-auto grid max-w-7xl items-center gap-8 px-4 pb-14 pt-10 md:gap-10 md:pb-24 md:pt-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
         <div className="text-center lg:text-left">
           {eyebrow && (
-            <motion.p {...rise(0)} className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary-foreground/85">
+            <motion.p {...rise(0)} className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3 py-1 text-[0.6875rem] font-semibold text-primary-foreground/85">
               {eyebrow}
             </motion.p>
           )}

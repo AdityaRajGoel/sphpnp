@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/BrandLogo";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 import { Lock, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
 import SEOHead from "@/components/SEOHead";
-import logo80 from "@/assets/logo-80.webp";
 import PageTransition from "@/components/PageTransition";
 import { validateMatch, validateNewPassword } from "@/lib/form-validation";
 import { FieldMessage, PasswordMeter, fieldStateClass } from "@/components/ui/form-field";
@@ -50,7 +50,7 @@ const ResetPasswordPage = () => {
   if (success) {
     return (
       <PageTransition>
-        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="min-h-svh bg-background flex items-center justify-center p-4">
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center" role="status">
             <CheckCircle className="w-16 h-16 text-secondary mx-auto mb-4" aria-hidden="true" />
             <h2 className="font-heading text-2xl font-bold text-foreground mb-2">Password updated</h2>
@@ -62,16 +62,16 @@ const ResetPasswordPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <SEOHead title="Reset Password | Parasram India" description="Set your new password" noindex />
+    <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <SEOHead title="Reset Password" description="Set your new password" noindex />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="text-center mb-6">
-          <img src={logo80} alt="Parasram India" width={80} height={80} className="h-12 w-auto mx-auto mb-4" />
+          <div className="mx-auto mb-4 flex justify-center"><BrandLogo size={40} /></div>
           <h1 className="font-heading text-2xl font-bold text-foreground">Set a new password</h1>
           <p className="text-muted-foreground text-sm mt-1">Use at least 8 characters with a mix of letters, numbers or symbols.</p>
         </div>
         {linkInvalid && (
-          <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p role="alert" className="mb-4 rounded-lg border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             This reset link is invalid or has expired. Request a new one from the sign-in page.
           </p>
         )}

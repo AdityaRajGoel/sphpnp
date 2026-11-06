@@ -66,7 +66,7 @@ function MagnitudeRow({ bar, max }: { bar: InfographicBar; max: number }) {
     <div className="grid grid-cols-[minmax(4.5rem,9rem)_1fr_auto] items-center gap-2 sm:gap-3">
       <span className="text-xs text-muted-foreground line-clamp-2 break-words" title={bar.label}>
         {bar.label}
-        {bar.partial && <span className="block text-[10px] opacity-80">part period</span>}
+        {bar.partial && <span className="block text-xs opacity-80">part period</span>}
       </span>
       <span className="h-2.5 rounded-[4px] bg-muted overflow-hidden" aria-hidden="true">
         <span
@@ -113,9 +113,9 @@ function MagnitudeChart({ groups }: { groups: SectionInfographic["groups"] }) {
 
 export default function IPOSectionInfographic({ chart, title }: { chart: SectionInfographic; title: string }) {
   return (
-    <figure className="rounded-lg border border-border bg-muted/20 p-3 md:p-4">
+    <figure className="rounded-lg bg-muted/20 p-3 md:p-4">
       {chart.kind === "share" ? <ShareChart groups={chart.groups} /> : <MagnitudeChart groups={chart.groups} />}
-      <figcaption className="mt-3 text-[11px] leading-snug text-muted-foreground">
+      <figcaption className="mt-3 text-xs leading-snug text-muted-foreground">
         <span className="sr-only">{title}: </span>
         {chart.caption} Figures as published in the table below.
       </figcaption>

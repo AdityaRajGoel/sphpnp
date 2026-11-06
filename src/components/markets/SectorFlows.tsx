@@ -86,7 +86,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
                   <td className="py-1.5 pr-2">{s.sector}</td>
                   <td className="py-1.5 text-right tabular-nums">{crore(s.equity_auc_cr)}</td>
                   <td className="py-1.5 text-right tabular-nums">{heldTotal && s.equity_auc_cr !== null ? `${((s.equity_auc_cr / heldTotal) * 100).toFixed(1)}%` : "—"}</td>
-                  <td className={`py-1.5 text-right tabular-nums font-semibold ${(s.equity_net_cr ?? 0) >= 0 ? "text-secondary" : "text-destructive"}`}>{signedCr(s.equity_net_cr)}</td>
+                  <td className={`py-1.5 text-right tabular-nums font-semibold ${(s.equity_net_cr ?? 0) >= 0 ? "text-gain" : "text-destructive"}`}>{signedCr(s.equity_net_cr)}</td>
                 </tr>
               ))}
             </tbody>
@@ -124,7 +124,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
                   <td className="py-1 pr-2">All sectors</td>
                   {recent.map((f) => {
                     const v = totals.find((t) => t.fortnight === f)?.equity ?? null;
-                    return <td key={f} className={`py-1 px-1 text-right tabular-nums ${v === null ? "" : v >= 0 ? "text-secondary" : "text-destructive"}`}>{v === null ? "—" : Math.round(v).toLocaleString("en-IN")}</td>;
+                    return <td key={f} className={`py-1 px-1 text-right tabular-nums ${v === null ? "" : v >= 0 ? "text-gain" : "text-destructive"}`}>{v === null ? "—" : Math.round(v).toLocaleString("en-IN")}</td>;
                   })}
                 </tr>
               </tbody>

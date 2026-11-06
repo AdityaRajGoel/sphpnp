@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, HelpCircle, ArrowUp } from "lucide-react";
 import WhatsappIcon from "@/components/icons/WhatsappIcon";
 import PhoneVolumeIcon from "@/components/icons/PhoneVolumeIcon";
-import DownloadIcon from "@/components/icons/DownloadIcon";
 import { canHover } from "@/components/icons/useAnimatedIcon";
-import { appById } from "@/lib/trading-apps";
+import { BRAND } from "@/config/brand";
 import type { AnimatedIconHandle, AnimatedIconProps } from "@/components/icons/types";
 
 type AnimatedIcon = React.ForwardRefExoticComponent<
@@ -47,13 +46,13 @@ const ActionButton = ({ action, delay }: { action: Action; delay: number }) => {
       transition={{ delay, duration: 0.2 }}
     >
       {/* Label tooltip */}
-      <span className="bg-card/95 backdrop-blur-md text-foreground text-sm font-medium px-3 py-1.5 rounded-lg shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-[opacity,transform] ease-out duration-fast">
+      <span className="bg-card/95 text-foreground text-sm font-medium px-3 py-1.5 rounded-lg  whitespace-nowrap opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-[opacity,transform] ease-out duration-fast">
         {action.label}
       </span>
 
       {/* Icon button */}
       <div
-        className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg ${action.color} text-white transition-transform ease-out duration-fast`}
+        className={`w-12 h-12 rounded-full flex items-center justify-center  ${action.color} text-white transition-transform ease-out duration-fast`}
       >
         <Icon ref={iconRef} size={20} />
       </div>
@@ -61,20 +60,14 @@ const ActionButton = ({ action, delay }: { action: Action; delay: number }) => {
   );
 };
 
-// The featured app, in the store this device can install from.
-const moneyStoreHref = () => {
-  const money = appById("money");
-  const isApple = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent);
-  return isApple ? money.iosHref : money.playHref;
-};
 
 const FloatingActions = () => {
   const [expanded, setExpanded] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const phoneNumber = "919416400314";
-  const whatsappMessage = "Hello! I'm interested in learning more about your investment services at Parasram Panipat.";
+  const phoneNumber = BRAND.whatsapp;
+  const whatsappMessage = "Hello! I'm interested in learning more about your investment services at Rajat Finance.";
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-  const callbackMessage = "Hi, I would like to request a callback from Parasram Panipat branch.";
+  const callbackMessage = "Hi, I would like to request a callback from Rajat Finance.";
   const callbackUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(callbackMessage)}`;
 
   // Show back-to-top after scrolling 400px
@@ -95,13 +88,7 @@ const FloatingActions = () => {
       icon: PhoneVolumeIcon,
       label: "Request Callback",
       href: callbackUrl,
-      color: "bg-blue-500 hover:bg-blue-600 shadow-blue-500/30",
-    },
-    {
-      icon: DownloadIcon,
-      label: "Get Parasram Money",
-      href: moneyStoreHref(),
-      color: "bg-purple-500 hover:bg-purple-600 shadow-purple-500/30",
+      color: "bg-secondary hover:bg-secondary/90",
     },
   ];
 
@@ -117,7 +104,7 @@ const FloatingActions = () => {
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Scroll to top"
-            className="max-md:hidden w-10 h-10 rounded-full bg-card border border-border/50 text-muted-foreground hover:text-foreground hover:bg-accent shadow-lg flex items-center justify-center transition-colors"
+            className="max-md:hidden w-10 h-10 rounded-full bg-card text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center transition-colors"
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
@@ -147,10 +134,10 @@ const FloatingActions = () => {
         aria-label={expanded ? "Close help menu" : "Open help menu"}
       >
         <motion.div
-          className={`relative w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-colors duration-base ${
+          className={`relative w-14 h-14 rounded-full flex items-center justify-center  transition-colors duration-base ${
             expanded
               ? "bg-card text-foreground border border-border/50 hover:bg-accent"
-              : "bg-green-500 hover:bg-green-600 text-white"
+              : "bg-primary text-primary-foreground hover:bg-primary/90"
           }`}
           animate={{ rotate: expanded ? 90 : 0 }}
           transition={{ duration: 0.2 }}

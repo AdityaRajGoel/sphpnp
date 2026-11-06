@@ -16,5 +16,5 @@ export const segmentItem = (selected: boolean): string =>
   [
     "shrink-0 rounded-sm px-3 py-2.5 text-xs font-semibold md:py-1.5",
     "transition-[transform,background-color,color] duration-fast ease-out active:scale-[0.97]",
-    selected ? "bg-secondary text-secondary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground",
+    selected ? "bg-secondary text-secondary-foreground " : "text-muted-foreground hover:bg-background hover:text-foreground",
   ].join(" ");

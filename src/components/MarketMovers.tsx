@@ -77,14 +77,14 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
     if (tab === "turnover") return { text: `₹${((s.price * s.volume) / 1e7).toFixed(0)} Cr`, cls: "text-brand-gold", sub: "Turnover" };
     if (tab === "high") {
       const pct = s.high_52 > 0 ? ((s.price - s.high_52) / s.high_52) * 100 : 0;
-      return { text: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`, cls: "text-secondary", sub: "from 52W high" };
+      return { text: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`, cls: "text-gain", sub: "from 52W high" };
     }
     if (tab === "low") {
       const pct = s.low_52 > 0 ? ((s.price - s.low_52) / s.low_52) * 100 : 0;
       return { text: `+${pct.toFixed(1)}%`, cls: "text-destructive", sub: "above 52W low" };
     }
     const up = s.change_pct >= 0;
-    return { text: `${up ? "+" : ""}${s.change_pct.toFixed(2)}%`, cls: up ? "text-secondary" : "text-destructive", sub: "today" };
+    return { text: `${up ? "+" : ""}${s.change_pct.toFixed(2)}%`, cls: up ? "text-gain" : "text-destructive", sub: "today" };
   };
 
   return (
@@ -94,7 +94,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
           <Activity className="w-5 h-5 text-brand-orange" />
           Market Movers
         </h2>
-        <span className="text-[11px] text-muted-foreground">Live · NSE universe</span>
+        <span className="text-xs text-muted-foreground">Live · NSE universe</span>
       </div>
 
       {/* Tab bar */}
@@ -106,7 +106,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
             <button
               key={tb.id}
               onClick={() => setTab(tb.id)}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${active ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/40"}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${active ? "bg-primary text-primary-foreground border-primary " : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/40"}`}
             >
               <Icon className={`w-3.5 h-3.5 ${active ? "" : tb.tone}`} />
               {tb.label}
@@ -138,11 +138,11 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
                   <span className="w-5 text-xs font-bold text-muted-foreground/60 tabular-nums shrink-0">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm text-foreground truncate">{s.symbol}</div>
-                    <div className="text-[11px] text-muted-foreground truncate">{s.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{s.name}</div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-mono font-medium text-foreground">{fmtPrice(s.price)}</div>
-                    <div className={`text-[11px] font-semibold ${m.cls}`}>
+                    <div className="text-sm tabular-nums font-medium text-foreground">{fmtPrice(s.price)}</div>
+                    <div className={`text-xs font-semibold ${m.cls}`}>
                       {m.text} <span className="text-muted-foreground font-normal">{m.sub}</span>
                     </div>
                   </div>

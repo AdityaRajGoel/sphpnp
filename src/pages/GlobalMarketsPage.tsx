@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ExternalLink, Globe2 } from "lucide-react";
+import { Globe2 } from "lucide-react";
 import Header from "@/components/Header";
 import PageHeader from "@/components/PageHeader";
 import Footer from "@/components/Footer";
@@ -20,7 +20,7 @@ import { CHART, EmptyState, SectionHeading, axisTick, tooltipStyle } from "@/com
 import { GLOBAL_TICKERS } from "../../supabase/functions/_shared/eodhd";
 import { globalHistory, shortDate } from "@/lib/market-data";
 import { annualised, monthTicks } from "@/lib/index-performance";
-import { INXGA_BANK_GUIDES, INXGA_CHARGES, INXGA_CHECKED_ON, INXGA_CONTACT, INXGA_LINKS, INXGA_MEMBER_PAGE } from "@/lib/global-access";
+import { INXGA_BANK_GUIDES, INXGA_CHARGES, INXGA_CHECKED_ON, INXGA_LINKS } from "@/lib/global-access";
 
 const RANGES = [{ key: "1Y", years: 1 }, { key: "5Y", years: 5 }, { key: "10Y", years: 10 }] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
@@ -31,7 +31,7 @@ const yearLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStri
 const level = (v: number, unit: string) =>
   unit === "percent" ? `${v.toFixed(2)}%` : unit === "rupees" ? `₹${v.toFixed(2)}` : `${unit === "dollars" ? "$" : ""}${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}`;
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const yearsAgo = (years: number) => new Date(Date.now() - years * 365.25 * 86_400_000).toISOString().slice(0, 10);
 
 /** Ten years of one market, with its annualised return over 1, 3, 5 and 10 years. */
@@ -92,7 +92,7 @@ function LongRunChart() {
           {cagr.length > 0 && (
             <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Annualised returns">
               {cagr.map((c) => (
-                <li key={c.years} className="rounded-md border px-3 py-2 text-center">
+                <li key={c.years} className="rounded-md px-3 py-2 text-center bg-card">
                   <span className="block text-[0.6875rem] text-muted-foreground">{c.years === 1 ? "1 year" : `${c.years} years, annualised`}</span>
                   <span className={`block text-sm font-semibold tabular-nums ${tone(c.pct)}`}>{pct(c.pct)}</span>
                 </li>
@@ -106,17 +106,17 @@ function LongRunChart() {
   );
 }
 
-/** Investing abroad through India INX Global Access, with Parasram as the referrer. */
+/** Investing abroad through India INX Global Access. */
 function InvestAbroad() {
   return (
     <section aria-labelledby="invest-abroad" className="mt-14 scroll-mt-28" id="invest-abroad">
-      <SectionHeading id="invest-abroad" title="Invest in US stocks and ETFs from India" subtitle="Through India INX Global Access in GIFT City, regulated by IFSCA. Parasram refers you; the international broker holds your account." />
+      <SectionHeading id="invest-abroad" title="Invest in US stocks and ETFs from India" subtitle="Through India INX Global Access in GIFT City, regulated by IFSCA. The international broker holds your account." />
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <Card className="p-5">
           <ol className="space-y-4">
             {[
               { title: "Open your account and complete KYC", body: <>Online and paperless, with DigiLocker KYC for resident Indians. Guides for <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.residentManual} target="_blank" rel="noopener noreferrer">residents</a> and <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.nriManual} target="_blank" rel="noopener noreferrer">non-residents</a>.</> },
-              { title: "Fund it from your Indian bank under LRS", body: <>Any bank that allows foreign remittance under the Liberalised Remittance Scheme, or Form A2 at a branch with purpose code S0001. <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.funding} target="_blank" rel="noopener noreferrer">Beneficiary details</a>; guides for {INXGA_BANK_GUIDES.map((g, i) => <span key={g.bank}>{i > 0 && ", "}<a className="underline underline-offset-4 hover:text-secondary" href={g.href} target="_blank" rel="noopener noreferrer">{g.bank}</a></span>)}.</> },
+              { title: "Fund it from your Indian bank under LRS", body: <>Any bank that allows foreign remittance under the Liberalised Remittance Scheme, or Form A2 at a branch with purpose code S0001. <a className="underline underline-offset-4 hover:text-gain" href={INXGA_LINKS.funding} target="_blank" rel="noopener noreferrer">Beneficiary details</a>; guides for {INXGA_BANK_GUIDES.map((g, i) => <span key={g.bank}>{i > 0 && ", "}<a className="underline underline-offset-4 hover:text-gain" href={g.href} target="_blank" rel="noopener noreferrer">{g.bank}</a></span>)}.</> },
               { title: "Trade on the app or in the browser", body: <>Free platforms, US stocks and ETFs, including fractional shares. Apps for <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.android} target="_blank" rel="noopener noreferrer">Android</a> and <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.ios} target="_blank" rel="noopener noreferrer">iOS</a>.</> },
             ].map((s, i) => (
               <li key={s.title} className="flex gap-3">
@@ -130,9 +130,6 @@ function InvestAbroad() {
           </ol>
           <div className="mt-6 flex flex-wrap gap-3">
             {/* Wraps on a 320px phone instead of pushing the page sideways (Button is nowrap by default). */}
-            <Button asChild className="h-auto min-h-10 whitespace-normal py-2.5 text-center bg-secondary text-secondary-foreground hover:bg-secondary/90">
-              <a href={INXGA_MEMBER_PAGE} target="_blank" rel="noopener noreferrer">Open a global account with Parasram <ExternalLink className="ml-1.5 h-4 w-4" aria-hidden /></a>
-            </Button>
             <Button asChild variant="outline">
               <a href={INXGA_LINKS.login} target="_blank" rel="noopener noreferrer">Log in</a>
             </Button>
@@ -152,21 +149,18 @@ function InvestAbroad() {
             </tbody>
           </table>
           <p className="border-t px-5 py-3 text-xs text-muted-foreground">
-            As published on <a className="underline underline-offset-4 hover:text-foreground" href={INXGA_MEMBER_PAGE} target="_blank" rel="noopener noreferrer">Parasram's India INX GA page</a>, checked {INXGA_CHECKED_ON}. Event-specific charges may apply separately.
+            As published by India INX Global Access, checked {INXGA_CHECKED_ON}. Event-specific charges may apply separately.
           </p>
         </Card>
       </div>
 
-      <div className="mt-5 rounded-lg border border-border bg-muted/40 p-5 text-sm leading-relaxed">
+      <div className="mt-5 rounded-lg bg-muted/40 p-5 text-sm leading-relaxed">
         <h3 className="font-semibold">Before you invest abroad</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-          <li>Shri Parasram Holdings acts only as a referrer. India INX GA introduces you to an international broker such as Interactive Brokers or ViewTrade IFSC, which holds your funds and securities and executes your orders.</li>
+          <li>India INX GA introduces you to an international broker such as Interactive Brokers or ViewTrade IFSC, which holds your funds and securities and executes your orders.</li>
           <li>Indian and GIFT City investor protection funds, exchange dispute resolution and grievance redressal do not cover these accounts.</li>
-          <li>Orders are your own decisions; neither Parasram nor India INX GA gives investment advice on global products. Tax applies as per your jurisdiction.</li>
+          <li>Orders are your own decisions; neither Rajat Finance nor India INX GA gives investment advice on global products. Tax applies as per your jurisdiction.</li>
         </ul>
-        <p className="mt-3 text-muted-foreground">
-          Questions: <a className="font-medium text-foreground underline underline-offset-4" href={`tel:${INXGA_CONTACT.phone.replace(/-/g, "")}`}>{INXGA_CONTACT.phone}</a>, <a className="font-medium text-foreground underline underline-offset-4" href={`tel:+91${INXGA_CONTACT.mobile}`}>{INXGA_CONTACT.mobile}</a> or <a className="font-medium text-foreground underline underline-offset-4" href={`mailto:${INXGA_CONTACT.email}`}>{INXGA_CONTACT.email}</a>. <a className="underline underline-offset-4 hover:text-foreground" href={INXGA_LINKS.faq} target="_blank" rel="noopener noreferrer">India INX GA FAQ</a>.
-        </p>
       </div>
     </section>
   );
@@ -175,19 +169,19 @@ function InvestAbroad() {
 /**
  * /global-markets: world indices by region (local or dollar returns), the
  * rates, currencies and commodities an Indian desk watches, a ten-year chart,
- * and how a Parasram client invests abroad.
+ * and how an Indian investor invests abroad.
  */
 export default function GlobalMarketsPage() {
   const crumbs = [{ name: "Home", url: "/" }, { name: "Markets", url: "/market-pulse" }, { name: "Global markets" }];
   const faq = [
-    { q: "How can I invest in US stocks from India?", a: "Through India INX Global Access in GIFT City: open an account online through Parasram's referral link, fund it from your Indian bank under the Liberalised Remittance Scheme, and trade US stocks and ETFs on its app or browser platform. The international broker holds the account." },
+    { q: "How can I invest in US stocks from India?", a: "Through India INX Global Access in GIFT City: open an account online with India INX Global Access, fund it from your Indian bank under the Liberalised Remittance Scheme, and trade US stocks and ETFs on its app or browser platform. The international broker holds the account." },
     { q: "What does it cost?", a: "No monthly charge; brokerage of 0.25% of trade value with a minimum of USD 1 per executed order on US-listed stocks and ETFs; withdrawals free for resident Indians and USD 10 for non-residents; plus small regulatory fees and GST for residents." },
     { q: "Why look at world markets before the Indian open?", a: "US markets close after India does, and Asian markets open before it, so their moves, the dollar, US yields and oil are the overnight news an Indian session opens on." },
     { q: "Are these prices live?", a: "No. They are the latest closes, collected each morning, and the world board refreshes through the day. They are for information, not trading." },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title="Global Markets Today: World Indices, Dollar, Oil and Yields"
         description="World stock indices by region in local or dollar terms, US yields, the rupee, oil and gold, ten-year charts, and how to invest in US stocks from India."

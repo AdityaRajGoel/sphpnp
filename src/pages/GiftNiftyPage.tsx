@@ -14,13 +14,13 @@ import { istDateTime } from "@/lib/market-movers";
 const points = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const pct = (v: number | null) => (v === null ? "" : ` (${v >= 0 ? "+" : ""}${v.toFixed(2)}%)`);
 const level = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 
 function Tile({ label, value, change, changePct, note }: { label: string; value: string; change?: number | null; changePct?: number | null; note: string }) {
   return (
     <Card className="p-4 sm:p-5">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-1 tabular-nums text-2xl font-semibold tabular-nums">{value}</div>
       {change !== undefined && <div className={`text-sm tabular-nums ${tone(change ?? null)}`}>{points(change ?? null)}{pct(changePct ?? null)}</div>}
       <div className="mt-1 text-xs text-muted-foreground">{note}</div>
     </Card>
@@ -45,9 +45,9 @@ const GiftNiftyPage = () => {
   const fallers = movers.filter((m) => (m.change_pct ?? 0) < 0);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
-        title="GIFT Nifty Today and NSE Pre-Open Market | Parasram India"
+        title="GIFT Nifty Today and NSE Pre-Open Market"
         description="GIFT Nifty's latest price against the Nifty 50's last close, and how F&O stocks priced in NSE's 9:00 to 9:08 am pre-open session."
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "GIFT Nifty" }]}
       />

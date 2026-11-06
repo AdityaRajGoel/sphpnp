@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { DURATION, EASE_OUT, revealSection } from "@/lib/motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
-import { BRANCH_EMAILS } from "@/lib/contact";
+import { BRAND, GRIEVANCE_EMAIL } from "@/config/brand";
+import ApDisclosure from "@/components/ApDisclosure";
 
 /** Anchor targets, in document order. Module scope so the observer in
  *  useScrollSpy is built once rather than on every render. */
@@ -94,30 +95,22 @@ const ADVISORIES = [
 
 // Official firm-level documents & regulator portals (linked, not copied - these
 // must always reflect the parent firm's latest published versions).
+// Regulator and depository portals only: firm documents (the investor charter,
+// complaints data, policies) are the stockbroker's and are not reproduced here.
 const OFFICIAL_LINKS: { label: string; desc: string; href: string; icon: typeof FileText }[] = [
-  { label: "Investor Charter", desc: "Broker, NSDL & CDSL investor charters", href: "https://www.parasramindia.com/investor-charter/", icon: Scale },
-  { label: "Investor Grievances / Complaints Data", desc: "Monthly complaints disclosure (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2026/09/COMPLAINTS-TRENDS.pdf", icon: FileText },
-  { label: "Policies & Procedures", desc: "RMS and client-dealing policies", href: "https://www.parasramindia.com/wp-content/uploads/2022/07/policy-procedure.docx", icon: FileText },
   { label: "SEBI SCORES", desc: "File a complaint with the regulator", href: "https://scores.sebi.gov.in/", icon: Landmark },
   { label: "SMART ODR", desc: "Online dispute resolution portal", href: "https://smartodr.in/login", icon: MessagesSquare },
-  { label: "Collateral Segregation (NSE)", desc: "Verify your collateral with the exchange", href: "https://investorhelpline.nseindia.com/ClientCollateral/welcomeCLUser", icon: ShieldCheck },
+  { label: "SEBI Investor Website", desc: "Investor education and the investor charters", href: "https://investor.sebi.gov.in/", icon: Scale },
+  { label: "Collateral Segregation (NSE)", desc: "Verify your collateral with the exchange", href: "https://investorhelpline.nseindia.com/ClientCollateral/welcomeCLUser", icon: Building2 },
   { label: "CDSL e-Voting", desc: "Vote on company resolutions", href: "https://evoting.cdslindia.com/Evoting/EvotingLogin", icon: Vote },
   { label: "NSDL e-Voting", desc: "Vote on company resolutions", href: "https://eservices.nsdl.com/", icon: Vote },
-  { label: "Update KYC", desc: "Keep your details current online", href: "https://dashboard.parasramindia.com/Account/Login?Link=1006", icon: KeyRound },
-  { label: "Fit & Proper Annexure", desc: "Contract-note annexure (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2025/06/Fit-and-Proper-Annexure-ContractNote.pdf", icon: FileText },
-  { label: "Member Details", desc: "Firm & exchange registration overview", href: "https://www.parasramindia.com/member-details/", icon: Building2 },
-  { label: "Basic Firm Details", desc: "Stock broker & depository participant details (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2023/11/Basic-Details-of-Stock-Broker-Depository-Participant.pdf", icon: FileText },
-  { label: "Key Managerial Personnel", desc: "Details of the management team (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2023/08/Details-of-Key-Managerial-Personnel.pdf", icon: Users },
-  { label: "Authorised Persons List", desc: "Current list of registered APs (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2026/03/APDETAILSASON07032026.pdf", icon: Users },
-  { label: "FATCA / CRS Guidance", desc: "Foreign Account Tax Compliance guidance note (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2022/07/GuidanceNoteonFATCAandCRSMay2016.pdf", icon: FileText },
-  { label: "Client Bank Account Details", desc: "Verified bank accounts for fund transfers (PDF)", href: "https://www.parasramindia.com/wp-content/uploads/2025/07/CLIENT-BANK-ACCOUNTS-2025.pdf", icon: Banknote },
 ];
 
 const SectionCard = ({ id, icon: Icon, title, children }: { id: string; icon: typeof Scale; title: string; children: React.ReactNode }) => (
   <motion.section
     id={id}
     aria-labelledby={`${id}-h`}
-    className="bg-card p-6 md:p-8 rounded-2xl border border-border shadow-sm scroll-mt-24"
+    className="bg-card p-6 md:p-8 rounded-2xl scroll-mt-24"
     {...revealSection}
   >
     <div className="flex items-center gap-3 mb-5">
@@ -159,7 +152,7 @@ const SectionNav = () => {
             {isActive && (
               <motion.span
                 layoutId="investor-nav-active"
-                className="absolute inset-0 rounded-full bg-secondary/10 border border-secondary/40"
+                className="absolute inset-0 rounded-full bg-secondary/10"
                 transition={{ duration: DURATION.base, ease: [...EASE_OUT] }}
               />
             )}
@@ -175,8 +168,8 @@ const InvestorCornerPage = () => {
   return (
     <PageTransition>
       <SEOHead
-        title="Investor Corner - Compliance & Protection | Parasram India"
-        description="SEBI-mandated investor protection from Shri Parasram Holdings Panipat: derivatives risk disclosure, advisories, do's & don'ts, grievance redressal and SCORES."
+        title="Investor Corner - Compliance & Protection"
+        description="SEBI-mandated investor protection from Rajat Finance: derivatives risk disclosure, advisories, do's & don'ts, grievance redressal and SCORES."
         canonical="https://www.sphpnp.com/investor-corner"
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -184,7 +177,7 @@ const InvestorCornerPage = () => {
         ]}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Investor Corner" }]} />
 
@@ -199,15 +192,14 @@ const InvestorCornerPage = () => {
               </div>
               <button
                 onClick={() => window.print()}
-                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors bg-card"
               >
                 <Printer className="w-4 h-4" /> Print / Save PDF
               </button>
             </div>
             <p className="text-muted-foreground max-w-3xl mb-4">
-              SEBI-mandated disclosures, investor-protection advisories and official grievance channels for clients of
-              Shri Parasram Holdings Pvt. Ltd. (SEBI Reg: INZ000220838) - Panipat branch. Firm-level documents link to
-              the official versions on parasramindia.com.
+              SEBI's investor-protection advisories, the derivatives risk disclosure and the official grievance
+              channels, for clients who opened their accounts through Rajat Finance in Panipat.
             </p>
 
             {/* Quick anchors, highlighting whichever section is on screen */}
@@ -216,7 +208,7 @@ const InvestorCornerPage = () => {
             <div className="space-y-8">
               {/* SEBI derivatives risk disclosure */}
               <SectionCard id="risk" icon={AlertTriangle} title="Risk Disclosure on Derivatives">
-                <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
+                <div className="rounded-xl border-destructive/30 bg-destructive/5 p-5">
                   <p className="text-sm font-semibold text-foreground mb-3">
                     As mandated by SEBI, every investor must note (source: SEBI study on equity F&amp;O traders):
                   </p>
@@ -235,7 +227,7 @@ const InvestorCornerPage = () => {
               <SectionCard id="advisory" icon={ShieldCheck} title="Advisory for Investors">
                 <div className="grid md:grid-cols-2 gap-4">
                   {ADVISORIES.map((a) => (
-                    <div key={a.title} className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                    <div key={a.title} className="rounded-xl bg-muted/20 p-4">
                       <h3 className="text-sm font-bold text-foreground mb-1.5">{a.title}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{a.text}</p>
                     </div>
@@ -253,7 +245,7 @@ const InvestorCornerPage = () => {
               <SectionCard id="dos-donts" icon={Scale} title="Do's & Don'ts for Investors">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <h3 className="text-sm font-bold text-secondary uppercase tracking-wide mb-3">Do's</h3>
+                    <h3 className="text-sm font-bold text-secondary mb-3">Do's</h3>
                     <ul className="space-y-2.5">
                       {DOS.map((d, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-xs text-foreground/85 leading-relaxed">
@@ -264,7 +256,7 @@ const InvestorCornerPage = () => {
                     </ul>
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-destructive uppercase tracking-wide mb-3">Don'ts</h3>
+                    <h3 className="text-sm font-bold text-destructive mb-3">Don'ts</h3>
                     <ul className="space-y-2.5">
                       {DONTS.map((d, i) => (
                         <li key={i} className="flex items-start gap-2.5 text-xs text-foreground/85 leading-relaxed">
@@ -281,31 +273,14 @@ const InvestorCornerPage = () => {
               <SectionCard id="freeze" icon={Snowflake} title="Voluntary Freezing / Blocking of Trading Account">
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   Per SEBI circular SEBI/HO/MIRSD/POD-1/P/CIR/2024/4 (January 12, 2024), you can voluntarily freeze,
-                  block or deactivate your trading account at any time through these official firm channels:
+                  block or deactivate your trading account at any time through the stockbroker:
                 </p>
-                <div className="grid sm:grid-cols-2 gap-3 mb-4">
-                  <a href="mailto:stoptrade@sphpl.com" className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 hover:border-secondary/40 transition-colors">
-                    <Mail className="w-4 h-4 text-secondary shrink-0" />
-                    <div>
-                      <div className="text-sm font-semibold text-foreground">stoptrade@sphpl.com</div>
-                      <div className="text-[11px] text-muted-foreground">From your registered email ID</div>
-                    </div>
-                  </a>
-                  <a href="tel:01147000064" className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 hover:border-secondary/40 transition-colors">
-                    <Phone className="w-4 h-4 text-secondary shrink-0" />
-                    <div>
-                      <div className="text-sm font-semibold text-foreground">011-4700-0064</div>
-                      <div className="text-[11px] text-muted-foreground">From your registered mobile number</div>
-                    </div>
-                  </a>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  You can also freeze via the "Parasram Trade" mobile app (Important Links) or the official form on{" "}
-                  <a href="https://www.parasramindia.com/voluntary-freezing-blocking-of-trading-accounts-by-clients/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline">
-                    parasramindia.com
-                  </a>
-                  . To reactivate, log in and use the "Reactivation of trading account" option under Update KYC.
-                  Helpdesk: 011-4700-0000 (Ext 64/65/66) · kyc@sphpl.com
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Send the request from your registered email ID or mobile number to the stockbroker's helpdesk, or use
+                  the freeze option in your trading app. Call us on{" "}
+                  <a href={`tel:${BRAND.phone.href}`} className="text-secondary hover:underline">{BRAND.phone.display}</a>{" "}
+                  and we will raise it with you straight away. The account is frozen within the time SEBI sets, and
+                  reactivated only on your own request after fresh verification.
                 </p>
               </SectionCard>
 
@@ -313,13 +288,13 @@ const InvestorCornerPage = () => {
               <SectionCard id="grievance" icon={MessagesSquare} title="Grievance Redressal - Escalation Path">
                 <ol className="space-y-3">
                   {[
-                    { step: "1. Your branch / dealer", detail: `Contact the Panipat branch first: +91 94164 00314 · ${BRANCH_EMAILS.join(" · ")}` },
-                    { step: "2. Firm compliance desk", detail: "Escalate to Shri Parasram Holdings Pvt. Ltd.: compliance@sphpl.com · 011-4700-0000" },
+                    { step: "1. Rajat Finance", detail: `Contact us first: ${BRAND.phone.display} · ${GRIEVANCE_EMAIL}` },
+                    { step: "2. The stockbroker", detail: "Escalate to the stockbroker's compliance officer, whose contact is on your contract notes and account documents" },
                     { step: "3. Stock Exchange", detail: "NSE / BSE / MCX investor-services cell if the firm's response is unsatisfactory" },
                     { step: "4. SEBI SCORES", detail: "File on scores.sebi.gov.in - complaints are tracked and time-bound" },
                     { step: "5. SMART ODR", detail: "Online conciliation & arbitration at smartodr.in when other channels are exhausted" },
                   ].map((s) => (
-                    <li key={s.step} className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                    <li key={s.step} className="rounded-xl bg-muted/20 p-4">
                       <div className="text-sm font-bold text-foreground">{s.step}</div>
                       <div className="text-xs text-muted-foreground mt-0.5">{s.detail}</div>
                     </li>
@@ -336,22 +311,21 @@ const InvestorCornerPage = () => {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-start gap-3 rounded-xl border border-border/60 bg-muted/20 p-4 hover:border-secondary/40 hover:bg-muted/40 transition-colors"
+                      className="group flex items-start gap-3 rounded-xl bg-muted/20 p-4 hover:bg-muted/40 transition-colors"
                     >
                       <Icon className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-foreground group-hover:text-secondary transition-colors flex items-center gap-1.5">
                           {label} <ExternalLink className="w-3 h-3 text-muted-foreground/50" />
                         </div>
-                        <div className="text-[11px] text-muted-foreground">{desc}</div>
+                        <div className="text-xs text-muted-foreground">{desc}</div>
                       </div>
                     </a>
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-4">
-                  Firm-level documents open the official versions published by Shri Parasram Holdings Pvt. Ltd. on
-                  parasramindia.com so they always reflect the latest filings.
-                </p>
+                <div className="mt-4 rounded-xl bg-muted/20 p-4">
+                  <ApDisclosure tone="light" />
+                </div>
               </SectionCard>
             </div>
           </div>

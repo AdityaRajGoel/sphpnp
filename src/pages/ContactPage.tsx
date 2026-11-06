@@ -5,18 +5,18 @@ import ContactForm from "@/components/ContactForm";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollProgress from "@/components/ScrollProgress";
 import FAQ from "@/components/FAQ";
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import { useT } from "@/i18n/LanguageContext";
 import PageTransition from "@/components/PageTransition";
 import { motion } from "motion/react";
-import { MessageCircle, MapPin, Phone, Mail, Clock, ExternalLink, Instagram, Facebook, ArrowRight } from "lucide-react";
+import { MessageCircle, MapPin, Phone, Mail, Clock, ExternalLink, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 import { revealItemX, revealSection } from "@/lib/motion";
 import { BRANCH_EMAILS, PRIMARY_EMAIL } from "@/lib/contact";
 const contactFAQs = [
-  { q: "What are your office timings?", a: "Our Panipat branch is open Monday to Friday from 9:00 AM to 6:00 PM, and Saturday from 9:00 AM to 4:00 PM. We are closed on Sundays and market holidays." },
+  { q: "What are your office timings?", a: "Our Panipat office is open Monday to Friday from 9:00 AM to 6:00 PM, and Saturday from 9:00 AM to 4:00 PM. We are closed on Sundays and market holidays." },
   { q: "Can I visit without an appointment?", a: "Yes! Walk-ins are welcome during office hours. However, for detailed portfolio consultations, we recommend calling ahead to schedule an appointment so our advisors can dedicate proper time to you." },
   { q: "How quickly will you respond to my inquiry?", a: "We aim to respond to all inquiries within 24 hours on business days. For urgent matters, please call us directly at +91 9416400314." },
   { q: "Do you provide services outside Panipat?", a: "Yes, while our physical branch is in Panipat, we serve clients across Haryana and India through our online trading platforms and phone/video consultations." },
@@ -34,10 +34,10 @@ const ContactPage = () => {
   const { t } = useT();
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
-      <SEOHead
-        title="Contact Parasram Panipat: Customer Care Number, Address"
-        description="Contact Parasram India Panipat at Shakuntala Complex, Palika Bazaar. Call +91 9416400314. Open Mon-Sat. Free Demat account opening and investment consultation."
+      <div className="min-h-svh bg-background">
+      <SEOHead ogImage={ogImageFor("contact")}
+        title="Contact Rajat Finance: Customer Care Number, Address"
+        description="Contact Rajat Finance at Shakuntala Complex, Palika Bazaar. Call +91 9416400314. Open Mon-Sat. Demat account opening and help in person."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Contact" },
@@ -56,7 +56,7 @@ const ContactPage = () => {
       <section className="py-8 md:py-20 bg-hero text-primary-foreground relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10 text-center">
           <motion.div
-            className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 mb-6"
+            className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 mb-6"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -94,7 +94,7 @@ const ContactPage = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * i, duration: 0.5 }}
               >
-                <Card className="bg-card border-border/50 shadow-lg hover:shadow-xl hover:border-secondary/30 transition-[box-shadow,color,background-color,border-color] duration-base group h-full">
+                <Card className="bg-card border-border/50 hover:border-secondary/30 transition-[box-shadow,color,background-color,border-color] duration-base group h-full">
                   <CardContent className="p-4 md:p-5 text-center">
                     <div className="w-10 h-10 bg-secondary/10 group-hover:bg-secondary/20 rounded-xl flex items-center justify-center mx-auto mb-3 transition-colors">
                       <item.icon className="w-5 h-5 text-secondary" />
@@ -144,23 +144,6 @@ const ContactPage = () => {
                 </Card>
               </motion.div>
 
-              {/* Social links */}
-              <motion.div {...revealItemX("right")}>
-                <Card className="bg-card border-border/50">
-                  <CardContent className="p-5">
-                    <h3 className="font-heading font-semibold text-foreground mb-3">Follow Us</h3>
-                    <div className="flex gap-3">
-                      <a href="https://www.instagram.com/parasrampanipat/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-muted hover:bg-secondary/10 text-muted-foreground hover:text-secondary transition-colors text-sm">
-                        <Instagram className="w-4 h-4" /> Instagram
-                      </a>
-                      <a href="https://www.facebook.com/share/18B5W5rZaT/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg bg-muted hover:bg-secondary/10 text-muted-foreground hover:text-secondary transition-colors text-sm">
-                        <Facebook className="w-4 h-4" /> Facebook
-                      </a>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
               {/* CTA card */}
               <motion.div {...revealItemX("right")}>
                 <Card className="bg-hero text-primary-foreground overflow-hidden relative">
@@ -185,7 +168,7 @@ const ContactPage = () => {
       <section id="map" className="py-12 bg-muted/50">
         <div className="container mx-auto px-4">
           <motion.div
-            className="rounded-2xl overflow-hidden border border-border/50 shadow-lg"
+            className="rounded-2xl overflow-hidden bg-card"
             {...revealSection}
           >
             {/* An iframe never matches :focus-visible (focus moves into its document),
@@ -199,7 +182,7 @@ const ContactPage = () => {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Parasram Panipat Office Location"
+                title="Rajat Finance Office Location"
                 className="w-full"
               />
             </div>

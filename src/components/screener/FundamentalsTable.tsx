@@ -48,7 +48,7 @@ export default function FundamentalsTable({ rows, limit, summaries, onOpen, onAn
     <div className="space-y-2">
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm">
+          <thead className="sticky top-0 z-10 bg-card/95 ">
             <tr className="border-b border-border bg-muted/50">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Stock</th>
               <th className="text-right px-3 py-3 font-medium text-muted-foreground">P/E</th>
@@ -80,14 +80,14 @@ export default function FundamentalsTable({ rows, limit, summaries, onOpen, onAn
                       <div className="text-xs text-muted-foreground max-w-[180px] truncate">{s.name}</div>
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums">{s.pe > 0 ? s.pe.toFixed(1) : "—"}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums tabular-nums">{s.pe > 0 ? s.pe.toFixed(1) : "—"}</td>
                   {FUNDAMENTAL_COLUMNS.map((c) => {
                     const value = f ? f[c.key] : null;
                     const tone = toneOf(c.key, value);
                     return (
                       <td
                         key={c.key}
-                        className={`px-3 py-2.5 text-right font-mono tabular-nums ${tone === "up" ? "text-secondary" : tone === "down" ? "text-destructive" : value === null ? "text-muted-foreground" : "text-foreground"}`}
+                        className={`px-3 py-2.5 text-right tabular-nums tabular-nums ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : value === null ? "text-muted-foreground" : "text-foreground"}`}
                       >
                         {formatFundamental(value, c.kind)}
                       </td>

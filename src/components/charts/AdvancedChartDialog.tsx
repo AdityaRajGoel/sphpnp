@@ -100,7 +100,7 @@ const AdvancedChartDialog = ({
                 {change && (
                   <span
                     className={`text-sm font-semibold tabular-nums ${
-                      up ? "text-secondary" : "text-destructive"
+                      up ? "text-gain" : "text-destructive"
                     }`}
                   >
                     {change}
@@ -166,7 +166,7 @@ const AdvancedChartDialog = ({
             </Suspense>
           )}
 
-          <p className="mt-3 text-[11px] text-muted-foreground">
+          <p className="mt-3 text-xs text-muted-foreground">
             Indicators and drawings are yours alone — they are not saved and are not investment
             advice. Charts are for analysis, not execution.
           </p>

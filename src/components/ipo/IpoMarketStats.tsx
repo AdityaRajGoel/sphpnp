@@ -7,7 +7,7 @@ import { formatCrore } from "@/lib/fundamentals";
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const signed = (v: number | null, digits = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%`);
-const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 
 export type IpoStats = {
   open: number;

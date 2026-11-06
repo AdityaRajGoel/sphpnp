@@ -14,7 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SEOHead from "@/components/SEOHead";
+import ApDisclosure from "@/components/ApDisclosure";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import PageTransition from "@/components/PageTransition";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -35,9 +36,9 @@ const LEAD_CHECKS: Partial<Record<"name" | "phone" | "email" | "city" | "message
 };
 
 const benefits = [
-  { icon: Shield, title: "SEBI Registered", desc: "Trade with a trusted, regulation-compliant broker" },
+  { icon: Shield, title: "Authorised Person", desc: "Accounts held with a SEBI-registered stockbroker" },
   { icon: TrendingUp, title: "Multi-Exchange Access", desc: "NSE, BSE, MCX - all platforms under one roof" },
-  { icon: Award, title: "50+ Years Legacy", desc: "Decades of expertise in Indian capital markets" },
+  { icon: Award, title: "Help in Panipat", desc: "KYC, forms and your first login, done with you" },
   { icon: MapPin, title: "Zero Account Opening Fee", desc: "Open your Demat account absolutely free" },
 ];
 
@@ -140,10 +141,10 @@ const OpenAccountPage = () => {
   if (submitted) {
     return (
       <PageTransition>
-        <div className="min-h-screen bg-background">
-        <SEOHead
-          title="Open Free Demat Account in Panipat | Parasram India"
-          description="Open a free Demat & trading account with Parasram India Panipat. Zero account opening charges. Invest in stocks, mutual funds and IPOs. SEBI registered."
+        <div className="min-h-svh bg-background">
+        <SEOHead ogImage={ogImageFor("open-account")}
+          title="Open Free Demat Account in Panipat"
+          description="Open a free Demat & trading account with Rajat Finance. Zero account opening charges. Invest in stocks and IPOs, with help at our Panipat office."
           breadcrumbs={[
             { name: "Home", url: "/" },
             { name: "Open Demat Account" },
@@ -158,7 +159,7 @@ const OpenAccountPage = () => {
             </motion.div>
             <h2 className="font-heading text-3xl font-bold text-foreground mb-3">Thank You!</h2>
             <p className="text-muted-foreground mb-2">Your account opening request has been submitted successfully.</p>
-            <p className="text-sm text-muted-foreground mb-8">Our team will call you within 24 hours. You can also visit our branch at <b>Shakuntala Complex, Palika Bazaar, Panipat</b>.</p>
+            <p className="text-sm text-muted-foreground mb-8">Our team will call you within 24 hours. You can also visit our office at <b>Shakuntala Complex, Palika Bazaar, Panipat</b>.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold">
                 <a href="tel:+919416400314"><Phone className="w-4 h-4 mr-2" />Call Now</a>
@@ -176,29 +177,29 @@ const OpenAccountPage = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
-      <SEOHead
-        title="Open Free Demat Account in Panipat | Parasram India"
-        description="Open a free Demat & trading account with Parasram India Panipat. Zero account opening charges. Invest in stocks, mutual funds and IPOs. SEBI registered."
+      <div className="min-h-svh bg-background">
+      <SEOHead ogImage={ogImageFor("open-account")}
+        title="Open Free Demat Account in Panipat"
+        description="Open a free Demat & trading account with Rajat Finance. Zero account opening charges. Invest in stocks and IPOs, with help at our Panipat office."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Open Demat Account" },
         ]}
         faqItems={[
-          { question: "Is there any charge to open a Demat account with Parasram India?", answer: "No, account opening is completely free at Parasram India Panipat. There are no account opening charges." },
-          { question: "How long does it take to open a Demat account?", answer: "The account opening process typically takes 1-2 business days after successful KYC verification. Documents can be submitted online or at our branch." },
+          { question: "Is there any charge to open a Demat account with Rajat Finance?", answer: "No, account opening is completely free at Rajat Finance. There are no account opening charges." },
+          { question: "How long does it take to open a Demat account?", answer: "The account opening process typically takes 1-2 business days after successful KYC verification. Documents can be submitted online or at our office." },
           { question: "What documents are needed to open a Demat account?", answer: "You need PAN card, Aadhaar card, a cancelled cheque or bank passbook, and a recent passport-size photograph. For online KYC, your Aadhaar-linked mobile number is needed." },
           { question: "Can I open a Demat account online?", answer: "Yes, you can initiate the account opening online by filling the form on this page. Our team will contact you within 24 hours to complete the KYC process." },
-          { question: "What can I trade with a Demat account at Parasram India?", answer: "You can trade in equities, mutual funds, IPOs, F&O, commodities (MCX), currency, and unlisted shares across NSE and BSE through a single account." },
+          { question: "What can I trade with a Demat account at Rajat Finance?", answer: "You can trade in equities, mutual funds, IPOs, F&O, commodities (MCX), currency, and unlisted shares across NSE and BSE through a single account." },
         ]}
         jsonLd={{
           "@type": "Service",
-          "name": "Free Demat Account Opening - Parasram India Panipat",
-          "description": "Open a free Demat and trading account with Parasram India Panipat. Zero account opening charges. SEBI registered broker, serving investors since 1970, offering NSE, BSE, MCX access.",
+          "name": "Free Demat Account Opening - Rajat Finance",
+          "description": "Open a Demat and trading account through Rajat Finance, an Authorised Person in Panipat, with access to NSE, BSE and MCX.",
           "serviceType": "Demat Account Opening",
           "provider": {
             "@type": "FinancialService",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com",
             "telephone": "+919416400314"
             // aggregateRating + review removed: self-authored, and not rendered
@@ -222,14 +223,14 @@ const OpenAccountPage = () => {
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "HowTo",
-          "name": "How to Open a Free Demat Account with Parasram India Panipat",
-          "description": "Step-by-step guide to opening a free Demat and trading account with Parasram India, a SEBI-registered stock broker serving investors since 1970.",
+          "name": "How to Open a Free Demat Account with Rajat Finance",
+          "description": "Step-by-step guide to opening a Demat and trading account through Rajat Finance in Panipat.",
           "totalTime": "PT2D",
           "estimatedCost": { "@type": "MonetaryAmount", "currency": "INR", "value": "0" },
           "step": [
             { "@type": "HowToStep", "position": 1, "name": "Fill the online form", "text": "Enter your name, phone number and email in the account opening form on this page." },
             { "@type": "HowToStep", "position": 2, "name": "Team contacts you", "text": "Our team calls you within 24 hours to guide you through the KYC process." },
-            { "@type": "HowToStep", "position": 3, "name": "Submit KYC documents", "text": "Provide PAN card, Aadhaar card, a cancelled cheque, and a passport-size photo - online or at our Panipat branch." },
+            { "@type": "HowToStep", "position": 3, "name": "Submit KYC documents", "text": "Provide PAN card, Aadhaar card, a cancelled cheque, and a passport-size photo - online or at our Panipat office." },
             { "@type": "HowToStep", "position": 4, "name": "Account activated", "text": "Your Demat and trading account is activated within 1-2 business days after successful KYC verification." }
           ]
         })}</script>
@@ -241,9 +242,9 @@ const OpenAccountPage = () => {
       {/* The form sits in the hero: at the old spot, under the illustration and
           four benefit cards, it started ~1,050px down on desktop, 1,300px on a phone. */}
       <section className="relative py-10 md:py-16 overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
-        <div className="container mx-auto max-w-6xl px-4 relative z-10 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div className="text-center lg:text-left">
-            <motion.span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="container mx-auto max-w-6xl px-4 relative z-10 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
+          <div className="text-center lg:pt-6 lg:text-left">
+            <motion.span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full mb-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
               <TrendingUp className="w-3.5 h-3.5 text-secondary" /> Free Demat Account
             </motion.span>
             <motion.h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 [text-wrap:balance]" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -254,8 +255,8 @@ const OpenAccountPage = () => {
             </motion.p>
           </div>
 
-          <div className="rounded-surface border border-border bg-card p-5 text-card-foreground shadow-lg sm:p-6">
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-1">Fill Your Details</h2>
+          <div className="rounded-surface bg-card p-5 text-card-foreground sm:p-6">
+            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-1">Fill in your details</h2>
             <p className="text-sm text-muted-foreground mb-5">Our team will get in touch with you to complete the account opening process.</p>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-3">
@@ -305,11 +306,14 @@ const OpenAccountPage = () => {
                 <Textarea id="lead-message" name="message" aria-describedby="lead-message-count" value={form.message} onChange={handleChange} placeholder="Any specific requirements or questions..." rows={4} maxLength={1000} />
                 <p id="lead-message-count" className="pt-1 text-right text-xs tabular-nums text-muted-foreground">{form.message.length} / 1000</p>
               </div>
-              <RippleButton type="submit" disabled={loading} className="w-full sm:w-auto bg-secondary text-secondary-foreground font-bold text-base px-10 py-6 shadow-lg hover:opacity-90 transition-opacity">
+              <RippleButton type="submit" disabled={loading} className="w-full sm:w-auto bg-secondary text-secondary-foreground font-bold text-base px-10 py-6 hover:opacity-90 transition-opacity">
                 {loading ? "Sending..." : "Request a callback"}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </RippleButton>
             </form>
+            <div className="mt-4 rounded-xl bg-muted/40 p-4">
+              <ApDisclosure tone="light" />
+            </div>
           </div>
         </div>
       </section>
@@ -318,7 +322,7 @@ const OpenAccountPage = () => {
         <div className="container mx-auto px-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {benefits.map((b, i) => (
-              <motion.div key={b.title} className="flex items-start gap-3 bg-card border border-border/50 rounded-xl p-4" {...revealItem(i)}>
+              <motion.div key={b.title} className="flex items-start gap-3 bg-card rounded-xl p-4" {...revealItem(i)}>
                 <div className="w-10 h-10 rounded-lg bg-brand-orange/10 flex items-center justify-center shrink-0"><b.icon className="w-5 h-5 text-brand-orange" /></div>
                 <div><p className="text-sm font-bold text-foreground">{b.title}</p><p className="text-xs text-muted-foreground mt-0.5">{b.desc}</p></div>
               </motion.div>
@@ -336,12 +340,12 @@ const OpenAccountPage = () => {
               reveal="view"
               sizes="(min-width: 1024px) 55vw, 92vw"
               frameClassName="mx-auto w-full max-w-xl lg:max-w-none lg:col-span-3"
-              badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Guided by our Panipat team</span><span className="font-semibold">₹0 account opening</span></p>}
+              badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Guided by our Panipat team</span><span className="font-semibold">₹0 account opening</span></p>}
             />
 
             <motion.div className="lg:col-span-2" {...revealItemX("right")}>
               <div className="rounded-surface bg-brand-navy p-6 text-primary-foreground sticky top-24">
-                <h3 className="font-heading text-xl font-bold mb-6">Visit Our Branch</h3>
+                <h3 className="font-heading text-xl font-bold mb-6">Visit Our Office</h3>
                 <div className="space-y-5">
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><MapPin className="w-4 h-4 text-secondary" /></div>

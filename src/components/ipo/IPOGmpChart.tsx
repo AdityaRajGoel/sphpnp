@@ -41,7 +41,7 @@ export default function IPOGmpChart({ history }: { history: GmpSnapshot[] }) {
   }, [history]);
 
   if (history.length === 0) {
-    return <div className="h-[280px] grid place-items-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">GMP history will appear after the scheduled sync records observations.</div>;
+    return <div className="h-[280px] grid place-items-center rounded-xl border-dashed text-sm text-muted-foreground bg-card">GMP history will appear after the scheduled sync records observations.</div>;
   }
   return <div ref={container} aria-label="Grey market premium history chart" />;
 }

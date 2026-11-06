@@ -1,7 +1,7 @@
 import {
   Gauge, TrendingUp, BarChart3, PieChart, Landmark, FileText, Calculator, GitCompare, Calendar, ArrowUpDown,
   Activity, GraduationCap, Radio, Newspaper, Users, Building2, Phone, Mail, Award, ShieldCheck, Search, Flame,
-  Briefcase, Gem, Globe, KeyRound, Banknote, Percent, LifeBuoy, LineChart, Star, Wallet, Smartphone, UserPlus, Rocket,
+  Briefcase, Gem, Globe, KeyRound, Banknote, Percent, LifeBuoy, LineChart, Star, Wallet, UserPlus,
   BookOpen, History, FolderDown, ReceiptIndianRupee, LayoutGrid,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -24,8 +24,6 @@ export type MenuFeature = {
   body: string;
   href: string;
   cta: string;
-  /** Shows the Parasram Money phone screenshot. */
-  showAppShot?: boolean;
 };
 
 export type MegaMenuItem = {
@@ -58,18 +56,18 @@ export const megaMenuItems: MegaMenuItem[] = [
       {
         title: "Your account",
         items: [
-          { label: "Open an Account", href: "/open-account", icon: UserPlus, description: "Free Demat and trading account" },
+          { label: "Open an Account", href: "/open-account", icon: UserPlus, description: "Trading and demat account enquiry" },
           { label: "Pricing & Charges", href: "/pricing", icon: Percent, description: "Brokerage and account charges" },
-          { label: "Depository Services", href: "/depository-services", icon: ShieldCheck, description: "CDSL and NSDL Demat" },
+          { label: "Depository Services", href: "/depository-services", icon: ShieldCheck, description: "How demat accounts work" },
           { label: "Fund Transfer", href: "/fund-transfer", icon: Banknote, description: "Add money to your trading account" },
           { label: "Forms & Downloads", href: "/downloads", icon: FolderDown, description: "KYC, demat and account forms" },
         ],
       },
     ],
     feature: {
-      eyebrow: "Since 1970",
-      title: "Open a free Demat account",
-      body: "Zero account opening charges, a real branch in Panipat and people who pick up the phone.",
+      eyebrow: "Accounts",
+      title: "Open an account with us",
+      body: "A real office in Panipat and people who pick up the phone, from KYC to your first trade.",
       href: "/open-account",
       cta: "Open account",
     },
@@ -147,17 +145,16 @@ export const megaMenuItems: MegaMenuItem[] = [
       {
         title: "Trading apps",
         items: [
-          { label: "Mobile & Desktop Apps", href: "/apps", icon: Smartphone, description: "Parasram Money, Trade and MoneyMaker" },
+          { label: "Trading Apps", href: "/apps", icon: Wallet, description: "Apps for your trading account" },
         ],
       },
     ],
     feature: {
-      eyebrow: "New app",
-      title: "Parasram Money",
-      body: "Tradetron algo trading and instant margin pledge, on Android, iPhone and the web.",
-      href: "/apps",
-      cta: "Get the app",
-      showAppShot: true,
+      eyebrow: "Free tool",
+      title: "Stock screener",
+      body: "Screen NSE stocks on valuation, growth and quality, with ready-made scans.",
+      href: "/screener",
+      cta: "Open the screener",
     },
   },
   {
@@ -175,18 +172,17 @@ export const megaMenuItems: MegaMenuItem[] = [
       {
         title: "Stay informed",
         items: [
-          { label: "Stock Recommendations", href: "/learn/recommendations", icon: Rocket, description: "Picks with entry, target and stop" },
           { label: "Market News", href: "/learn#news", icon: Newspaper, description: "Business and market headlines" },
           { label: "Live TV", href: "/learn#live-tv", icon: Radio, description: "Zee Business and CNBC Awaaz" },
         ],
       },
     ],
     feature: {
-      eyebrow: "Research",
-      title: "Stock Recommendations",
-      body: "Calls from StockAnts' research analysts, each with an entry price, a target and a stop-loss.",
-      href: "/learn/recommendations",
-      cta: "See the picks",
+      eyebrow: "Learn",
+      title: "Plain-language guides",
+      body: "How markets, IPOs, F&O and taxes work, written for Indian investors.",
+      href: "/learn",
+      cta: "Start learning",
     },
   },
   {
@@ -194,10 +190,10 @@ export const megaMenuItems: MegaMenuItem[] = [
     href: "/about",
     groups: [
       {
-        title: "Parasram",
+        title: "Rajat Finance",
         items: [
-          { label: "Our Journey", href: "/about#timeline", icon: Award, description: "From 1970 to today" },
-          { label: "Our Team", href: "/team", icon: Users, description: "The people at the Panipat branch" },
+          { label: "About Us", href: "/about", icon: Award, description: "Who we are and how we work" },
+          { label: "Our Team", href: "/team", icon: Users, description: "The people at our Panipat office" },
           { label: "Careers", href: "/careers", icon: Briefcase, description: "Work with us" },
         ],
       },
@@ -206,16 +202,16 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Investor Corner", href: "/investor-corner", icon: ShieldCheck, description: "SEBI disclosures and grievances" },
           { label: "Contact Us", href: "/contact#contact-form", icon: Phone, description: "Call, email or message us" },
-          { label: "Find the Branch", href: "/contact#map", icon: Mail, description: "Office location and hours" },
+          { label: "Find the Office", href: "/contact#map", icon: Mail, description: "Office location and hours" },
         ],
       },
     ],
     feature: {
-      eyebrow: "SEBI registered",
-      title: "Five decades of trust",
-      body: "Shri Parasram Holdings: member of NSE, BSE and MCX, a CDSL and NSDL participant.",
+      eyebrow: "Who we are",
+      title: "An Authorised Person in Panipat",
+      body: "We act for a SEBI-registered stockbroker; its name and our registration are on every page.",
       href: "/about",
-      cta: "Our story",
+      cta: "About us",
     },
   },
   { label: "Contact", href: "/contact" },

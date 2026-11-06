@@ -33,14 +33,14 @@ const ArticlePage = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
         <SEOHead
           title={article.title}
           description={article.metaDescription}
           type="article"
           datePublished={article.updated}
           dateModified={article.updated}
-          author="Parasram India"
+          author="Rajat Finance"
           canonical={`https://www.sphpnp.com/learn/${article.slug}`}
           breadcrumbs={[
             { name: "Home", url: "/" },
@@ -67,10 +67,10 @@ const ArticlePage = () => {
             className="mb-8"
           >
             <div className="flex items-center gap-2 flex-wrap mb-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary uppercase tracking-wide">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary">
                 <GraduationCap className="w-3.5 h-3.5" /> {article.category}
               </span>
-              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${difficultyColor[article.difficulty]}`}>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${difficultyColor[article.difficulty]}`}>
                 {article.difficulty}
               </span>
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -85,7 +85,7 @@ const ArticlePage = () => {
               <time dateTime={article.updated}>
                 {new Date(`${article.updated}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
               </time>{" "}
-              · Parasram India
+              · Rajat Finance
             </p>
             {/* The answer comes first, before any preamble: readers and answer
                 engines both lift the opening lines of a page. */}
@@ -97,9 +97,9 @@ const ArticlePage = () => {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-8 bg-secondary/5 border border-secondary/20 rounded-2xl p-5"
+            className="mb-8 bg-secondary/5 rounded-2xl p-5"
           >
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-secondary mb-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-secondary mb-3">
               <BookOpen className="w-4 h-4" /> Key Takeaways
             </h2>
             <ul className="space-y-2">
@@ -135,7 +135,7 @@ const ArticlePage = () => {
           )}
 
           {/* Disclaimer */}
-          <div className="mt-8 text-xs text-muted-foreground bg-muted/30 border border-border/50 rounded-xl p-4">
+          <div className="mt-8 text-xs text-muted-foreground bg-muted/30 rounded-xl p-4">
             <strong className="text-foreground">Disclaimer:</strong> This article is for educational purposes only and
             is not investment advice. Investments in securities are subject to market risks. Please consult a
             SEBI-registered advisor before investing.
@@ -146,7 +146,7 @@ const ArticlePage = () => {
             const articleUrl = `https://www.sphpnp.com/learn/${article.slug}`;
             const shareText = `${article.title} — ${article.metaDescription}`;
             const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${articleUrl}`)}`;
-            const twUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}&via=ParasramPanipat`;
+            const twUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`;
             return (
               <div className="mt-5 flex items-center gap-3">
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -179,11 +179,11 @@ const ArticlePage = () => {
           >
             <h2 className="font-heading text-xl md:text-2xl font-bold mb-2">Ready to start investing?</h2>
             <p className="text-white/80 text-sm mb-5 max-w-md mx-auto">
-              Open a free Demat account with Parasram India - SEBI-registered, serving investors since 1970, with real branch support in Panipat.
+              Open a Demat account through Rajat Finance, with real office support in Panipat.
             </p>
             <Link
               to="/open-account"
-              className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-6 py-3 rounded-xl shadow-lg transition-transform"
+              className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-6 py-3 rounded-xl transition-transform"
             >
               Open Free Demat Account <ArrowRight className="w-4 h-4" />
             </Link>
@@ -198,9 +198,9 @@ const ArticlePage = () => {
                   <Link
                     key={r.slug}
                     to={`/learn/${r.slug}`}
-                    className="group bg-card border border-border/50 rounded-xl p-4 hover:border-secondary/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]"
+                    className="group bg-card rounded-xl p-4 transition-[color,background-color,border-color,box-shadow]"
                   >
-                    <span className="text-[10px] font-semibold text-secondary uppercase">{r.category}</span>
+                    <span className="text-xs font-semibold text-secondary uppercase">{r.category}</span>
                     <h3 className="font-heading text-sm font-bold text-foreground mt-1 mb-2 group-hover:text-secondary transition-colors line-clamp-2">
                       {r.title}
                     </h3>

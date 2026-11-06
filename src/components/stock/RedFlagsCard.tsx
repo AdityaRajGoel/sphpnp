@@ -15,7 +15,7 @@ export default function RedFlagsCard({ symbol }: { symbol: string }) {
 
   if (flags.length === 0) {
     return (
-      <p className="flex items-center gap-2 rounded-surface border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm shadow-sm">
+      <p className="flex items-center gap-2 rounded-surface bg-secondary/5 px-4 py-3 text-sm">
         <ShieldCheck className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
         No red flags in exchange filings: no rising pledge, promoter selling, surveillance or critical filing on record.
       </p>
@@ -31,7 +31,7 @@ export default function RedFlagsCard({ symbol }: { symbol: string }) {
       <ul className="mt-3 divide-y divide-border/70">
         {flags.map((f) => (
           <li key={f.id} className="flex items-start gap-3 py-2.5">
-            <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${f.severity === "high" ? "bg-destructive text-destructive-foreground" : "bg-brand-orange/15 text-brand-orange"}`}>
+            <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold uppercase ${f.severity === "high" ? "bg-destructive text-destructive-foreground" : "bg-brand-orange/15 text-brand-orange"}`}>
               {f.severity}
             </span>
             <div className="min-w-0">

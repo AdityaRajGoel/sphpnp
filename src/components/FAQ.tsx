@@ -25,7 +25,7 @@ const FAQ = ({ title = "Frequently Asked Questions", subtitle, items }: FAQProps
           className="text-center mb-12"
           {...revealSection}
         >
-          <motion.span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-secondary mb-3">
+          <motion.span className="inline-flex items-center gap-2 text-sm font-semibold text-secondary mb-3">
             <HelpCircle className="w-3.5 h-3.5" />
             FAQ
           </motion.span>
@@ -43,7 +43,7 @@ const FAQ = ({ title = "Frequently Asked Questions", subtitle, items }: FAQProps
               <AccordionItem
                 key={i}
                 value={`item-${i}`}
-                className="bg-card border border-border/50 rounded-xl px-5 shadow-sm hover:shadow-md hover:border-secondary/30 transition-[box-shadow,color,background-color,border-color] data-[state=open]:border-secondary/40 data-[state=open]:shadow-lg"
+                className="bg-card rounded-xl px-5 transition-[box-shadow,color,background-color,border-color] data-[state=open]:border-secondary/40"
               >
                 <AccordionTrigger className="text-left font-heading font-semibold text-foreground text-sm md:text-base hover:text-secondary transition-colors py-4 [&[data-state=open]]:text-secondary">
                   {item.q}

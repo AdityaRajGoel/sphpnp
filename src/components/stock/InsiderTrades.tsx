@@ -5,7 +5,7 @@ import { insiderSummary, shortRupees, webHref, type InsiderTrade } from "@/lib/s
 
 const LABEL: Record<InsiderTrade["transaction"], string> = { buy: "Buy", sell: "Sell", pledge: "Pledge", revoke: "Pledge released", other: "Other" };
 const TONE: Record<InsiderTrade["transaction"], string> = {
-  buy: "text-secondary bg-secondary/10", sell: "text-destructive bg-destructive/10",
+  buy: "text-gain bg-gain/10", sell: "text-destructive bg-destructive/10",
   pledge: "text-brand-orange bg-brand-orange/10", revoke: "text-muted-foreground bg-muted", other: "text-muted-foreground bg-muted",
 };
 const day = (iso: string | null) =>
@@ -25,7 +25,7 @@ export default function InsiderTrades({ trades }: { trades: InsiderTrade[] }) {
         <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div>
             <div className="text-xs text-muted-foreground">Last 12 months, market trades</div>
-            <div className={`text-2xl font-bold tabular-nums ${s.net >= 0 ? "text-secondary" : "text-destructive"}`}>
+            <div className={`text-2xl font-bold tabular-nums ${s.net >= 0 ? "text-gain" : "text-destructive"}`}>
               {total > 0 ? `Net ${s.net >= 0 ? "buying" : "selling"} ${shortRupees(Math.abs(s.net))}` : "No market trades"}
             </div>
           </div>

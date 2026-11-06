@@ -12,15 +12,15 @@ const CookiePolicyPage = () => {
   return (
     <PageTransition>
       <SEOHead 
-        title="Cookie Policy | Parasram India Panipat" 
-        description="Learn how Parasram India Panipat uses cookies and tracking technologies to enhance your browsing and trading experience."
+        title="Cookie Policy | Rajat Finance" 
+        description="Learn how Rajat Finance uses cookies and tracking technologies to enhance your browsing and trading experience."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Cookie Policy" },
         ]}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Cookie Policy" }]} />
         
@@ -35,14 +35,14 @@ const CookiePolicyPage = () => {
               </div>
               <button
                 onClick={() => window.print()}
-                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors bg-card"
               >
                 <Printer className="w-4 h-4" /> Print / Save PDF
               </button>
             </div>
 
             <div className="prose prose-slate dark:prose-invert max-w-none space-y-8">
-              <div className="bg-card p-6 md:p-8 rounded-2xl border border-border shadow-sm">
+              <div className="bg-card p-6 md:p-8 rounded-2xl">
                 <p className="text-sm text-muted-foreground mb-6">Last Updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
                 
                 <h3 className="text-xl font-bold text-foreground mb-4">1. What Are Cookies?</h3>
@@ -67,7 +67,7 @@ const CookiePolicyPage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">4. Managing Your Cookies</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  You can control and manage cookies using your browser settings. Be aware that removing or blocking cookies can impact your user experience, and parts of the Parasram platform may no longer be fully accessible.
+                  You can control and manage cookies using your browser settings. Be aware that removing or blocking cookies can impact your user experience, and parts of this website may no longer be fully accessible.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">5. Contact Us</h3>

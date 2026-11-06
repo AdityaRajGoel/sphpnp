@@ -27,7 +27,7 @@ export default function IPOCompareBar({ count, onCompare, onClear }: Props) {
           // visitor has answered it. See CookieConsent.
           className="fixed inset-x-0 z-40 flex justify-center px-4 bottom-[calc(1rem+var(--consent-dock-height,0px))] transition-[bottom] duration-base"
         >
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xl">
+          <div className="flex items-center gap-3 rounded-xl bg-card px-4 py-3">
             <Scale className="w-4 h-4 text-secondary shrink-0" />
             <span className="text-sm font-semibold">{count} of {MAX_COMPARE} selected</span>
             <Button size="sm" onClick={onCompare} disabled={count < 2}>Compare</Button>

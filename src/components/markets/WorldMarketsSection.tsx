@@ -15,7 +15,7 @@ const TABS: { id: BoardGroup; label: string; note: string }[] = [
 type SortKey = "day" | "week" | "month" | "quarter";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 function Spark({ values }: { values: number[] }) {
   if (values.length < 2) return null;
@@ -50,7 +50,7 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
             key={r.symbol}
             role="listitem"
             title={`${r.name}: ${pct(r.day)}`}
-            className="rounded px-1.5 py-1 text-[11px] font-semibold tabular-nums text-foreground"
+            className="rounded px-1.5 py-1 text-xs font-semibold tabular-nums text-foreground"
             style={{ background: `hsl(var(${r.day! >= 0 ? "--secondary" : "--destructive"}) / ${alpha})` }}
           >
             {label(r)} {r.day! >= 0 ? "+" : ""}{r.day!.toFixed(1)}
@@ -87,7 +87,7 @@ export default function WorldMarketsSection() {
       <SectionHeading id="world-heading" title="World board" subtitle="Global indices, Indian sectors and ETFs from their latest closes.">
         <div role="tablist" aria-label="Board" className="flex gap-1 rounded-lg bg-muted p-1">
           {TABS.map((t) => (
-            <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+            <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${tab === t.id ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
               {t.label}
             </button>
           ))}
@@ -105,7 +105,7 @@ export default function WorldMarketsSection() {
               </p>
               <div role="group" aria-label="Currency of returns" className="flex gap-1 rounded-lg bg-muted p-1">
                 {([false, true] as const).map((v) => (
-                  <button key={String(v)} type="button" aria-pressed={inUsd === v} onClick={() => setInUsd(v)} className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${inUsd === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+                  <button key={String(v)} type="button" aria-pressed={inUsd === v} onClick={() => setInUsd(v)} className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${inUsd === v ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
                     {v ? "USD" : "Local"}
                   </button>
                 ))}
@@ -133,14 +133,14 @@ export default function WorldMarketsSection() {
               <tbody>
                 {(tab === "world" ? regions : [""]).map((region) => (
                   <Fragment key={region || "all"}>
-                    {region && <tr className="border-t bg-muted/20"><th colSpan={8} scope="rowgroup" className="px-4 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{region}</th></tr>}
+                    {region && <tr className="border-t bg-muted/20"><th colSpan={8} scope="rowgroup" className="px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground">{region}</th></tr>}
                     {rows.filter((r) => !region || r.region === region).map((r) => (
                       <tr key={r.symbol} className="border-t hover:bg-muted/30">
                         <td className="px-4 py-2"><span className="font-semibold">{r.name}</span>{r.country && <span className="ml-2 text-xs text-muted-foreground">{r.country}</span>}</td>
                         <td className="px-3 py-2 text-right tabular-nums">
                           {/* Lakh grouping only for rupees: "27,58,840" misreads an Argentine index. */}
                           {r.last.toLocaleString(tab !== "world" || r.currency === "INR" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                          {tab === "world" && r.currency && <span className="ml-1 text-[10px] text-muted-foreground">{r.currency}</span>}
+                          {tab === "world" && r.currency && <span className="ml-1 text-xs text-muted-foreground">{r.currency}</span>}
                         </td>
                         {(["day", "week", "month", "quarter"] as SortKey[]).map((k) => (
                           <td key={k} className={`px-3 py-2 text-right tabular-nums ${tone(ret(r, k))}`}>{pct(ret(r, k))}</td>

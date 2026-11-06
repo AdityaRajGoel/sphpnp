@@ -37,10 +37,10 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError && isChunkReloadPending()) return null;
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div className="min-h-svh bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
           
           <div className="relative z-10 flex flex-col items-center max-w-md text-center">
-            <div className="w-16 h-16 bg-destructive/20 rounded-2xl flex items-center justify-center mb-6 border border-destructive/30">
+            <div className="w-16 h-16 bg-destructive/20 rounded-2xl flex items-center justify-center mb-6 border-destructive/30">
               <AlertTriangle className="w-8 h-8 text-destructive" />
             </div>
             
@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
               We encountered an unexpected error while restoring the application state. 
               {this.state.error && (
-                <span className="block mt-2 text-xs opacity-70 border border-border/50 bg-muted/50 p-2 rounded-md font-mono text-left break-all">
+                <span className="block mt-2 text-xs opacity-70 bg-muted/50 p-2 rounded-md tabular-nums text-left break-all">
                   {this.state.error.message}
                 </span>
               )}
@@ -60,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <Button 
               size="lg" 
               onClick={() => window.location.reload()}
-              className="bg-brand-orange hover:bg-brand-orange/90 text-white dark:text-brand-charcoal gap-2 font-semibold shadow-lg"
+              className="bg-brand-orange hover:bg-brand-orange/90 text-white dark:text-brand-charcoal gap-2 font-semibold "
             >
               <RefreshCcw className="w-4 h-4" />
               Reload Page

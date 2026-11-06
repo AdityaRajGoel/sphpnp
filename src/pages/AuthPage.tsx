@@ -6,15 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import BrandLogo from "@/components/BrandLogo";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, TrendingUp } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
-import logo80 from "@/assets/logo-80.webp";
-import logo160 from "@/assets/logo-160.webp";
 import PageTransition from "@/components/PageTransition";
 import { validateEmail, validateName, validateNewPassword } from "@/lib/form-validation";
 import { FieldMessage, PasswordMeter, fieldStateClass } from "@/components/ui/form-field";
-import { CLIENT_LOGIN_URL } from "@/lib/contact";
 
 type AuthMode = "login" | "signup" | "forgot";
 
@@ -100,8 +98,8 @@ const AuthPage = () => {
   if (emailSent) {
     return (
     <PageTransition>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <SEOHead title="Check Your Email | Parasram India" description="Verify your email to continue" noindex />
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
+        <SEOHead title="Check Your Email" description="Verify your email to continue" noindex />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center max-w-md">
           <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
             <Mail className="w-8 h-8 text-secondary" />
@@ -122,10 +120,10 @@ const AuthPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-svh bg-background flex">
       <SEOHead
-        title={mode === "login" ? "Login | Parasram India" : mode === "signup" ? "Sign Up | Parasram India" : "Reset Password | Parasram India"}
-        description="Access your Parasram India account"
+        title={mode === "login" ? "Login" : mode === "signup" ? "Sign Up" : "Reset Password"}
+        description="Access your Rajat Finance account"
         noindex
       />
 
@@ -137,24 +135,24 @@ const AuthPage = () => {
           className="relative z-10 text-center text-primary-foreground"
         >
           <Link to="/">
-            <img src={logo160} alt="Parasram India" className="h-20 mx-auto mb-8 brightness-0 invert" />
+            <div className="mb-8 flex justify-center"><BrandLogo tone="inverse" size={64} /></div>
           </Link>
-          <h2 className="font-heading text-3xl font-bold mb-4">The Science of Investment</h2>
+          <h2 className="font-heading text-3xl font-bold mb-4">Your markets, your lists</h2>
           <p className="text-primary-foreground/70 text-lg mb-8 max-w-md">
-            Join thousands of investors who trust Parasram India for disciplined wealth creation since 1970.
+            Save watchlists, track a portfolio and get IPO alerts, free.
           </p>
           <div className="flex items-center justify-center gap-8 text-sm">
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary">50+</div>
-              <div className="text-primary-foreground/60">Years</div>
+              <div className="text-2xl font-bold text-secondary">500+</div>
+              <div className="text-primary-foreground/60">Stocks</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary">10L+</div>
-              <div className="text-primary-foreground/60">Clients</div>
+              <div className="text-2xl font-bold text-secondary">54</div>
+              <div className="text-primary-foreground/60">Scans</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary">SEBI</div>
-              <div className="text-primary-foreground/60">Registered</div>
+              <div className="text-2xl font-bold text-secondary">Free</div>
+              <div className="text-primary-foreground/60">Account</div>
             </div>
           </div>
         </motion.div>
@@ -168,7 +166,7 @@ const AuthPage = () => {
           className="w-full max-w-md"
         >
           <Link to="/" className="lg:hidden flex justify-center mb-6">
-            <img src={logo80} alt="Parasram India" className="h-12" />
+            <BrandLogo size={40} />
           </Link>
 
           <AnimatePresence mode="wait">
@@ -184,16 +182,14 @@ const AuthPage = () => {
               </h1>
               <p className="text-muted-foreground mb-6">
                 {mode === "login"
-                  ? "Sign in to your Parasram account"
+                  ? "Sign in to your Rajat Finance account"
                   : mode === "signup"
                   ? "Start your investment journey today"
                   : "Enter your email to receive a reset link"}
               </p>
-              {/* "Sign in to your Parasram account" is easily mistaken for the trading login. */}
               {mode === "login" && (
                 <p className="-mt-4 mb-6 text-sm text-muted-foreground">
-                  This is your account on this website, not your trading login. To trade, use{" "}
-                  <a href={CLIENT_LOGIN_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-secondary underline-offset-4 hover:underline">Client Login</a>.
+                  This is your account on this website for watchlists and alerts, not your trading login.
                 </p>
               )}
 

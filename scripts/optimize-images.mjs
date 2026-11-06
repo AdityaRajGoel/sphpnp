@@ -36,7 +36,7 @@ const ILLUSTRATIONS = {
   "advisor-consultation": {
     file: "parasram-website-hero-refined.png",
     crop: { x: 0.37, y: 0.06, w: 0.63, h: 0.94 },
-    alt: "A Parasram advisor walking a client through a portfolio plan on screen",
+    alt: "An advisor walking a client through a portfolio plan on screen",
   },
   "analyst-charts": {
     file: "parasram-website-hero.png",

@@ -72,7 +72,7 @@ export function MoverTable({ movers, columns, caption, tracked }: { movers: Move
                 {m.name && <div className="max-w-[220px] truncate text-xs text-muted-foreground">{m.name}</div>}
               </td>
               <td className="px-3 py-2 text-right tabular-nums">{m.price?.toLocaleString("en-IN", { maximumFractionDigits: 2 }) ?? "—"}</td>
-              <td className={`px-3 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(m.change_pct)}</td>
+              <td className={`px-3 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
               {columns.map((c) => <td key={c} className="px-3 py-2 text-right tabular-nums text-muted-foreground">{COLUMN[c].cell(m)}</td>)}
             </tr>
           ))}
@@ -98,9 +98,9 @@ const MarketMoversPage = () => {
   const movers = snap.data?.payload ?? [];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
-        title={`${list.title} | Parasram India`}
+        title={`${list.title}`}
         description={list.description}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: list.label }]}
       />

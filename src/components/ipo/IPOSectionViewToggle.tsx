@@ -42,7 +42,7 @@ export default function IPOSectionViewToggle({
             aria-pressed={active}
             title={option.title}
             className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
-              active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              active ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Icon className="w-3.5 h-3.5" aria-hidden="true" />

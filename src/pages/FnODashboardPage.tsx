@@ -116,7 +116,7 @@ const FnOLoadingAnimation = () => {
         </motion.p>
         <div className="w-48 h-1 bg-muted rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-secondary via-primary to-destructive rounded-full"
+            className="h-full rounded-full bg-secondary"
             initial={{ x: "-100%" }}
             animate={{ x: "100%" }}
             transition={{ duration: 1.5, repeat: Infinity, ease: EASE_IN_OUT }}
@@ -215,7 +215,7 @@ const FnODashboardPage = () => {
       r.strike, r.callOI, r.callChange, r.callLTP, r.callIV,
       r.putOI, r.putChange, r.putLTP, r.putIV,
     ]);
-    downloadCsv(`parasram-optionchain-${symbol}-${todayStamp()}`, headers, rows);
+    downloadCsv(`rajat-finance-optionchain-${symbol}-${todayStamp()}`, headers, rows);
   };
 
   const chain = data?.chain || [];
@@ -230,17 +230,17 @@ const FnODashboardPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead 
-        title="F&O Dashboard: Option Chain, PCR & Max Pain | Parasram"
-        description="Live F&O dashboard with options chain, Put-Call ratio and max pain for NIFTY, BANKNIFTY and FINNIFTY. Free real-time open interest data. Parasram India Panipat."
+        title="F&O Dashboard: Option Chain, PCR & Max Pain"
+        description="Live F&O dashboard with options chain, Put-Call ratio and max pain for NIFTY, BANKNIFTY and FINNIFTY. Free real-time open interest data. Rajat Finance."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "F&O Dashboard" },
         ]}
         jsonLd={{
           "@type": "WebApplication",
-          "name": "F&O Options Chain Dashboard - Parasram India",
+          "name": "F&O Options Chain Dashboard - Rajat Finance",
           "description": "Live NIFTY, BANKNIFTY, and FINNIFTY options chain viewer with Put-Call Ratio (PCR) analysis, max pain calculator, and real-time open interest data.",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Web Browser",
@@ -248,7 +248,7 @@ const FnODashboardPage = () => {
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
           "provider": {
             "@type": "Organization",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com"
           },
           "featureList": [
@@ -305,7 +305,7 @@ const FnODashboardPage = () => {
 
           {spot > 0 && (
             <Badge variant="outline" className="text-sm py-1.5 px-3">
-              Spot: <span className="font-mono font-bold ml-1">₹{spot.toLocaleString("en-IN")}</span>
+              Spot: <span className="tabular-nums font-bold ml-1">₹{spot.toLocaleString("en-IN")}</span>
             </Badge>
           )}
 
@@ -347,7 +347,7 @@ const FnODashboardPage = () => {
                     <Activity className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
                     <p className="text-xs text-muted-foreground">Put-Call Ratio</p>
                     {/* A number, not a mood: traders read a high PCR as bearish or, contrarian, as bullish. */}
-                    <p className="text-2xl font-bold font-mono text-foreground">{pcr === null ? "—" : pcr.toFixed(2)}</p>
+                    <p className="text-2xl font-bold tabular-nums text-foreground">{pcr === null ? "—" : pcr.toFixed(2)}</p>
                     <p className="text-xs text-muted-foreground">Put OI ÷ call OI</p>
                   </Card>
                 </motion.div>
@@ -355,7 +355,7 @@ const FnODashboardPage = () => {
                   <Card className="p-4 text-center">
                     <Target className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
                     <p className="text-xs text-muted-foreground">Max Pain</p>
-                    <p className="text-2xl font-bold font-mono text-foreground">₹{maxPain.toLocaleString("en-IN")}</p>
+                    <p className="text-2xl font-bold tabular-nums text-foreground">₹{maxPain.toLocaleString("en-IN")}</p>
                     <p className="text-xs text-muted-foreground">{maxPain > spot ? "Above Spot" : "Below Spot"}</p>
                   </Card>
                 </motion.div>
@@ -363,14 +363,14 @@ const FnODashboardPage = () => {
                   <Card className="p-4 text-center">
                     <TrendingDown className="w-5 h-5 mx-auto mb-1 text-destructive" aria-hidden="true" />
                     <p className="text-xs text-muted-foreground">Total Call OI</p>
-                    <p className="text-xl font-bold font-mono text-foreground">{fmtOI(totalCallOI)}</p>
+                    <p className="text-xl font-bold tabular-nums text-foreground">{fmtOI(totalCallOI)}</p>
                   </Card>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                   <Card className="p-4 text-center">
                     <TrendingUp className="w-5 h-5 mx-auto mb-1 text-secondary" aria-hidden="true" />
                     <p className="text-xs text-muted-foreground">Total Put OI</p>
-                    <p className="text-xl font-bold font-mono text-foreground">{fmtOI(totalPutOI)}</p>
+                    <p className="text-xl font-bold tabular-nums text-foreground">{fmtOI(totalPutOI)}</p>
                   </Card>
                 </motion.div>
               </>
@@ -430,34 +430,34 @@ const FnODashboardPage = () => {
                                 transition={{ delay: i * 0.015 }}
                                 className={`border-b border-border/30 transition-colors hover:bg-muted/20 ${isATM ? "bg-brand-gold/10 font-semibold" : ""}`}
                               >
-                                <td className={`px-2 py-2 text-right font-mono ${isITMCall ? "bg-muted/60" : ""}`}>
+                                <td className={`px-2 py-2 text-right tabular-nums ${isITMCall ? "bg-muted/60" : ""}`}>
                                   {row.callOI > 0 ? fmtOI(row.callOI) : "-"}
                                   {row.callOI > 0 && <div className="h-1 bg-muted rounded-full mt-0.5"><div className="h-full bg-destructive/50 rounded-full" style={{ width: `${(row.callOI / maxCallOI) * 100}%` }} /></div>}
                                 </td>
-                                <td className={`px-2 py-2 text-right font-mono ${row.callChange >= 0 ? "text-secondary" : "text-destructive"}`}>
+                                <td className={`px-2 py-2 text-right tabular-nums ${row.callChange >= 0 ? "text-gain" : "text-destructive"}`}>
                                   {row.callChange !== 0 ? fmtChange(row.callChange) : "-"}
                                 </td>
-                                <td className={`px-2 py-2 text-right font-mono ${isITMCall ? "bg-muted/60" : ""}`}>
+                                <td className={`px-2 py-2 text-right tabular-nums ${isITMCall ? "bg-muted/60" : ""}`}>
                                   {row.callLTP > 0 ? row.callLTP.toFixed(2) : "-"}
                                 </td>
-                                <td className="px-2 py-2 text-right font-mono text-muted-foreground border-r border-border">
+                                <td className="px-2 py-2 text-right tabular-nums text-muted-foreground border-r border-border">
                                   {row.callIV > 0 ? row.callIV.toFixed(1) : "-"}
                                 </td>
-                                <td className={`px-3 py-2 text-center font-bold font-mono ${isATM ? "text-brand-gold" : "text-foreground"}`}>
+                                <td className={`px-3 py-2 text-center font-bold tabular-nums ${isATM ? "text-brand-gold" : "text-foreground"}`}>
                                   {row.strike.toLocaleString("en-IN")}
-                                  {isATM && <span className="block text-[9px] text-brand-gold">ATM</span>}
+                                  {isATM && <span className="block text-xs text-brand-gold">ATM</span>}
                                 </td>
-                                <td className={`px-2 py-2 text-left font-mono border-l border-border ${isITMPut ? "bg-muted/60" : ""}`}>
+                                <td className={`px-2 py-2 text-left tabular-nums border-l border-border ${isITMPut ? "bg-muted/60" : ""}`}>
                                   {row.putOI > 0 ? fmtOI(row.putOI) : "-"}
-                                  {row.putOI > 0 && <div className="h-1 bg-muted rounded-full mt-0.5"><div className="h-full bg-secondary/50 rounded-full" style={{ width: `${(row.putOI / maxPutOI) * 100}%` }} /></div>}
+                                  {row.putOI > 0 && <div className="h-1 bg-muted rounded-full mt-0.5"><div className="h-full bg-gain/50 rounded-full" style={{ width: `${(row.putOI / maxPutOI) * 100}%` }} /></div>}
                                 </td>
-                                <td className={`px-2 py-2 text-left font-mono ${row.putChange >= 0 ? "text-secondary" : "text-destructive"}`}>
+                                <td className={`px-2 py-2 text-left tabular-nums ${row.putChange >= 0 ? "text-gain" : "text-destructive"}`}>
                                   {row.putChange !== 0 ? fmtChange(row.putChange) : "-"}
                                 </td>
-                                <td className={`px-2 py-2 text-left font-mono ${isITMPut ? "bg-muted/60" : ""}`}>
+                                <td className={`px-2 py-2 text-left tabular-nums ${isITMPut ? "bg-muted/60" : ""}`}>
                                   {row.putLTP > 0 ? row.putLTP.toFixed(2) : "-"}
                                 </td>
-                                <td className="px-2 py-2 text-left font-mono text-muted-foreground">
+                                <td className="px-2 py-2 text-left tabular-nums text-muted-foreground">
                                   {row.putIV > 0 ? row.putIV.toFixed(1) : "-"}
                                 </td>
                               </motion.tr>
@@ -484,7 +484,7 @@ const FnODashboardPage = () => {
                             transition={{ delay: idx * 0.03 }}
                             className="flex items-center gap-2 text-xs"
                           >
-                            <span className="w-14 text-right font-mono text-muted-foreground">{row.strike.toLocaleString("en-IN")}</span>
+                            <span className="w-14 text-right tabular-nums text-muted-foreground">{row.strike.toLocaleString("en-IN")}</span>
                             <div className="flex-1 h-4 bg-muted rounded-sm relative">
                               <motion.div
                                 className="absolute left-0 top-0 h-full bg-destructive/50 rounded-sm"
@@ -493,7 +493,7 @@ const FnODashboardPage = () => {
                                 transition={{ duration: 0.6, delay: idx * 0.03 }}
                               />
                             </div>
-                            <span className="w-14 text-right font-mono">{fmtOI(row.callOI)}</span>
+                            <span className="w-14 text-right tabular-nums">{fmtOI(row.callOI)}</span>
                           </motion.div>
                         ))}
                       </div>
@@ -511,7 +511,7 @@ const FnODashboardPage = () => {
                             transition={{ delay: idx * 0.03 }}
                             className="flex items-center gap-2 text-xs"
                           >
-                            <span className="w-14 text-right font-mono text-muted-foreground">{row.strike.toLocaleString("en-IN")}</span>
+                            <span className="w-14 text-right tabular-nums text-muted-foreground">{row.strike.toLocaleString("en-IN")}</span>
                             <div className="flex-1 h-4 bg-muted rounded-sm relative">
                               <motion.div
                                 className="absolute left-0 top-0 h-full bg-secondary/50 rounded-sm"
@@ -520,7 +520,7 @@ const FnODashboardPage = () => {
                                 transition={{ duration: 0.6, delay: idx * 0.03 }}
                               />
                             </div>
-                            <span className="w-14 text-right font-mono">{fmtOI(row.putOI)}</span>
+                            <span className="w-14 text-right tabular-nums">{fmtOI(row.putOI)}</span>
                           </motion.div>
                         ))}
                       </div>
@@ -545,7 +545,7 @@ const FnODashboardPage = () => {
         </div>
 
         {/* SEBI risk transparency - serious-broker pattern (ref: SEBI study, Jan 2023) */}
-        <div className="mt-8 bg-brand-orange/5 border border-brand-orange/20 rounded-xl p-4 text-center">
+        <div className="mt-8 bg-brand-orange/5 border-brand-orange/20 rounded-xl p-4 text-center">
           <p className="text-sm text-foreground/80 font-medium">
             ⚠️ As per a SEBI study, <b className="text-brand-orange">9 out of 10 individual traders</b> in the equity
             F&amp;O segment incurred net losses.

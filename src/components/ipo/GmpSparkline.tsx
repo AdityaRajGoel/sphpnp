@@ -9,7 +9,7 @@ export default function GmpSparkline({ history, width = 56, height = 18 }: { his
   const x = (i: number) => (i / (values.length - 1)) * (width - 2) + 1;
   const y = (v: number) => height - 1 - ((v - min) / span) * (height - 2);
   const first = values[0], last = values.at(-1)!;
-  const tone = last > first ? "text-secondary" : last < first ? "text-destructive" : "text-muted-foreground";
+  const tone = last > first ? "text-gain" : last < first ? "text-destructive" : "text-muted-foreground";
   const label = `GMP ${last > first ? "up" : last < first ? "down" : "flat"} from ₹${first} to ₹${last} over ${values.length} readings`;
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={`inline-block align-middle ${tone}`} role="img" aria-label={label}>

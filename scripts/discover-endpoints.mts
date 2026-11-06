@@ -21,7 +21,7 @@ import { chromium, type Response } from "@playwright/test";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Target = { name: string; url: string; kind: "ipo" | "fundamentals" | "exchange" | "market" | "unlisted" };
+type Target = { name: string; url: string; kind: "ipo" | "fundamentals" | "exchange" | "market" | "unlisted" | "design" };
 
 // Pages this repo already scrapes or whose APIs it calls, then candidate new sources.
 const TARGETS: Target[] = process.env.DISCOVERY_TARGETS
@@ -52,6 +52,13 @@ const TARGETS: Target[] = process.env.DISCOVERY_TARGETS
       // Not used by any sync yet: checked as possible extra IPO and fundamentals sources.
       { name: "moneycontrol-ipo", url: "https://www.moneycontrol.com/ipo/", kind: "ipo" },
       { name: "bse-public-issues", url: "https://www.bseindia.com/markets/PublicIssues/IPOIssues_new.aspx", kind: "ipo" },
+      // Design and feature references in the same domain: screenshotted for review, endpoints listed too.
+      { name: "trendlyne-bulk-block", url: "https://trendlyne.com/portfolio/bulk-block-deals/", kind: "design" },
+      { name: "groww-ipo", url: "https://groww.in/ipo", kind: "design" },
+      { name: "groww-stock", url: "https://groww.in/stocks/reliance-industries-ltd", kind: "design" },
+      { name: "zerodha-home", url: "https://zerodha.com/", kind: "design" },
+      { name: "indmoney-stock", url: "https://www.indmoney.com/stocks/reliance-industries-ltd-share-price", kind: "design" },
+      { name: "chittorgarh-ipo-detail-list", url: "https://www.chittorgarh.com/ipo/ipo_dashboard.asp", kind: "design" },
     ];
 
 const OUT = process.env.DISCOVERY_OUT ?? "endpoint-discovery";
@@ -165,6 +172,7 @@ for (const [i, target] of TARGETS.entries()) {
   if (i > 0) await sleep(DELAY_BETWEEN_PAGES_MS);
   const context = await browser.newContext({
     userAgent: USER_AGENT,
+    viewport: { width: 1440, height: 900 },
     recordHar: { path: join(OUT, `${target.name}.har`), content: "omit" },
   });
   const page = await context.newPage();
@@ -182,6 +190,11 @@ for (const [i, target] of TARGETS.entries()) {
     await page.waitForLoadState("networkidle", { timeout: SETTLE_MS * 3 }).catch(() => {});
     await sleep(SETTLE_MS);
     finalUrl = page.url();
+    // Desktop and phone captures for design review (the HAR and REA cover the data).
+    await page.screenshot({ path: join(OUT, `${target.name}-desktop.png`), fullPage: true }).catch(() => {});
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(1_500);
+    await page.screenshot({ path: join(OUT, `${target.name}-phone.png`), fullPage: true }).catch(() => {});
   } catch (e) {
     error = e instanceof Error ? e.message.split("\n")[0] : String(e);
   }

@@ -25,7 +25,7 @@ const FEATURED_SCANS = [
 ];
 
 function ShareTile({ label, share, tone, note }: { label: string; share: Share; tone: "up" | "down" | "neutral"; note: string }) {
-  const bar = tone === "up" ? "bg-secondary" : tone === "down" ? "bg-destructive" : "bg-foreground/60";
+  const bar = tone === "up" ? "bg-gain" : tone === "down" ? "bg-destructive" : "bg-foreground/60";
   return (
     <Card className="p-4">
       <div className="text-xs font-medium text-muted-foreground" title={note}>{label}</div>
@@ -86,7 +86,7 @@ export default function BreadthSection() {
                     <li key={id}>
                       <Link to={`/screener?scan=${id}`} title={scan.desc} className="flex items-baseline justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:border-foreground/30 hover:bg-muted/40 transition-colors">
                         <span className="truncate">{scan.name}</span>
-                        <span className="font-mono tabular-nums text-muted-foreground">{counts.get(id) ?? 0}</span>
+                        <span className="tabular-nums tabular-nums text-muted-foreground">{counts.get(id) ?? 0}</span>
                       </Link>
                     </li>
                   );
@@ -103,7 +103,7 @@ export default function BreadthSection() {
                       {rows.map((r) => (
                         <li key={r.symbol} className="flex items-baseline justify-between gap-2 border-t px-4 py-1.5 text-sm">
                           <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="truncate font-semibold hover:text-primary">{r.symbol}</Link>
-                          <span className={`tabular-nums ${r.risk!.relative_strength_3m! >= 0 ? "text-secondary" : "text-destructive"}`}>{formatMetric(r.risk!.relative_strength_3m, "points")}</span>
+                          <span className={`tabular-nums ${r.risk!.relative_strength_3m! >= 0 ? "text-gain" : "text-destructive"}`}>{formatMetric(r.risk!.relative_strength_3m, "points")}</span>
                         </li>
                       ))}
                     </ol>

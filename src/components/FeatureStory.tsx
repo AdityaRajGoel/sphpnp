@@ -28,7 +28,7 @@ export default function FeatureStory({ id, eyebrow, heading, intro, items, class
     <section id={id} aria-labelledby={id ? `${id}-heading` : undefined} className={`relative overflow-hidden py-16 md:py-20 ${className}`}>
       <div className="container mx-auto max-w-6xl px-4">
         <motion.div {...revealSection} className="mx-auto max-w-2xl text-center">
-          <p className="mb-4 inline-flex rounded-full border border-secondary/30 bg-secondary/10 px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-secondary">{eyebrow}</p>
+          <p className="mb-4 inline-flex rounded-full bg-secondary/10 px-3 py-1 text-[0.6875rem] font-semibold text-secondary">{eyebrow}</p>
           <h2 id={id ? `${id}-heading` : undefined} className="font-heading text-3xl font-bold tracking-tight [text-wrap:balance] md:text-5xl">{heading}</h2>
           {intro && <p className="mt-4 text-muted-foreground md:text-lg">{intro}</p>}
         </motion.div>
@@ -48,7 +48,7 @@ export default function FeatureStory({ id, eyebrow, heading, intro, items, class
                   />
                 </div>
                 <motion.div {...revealItem(1)} className={`md:col-span-6 ${flip ? "md:order-1" : ""}`}>
-                  <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-secondary">{item.eyebrow}</p>
+                  <p className="text-[0.6875rem] font-semibold text-secondary">{item.eyebrow}</p>
                   <h3 className="mt-2 font-heading text-2xl font-bold tracking-tight [text-wrap:balance] md:text-3xl">{item.title}</h3>
                   <p className="mt-3 text-muted-foreground leading-relaxed">{item.body}</p>
                   {item.points && (
@@ -61,7 +61,7 @@ export default function FeatureStory({ id, eyebrow, heading, intro, items, class
                       ))}
                     </ul>
                   )}
-                  <Link to={item.to} className="group mt-7 inline-flex items-center gap-3 rounded-full bg-brand-navy py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-navy/90 pressable">
+                  <Link to={item.to} className="group mt-7 inline-flex items-center gap-3 rounded-full bg-brand-navy py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-navy/90 pressable">
                     {item.cta}
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 transition-transform duration-base group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
                   </Link>

@@ -20,7 +20,7 @@ const CompanyValues = () => {
           className="text-center mb-12"
           {...revealSection}
         >
-          <span className="inline-block text-secondary font-semibold text-sm uppercase tracking-wider mb-3">What We Stand For</span>
+          <span className="inline-block text-secondary font-semibold text-sm mb-3">What We Stand For</span>
           <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">
             Our Core Values
           </h2>
@@ -30,7 +30,7 @@ const CompanyValues = () => {
           {values.map((v, i) => (
             <motion.div
               key={v.title}
-              className="bg-card border border-border/50 rounded-xl p-6 hover:shadow-xl hover:border-secondary/30 transition-[box-shadow,color,background-color,border-color] group"
+              className="bg-card rounded-xl p-6 transition-[box-shadow,color,background-color,border-color] group"
               {...revealSection}
               transition={{ delay: i * 0.08 }}
             >

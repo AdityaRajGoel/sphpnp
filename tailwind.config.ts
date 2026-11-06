@@ -28,19 +28,28 @@ export default {
       // single instrument rather than a landing page stitched to a terminal.
       fontFamily: {
         sans: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
-        heading: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
+        heading: ["EB Garamond", "Georgia", "Times New Roman", "serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       // Plex's heaviest weight is 700. `bold` is its SemiBold, as in IBM's own
       // Carbon system: headings and emphasis stay firm without the shouting weight
       // the display font had, and extrabold/black no longer ask for weights the
       // font does not have.
+      // The smallest step is 13px: nothing meant to be read goes below it.
+      fontSize: {
+        xs: ["0.8125rem", { lineHeight: "1.125rem" }],
+      },
       fontWeight: {
         bold: "600",
         extrabold: "700",
         black: "700",
       },
       colors: {
+        // Rising prices and positive figures. Its own token so the action colour can differ.
+        gain: "hsl(var(--gain))",
+        silver: { DEFAULT: "hsl(var(--silver))", light: "hsl(var(--silver-light))" },
+        // Ledger ink: the fixed dark of the brand bands, unchanged in dark mode.
+        ink: "#14213D",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -95,10 +104,16 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // Square system: 2px on controls, 4px on every surface, whatever size a component
+      // asks for. `full` stays round for dots, avatars and chips.
       borderRadius: {
+        sm: "var(--radius)",
+        DEFAULT: "var(--radius)",
+        md: "var(--radius)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius-surface)",
+        "2xl": "var(--radius-surface)",
+        "3xl": "var(--radius-surface)",
         // Semantic roles: controls use lg/md/sm, surfaces use `surface`,
         // chips and tokens use `pill`. See the shape scale in index.css.
         surface: "var(--radius-surface)",
@@ -107,13 +122,16 @@ export default {
       // Tailwind's scale, cast in the navy of the brand instead of pure black
       // (--shadow-tint, index.css). Grey-black shadows on the blue-white page
       // read as dirt; a tinted, two-layer shadow reads as a lifted surface.
+      // House rule: nothing at rest casts a shadow. Surfaces are told apart by a tone
+      // step; only what truly floats (menus, popovers, dialogs, toasts) uses shadow-float.
       boxShadow: {
-        sm: "0 1px 2px 0 hsl(var(--shadow-tint) / 0.06), 0 1px 3px 0 hsl(var(--shadow-tint) / 0.05)",
-        DEFAULT: "0 1px 3px 0 hsl(var(--shadow-tint) / 0.08), 0 1px 2px -1px hsl(var(--shadow-tint) / 0.08)",
-        md: "0 4px 6px -1px hsl(var(--shadow-tint) / 0.08), 0 2px 4px -2px hsl(var(--shadow-tint) / 0.06)",
-        lg: "0 10px 15px -3px hsl(var(--shadow-tint) / 0.08), 0 4px 6px -4px hsl(var(--shadow-tint) / 0.06)",
-        xl: "0 20px 25px -5px hsl(var(--shadow-tint) / 0.09), 0 8px 10px -6px hsl(var(--shadow-tint) / 0.06)",
-        "2xl": "0 25px 50px -12px hsl(var(--shadow-tint) / 0.2)",
+        sm: "none",
+        DEFAULT: "none",
+        md: "none",
+        lg: "none",
+        xl: "none",
+        "2xl": "none",
+        float: "0 12px 32px -8px hsl(var(--shadow-tint) / 0.22), 0 2px 6px hsl(var(--shadow-tint) / 0.08)",
       },
       transitionTimingFunction: {
         // `ease-out` / `ease-in-out` are overridden on purpose: the CSS

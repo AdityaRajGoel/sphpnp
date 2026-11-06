@@ -15,10 +15,14 @@
     "analyze": "vite build --mode analyze && open dist/stats.html",
     "test:e2e": "playwright test",
     "prepare": "git config core.hooksPath .githooks || true",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "brand:logo": "node scripts/build-logo.mjs && node scripts/generate-brand-assets.mjs",
+    "brand:og": "node scripts/generate-og.mjs",
+    "brand:kit": "node scripts/generate-brand-kit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@fontsource/eb-garamond": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.20",
@@ -96,6 +100,7 @@
     "express": "^5.2.1",
     "globals": "^15.15.0",
     "jsdom": "^20.0.3",
+    "opentype.js": "^1.3.4",
     "postcss": "^8.5.28",
     "puppeteer": "^25.12.0",
     "puppeteer-core": "^25.11.0",

@@ -82,16 +82,16 @@ function IndicatorCard({ label, signal, desc, icon: Icon, delay }:
     "High Risk": "bg-destructive/10 text-destructive border-destructive/20"
   };
   return (
-    <motion.div className="bg-muted/40 border border-border/40 rounded-xl p-3 flex flex-col gap-1.5"
+    <motion.div className="bg-muted/40 rounded-xl p-3 flex flex-col gap-1.5"
       initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 200, damping: 18, delay }}>
-      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] font-semibold">
+      <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold">
         <Icon className="w-3 h-3" />{label}
       </div>
-      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border self-start ${signalColors[signal] || "bg-muted text-muted-foreground border-border"}`}>
+      <span className={`text-xs font-bold px-2 py-0.5 rounded-full border self-start ${signalColors[signal] || "bg-muted text-muted-foreground border-border"}`}>
         {signal}
       </span>
-      <div className="text-[10px] text-muted-foreground leading-snug">{desc}</div>
+      <div className="text-xs text-muted-foreground leading-snug">{desc}</div>
     </motion.div>
   );
 }
@@ -105,16 +105,16 @@ function IndicatorCard({ label, signal, desc, icon: Icon, delay }:
 function WithheldIndicatorCard({ label, reason, icon: Icon, delay }:
   { label: string; reason: string; icon: React.ElementType; delay: number }) {
   return (
-    <motion.div className="bg-muted/40 border border-border/40 border-dashed rounded-xl p-3 flex flex-col gap-1.5"
+    <motion.div className="bg-muted/40 border-dashed rounded-xl p-3 flex flex-col gap-1.5"
       initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 200, damping: 18, delay }}>
-      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] font-semibold">
+      <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold">
         <Icon className="w-3 h-3" />{label}
       </div>
-      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border self-start bg-muted text-muted-foreground border-border">
+      <span className="text-xs font-bold px-2 py-0.5 rounded-full self-start bg-muted text-muted-foreground">
         Not reported
       </span>
-      <div className="text-[10px] text-muted-foreground/70 leading-snug italic">{reason}</div>
+      <div className="text-xs text-muted-foreground/70 leading-snug italic">{reason}</div>
     </motion.div>
   );
 }
@@ -226,7 +226,7 @@ const AnalysisScanner = () => {
 
       {/* pulsing AI core badge */}
       <motion.div
-        className="absolute -top-3 right-0 w-9 h-9 rounded-full bg-brand-orange/15 border border-brand-orange/30 flex items-center justify-center backdrop-blur-sm"
+        className="absolute -top-3 right-0 w-9 h-9 rounded-full bg-brand-orange/15 border-brand-orange/30 flex items-center justify-center"
         animate={{ boxShadow: [
           "0 0 0px hsl(var(--brand-orange) / 0.35)",
           "0 0 14px hsl(var(--brand-orange) / 0.55)",
@@ -647,11 +647,11 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
       <DialogContent hideClose className="w-[calc(100%-2rem)] sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl p-0 overflow-hidden border border-brand-orange/30 bg-background max-h-[90vh] flex flex-col">
         
         {/* Header */}
-        <div className="px-5 py-4 border-b border-border/50 bg-muted/40 backdrop-blur-md flex items-center justify-between z-10">
+        <div className="px-5 py-4 border-b border-border/50 bg-muted/40 flex items-center justify-between z-10">
           <div>
             <DialogTitle className="flex items-center gap-2 font-heading text-xl">
-              <Bot className="w-5 h-5 text-brand-orange" /> Parasram Intelligence
-              <span className="text-[10px] uppercase font-bold bg-brand-orange/10 text-brand-orange px-2 py-0.5 rounded-full border border-brand-orange/20">Beta</span>
+              <Bot className="w-5 h-5 text-brand-orange" /> Rajat Finance AI
+              <span className="text-xs uppercase font-bold bg-brand-orange/10 text-brand-orange px-2 py-0.5 rounded-full border-brand-orange/20">Beta</span>
             </DialogTitle>
             <div className="text-xs text-muted-foreground mt-0.5 truncate">
               {stock.symbol} {stock.sector ? `· ${stock.sector}` : ""}
@@ -666,7 +666,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     const verdict = geminiVerdict?.structured?.action_verdict || (analysis.isBullish ? "BULLISH" : "BEARISH");
                     const score = geminiVerdict?.structured?.sentiment_score ?? analysis.score;
                     const oneLiner = geminiVerdict?.structured?.bullish_signals?.[0] || "";
-                    const text = `📊 *${stock.symbol} AI Analysis* by Parasram Intelligence\n\n` +
+                    const text = `📊 *${stock.symbol} AI Analysis* by Rajat Finance AI\n\n` +
                       `💰 Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n` +
                       `📈 Signal: ${verdict}\n` +
                       `🎯 AI Score: ${score}/100\n\n` +
@@ -686,7 +686,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     const verdict = geminiVerdict?.structured?.action_verdict || (analysis.isBullish ? "BULLISH" : "BEARISH");
                     const score = geminiVerdict?.structured?.sentiment_score ?? analysis.score;
                     const oneLiner = geminiVerdict?.structured?.bullish_signals?.[0] || "";
-                    const text = `${stock.symbol} AI Analysis by Parasram Intelligence\n\n` +
+                    const text = `${stock.symbol} AI Analysis by Rajat Finance AI\n\n` +
                       `Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n` +
                       `Signal: ${verdict}\n` +
                       `AI Score: ${score}/100\n\n` +
@@ -719,18 +719,18 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 className="flex flex-col items-center justify-center py-8 md:py-14 p-6">
                 <AnalysisScanner />
                 {useCommittee && (
-                  <span className="inline-flex items-center gap-1.5 mb-3 px-3 py-1 rounded-full bg-brand-orange/10 border border-brand-orange/30 text-brand-orange text-[10px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 mb-3 px-3 py-1 rounded-full bg-brand-orange/10 border-brand-orange/30 text-brand-orange text-xs font-bold">
                     <Cpu className="w-3 h-3" /> Committee Mode · models in parallel
                   </span>
                 )}
                 <div className="w-64 flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Analyzing</span>
-                  <span className="text-[11px] font-bold text-brand-orange tabular-nums">
+                  <span className="text-xs font-semibold text-muted-foreground">Analyzing</span>
+                  <span className="text-xs font-bold text-brand-orange tabular-nums">
                     {Math.round(progress)}%
                   </span>
                 </div>
-                <div className="w-64 h-2 bg-muted rounded-full overflow-hidden mb-8 shadow-inner">
-                  <motion.div className="h-full bg-gradient-to-r from-secondary/40 via-secondary to-secondary/40 bg-[length:200%_100%]"
+                <div className="w-64 h-2 bg-muted rounded-full overflow-hidden mb-8 ">
+                  <motion.div className="h-full bg-[length:200%_100%] bg-secondary/40"
                     initial={{ width: "0%", backgroundPosition: "100% 0" }}
                     animate={{ width: `${progress}%`, backgroundPosition: "0% 0" }}
                     transition={{
@@ -764,7 +764,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           {done
                             ? <Check className="w-4 h-4 text-secondary" strokeWidth={2.5} />
                             : <StepIcon className={`w-4 h-4 ${active ? "text-brand-orange" : "text-muted-foreground/60"}`} />}
-                          {active && <span className="absolute inset-0 rounded-lg border border-brand-orange/50 animate-ping" />}
+                          {active && <span className="absolute inset-0 rounded-lg border-brand-orange/50 bg-card" />}
                         </div>
                         <span className={`text-sm transition-colors duration-base ${
                           active ? "text-foreground font-semibold"
@@ -802,7 +802,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     }}
                     title="Deep committee mode: two AI models analyse in parallel and their independent verdicts are compared"
                     aria-pressed={useCommittee}
-                    className={`ml-auto my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${useCommittee ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
+                    className={`ml-auto my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${useCommittee ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
                   >
                     <Cpu className="w-3 h-3" /> Committee
                   </button>
@@ -820,7 +820,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     }}
                     title="Debate mode: a bull case, a bear case and a risk review are argued separately, then weighed against each other in the report"
                     aria-pressed={useDebate}
-                    className={`my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${useDebate ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
+                    className={`my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${useDebate ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
                   >
                     <Scale className="w-3 h-3" /> Debate
                   </button>
@@ -829,25 +829,25 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 {/* Tab: Report */}
                 {activeTab === 'report' && (
                   <div className="p-5 space-y-5">
-                    <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-2 flex gap-2 items-center">
+                    <div className="bg-orange-500/10 border-orange-500/20 rounded-lg p-2 flex gap-2 items-center">
                       <AlertTriangle className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                      <div className="text-[10px] text-orange-700 dark:text-orange-400 font-medium leading-none">
+                      <div className="text-xs text-orange-700 dark:text-orange-400 font-medium leading-none">
                         AI may provide inaccurate data. Please verify with financial experts.
                       </div>
                     </div>
                     
                     {/* Header Widget */}
-                    <div className="flex justify-between items-center bg-card border rounded-xl p-4 shadow-sm">
+                    <div className="flex justify-between items-center bg-card rounded-xl p-4">
                       <div>
                         <div className="text-2xl font-bold flex items-center gap-2">
                           ₹{analysis.priceNum.toLocaleString("en-IN")}
-                          <span className={`text-sm px-2 py-0.5 rounded-full ${analysis.changePct >= 0 ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-destructive"}`}>
+                          <span className={`text-sm px-2 py-0.5 rounded-full ${analysis.changePct >= 0 ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive"}`}>
                             {analysis.changePct >= 0 ? "+" : ""}{analysis.changePct.toFixed(2)}%
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-2 mt-2">
                           {(geminiVerdict?.structured?.detected_patterns || []).map(p => (
-                            <span key={p} className="text-[10px] bg-brand-gold/20 text-brand-gold px-2 py-0.5 rounded border border-brand-gold/30 flex items-center gap-1"><Sparkles className="w-3 h-3"/> {p}</span>
+                            <span key={p} className="text-xs bg-brand-gold/20 text-brand-gold px-2 py-0.5 rounded border-brand-gold/30 flex items-center gap-1"><Sparkles className="w-3 h-3"/> {p}</span>
                           ))}
                         </div>
                       </div>
@@ -895,13 +895,13 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="bg-muted/30 border border-brand-orange/20 rounded-xl p-4"
+                        className="bg-muted/30 border-brand-orange/20 rounded-xl p-4"
                       >
                         <div className="flex items-center gap-2 mb-4">
                           <Zap className="w-3.5 h-3.5 text-brand-orange" />
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">AI Price Targets</span>
+                          <span className="text-xs font-bold text-muted-foreground">AI Price Targets</span>
                           {geminiVerdict.structured.volume_signal && (
-                            <span className={`ml-auto text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                            <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full border ${
                               geminiVerdict.structured.volume_signal === 'High' ? 'bg-orange-500/10 text-orange-500 border-orange-500/30' :
                               geminiVerdict.structured.volume_signal === 'Low' ? 'bg-muted text-muted-foreground border-border' :
                               'bg-secondary/10 text-secondary border-secondary/30'
@@ -918,22 +918,22 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                             { label: "Target 3M", value: geminiVerdict.structured.price_targets.target_3m, color: "text-brand-gold", bg: "bg-brand-gold/10" },
                           ].map(({ label, value, color, bg }) => (
                             <div key={label} className={`${bg} rounded-lg p-3 text-center`}>
-                              <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">{label}</p>
+                              <p className="text-xs font-bold text-muted-foreground uppercase mb-1">{label}</p>
                               {/* Support and resistance are withheld, not zeroed,
                                   when the 52-week range they derive from was never
                                   fetched - so say so rather than showing a dash a
                                   reader would read as "flat". */}
                               {value != null && value > 0 ? (
-                                <p className={`text-sm font-black font-mono ${color}`}>
+                                <p className={`text-sm font-black tabular-nums ${color}`}>
                                   ₹{value.toLocaleString("en-IN")}
                                 </p>
                               ) : (
-                                <p className="text-[10px] font-semibold text-muted-foreground italic">
+                                <p className="text-xs font-semibold text-muted-foreground italic">
                                   Not available
                                 </p>
                               )}
                               {value != null && value > 0 && analysis.priceNum > 0 && (
-                                <p className={`text-[8px] font-medium mt-0.5 ${value >= analysis.priceNum ? "text-secondary" : "text-destructive"}`}>
+                                <p className={`text-[8px] font-medium mt-0.5 ${value >= analysis.priceNum ? "text-gain" : "text-destructive"}`}>
                                   {value >= analysis.priceNum ? "+" : ""}{(((value - analysis.priceNum) / analysis.priceNum) * 100).toFixed(1)}%
                                 </p>
                               )}
@@ -953,9 +953,9 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                 <span>Resistance ₹{resistance.toLocaleString("en-IN")}</span>
                               </div>
                               <div className="h-2 bg-muted rounded-full relative overflow-hidden">
-                                <div className="absolute left-0 top-0 h-full bg-gradient-to-r from-secondary via-brand-orange to-destructive rounded-full" style={{ width: "100%", opacity: 0.3 }} />
+                                <div className="absolute left-0 top-0 h-full rounded-full bg-secondary" style={{ width: "100%", opacity: 0.3 }} />
                                 <motion.div
-                                  className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white border-2 border-brand-orange rounded-full z-10 shadow"
+                                  className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white border-2 border-brand-orange rounded-full z-10 "
                                   initial={{ left: "50%" }}
                                   animate={{
                                     left: `${Math.min(95, Math.max(5,
@@ -976,8 +976,8 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     {geminiVerdict?.structured && (
                       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                         {geminiVerdict.structured.changes && (
-                          <section aria-label="What changed since the last report" className="rounded-xl border border-secondary/30 bg-secondary/5 p-4">
-                            <h4 className="text-xs font-bold uppercase tracking-wide text-secondary">
+                          <section aria-label="What changed since the last report" className="rounded-xl bg-secondary/5 p-4">
+                            <h4 className="text-xs font-bold text-secondary">
                               What changed since {new Date(geminiVerdict.structured.changes.since).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                             </h4>
                             <ul className="mt-2 space-y-1 text-sm">
@@ -987,8 +987,8 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         )}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           {/* Sentiment Meter */}
-                          <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center">
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase mb-2">AI Sentiment</span>
+                          <div className="bg-card rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">AI Sentiment</span>
                             <div className="relative w-20 h-20 flex items-center justify-center">
                               <svg className="w-full h-full transform -rotate-90">
                                 <circle cx="40" cy="40" r="36" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-muted/30" />
@@ -997,7 +997,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                   initial={{ strokeDashoffset: 2 * Math.PI * 36 }}
                                   animate={{ strokeDashoffset: 2 * Math.PI * 36 * (1 - geminiVerdict.structured.sentiment_score / 100) }}
                                   transition={{ duration: 1.5, ease: EASE_OUT }}
-                                  className={geminiVerdict.structured.sentiment_score > 60 ? "text-secondary" : geminiVerdict.structured.sentiment_score > 40 ? "text-brand-gold" : "text-destructive"} 
+                                  className={geminiVerdict.structured.sentiment_score > 60 ? "text-gain" : geminiVerdict.structured.sentiment_score > 40 ? "text-brand-gold" : "text-destructive"} 
                                 />
                               </svg>
                               <div className="absolute inset-0 flex items-center justify-center flex-col">
@@ -1008,8 +1008,8 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           </div>
 
                           {/* Action Verdict and Insight Badges */}
-                          <div className="bg-card border rounded-xl p-4 flex flex-col items-center justify-center text-center">
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Verdict & Insights</span>
+                          <div className="bg-card rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">Verdict & Insights</span>
                             <div className={`text-2xl font-black px-4 py-2 rounded-lg border-2 mb-3 ${
                               geminiVerdict.structured.action_verdict === 'BUY' ? 'bg-secondary/10 text-secondary border-secondary/50' :
                               geminiVerdict.structured.action_verdict === 'SELL' ? 'bg-destructive/10 text-destructive border-destructive/50' :
@@ -1019,7 +1019,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                             </div>
                             <div className="flex flex-wrap gap-1 justify-center">
                               {(geminiVerdict.structured.technical_signals || []).slice(0, 2).map((tag, i) => (
-                                <span key={i} className="text-[8px] font-bold bg-muted px-1.5 py-0.5 rounded border border-border/50 uppercase tracking-tighter">
+                                <span key={i} className="text-[8px] font-bold bg-muted px-1.5 py-0.5 rounded">
                                   {tag}
                                 </span>
                               ))}
@@ -1028,8 +1028,8 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                           {/* Tech IQ Radar Chart */}
                           {geminiVerdict.structured.insights && (
-                            <div className="bg-card border rounded-xl p-4 flex flex-col items-center">
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Tech IQ Radar</span>
+                            <div className="bg-card rounded-xl p-4 flex flex-col items-center">
+                              <span className="text-xs font-bold text-muted-foreground uppercase mb-1">Tech IQ Radar</span>
                               <div className="w-full h-32">
                                 <ResponsiveContainer width="100%" height="100%">
                                   <RadarChart cx="50%" cy="55%" outerRadius="80%" data={[
@@ -1049,14 +1049,14 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Analyst Consensus - real Wall Street data from Yahoo */}
                         {geminiVerdict.structured.analyst_consensus && geminiVerdict.structured.analyst_consensus.count ? (
-                          <div className="bg-secondary/5 border border-secondary/20 rounded-xl p-4">
+                          <div className="bg-secondary/5 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-3">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
                                 <Users className="w-3 h-3" /> Analyst Consensus
-                                <span className="text-[9px] font-normal normal-case">({geminiVerdict.structured.analyst_consensus.count} analysts)</span>
+                                <span className="text-xs font-normal normal-case">({geminiVerdict.structured.analyst_consensus.count} analysts)</span>
                               </div>
                               {geminiVerdict.structured.analyst_consensus.rating && (
-                                <span className="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary border border-secondary/30">
+                                <span className="text-xs font-black uppercase px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary">
                                   {geminiVerdict.structured.analyst_consensus.rating.replace(/_/g, " ")}
                                 </span>
                               )}
@@ -1069,9 +1069,9 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                               ].map(({ label, value, color }) => (
                                 <div key={label} className="bg-card/60 rounded-lg p-2">
                                   <p className="text-[8px] font-bold text-muted-foreground uppercase mb-0.5">{label}</p>
-                                  <p className={`text-sm font-black font-mono ${color}`}>{value ? `₹${value.toLocaleString("en-IN")}` : "-"}</p>
+                                  <p className={`text-sm font-black tabular-nums ${color}`}>{value ? `₹${value.toLocaleString("en-IN")}` : "-"}</p>
                                   {value && analysis.priceNum > 0 && label === "Mean Target" && (
-                                    <p className={`text-[8px] font-medium mt-0.5 ${value >= analysis.priceNum ? "text-secondary" : "text-destructive"}`}>
+                                    <p className={`text-[8px] font-medium mt-0.5 ${value >= analysis.priceNum ? "text-gain" : "text-destructive"}`}>
                                       {value >= analysis.priceNum ? "+" : ""}{(((value - analysis.priceNum) / analysis.priceNum) * 100).toFixed(1)}% upside
                                     </p>
                                   )}
@@ -1083,10 +1083,10 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Recent News - headlines fed into the verdict (Yahoo Finance) */}
                         {geminiVerdict.structured.news_headlines && geminiVerdict.structured.news_headlines.length > 0 && (
-                          <div className="bg-muted/30 border border-border/50 rounded-xl p-4">
-                            <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2 mb-3">
+                          <div className="bg-muted/30 rounded-xl p-4">
+                            <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2 mb-3">
                               <Newspaper className="w-3 h-3" /> Recent News
-                              <span className="text-[9px] font-normal normal-case">factored into this verdict</span>
+                              <span className="text-xs font-normal normal-case">factored into this verdict</span>
                             </div>
                             <ul className="space-y-2">
                               {geminiVerdict.structured.news_headlines.slice(0, 5).map((n, i) => {
@@ -1098,7 +1098,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                       {...(href ? { href, target: "_blank", rel: "noopener noreferrer" } : {})}
                                       className={`flex items-start gap-2 text-xs leading-snug ${href ? "group hover:text-secondary transition-colors" : ""}`}
                                     >
-                                      <span className="text-[9px] font-semibold text-muted-foreground/70 mt-0.5 shrink-0 tabular-nums">
+                                      <span className="text-xs font-semibold text-muted-foreground/70 mt-0.5 shrink-0 tabular-nums">
                                         {n.ageDays != null ? `${n.ageDays}d` : "•"}
                                       </span>
                                       <span className="flex-1 text-foreground">
@@ -1116,13 +1116,13 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* AI Committee - independent model verdicts vs the quant engine */}
                         {geminiVerdict.structured.committee && geminiVerdict.structured.committee.members.length > 0 && (
-                          <div className="bg-secondary/5 border border-brand-orange/20 rounded-xl p-4">
+                          <div className="bg-secondary/5 border-brand-orange/20 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-3">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
                                 <Cpu className="w-3 h-3" /> AI Committee
-                                <span className="text-[9px] font-normal normal-case">independent second opinions</span>
+                                <span className="text-xs font-normal normal-case">independent second opinions</span>
                               </div>
-                              <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${geminiVerdict.structured.committee.agreement === "Unanimous" ? "bg-secondary/10 text-secondary border-secondary/30" : geminiVerdict.structured.committee.agreement === "Split" ? "bg-destructive/10 text-destructive border-destructive/30" : "bg-brand-gold/15 text-brand-gold border-brand-gold/30"}`}>
+                              <span className={`text-xs font-black uppercase px-2.5 py-0.5 rounded-full border ${geminiVerdict.structured.committee.agreement === "Unanimous" ? "bg-gain/10 text-gain border-gain/30" : geminiVerdict.structured.committee.agreement === "Split" ? "bg-destructive/10 text-destructive border-destructive/30" : "bg-brand-gold/15 text-brand-gold border-brand-gold/30"}`}>
                                 {geminiVerdict.structured.committee.agreement}
                               </span>
                             </div>
@@ -1130,15 +1130,15 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                               {geminiVerdict.structured.committee.members.map((m, i) => (
                                 <div key={i} className="flex items-center justify-between gap-2 text-xs">
                                   <span className="text-muted-foreground truncate flex-1" title={m.model}>{m.model.replace(/ \(OpenRouter\)$/, "").replace(/:free$/, "")}</span>
-                                  <span className={`font-black ${m.verdict === "BUY" ? "text-secondary" : m.verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
+                                  <span className={`font-black ${m.verdict === "BUY" ? "text-gain" : m.verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
                                     {m.verdict ?? "-"}
                                   </span>
-                                  {m.conviction != null && <span className="text-[10px] text-muted-foreground font-mono w-8 text-right">{m.conviction}%</span>}
+                                  {m.conviction != null && <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">{m.conviction}%</span>}
                                 </div>
                               ))}
                               <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-border/40">
                                 <span className="text-muted-foreground font-semibold">Quant engine (authoritative)</span>
-                                <span className={`font-black ${geminiVerdict.structured.committee.quant_verdict === "BUY" ? "text-secondary" : geminiVerdict.structured.committee.quant_verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
+                                <span className={`font-black ${geminiVerdict.structured.committee.quant_verdict === "BUY" ? "text-gain" : geminiVerdict.structured.committee.quant_verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
                                   {geminiVerdict.structured.committee.quant_verdict}
                                 </span>
                               </div>
@@ -1148,32 +1148,32 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Quant Score Breakdown - shows how the composite rating was built */}
                         {geminiVerdict.structured.score_breakdown && (
-                          <div className="bg-muted/30 border border-border/50 rounded-xl p-4">
+                          <div className="bg-muted/30 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-3">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
                                 <BarChart2 className="w-3 h-3" /> Quant Score Breakdown
                               </div>
                               {geminiVerdict.structured.confidence != null && (
-                                <span className="text-[9px] font-bold text-muted-foreground">Confidence {geminiVerdict.structured.confidence}%</span>
+                                <span className="text-xs font-bold text-muted-foreground">Confidence {geminiVerdict.structured.confidence}%</span>
                               )}
                             </div>
                             <div className="space-y-2">
                               {[
                                 { label: "Technical", value: geminiVerdict.structured.score_breakdown.technical, color: "bg-brand-orange" },
-                                { label: "Fundamental", value: geminiVerdict.structured.score_breakdown.fundamental, color: "bg-secondary" },
+                                { label: "Fundamental", value: geminiVerdict.structured.score_breakdown.fundamental, color: "bg-gain" },
                                 { label: "Analyst", value: geminiVerdict.structured.score_breakdown.analyst, color: "bg-brand-gold" },
                               ].map(({ label, value, color }) => (
                                 <div key={label} className="flex items-center gap-2">
-                                  <span className="text-[10px] text-muted-foreground w-20 shrink-0">{label}</span>
+                                  <span className="text-xs text-muted-foreground w-20 shrink-0">{label}</span>
                                   {value != null ? (
                                     <>
                                       <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                                         <motion.div className={`h-full ${color} rounded-full`} initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.7 }} />
                                       </div>
-                                      <span className="text-[10px] font-bold font-mono w-8 text-right">{value}</span>
+                                      <span className="text-xs font-bold tabular-nums w-8 text-right">{value}</span>
                                     </>
                                   ) : (
-                                    <span className="flex-1 text-[9px] text-muted-foreground/60 italic">not available</span>
+                                    <span className="flex-1 text-xs text-muted-foreground/60 italic">not available</span>
                                   )}
                                 </div>
                               ))}
@@ -1183,13 +1183,13 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Sector Comparison Widget */}
                         {geminiVerdict.structured.sector_comparison && typeof geminiVerdict.structured.sector_comparison.pe_avg === 'number' && (
-                          <div className="bg-secondary/5 border border-brand-orange/10 rounded-xl p-4">
+                          <div className="bg-secondary/5 border-brand-orange/10 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-4">
-                              <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
                                 <BarChart2 className="w-3 h-3" /> Sector Peer Benchmark
                               </div>
                               {geminiVerdict.structured.sector_comparison.valuation_status && (
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                                   geminiVerdict.structured.sector_comparison.valuation_status.includes('Discount') ? 'bg-secondary/20 text-secondary' : 'bg-orange-500/20 text-orange-500'
                                 }`}>
                                   {geminiVerdict.structured.sector_comparison.valuation_status}
@@ -1198,19 +1198,19 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                             </div>
                             <div className="grid grid-cols-2 gap-8">
                               <div className="space-y-1">
-                                <div className="text-[10px] text-muted-foreground">P/E vs Sector Avg</div>
+                                <div className="text-xs text-muted-foreground">P/E vs Sector Avg</div>
                                 <div className="flex items-end gap-2 text-sm font-bold">
-                                  {stock.pe || 'N/A'} <span className="text-[10px] font-normal text-muted-foreground">vs</span> {geminiVerdict.structured.sector_comparison.pe_avg}
+                                  {stock.pe || 'N/A'} <span className="text-xs font-normal text-muted-foreground">vs</span> {geminiVerdict.structured.sector_comparison.pe_avg}
                                 </div>
                                 <div className="h-1 w-full bg-muted rounded-full overflow-hidden flex">
                                   <div className="h-full bg-brand-orange" style={{ width: `${Math.min(100, (stock.pe || 0) / (Math.max(1, geminiVerdict.structured.sector_comparison.pe_avg) * 2) * 100)}%` }} />
                                 </div>
                               </div>
                               <div className="space-y-1">
-                                <div className="text-[10px] text-muted-foreground">ROE vs Sector Avg</div>
+                                <div className="text-xs text-muted-foreground">ROE vs Sector Avg</div>
                                 <div className="flex items-end gap-2 text-sm font-bold">
                                   {/* "N/A%" would read as a figure. No ROE, no unit. */}
-                                  {stock.roe ? `${stock.roe}%` : 'N/A'} <span className="text-[10px] font-normal text-muted-foreground">vs</span> {geminiVerdict.structured.sector_comparison.roe_avg || 0}%
+                                  {stock.roe ? `${stock.roe}%` : 'N/A'} <span className="text-xs font-normal text-muted-foreground">vs</span> {geminiVerdict.structured.sector_comparison.roe_avg || 0}%
                                 </div>
                                 <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
                                   <div className="h-full bg-secondary" style={{ width: `${Math.min(100, (stock.roe || 0) / (Math.max(1, geminiVerdict.structured.sector_comparison.roe_avg || 15) * 2) * 100)}%` }} />
@@ -1222,25 +1222,25 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Improved Signals Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="bg-secondary/5 border border-secondary/20 rounded-xl p-4">
+                          <div className="bg-secondary/5 rounded-xl p-4">
                             <div className="flex items-center gap-2 mb-3 text-secondary font-bold text-xs uppercase">
                               <TrendingUp className="w-4 h-4" /> Strong Positives
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {(geminiVerdict.structured.bullish_signals || []).map((s, i) => (
-                                <span key={i} className="bg-secondary/10 text-secondary text-[10px] px-2 py-1 rounded-md border border-secondary/20 flex items-center gap-1">
+                                <span key={i} className="bg-secondary/10 text-secondary text-xs px-2 py-1 rounded-md flex items-center gap-1">
                                   <CheckCircle2 className="w-3 h-3" /> {s}
                                 </span>
                               ))}
                             </div>
                           </div>
-                          <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4">
+                          <div className="bg-destructive/5 border-destructive/20 rounded-xl p-4">
                             <div className="flex items-center gap-2 mb-3 text-destructive font-bold text-xs uppercase">
                               <TrendingDown className="w-4 h-4" /> Risk Factors
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {(geminiVerdict.structured.bearish_signals || []).map((s, i) => (
-                                <span key={i} className="bg-destructive/10 text-destructive text-[10px] px-2 py-1 rounded-md border border-destructive/20 flex items-center gap-1">
+                                <span key={i} className="bg-destructive/10 text-destructive text-xs px-2 py-1 rounded-md border-destructive/20 flex items-center gap-1">
                                   <AlertTriangle className="w-3 h-3" /> {s}
                                 </span>
                               ))}
@@ -1250,14 +1250,14 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                         {/* Technical Indicators Sub-grid */}
                         {geminiVerdict.structured.key_indicators && (
-                          <div className="bg-muted/30 border border-border/50 rounded-xl p-4">
-                            <div className="text-[10px] font-bold text-muted-foreground uppercase mb-3 flex items-center gap-2">
+                          <div className="bg-muted/30 rounded-xl p-4">
+                            <div className="text-xs font-bold text-muted-foreground uppercase mb-3 flex items-center gap-2">
                               <Activity className="w-3 h-3" /> Core Technical Indicators
                             </div>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                               {Object.entries(geminiVerdict.structured.key_indicators).map(([key, val]) => (
                                 <div key={key} className="flex flex-col gap-0.5">
-                                  <span className="text-[10px] text-muted-foreground font-medium">{key}</span>
+                                  <span className="text-xs text-muted-foreground font-medium">{key}</span>
                                   <span className="text-xs font-bold">{val}</span>
                                 </div>
                               ))}
@@ -1271,9 +1271,9 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     <div className="space-y-4">
                       <div className="flex items-center gap-2 px-1">
                         <BarChart2 className="w-4 h-4 text-brand-orange" />
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Detailed Intelligence Report</h3>
+                        <h3 className="text-sm font-bold text-muted-foreground">Detailed Intelligence Report</h3>
                       </div>
-                      <div className="bg-muted/30 border border-border/50 rounded-xl p-5 prose prose-sm dark:prose-invert max-w-none shadow-inner prose-headings:text-brand-orange prose-h1:text-xl prose-h2:text-lg prose-table:border prose-table:border-border/50 prose-th:bg-muted/50 prose-th:p-2 prose-td:p-2">
+                      <div className="bg-muted/30 rounded-xl p-5 prose prose-sm dark:prose-invert max-w-none prose-headings:text-brand-orange prose-h1:text-xl prose-h2:text-lg prose-table:border prose-table:border-border/50 prose-th:bg-muted/50 prose-th:p-2 prose-td:p-2">
                         {geminiVerdict ? (
                           <>
                             <Markdown remarkPlugins={[remarkGfm]}>{geminiVerdict.analysis}</Markdown>
@@ -1284,7 +1284,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                     navigator.clipboard.writeText(geminiVerdict.analysis);
                                   }}
                                   aria-label="Copy report to clipboard"
-                                  className="text-[10px] font-medium text-muted-foreground hover:text-brand-orange transition-colors flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted/50"
+                                  className="text-xs font-medium text-muted-foreground hover:text-brand-orange transition-colors flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted/50"
                                 >
                                   <Share2 className="w-3 h-3" /> Copy Report
                                 </button>
@@ -1302,7 +1302,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                     setAiResponseReady(false);
                                     setRetryNonce(n => n + 1);
                                   }}
-                                  className="text-xs font-semibold text-brand-orange hover:text-brand-orange/80 transition-colors flex items-center gap-1.5 px-4 py-2 rounded-lg border border-brand-orange/30 hover:bg-brand-orange/5"
+                                  className="text-xs font-semibold text-brand-orange hover:text-brand-orange/80 transition-colors flex items-center gap-1.5 px-4 py-2 rounded-lg border-brand-orange/30 hover:bg-brand-orange/5"
                                 >
                                   <Zap className="w-3.5 h-3.5" /> Retry Analysis
                                 </button>
@@ -1316,15 +1316,15 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         )}
                       </div>
 
-                      <div className="bg-orange-500/5 border border-orange-500/10 rounded-lg p-3 flex gap-3 items-start">
+                      <div className="bg-orange-500/5 border-orange-500/10 rounded-lg p-3 flex gap-3 items-start">
                         <AlertTriangle className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
-                        <div className="text-[10px] text-muted-foreground leading-relaxed">
+                        <div className="text-xs text-muted-foreground leading-relaxed">
                           <span className="font-bold text-orange-500 uppercase mr-1">AI Disclaimer:</span>
-                          This analysis is generated by Artificial Intelligence for informational purposes only. Investment in stocks involves high risk. Please consult with a certified financial advisor before making any investment decisions. Parasram India is not responsible for any financial losses.
+                          This analysis is generated by Artificial Intelligence for informational purposes only. Investment in stocks involves high risk. Please consult with a certified financial advisor before making any investment decisions. Rajat Finance is not responsible for any financial losses.
                         </div>
                       </div>
                       {geminiVerdict && (
-                        <div className="flex items-center justify-center gap-2 py-2 text-[9px] text-muted-foreground/60">
+                        <div className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground/60">
                           <BrainCircuit className="w-3 h-3" />
                           <span>Powered by <b className="text-muted-foreground/80">{geminiVerdict.model}</b></span>
                           <span className="px-1.5 py-0.5 bg-brand-orange/10 text-brand-orange rounded-full font-bold">AI</span>
@@ -1346,7 +1346,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex gap-3">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/15"><Bot className="h-4 w-4 text-brand-orange" aria-hidden /></div>
-                          <div className="rounded-2xl rounded-tl-sm border bg-card p-3 text-sm leading-relaxed text-foreground shadow-sm">
+                          <div className="rounded-2xl rounded-tl-sm bg-card p-3 text-sm leading-relaxed text-foreground">
                             Ask about {stock.name}: its price against the day and 52-week range, valuation, volume, the chart patterns found, or the risks in the data. I answer from the figures shown here and say when something is not available.
                           </div>
                         </div>
@@ -1362,12 +1362,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${msg.role === 'user' ? 'bg-secondary/15' : 'bg-brand-orange/15'}`}>
                             {msg.role === 'user' ? <User className="h-4 w-4 text-secondary" aria-label="You" /> : <Bot className="h-4 w-4 text-brand-orange" aria-hidden />}
                           </div>
-                          <div className={`max-w-[85%] rounded-2xl p-3 text-sm leading-relaxed shadow-sm ${msg.role === 'user' ? 'rounded-tr-sm bg-secondary text-secondary-foreground' : `rounded-tl-sm border bg-card text-foreground ${msg.failed ? 'border-destructive/40' : ''}`}`}>
+                          <div className={`max-w-[85%] rounded-2xl p-3 text-sm leading-relaxed  ${msg.role === 'user' ? 'rounded-tr-sm bg-secondary text-secondary-foreground' : `rounded-tl-sm border bg-card text-foreground ${msg.failed ? 'border-destructive/40' : ''}`}`}>
                             {msg.role === 'ai' ? (
                               <>
                                 <div className="prose prose-sm max-w-none dark:prose-invert prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5"><Markdown remarkPlugins={[remarkGfm]}>{msg.text}</Markdown></div>
-                                <div className="mt-2 flex items-center justify-between gap-3 border-t border-border/60 pt-2 text-[11px] text-muted-foreground">
-                                  <span>{msg.failed ? "Not answered" : msg.model ? `Parasram Intelligence · ${msg.model}` : "Parasram Intelligence"}</span>
+                                <div className="mt-2 flex items-center justify-between gap-3 border-t border-border/60 pt-2 text-xs text-muted-foreground">
+                                  <span>{msg.failed ? "Not answered" : msg.model ? `Rajat Finance AI · ${msg.model}` : "Rajat Finance AI"}</span>
                                   {msg.failed && msg.retry ? (
                                     <button type="button" onClick={() => void ask(msg.retry!)} disabled={isChatting} className="font-semibold text-brand-orange hover:underline disabled:opacity-50">Retry</button>
                                   ) : (
@@ -1383,7 +1383,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                       {isChatting && (
                         <div className="flex gap-3" role="status" aria-label="Thinking">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/15"><Bot className="h-4 w-4 text-brand-orange" aria-hidden /></div>
-                          <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm">
+                          <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-card p-4">
                             {[0, 0.2, 0.4].map((d) => <motion.div key={d} animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, delay: d }} className="h-1.5 w-1.5 rounded-full bg-brand-orange" />)}
                           </div>
                         </div>
@@ -1400,7 +1400,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                             type="button"
                             onClick={() => void ask(q)}
                             disabled={isChatting}
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/70 bg-muted/40 px-3 py-1.5 text-xs font-medium transition-colors hover:border-brand-orange/40 hover:bg-brand-orange/10 hover:text-brand-orange disabled:opacity-50"
+                            className="shrink-0 whitespace-nowrap rounded-full bg-muted/40 px-3 py-1.5 text-xs font-medium transition-colors hover:border-brand-orange/40 hover:bg-brand-orange/10 hover:text-brand-orange disabled:opacity-50"
                           >
                             {q}
                           </button>

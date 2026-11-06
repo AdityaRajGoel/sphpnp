@@ -53,7 +53,7 @@ const BulkBlockDeals = () => {
           <Handshake className="w-4 h-4 text-brand-orange" />
           Bulk &amp; Block Deals
         </h2>
-        <span className="text-[10px] text-muted-foreground">{asOfLabel ? `EOD · ${asOfLabel}` : "EOD"}</span>
+        <span className="text-xs text-muted-foreground">{asOfLabel ? `EOD · ${asOfLabel}` : "EOD"}</span>
       </div>
 
       <div className="flex gap-2 mb-3">
@@ -82,16 +82,16 @@ const BulkBlockDeals = () => {
                 const val = dealValueCr(d);
                 return (
                   <div key={`${d.symbol}-${d.client_name}-${i}`} className="flex items-center gap-2.5 py-1.5 border-b border-border/30 last:border-0">
-                    <span className={`shrink-0 w-9 text-center text-[9px] font-black uppercase px-1 py-0.5 rounded ${isBuy ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-red-800 dark:text-red-300"}`}>
+                    <span className={`shrink-0 w-9 text-center text-xs font-black uppercase px-1 py-0.5 rounded ${isBuy ? "bg-gain/10 text-gain" : "bg-destructive/10 text-red-800 dark:text-red-300"}`}>
                       {d.buy_sell ?? "-"}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-foreground truncate">{d.symbol}</div>
-                      <div className="text-[10px] text-muted-foreground truncate" title={d.client_name ?? undefined}>{d.client_name ?? "-"}</div>
+                      <div className="text-xs text-muted-foreground truncate" title={d.client_name ?? undefined}>{d.client_name ?? "-"}</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-mono font-semibold text-foreground">₹{val.toFixed(1)} Cr</div>
-                      <div className="text-[10px] text-muted-foreground font-mono">{fmtQty(d.quantity)} @ ₹{d.price?.toLocaleString("en-IN") ?? "-"}</div>
+                      <div className="text-xs tabular-nums font-semibold text-foreground">₹{val.toFixed(1)} Cr</div>
+                      <div className="text-xs text-muted-foreground tabular-nums">{fmtQty(d.quantity)} @ ₹{d.price?.toLocaleString("en-IN") ?? "-"}</div>
                     </div>
                   </div>
                 );
@@ -100,7 +100,7 @@ const BulkBlockDeals = () => {
           )}
         </motion.div>
       </AnimatePresence>
-      <p className="text-[9px] text-muted-foreground mt-2.5 text-center">
+      <p className="text-xs text-muted-foreground mt-2.5 text-center">
         Source: NSE daily disclosures. Deals ≥0.5% of equity (bulk) / ≥₹10 Cr single trade (block).
       </p>
     </Card>

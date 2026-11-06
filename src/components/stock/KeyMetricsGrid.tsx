@@ -36,7 +36,7 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
         {cards.map((card, i) => (
           // One wrapper, styled as the Card primitive: <dl> allows a single
           // <div> between itself and its <dt>/<dd> pairs.
-          <motion.div key={card.label} {...revealItem(i)} className="rounded-surface border bg-card text-card-foreground shadow-sm p-4 h-full" title={card.hint}>
+          <motion.div key={card.label} {...revealItem(i)} className="rounded-surface bg-card text-card-foreground p-4 h-full" title={card.hint}>
             <dt className="text-xs text-muted-foreground">{card.label}</dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums">{card.value}</dd>
           </motion.div>
@@ -51,7 +51,7 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
             {averages.map((m) => {
               const above = price !== null && m.nse !== null ? price >= m.nse : null;
               return (
-                <div key={m.days} className="rounded-surface border bg-card text-card-foreground shadow-sm p-3 sm:p-4">
+                <div key={m.days} className="rounded-surface bg-card text-card-foreground p-3 sm:p-4">
                   <dt className="text-xs text-muted-foreground">{m.days}-day</dt>
                   <dd className="mt-1 font-semibold tabular-nums">{rupees(m.nse!)}</dd>
                   {above !== null && <dd className="text-xs text-muted-foreground">Price {above ? "above" : "below"}</dd>}

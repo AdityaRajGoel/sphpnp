@@ -49,7 +49,7 @@ const StockHeatmap = ({ stocks, maxItems = 50 }: Props) => {
     <Card className="p-3 md:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-sm font-semibold text-foreground">Market Heatmap <span className="font-normal text-muted-foreground">· tile size is market cap; click a tile to open the stock</span></h3>
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground" aria-label="Colour scale">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground" aria-label="Colour scale">
           <span>−3%</span>
           {[-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3].map((p) => (
             <span key={p} className="w-3.5 h-2.5 rounded-sm" style={{ background: heatColor(p) }} />
@@ -79,8 +79,8 @@ const StockHeatmap = ({ stocks, maxItems = 50 }: Props) => {
                 title={`${stock.name} | ₹${stock.price.toLocaleString("en-IN")} | ${change} | MCap: ${formatCap(stock.market_cap)}`}
                 aria-label={`${stock.name} (${stock.symbol}) ${change}, open stock page`}
               >
-                <span className="font-bold text-[10px] md:text-xs leading-tight">{stock.symbol}</span>
-                <span className="text-[9px] md:text-[10px] font-medium tabular-nums">{change}</span>
+                <span className="font-bold text-xs md:text-xs leading-tight">{stock.symbol}</span>
+                <span className="text-xs md:text-xs font-medium tabular-nums">{change}</span>
               </Link>
             </motion.div>
           );

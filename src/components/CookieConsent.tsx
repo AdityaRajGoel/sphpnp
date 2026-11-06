@@ -213,11 +213,11 @@ const CookieConsent = () => {
                   {showDetails && (
                     <motion.ul key="details" id={detailsId} {...DETAILS} className="overflow-hidden">
                       {CATEGORIES.map(({ icon: Icon, name, state, body }) => (
-                        <li key={name} className="mt-2 flex gap-2.5 rounded-lg border border-border/70 bg-muted/40 p-2.5">
+                        <li key={name} className="mt-2 flex gap-2.5 rounded-lg bg-muted/40 p-2.5">
                           <Icon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
                           <div className="min-w-0 text-[0.8125rem]">
                             <p className="flex flex-wrap items-baseline justify-between gap-x-2 font-medium text-foreground">
-                              {name} <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{state}</span>
+                              {name} <span className="text-[0.6875rem] font-semibold text-muted-foreground">{state}</span>
                             </p>
                             <p className="text-muted-foreground">{body}</p>
                           </div>
@@ -246,7 +246,7 @@ const CookieConsent = () => {
               <Button
                 onClick={() => decide("all")}
                 aria-pressed={current ? current === "all" : undefined}
-                className="w-full sm:w-auto sm:min-w-[8.5rem] bg-brand-navy font-medium text-white shadow-sm transition-colors hover:bg-brand-navy/90 pressable"
+                className="w-full sm:w-auto sm:min-w-[8.5rem] bg-brand-navy font-medium text-white transition-colors hover:bg-brand-navy/90 pressable"
               >
                 Accept All
               </Button>

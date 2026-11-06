@@ -51,7 +51,7 @@ export default function CompanyInsights({ screener }: { screener: ScreenerProfil
                 {g.values.map((v) => (
                   <div key={v.period} className="flex justify-between text-sm">
                     <dt className="text-muted-foreground">{v.period}</dt>
-                    <dd className={`font-semibold tabular-nums ${v.pct === null ? "text-muted-foreground" : v.pct >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(v.pct)}</dd>
+                    <dd className={`font-semibold tabular-nums ${v.pct === null ? "text-muted-foreground" : v.pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(v.pct)}</dd>
                   </div>
                 ))}
               </dl>

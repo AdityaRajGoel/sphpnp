@@ -57,7 +57,7 @@ export default function SipBacktest() {
   return (
     <motion.section {...revealSection} aria-labelledby="sip-backtest" className="container mx-auto px-4 pb-16">
       <div className="mb-6">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-secondary"><History className="h-4 w-4" aria-hidden="true" />Backtest on real NAVs</span>
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-secondary"><History className="h-4 w-4" aria-hidden="true" />Backtest on real NAVs</span>
         <h2 id="sip-backtest" className="mt-2 font-heading text-3xl font-bold">What a SIP in a real fund actually became</h2>
         <p className="mt-2 max-w-3xl text-muted-foreground">The calculator above assumes a return. This replays a monthly SIP on a fund's published NAVs: each instalment buys at that day's NAV, and the units are valued at the latest one.</p>
       </div>
@@ -92,7 +92,7 @@ export default function SipBacktest() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div><div className="text-xs text-muted-foreground">Invested</div><AnimatedNumber value={result.invested} format={rupees} className="text-lg font-bold" /></div>
               <div><div className="text-xs text-muted-foreground">Worth today</div><AnimatedNumber value={result.value} format={rupees} className="text-lg font-bold text-secondary" /></div>
-              <div><div className="text-xs text-muted-foreground">Gain</div><AnimatedNumber value={result.gain} format={(v) => `${v >= 0 ? "+" : "−"}${rupees(Math.abs(v))}`} className={`text-lg font-bold ${result.gain >= 0 ? "text-secondary" : "text-destructive"}`} /></div>
+              <div><div className="text-xs text-muted-foreground">Gain</div><AnimatedNumber value={result.gain} format={(v) => `${v >= 0 ? "+" : "−"}${rupees(Math.abs(v))}`} className={`text-lg font-bold ${result.gain >= 0 ? "text-gain" : "text-destructive"}`} /></div>
               <div><div className="text-xs text-muted-foreground" title="Annualised, money-weighted">XIRR</div><AnimatedNumber value={result.xirrPct} format={(v) => pct(v)} className="text-lg font-bold" /></div>
             </div>
             <div className="mt-4"><GrowthChart points={result.instalments} /></div>
@@ -108,8 +108,8 @@ export default function SipBacktest() {
               <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
                 {cagr.map(({ y, v }) => (
                   <div key={y} className="rounded-lg bg-muted/40 py-2">
-                    <dt className="text-[11px] text-muted-foreground">{y}Y CAGR</dt>
-                    <dd className={`text-sm font-semibold tabular-nums ${v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(v)}</dd>
+                    <dt className="text-xs text-muted-foreground">{y}Y CAGR</dt>
+                    <dd className={`text-sm font-semibold tabular-nums ${v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive"}`}>{pct(v)}</dd>
                   </div>
                 ))}
               </dl>
@@ -122,8 +122,8 @@ export default function SipBacktest() {
                   {rolling.map((r) => (
                     <li key={r.startYear} className="grid grid-cols-[3rem_1fr_4rem] items-center gap-2 text-xs">
                       <span className="tabular-nums text-muted-foreground">{r.startYear}</span>
-                      <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className={`block h-full ${r.xirrPct >= 0 ? "bg-secondary/70" : "bg-destructive/70"}`} style={{ width: `${(Math.abs(r.xirrPct) / rollMax) * 100}%` }} /></span>
-                      <span className={`text-right font-semibold tabular-nums ${r.xirrPct >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(r.xirrPct)}</span>
+                      <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className={`block h-full ${r.xirrPct >= 0 ? "bg-gain/70" : "bg-destructive/70"}`} style={{ width: `${(Math.abs(r.xirrPct) / rollMax) * 100}%` }} /></span>
+                      <span className={`text-right font-semibold tabular-nums ${r.xirrPct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(r.xirrPct)}</span>
                     </li>
                   ))}
                 </ul>
@@ -145,7 +145,7 @@ export default function SipBacktest() {
                   <tr key={f.scheme_code} className={`border-t cursor-pointer hover:bg-muted/30 ${f.scheme_code === scheme ? "bg-secondary/5" : ""}`} onClick={() => setCode(f.scheme_code)} aria-selected={f.scheme_code === scheme} {...pressable(() => setCode(f.scheme_code), { role: null })}>
                     <td className="px-4 py-2 font-medium">{f.scheme_name}</td>
                     <td className="px-3 py-2 text-right tabular-nums">₹{f.nav.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
-                    <td className={`px-3 py-2 text-right tabular-nums ${day === null ? "text-muted-foreground" : day >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(day, 2)}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${day === null ? "text-muted-foreground" : day >= 0 ? "text-gain" : "text-destructive"}`}>{pct(day, 2)}</td>
                     <td className="px-4 py-2 text-right text-xs text-muted-foreground">{f.nav_date}</td>
                   </tr>
                 );

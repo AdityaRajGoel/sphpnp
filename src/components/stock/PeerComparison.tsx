@@ -54,7 +54,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
                       ) : (
                         <Link to={`/stock/${r.symbol}`} className="hover:text-secondary hover:underline underline-offset-4">{r.quote?.name ?? r.symbol}</Link>
                       )}
-                      <span className="ml-2 font-mono text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
+                      <span className="ml-2 tabular-nums text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
                     </th>
                     {columns.map((m) => {
                       const v = m.get(r);

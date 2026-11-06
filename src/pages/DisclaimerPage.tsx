@@ -12,8 +12,8 @@ const DisclaimerPage = () => {
   return (
     <PageTransition>
       <SEOHead
-        title="Disclaimer | Parasram India Panipat"
-        description="Disclaimer for the Shri Parasram Holdings Panipat website - information accuracy, investment risk, warranty and liability limitations, and third-party links."
+        title="Disclaimer | Rajat Finance"
+        description="Disclaimer for the Rajat Finance website - information accuracy, investment risk, warranty and liability limitations, and third-party links."
         canonical="https://www.sphpnp.com/disclaimer"
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -21,7 +21,7 @@ const DisclaimerPage = () => {
         ]}
       />
       <ScrollProgress />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Disclaimer" }]} />
 
@@ -36,19 +36,19 @@ const DisclaimerPage = () => {
               </div>
               <button
                 onClick={() => window.print()}
-                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="print:hidden shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors bg-card"
               >
                 <Printer className="w-4 h-4" /> Print / Save PDF
               </button>
             </div>
 
             <div className="prose prose-slate dark:prose-invert max-w-none space-y-8">
-              <div className="bg-card p-6 md:p-8 rounded-2xl border border-border shadow-sm">
+              <div className="bg-card p-6 md:p-8 rounded-2xl">
                 <p className="text-sm text-muted-foreground mb-6">
                   Last Updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                 </p>
 
-                <div className="rounded-xl border border-secondary/30 bg-secondary/5 p-4 mb-8">
+                <div className="rounded-xl bg-secondary/5 p-4 mb-8">
                   <p className="text-sm text-foreground leading-relaxed m-0">
                     <strong>Investments in securities market are subject to market risks.</strong> Read all the related
                     documents carefully before investing.
@@ -58,20 +58,20 @@ const DisclaimerPage = () => {
                 <h3 className="text-xl font-bold text-foreground mb-4">1. Information &amp; Changes</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   The information and material contained in these pages - and the terms, conditions, and descriptions that
-                  appear - are subject to change without prior notice. This website is operated by the Panipat branch of
-                  Shri Parasram Holdings Pvt. Ltd. ("Parasram") and is provided for general information purposes.
+                  appear - are subject to change without prior notice. This website is operated by the Panipat office of
+                  Rajat Finance ("we", "us") and is provided for general information purposes.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">2. Investment Risk</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Investments in equity shares, derivatives, debentures, mutual funds, and other instruments are not
-                  obligations of, nor guaranteed by, Parasram, and are subject to investment and market risks. The value of
+                  obligations of, nor guaranteed by, Rajat Finance, and are subject to investment and market risks. The value of
                   investments can rise or fall, and past performance is not indicative of future results.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">3. Accuracy of Information</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Parasram does not warrant the accuracy, adequacy, or completeness of the information and material on this
+                  Rajat Finance does not warrant the accuracy, adequacy, or completeness of the information and material on this
                   website and expressly disclaims liability for any errors or omissions. Market data displayed may be
                   delayed and is provided for informational purposes only, not for trading or settlement.
                 </p>
@@ -93,14 +93,14 @@ const DisclaimerPage = () => {
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">6. Limitation of Liability</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Parasram will not be liable for any damages - including, without limitation, direct, indirect, special,
+                  Rajat Finance will not be liable for any damages - including, without limitation, direct, indirect, special,
                   incidental, or consequential damages - arising out of the use of, or the inability to use, this website, or
                   from any failure of performance, interruption, or delay, even if advised of the possibility of such damages.
                 </p>
 
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">7. Third-Party Links</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Hyperlinks from and to other websites are used at your own risk. Parasram has not verified the content of
+                  Hyperlinks from and to other websites are used at your own risk. Rajat Finance has not verified the content of
                   such linked websites and is not responsible for their accuracy, availability, or practices.
                 </p>
 
@@ -118,7 +118,7 @@ const DisclaimerPage = () => {
                   <Link to="/privacy-policy" className="text-secondary hover:underline">Privacy Policy</Link>, and{" "}
                   <Link to="/cookie-policy" className="text-secondary hover:underline">Cookie Policy</Link>.
                   For grievances, contact{" "}
-                  <a href="mailto:compliance@sphpl.com" className="text-secondary hover:underline">compliance@sphpl.com</a>.
+                  <a href="mailto:rajat@sphpnp.com" className="text-secondary hover:underline">rajat@sphpnp.com</a>.
                 </p>
               </div>
             </div>

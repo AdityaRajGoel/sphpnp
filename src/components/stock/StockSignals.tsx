@@ -54,7 +54,7 @@ export default function StockSignals({ symbol, price }: Props) {
               </div>
               <span className="font-semibold">₹{week52.adj_high.toLocaleString("en-IN")}</span>
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{shortDate(week52.low_date)}</span><span>{shortDate(week52.high_date)}</span></div>
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{shortDate(week52.low_date)}</span><span>{shortDate(week52.high_date)}</span></div>
           </Card>
         )}
         {events.length > 0 && (

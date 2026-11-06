@@ -152,7 +152,7 @@ const UnlistedPriceComparison = () => {
     <section className="py-10 md:py-16 bg-muted/20" aria-labelledby="unlisted-compare-heading">
       <div className="container mx-auto px-4">
         <motion.div className="text-center mb-8" {...revealSection}>
-          <span className="inline-flex items-center gap-1.5 text-secondary font-semibold text-xs uppercase tracking-wider mb-3">
+          <span className="inline-flex items-center gap-1.5 text-secondary font-semibold text-xs mb-3">
             <Scale className="w-3.5 h-3.5" /> Market Rates
           </span>
           <h2
@@ -180,7 +180,7 @@ const UnlistedPriceComparison = () => {
               {rows.map((row, i) => (
                 <motion.article
                   key={row.key}
-                  className="bg-card border border-border/60 rounded-xl p-4 hover:border-secondary/40 transition-colors duration-base"
+                  className="bg-card rounded-xl p-4 transition-colors duration-base"
                   // Index capped so the last card in a long list is not left
                   // waiting seconds behind the first.
                   {...revealItem(Math.min(i, 6))}
@@ -191,12 +191,12 @@ const UnlistedPriceComparison = () => {
                     </h3>
                     <div className="flex flex-wrap items-center gap-2 mt-1.5">
                       {row.sector && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
                           {row.sector}
                         </span>
                       )}
                       {row.lotSize && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <Layers className="w-3 h-3" aria-hidden="true" />
                           Min lot {row.lotSize.toLocaleString("en-IN")}
                         </span>
@@ -234,7 +234,7 @@ const UnlistedPriceComparison = () => {
                   </dl>
 
                   {row.spreadPct > 0 && (
-                    <p className="mt-3 pt-2.5 border-t border-border/50 text-[11px] text-muted-foreground">
+                    <p className="mt-3 pt-2.5 border-t border-border/50 text-xs text-muted-foreground">
                       Dealers differ by{" "}
                       <strong className="text-foreground">{row.spreadPct.toFixed(1)}%</strong> here —{" "}
                       {inr(row.low)} to {inr(row.high)}.
@@ -270,7 +270,7 @@ const UnlistedPriceComparison = () => {
                     </a>
                   </span>
                 ))}
-                . Parasram is not a party to these quotes and does not verify them.
+                . Rajat Finance is not a party to these quotes and does not verify them.
               </p>
             </div>
           </div>

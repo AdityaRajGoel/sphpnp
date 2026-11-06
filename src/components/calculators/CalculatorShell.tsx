@@ -38,7 +38,7 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
   const others = CALCULATORS.filter((c) => c.href !== path);
   return (
     <PageTransition>
-      <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex min-h-svh flex-col bg-background">
         <SEOHead
           title={seoTitle}
           description={description}
@@ -52,7 +52,7 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
             operatingSystem: "Web Browser",
             url: `${BASE}${path}`,
             offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-            provider: { "@type": "Organization", name: "Shri Parasram Holdings Panipat", url: BASE },
+            provider: { "@type": "Organization", name: "Rajat Finance", url: BASE },
           }}
         />
         <ScrollProgress />
@@ -67,7 +67,7 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
             <p><strong className="font-semibold text-foreground">Illustration only, not investment advice.</strong> {notes}</p>
             <p>
               Questions about your own numbers?{" "}
-              <Link to="/contact" className="font-medium text-secondary underline-offset-2 hover:underline">Talk to the branch</Link>.
+              <Link to="/contact" className="font-medium text-secondary underline-offset-2 hover:underline">Talk to us</Link>.
             </p>
           </aside>
 
@@ -92,7 +92,7 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
             <ul className="mt-3 flex flex-wrap gap-2">
               {others.map((c) => (
                 <li key={c.href}>
-                  <Link to={c.href} className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-secondary hover:text-secondary">
+                  <Link to={c.href} className="inline-flex items-center rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:text-secondary">
                     {c.name}
                   </Link>
                 </li>

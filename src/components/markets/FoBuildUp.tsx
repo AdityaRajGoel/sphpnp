@@ -6,16 +6,16 @@ import { BUILD_UP_LABEL, BUILD_UP_TONE, buildUpCounts, oiChangePct, pctChange, s
 import { pressable } from "@/lib/pressable";
 
 const FILTERS: BuildUp[] = ["long_buildup", "short_covering", "short_buildup", "long_unwinding"];
-const TONE_CLASS = { up: "text-secondary", down: "text-destructive", flat: "text-muted-foreground" } as const;
-const BADGE_CLASS = { up: "bg-secondary/10 text-secondary", down: "bg-destructive/10 text-destructive", flat: "bg-muted text-muted-foreground" } as const;
+const TONE_CLASS = { up: "text-gain", down: "text-destructive", flat: "text-muted-foreground" } as const;
+const BADGE_CLASS = { up: "bg-gain/10 text-gain", down: "bg-destructive/10 text-destructive", flat: "bg-muted text-muted-foreground" } as const;
 
 type SortKey = "oi" | "price" | "pcr" | "symbol";
 const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 export function BuildUpBadge({ value }: { value: BuildUp | null }) {
   if (!value) return <span className="text-muted-foreground">—</span>;
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${BADGE_CLASS[BUILD_UP_TONE[value]]}`}>{BUILD_UP_LABEL[value]}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[BUILD_UP_TONE[value]]}`}>{BUILD_UP_LABEL[value]}</span>;
 }
 
 type Props = { snapshots: FoSnapshot[]; tracked: Set<string>; selected: string; onSelect: (symbol: string) => void };

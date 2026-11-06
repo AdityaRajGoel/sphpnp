@@ -103,7 +103,7 @@ const StepScene = ({ step, index, total }: { step: ScrollyStep; index: number; t
       transition={{ type: "spring", stiffness: 210, damping: 24 }}
     >
       <div className="relative mb-6">
-        <div className="relative w-32 h-32 rounded-3xl bg-secondary/10 border border-secondary/25 flex items-center justify-center shadow-xl">
+        <div className="relative w-32 h-32 rounded-3xl bg-secondary/10 flex items-center justify-center">
           <Icon className="w-14 h-14 text-secondary" />
           <SceneAccent accent={step.accent} />
         </div>
@@ -146,7 +146,7 @@ const ScrollySteps = ({ steps }: { steps: ScrollyStep[] }) => {
     <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 max-w-5xl mx-auto">
       {/* Sticky morphing scene - desktop only */}
       <div className="hidden lg:block">
-        <div className="sticky top-32 min-h-[440px] flex items-center justify-center rounded-3xl bg-muted/30 border border-border/40 p-8 overflow-hidden">
+        <div className="sticky top-32 min-h-[440px] flex items-center justify-center rounded-3xl bg-muted/30 p-8 overflow-hidden">
           {/* faint grid backdrop */}
           <div
             className="absolute inset-0 opacity-[0.35]"
@@ -175,7 +175,7 @@ const ScrollySteps = ({ steps }: { steps: ScrollyStep[] }) => {
               {...revealItemX("right")}
             >
               <motion.div
-                className="w-14 h-14 rounded-2xl bg-card border-2 flex items-center justify-center flex-shrink-0 shadow-md relative z-10 transition-colors duration-base"
+                className="w-14 h-14 rounded-2xl bg-card border-2 flex items-center justify-center flex-shrink-0 relative z-10 transition-colors duration-base"
                 animate={
                   prefersReducedMotion
                     ? undefined
@@ -188,7 +188,7 @@ const ScrollySteps = ({ steps }: { steps: ScrollyStep[] }) => {
               <motion.div
                 // The active step is marked by its border, not by fading the others:
                 // inactive steps at 55% opacity read at 2.3:1 (Oct 2026 axe sweep).
-                className={`bg-card border rounded-xl p-5 flex-1 transition-[border-color,box-shadow] duration-base ${isActive ? "border-secondary/60 shadow-md" : "border-border/50 shadow-sm"}`}
+                className={`bg-card border rounded-xl p-5 flex-1 transition-[border-color,box-shadow] duration-base ${isActive ? "border-secondary/60 " : "border-border/50 "}`}
                 animate={prefersReducedMotion ? undefined : { y: isActive ? -2 : 0 }}
                 transition={{ duration: 0.3 }}
               >

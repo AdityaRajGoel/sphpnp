@@ -40,19 +40,19 @@ const StickyMobileCTA = () => {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           // Same lift as the IPO compare bar: on a phone the consent prompt is
           // full-width and covers this CTA completely until it is answered.
-          className="fixed inset-x-0 z-40 md:hidden px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] bg-gradient-to-t from-background via-background to-transparent bottom-[var(--consent-dock-height,0px)] transition-[bottom] duration-base"
+          className="fixed inset-x-0 z-40 md:hidden px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] bottom-[var(--consent-dock-height,0px)] transition-[bottom] duration-base bg-background"
         >
           <div className="flex items-center gap-2">
             <a
               href="tel:+919416400314"
-              aria-label="Call Parasram India Panipat"
-              className="shrink-0 h-12 w-12 flex items-center justify-center rounded-xl border border-border bg-card text-secondary shadow-lg active:scale-[0.97] transition-transform"
+              aria-label="Call Rajat Finance"
+              className="shrink-0 h-12 w-12 flex items-center justify-center rounded-xl bg-card text-secondary active:scale-[0.97] transition-transform"
             >
               <Phone className="w-5 h-5" />
             </a>
             <Link
               to="/open-account"
-              className="flex-1 h-12 flex items-center justify-center gap-2 rounded-xl bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold shadow-lg active:scale-[0.97] transition-transform"
+              className="flex-1 h-12 flex items-center justify-center gap-2 rounded-xl bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold active:scale-[0.97] transition-transform"
             >
               Open Free Demat Account <ArrowRight className="w-4 h-4" />
             </Link>

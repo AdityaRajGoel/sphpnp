@@ -73,12 +73,12 @@ const FAQ = [
   { question: "How do I share a screen I built?", answer: "Copy the page address. Scans, rules, typed queries, sector, sort order and view are all kept in the link, so whoever opens it sees the same screen." },
   { question: "Why did a stock drop out of a scan today?", answer: "Scans describe where figures sit now. Prices, technical readings and percentile ranks move every session, so membership changes with them." },
   { question: "Are percentile scores absolute?", answer: "No. Value, Quality, Momentum and Low-volatility scores rank a stock against the other tracked stocks from 0 to 100, so a score can change when other companies' figures change." },
-  { question: "Do I need an account to use the research tools?", answer: "No. Market Pulse, the screener, stock pages, comparison, F&O, IPO and every calculator are free and open. An account is only needed to trade or invest with Shri Parasram Holdings." },
+  { question: "Do I need an account to use the research tools?", answer: "No. Market Pulse, the screener, stock pages, comparison, F&O, IPO and every calculator are free and open. An account is only needed to trade or invest with Rajat Finance." },
   { question: "Does the site store my watchlist?", answer: "Your watchlist stays in your own browser on this device. Clearing site data removes it, and it does not follow you to another device." },
 ];
 
 function Kbd({ children }: { children: string }) {
-  return <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.75rem] text-foreground shadow-[0_1px_0_hsl(var(--border))]">{children}</kbd>;
+  return <kbd className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.75rem] text-foreground shadow-[0_1px_0_hsl(var(--border))]">{children}</kbd>;
 }
 
 function DocSection({ id, title, lead, children }: { id: string; title: string; lead: string; children: React.ReactNode }) {
@@ -103,7 +103,7 @@ function Steps({ items }: { items: [string, string][] }) {
   return (
     <ol className="grid gap-3 sm:grid-cols-2">
       {items.map(([title, body], i) => (
-        <motion.li key={title} {...revealItem(i)} className="relative rounded-xl border border-border bg-card p-4 pl-12">
+        <motion.li key={title} {...revealItem(i)} className="relative rounded-xl bg-card p-4 pl-12">
           <span className="absolute left-4 top-4 grid h-6 w-6 place-items-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground tabular-nums" aria-hidden="true">{i + 1}</span>
           <h3 className="font-semibold">{title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{body}</p>
@@ -142,7 +142,7 @@ const SectionNav = ({ filter }: { filter: string }) => {
                 className={`relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {active && (
-                  <motion.span layoutId="help-nav-active" className="absolute inset-0 rounded-lg border border-secondary/30 bg-secondary/10" transition={{ duration: DURATION.base, ease: [...EASE_OUT] }} />
+                  <motion.span layoutId="help-nav-active" className="absolute inset-0 rounded-lg bg-secondary/10" transition={{ duration: DURATION.base, ease: [...EASE_OUT] }} />
                 )}
                 <Icon className="relative h-4 w-4" aria-hidden="true" />
                 <span className="relative whitespace-nowrap">{label}</span>
@@ -163,8 +163,8 @@ export default function HelpPage() {
     <PageTransition>
       <ScrollProgress />
       <SEOHead
-        title="Help & Docs: Using the Research Tools | Parasram India"
-        description="How to use the Parasram research terminal: Market Pulse, the stock screener and its query language, stock pages, F&O, the IPO tracker and calculators."
+        title="Help & Docs: Using the Research Tools"
+        description="How to use the Rajat Finance research tools: Market Pulse, the stock screener and its query language, stock pages, F&O, the IPO tracker and calculators."
         canonical="https://www.sphpnp.com/help"
         faqItems={faqItems}
         breadcrumbs={[{ name: "Home", url: "https://www.sphpnp.com/" }, { name: "Help & Docs", url: "https://www.sphpnp.com/help" }]}
@@ -260,9 +260,9 @@ export default function HelpPage() {
                     <tbody>
                       {OPERATORS.map(([op, meaning, ex]) => (
                         <tr key={op} className="border-b last:border-0">
-                          <td className="whitespace-pre p-3 font-mono font-semibold text-secondary">{op}</td>
+                          <td className="whitespace-pre p-3 tabular-nums font-semibold text-secondary">{op}</td>
                           <td className="p-3">{meaning}</td>
-                          <td className="p-3 font-mono text-xs">{ex}</td>
+                          <td className="p-3 tabular-nums text-xs">{ex}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -277,14 +277,14 @@ export default function HelpPage() {
               <h3 className="pt-2 font-semibold">Metric names you can use</h3>
               <dl className="grid gap-2 sm:grid-cols-2">
                 {QUERY_METRICS.map(([group, names]) => (
-                  <div key={group} className="rounded-lg border border-border p-3">
-                    <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{group}</dt>
-                    <dd className="mt-1 font-mono text-xs leading-relaxed">{names}</dd>
+                  <div key={group} className="rounded-lg p-3 bg-card">
+                    <dt className="text-[0.6875rem] font-semibold text-muted-foreground">{group}</dt>
+                    <dd className="mt-1 tabular-nums text-xs leading-relaxed">{names}</dd>
                   </div>
                 ))}
               </dl>
               <p className="text-sm text-muted-foreground">Longer names work too: “Return on equity”, “Debt to equity”, “Market capitalization”, “Dividend yield”. Queries can be up to 400 characters long, with up to six levels of brackets.</p>
-              <Link to={`/screener?fx=${encodeURIComponent("ROCE > 20 AND D/E < 0.5 AND P/E < 30")}`} className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground shadow-sm transition-transform pressable hover:bg-secondary/90">
+              <Link to={`/screener?fx=${encodeURIComponent("ROCE > 20 AND D/E < 0.5 AND P/E < 30")}`} className="inline-flex items-center gap-1.5 rounded-lg bg-gain px-4 py-2 text-sm font-semibold text-secondary-foreground transition-transform pressable hover:bg-gain/90">
                 Try a query in the screener <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </DocSection>
@@ -325,7 +325,7 @@ export default function HelpPage() {
                   ["Lot sizes and margin", "Current lot sizes for every contract are listed in the margin calculator, which pre-fills the spot price.", "/margin-calculator"],
                 ]}
               />
-              <p className="text-sm text-muted-foreground">Derivatives carry a high risk of loss. Read the risk disclosure in the <Link to="/investor-corner" className="link-arrow text-secondary">Investor Corner</Link>.</p>
+              <p className="text-sm text-muted-foreground">Derivatives carry a high risk of loss. Read the risk disclosure in the <Link to="/investor-corner" className="link-arrow text-gain">Investor Corner</Link>.</p>
             </DocSection>
 
             <DocSection id="ipo" title="IPOs" lead="Current, upcoming and listed issues, and the pipeline behind them.">
@@ -388,7 +388,7 @@ export default function HelpPage() {
             <DocSection id="faq" title="Frequently asked questions" lead="Short answers to what people ask most.">
               <div className="space-y-2">
                 {FAQ.map((f) => (
-                  <details key={f.question} className="group rounded-xl border border-border bg-card px-4 py-3 open:shadow-sm">
+                  <details key={f.question} className="group rounded-xl bg-card px-4 py-3 open:shadow-sm">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium marker:hidden">
                       {f.question}
                       <span className="text-secondary transition-transform group-open:rotate-45" aria-hidden="true">+</span>
@@ -399,12 +399,12 @@ export default function HelpPage() {
               </div>
             </DocSection>
 
-            <motion.aside {...revealSection} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-secondary/30 bg-secondary/[0.06] p-6">
+            <motion.aside {...revealSection} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-secondary/[0.06] p-6">
               <div>
                 <h2 className="text-lg font-bold">Still stuck?</h2>
                 <p className="text-sm text-muted-foreground">Our Panipat team answers questions about the site, accounts and trading.</p>
               </div>
-              <Link to="/contact#contact-form" className="pressable inline-flex items-center gap-2 rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-navy/90">
+              <Link to="/contact#contact-form" className="pressable inline-flex items-center gap-2 rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-navy/90">
                 <Phone className="h-4 w-4" aria-hidden="true" /> Contact support
               </Link>
             </motion.aside>

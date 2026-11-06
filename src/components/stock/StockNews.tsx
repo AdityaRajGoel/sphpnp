@@ -64,7 +64,7 @@ export default function StockNews({ symbol, name }: Props) {
         </ul>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Headlines about {name} from the last two weeks in the financial press. Stories belong to their publishers; Parasram India does not endorse them.
+        Headlines about {name} from the last two weeks in the financial press. Stories belong to their publishers; Rajat Finance does not endorse them.
       </p>
     </motion.section>
   );

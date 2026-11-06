@@ -8,7 +8,7 @@ import { shortDate } from "@/lib/market-data";
 
 const rupees = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const count = (v: number) => v.toLocaleString("en-IN");
 
 /**
@@ -59,7 +59,7 @@ export default function McxBoard() {
                       <th scope="row" className="px-4 py-2.5 text-left font-normal">
                         <button type="button" onClick={() => setPicked(r.symbol)} aria-pressed={active} className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-sm">
                           <span className="block font-medium">{mcxName(r.symbol)}</span>
-                          <span className="block text-[11px] text-muted-foreground">{contractMonth(r.expiry)} · {mcxUnit(r.unit) || r.symbol}</span>
+                          <span className="block text-xs text-muted-foreground">{contractMonth(r.expiry)} · {mcxUnit(r.unit) || r.symbol}</span>
                         </button>
                       </th>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums">{rupees(r.close)}</td>
@@ -96,7 +96,7 @@ function ContractsPanel({ quote, contracts, loading }: { quote: McxQuote; contra
               </div>
               <div className="mt-1 flex items-center gap-2">
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full rounded-full bg-secondary/60" style={{ width: `${(c.oi / maxOi) * 100}%` }} /></span>
-                <span className="w-20 text-right text-[11px] tabular-nums text-muted-foreground">{count(c.oi)} OI</span>
+                <span className="w-20 text-right text-xs tabular-nums text-muted-foreground">{count(c.oi)} OI</span>
               </div>
             </li>
           ))}

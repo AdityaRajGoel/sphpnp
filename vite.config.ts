@@ -68,11 +68,11 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: 'Parasram India - Panipat',
-        short_name: 'Parasram',
-        description: 'Best Stock Broker in Panipat | Legacy Stock Brokers Since 1970',
-        theme_color: '#0A192F',
-        background_color: '#0A192F',
+        name: 'Rajat Finance - Panipat',
+        short_name: 'Rajat Finance',
+        description: 'Indian markets, IPOs and research from Panipat',
+        theme_color: '#14213D',
+        background_color: '#FFFFFF',
         display: 'standalone',
         icons: [
           {

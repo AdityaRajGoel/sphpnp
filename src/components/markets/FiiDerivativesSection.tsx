@@ -16,7 +16,7 @@ const INSTRUMENTS = [
 
 const crore = (v: number) => `₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`;
 const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${crore(v)}`;
-const tone = (v: number) => (v > 0 ? "text-secondary" : v < 0 ? "text-destructive" : "text-muted-foreground");
+const tone = (v: number) => (v > 0 ? "text-gain" : v < 0 ? "text-destructive" : "text-muted-foreground");
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 const label = (key: string) => INSTRUMENTS.find((i) => i.key === key)?.label ?? key;
 

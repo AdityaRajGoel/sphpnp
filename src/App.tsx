@@ -65,7 +65,6 @@ const TermsOfUsePage = lazy(() => import("./pages/TermsOfUsePage"));
 const DisclaimerPage = lazy(() => import("./pages/DisclaimerPage"));
 const InvestorCornerPage = lazy(() => import("./pages/InvestorCornerPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
-const StockRecommendationsPage = lazy(() => import("./pages/StockRecommendationsPage"));
 const ArticlePage = lazy(() => import("./pages/ArticlePage"));
 const SIPCalculatorPage = lazy(() => import("./pages/SIPCalculatorPage"));
 const CalculatorsHubPage = lazy(() => import("./pages/calculators/CalculatorsHubPage"));
@@ -110,7 +109,7 @@ const candleVariants = {
 };
 
 const PageFallback = () => (
-  <div data-page-fallback className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden">
+  <div data-page-fallback className="min-h-svh bg-background flex flex-col items-center justify-center relative overflow-hidden">
     {/* Subtle grid background */}
     <div
       className="absolute inset-0 opacity-[0.02]"
@@ -132,7 +131,7 @@ const PageFallback = () => (
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <motion.div
             key={i}
-            className={`w-2 rounded-sm origin-bottom ${i % 2 === 0 ? "bg-secondary" : "bg-destructive/60"}`}
+            className={`w-2 rounded-sm origin-bottom ${i % 2 === 0 ? "bg-gain" : "bg-destructive/60"}`}
             style={{ height: "100%" }}
             custom={i}
             variants={candleVariants}
@@ -149,7 +148,7 @@ const PageFallback = () => (
         transition={{ delay: 0.2 }}
       >
         <h2 className="font-heading text-lg font-bold text-foreground tracking-wide">
-          Parasram India
+          Rajat Finance
         </h2>
         <p className="text-xs text-muted-foreground mt-1">Loading market data...</p>
       </motion.div>
@@ -228,7 +227,7 @@ const AnimatedRoutes = () => {
         <Route path="/disclaimer" element={<DisclaimerPage />} />
         <Route path="/investor-corner" element={<InvestorCornerPage />} />
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/learn/recommendations" element={<StockRecommendationsPage />} />
+        <Route path="/learn/recommendations" element={<Navigate to="/learn" replace />} />
         <Route path="/learn/:slug" element={<ArticlePage />} />
         <Route path="/stock/:symbol" element={<StockPage />} />
         <Route path="/ipo" element={<IpoPage />} />

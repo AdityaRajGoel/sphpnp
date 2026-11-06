@@ -48,7 +48,7 @@ export default function ScannerLibrary({ active, counts, onToggle, onClear }: Pr
               className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${group === g.id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               {g.label}
-              {on > 0 && <span className="ml-1.5 rounded bg-secondary px-1.5 text-[10px] text-secondary-foreground">{on}</span>}
+              {on > 0 && <span className="ml-1.5 rounded bg-gain px-1.5 text-xs text-secondary-foreground">{on}</span>}
             </button>
           );
         })}
@@ -68,7 +68,7 @@ export default function ScannerLibrary({ active, counts, onToggle, onClear }: Pr
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className={`text-sm font-semibold leading-tight ${isActive ? "text-secondary" : "text-foreground"}`}>{scan.name}</span>
-                <span className={`font-mono text-xs tabular-nums ${count === 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{count}</span>
+                <span className={`tabular-nums text-xs tabular-nums ${count === 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{count}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{scan.desc}</p>
             </button>

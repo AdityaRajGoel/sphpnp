@@ -57,12 +57,12 @@ export default function ImageBanner({ slug, eyebrow, title, description, childre
             style={position}
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a1624] via-[#0a1624]/20 to-transparent md:bg-gradient-to-r md:from-[#0a1624] md:via-[#0a1624]/55 md:to-transparent" />
+        <div className="absolute inset-0 bg-[#0a1624]" />
       </div>
 
       <div className="relative -mt-8 px-5 pb-7 sm:px-8 md:mt-0 md:max-w-[58%] md:px-10 md:py-12 lg:py-14">
         {eyebrow && (
-          <motion.p {...rise(0)} className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/85 backdrop-blur-sm">
+          <motion.p {...rise(0)} className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-[0.6875rem] font-semibold text-white/85">
             {eyebrow}
           </motion.p>
         )}
@@ -83,8 +83,8 @@ export default function ImageBanner({ slug, eyebrow, title, description, childre
 /** A compact stat for the banner's action row: a label over a figure. */
 export function BannerStat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-2 backdrop-blur-sm">
-      <div className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-white/60">{label}</div>
+    <div className="rounded-xl bg-white/[0.06] px-3.5 py-2">
+      <div className="text-[0.625rem] font-semibold text-white/60">{label}</div>
       <div className="text-sm font-semibold tabular-nums text-white">{value}</div>
     </div>
   );

@@ -14,11 +14,11 @@ export const TICKER_FRESH_MS = 5 * 60 * 1000;
 
 /** The house lines woven between the live ones - what the bar used to rotate through. */
 export const PROMOS: TickerItem[] = [
-  { kind: "promo", tag: "FREE", text: "Open a Demat account with ₹0 opening charges", href: "/open-account", tone: "neutral", external: false },
+  { kind: "promo", tag: "FREE", text: "Screen NSE stocks on valuation, growth and quality", href: "/screener", tone: "neutral", external: false },
   { kind: "promo", tag: "IPO", text: "Track every IPO - GMP, subscription and RHP in one place", href: "/ipo", tone: "neutral", external: false },
   { kind: "promo", tag: "PRE-IPO", text: "Pre-IPO & unlisted shares", href: "/unlisted-space", tone: "neutral", external: false },
-  { kind: "promo", tag: "PRICING", text: "Transparent pricing - every charge published", href: "/pricing", tone: "neutral", external: false },
-  { kind: "promo", tag: "SEBI", text: "SEBI registered · NSE · BSE · MCX", href: null, tone: "neutral", external: false },
+  { kind: "promo", tag: "FLOWS", text: "FII and DII flows, updated every trading day", href: "/fii-dii-data", tone: "neutral", external: false },
+  { kind: "promo", tag: "F&O", text: "Option chain, OI moves and stocks near the ban", href: "/fno", tone: "neutral", external: false },
 ];
 
 /** A promo after every `every` live lines, cycling through the list; promos alone when there is nothing live. */

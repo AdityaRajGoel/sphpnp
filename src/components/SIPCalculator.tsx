@@ -91,7 +91,7 @@ const SIPCalculator = ({ headingLevel = 2 }: SIPCalculatorProps) => {
           className="text-center mb-12"
           {...revealSection}
         >
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-secondary mb-3">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-secondary mb-3">
             <Calculator className="w-4 h-4" aria-hidden="true" />
             Investment tool
           </p>
@@ -239,7 +239,7 @@ const SIPCalculator = ({ headingLevel = 2 }: SIPCalculatorProps) => {
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                       <TrendingUp className="w-5 h-5 text-secondary mb-1" />
                       <span className="text-xs font-bold text-foreground">{Math.round((futureValue / totalInvested - 1) * 100)}%</span>
-                      <span className="text-[10px] text-muted-foreground">growth</span>
+                      <span className="text-xs text-muted-foreground">growth</span>
                     </div>
                   </div>
                 </div>
@@ -266,7 +266,7 @@ const SIPCalculator = ({ headingLevel = 2 }: SIPCalculatorProps) => {
                     asChild
                     className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold py-6"
                   >
-                    <Link to="/contact">Start SIP with Parasram</Link>
+                    <Link to="/mutual-funds">Compare mutual funds</Link>
                   </Button>
                 </motion.div>
               </CardContent>

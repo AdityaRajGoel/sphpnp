@@ -19,8 +19,8 @@ export default function BseAnnouncements({ items, bseCode }: { items: BseAnnounc
           const body = (
             <>
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                {a.category && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{a.category}</span>}
-                {a.critical && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">Price-sensitive</span>}
+                {a.category && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{a.category}</span>}
+                {a.critical && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">Price-sensitive</span>}
                 <time className="text-xs text-muted-foreground" dateTime={a.published_at ?? undefined}>{when(a.published_at)}</time>
               </div>
               <div className="font-medium text-sm flex items-start gap-1">

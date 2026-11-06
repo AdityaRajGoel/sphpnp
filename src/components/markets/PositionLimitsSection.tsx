@@ -47,7 +47,7 @@ function BanWatch({ rows, tracked }: { rows: MwplRow[]; tracked: Set<string> }) 
             <LimitBar row={r} />
             <span className="text-right tabular-nums">
               {r.utilisation_pct.toFixed(1)}%
-              {isInBan(r) && <span className="block text-[11px] font-medium text-destructive">In ban</span>}
+              {isInBan(r) && <span className="block text-xs font-medium text-destructive">In ban</span>}
             </span>
           </li>
         ))}

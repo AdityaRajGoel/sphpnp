@@ -162,7 +162,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
         {selected.map((symbol, i) => (
           <span
             key={symbol}
-            className="inline-flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-lg text-xs font-semibold border"
+            className="inline-flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-lg text-xs font-semibold bg-card"
             style={{ borderColor: LINE_COLORS[i % LINE_COLORS.length], color: LINE_COLORS[i % LINE_COLORS.length] }}
           >
             <span className="w-2 h-2 rounded-full" style={{ background: LINE_COLORS[i % LINE_COLORS.length] }} />
@@ -181,7 +181,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute top-full left-0 mt-1 w-72 bg-card border border-border rounded-xl shadow-xl z-30 p-3"
+                className="absolute top-full left-0 mt-1 w-72 bg-card rounded-xl z-30 p-3"
               >
                 <div className="relative mb-2">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -204,7 +204,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
             )}
           </div>
         )}
-        <span className="text-[11px] text-muted-foreground ml-1">Compare up to {MAX_STOCKS} · rebased to 100</span>
+        <span className="text-xs text-muted-foreground ml-1">Compare up to {MAX_STOCKS} · rebased to 100</span>
       </div>
 
       {/* Controls */}
@@ -214,7 +214,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
             <button
               key={tf.id}
               onClick={() => setTimeframe(tf.id)}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${timeframe === tf.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${timeframe === tf.id ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}
             >
               {tf.label}
             </button>
@@ -231,7 +231,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
       </div>
 
       {/* Chart */}
-      <div className="relative rounded-xl border border-border/50 bg-muted/10 p-2">
+      <div className="relative rounded-xl bg-muted/10 p-2">
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/40 backdrop-blur-[1px] rounded-xl">
             <Loader2 className="w-6 h-6 animate-spin text-brand-orange" />
@@ -261,7 +261,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
             const zone = rsiZone(st.rsi);
             const up = (st.ret ?? 0) >= 0;
             return (
-              <div key={st.symbol} className="rounded-xl border border-border/50 bg-card p-3">
+              <div key={st.symbol} className="rounded-xl bg-card p-3">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: LINE_COLORS[i % LINE_COLORS.length] }} />
                   <span className="font-semibold text-sm text-foreground">{st.symbol}</span>
@@ -273,18 +273,18 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
                     <Maximize2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="text-[11px] text-muted-foreground truncate mb-2">{nameOf(st.symbol)}</div>
+                <div className="text-xs text-muted-foreground truncate mb-2">{nameOf(st.symbol)}</div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">{timeframe} return</span>
-                  <span className={`font-semibold inline-flex items-center gap-0.5 ${up ? "text-secondary" : "text-destructive"}`}>
+                  <span className={`font-semibold inline-flex items-center gap-0.5 ${up ? "text-gain" : "text-destructive"}`}>
                     {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                     {st.ret == null ? "-" : `${up ? "+" : ""}${st.ret.toFixed(1)}%`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs mt-1">
                   <span className="text-muted-foreground">RSI(14)</span>
-                  <span className={`font-semibold ${zone.tone === "over" ? "text-destructive" : zone.tone === "under" ? "text-secondary" : "text-foreground"}`}>
-                    {st.rsi == null ? "-" : st.rsi.toFixed(0)} {st.rsi != null && <span className="text-[10px] font-normal text-muted-foreground">{zone.label}</span>}
+                  <span className={`font-semibold ${zone.tone === "over" ? "text-destructive" : zone.tone === "under" ? "text-gain" : "text-foreground"}`}>
+                    {st.rsi == null ? "-" : st.rsi.toFixed(0)} {st.rsi != null && <span className="text-xs font-normal text-muted-foreground">{zone.label}</span>}
                   </span>
                 </div>
               </div>
@@ -292,7 +292,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
           })}
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground mt-3 text-center">
+      <p className="text-xs text-muted-foreground mt-3 text-center">
         Lines rebased to 100 at period start for like-for-like comparison. RSI &gt;70 overbought, &lt;30 oversold. Educational use only — not investment advice.
       </p>
 

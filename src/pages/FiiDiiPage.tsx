@@ -25,7 +25,7 @@ const WINDOWS = [5, 20, 60] as const;
 
 const crore = (v: number) => `₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`;
 const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${crore(v)}`;
-const tone = (v: number) => (v > 0 ? "text-secondary" : v < 0 ? "text-destructive" : "text-muted-foreground");
+const tone = (v: number) => (v > 0 ? "text-gain" : v < 0 ? "text-destructive" : "text-muted-foreground");
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const role = (net: number) => (net >= 0 ? "net buyers" : "net sellers");
@@ -85,7 +85,7 @@ export default function FiiDiiPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title="FII DII Data Today: FII & DII Buy, Sell and Net Flows"
         description="Daily FII and DII buying and selling in Indian shares from NSE's provisional data, with 5, 20 and 60-session totals, monthly flows and FII futures."
@@ -98,7 +98,7 @@ export default function FiiDiiPage() {
           url: "https://www.sphpnp.com/fii-dii-data",
           ...(latest ? { dateModified: latest.date, temporalCoverage: `${sessions[sessions.length - 1].date}/${latest.date}` } : {}),
           isBasedOn: "https://www.nseindia.com/reports/fii-dii",
-          creator: { "@type": "Organization", name: "Shri Parasram Holdings Pvt. Ltd.", url: "https://www.sphpnp.com" },
+          creator: { "@type": "Organization", name: "Rajat Finance", url: "https://www.sphpnp.com" },
           license: "https://www.sphpnp.com/terms",
           isAccessibleForFree: true,
           spatialCoverage: "India",
@@ -195,7 +195,7 @@ export default function FiiDiiPage() {
                     <tbody>
                       {months.map((m) => (
                         <tr key={m.month} className="border-t">
-                          <th scope="row" className="px-4 py-2.5 text-left font-normal">{monthLabel(m.month)}<span className="block text-[11px] text-muted-foreground">{m.sessions} session{m.sessions === 1 ? "" : "s"}</span></th>
+                          <th scope="row" className="px-4 py-2.5 text-left font-normal">{monthLabel(m.month)}<span className="block text-xs text-muted-foreground">{m.sessions} session{m.sessions === 1 ? "" : "s"}</span></th>
                           <td className={`px-4 py-2.5 text-right font-semibold tabular-nums ${tone(m.fii)}`}>{signed(m.fii)}</td>
                           <td className={`px-4 py-2.5 text-right font-semibold tabular-nums ${tone(m.dii)}`}>{signed(m.dii)}</td>
                         </tr>

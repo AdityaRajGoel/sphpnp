@@ -48,7 +48,7 @@ const LanguageSwitcher = ({ className = "", labelClassName = "hidden sm:inline" 
       {open && (
         <ul
           role="listbox"
-          className="absolute right-0 mt-1 w-40 rounded-xl border border-border bg-card shadow-lg py-1 z-50"
+          className="absolute right-0 mt-1 w-40 rounded-xl bg-card py-1 z-50"
         >
           {LANGUAGES.map((l) => (
             <li key={l.code}>

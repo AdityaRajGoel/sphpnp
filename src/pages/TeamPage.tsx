@@ -24,7 +24,7 @@ const teamMembers = [
     name: "Anil Kumar Goel",
     role: "Director",
     description: "35+ years experience in financial services and long-term investment guidance. Expert in equity portfolio management and wealth planning for HNIs.",
-    longBio: "Anil Kumar Goel has been the cornerstone of Parasram India's Panipat branch since the late 1980s. With deep expertise in equity markets and a disciplined approach to wealth creation, he has guided hundreds of families through market cycles - from the Harshad Mehta era to modern algorithmic trading.",
+    longBio: "Anil Kumar Goel has been the cornerstone of Rajat Finance's Panipat office since the late 1980s. With deep expertise in equity markets and a disciplined approach to wealth creation, he has guided hundreds of families through market cycles - from the Harshad Mehta era to modern algorithmic trading.",
     phone: "+91 9416400314",
     email: "anil@sphpnp.com",
     icon: Award,
@@ -54,7 +54,7 @@ const teamMembers = [
     description: "Assists investors with account opening, KYC processing, and service queries. Handles online services, website, and social media presence.",
     longBio: "Aditya Raj Goel handles client servicing with a focus on modern digital tools: paperless KYC, smooth onboarding, and an active online presence that keeps clients informed.",
     phone: "+91 8295565443",
-    email: "parasrampnp@gmail.com",
+    email: "rajat@sphpnp.com",
     icon: TrendingUp,
     accent: "from-secondary to-brand-gold",
     statValue: "5+",
@@ -81,18 +81,14 @@ const teamMembers = [
 const teamFAQs = [
   { q: "Can I request a specific advisor?", a: "Yes, you can request to work with any of our team members. While all our advisors are well-equipped, we're happy to match you with someone whose expertise aligns with your goals." },
   { q: "Do your advisors provide personalized recommendations?", a: "Absolutely. Our advisors take the time to understand your financial situation, risk appetite, and goals before making any recommendations. All advice is SEBI-compliant." },
-  { q: "How do I schedule a consultation?", a: "You can call any team member directly using the numbers listed above, or visit our branch during office hours. For first-time consultations, we recommend calling ahead." },
+  { q: "How do I schedule a consultation?", a: "You can call any team member directly using the numbers listed above, or visit our office during office hours. For first-time consultations, we recommend calling ahead." },
   { q: "Is there a minimum investment amount to get started?", a: "No. We welcome investors of all sizes. Whether you want to start a ₹500 monthly SIP or invest ₹50 lakhs in equities, our team is here to help." },
-  { q: "What are your office hours?", a: "Our branch is open Monday to Friday from 9:00 AM to 6:00 PM, and Saturday from 9:00 AM to 4:00 PM IST. We are closed on Sundays and stock exchange holidays." },
+  { q: "What are your office hours?", a: "Our office is open Monday to Friday from 9:00 AM to 6:00 PM, and Saturday from 9:00 AM to 4:00 PM IST. We are closed on Sundays and stock exchange holidays." },
 ];
 
 const branchStats = [
-  { label: "Branch Established", value: "1997", icon: Calendar },
+  { label: "In Panipat since", value: "1997", icon: Calendar },
   { label: "Active Clients", value: "2,000+", icon: Users },
-  { label: "AUM Managed", value: "₹250Cr+", icon: TrendingUp },
-  // The firm's SEBI registration is not tied to the branch opening date, so show
-  // the registration number rather than a year that contradicts "since 1970".
-  { label: "SEBI Registered", value: "INZ000220838", icon: Shield },
 ];
 
 const TeamMemberCard = ({ member, index }: { member: typeof teamMembers[0]; index: number }) => {
@@ -100,7 +96,7 @@ const TeamMemberCard = ({ member, index }: { member: typeof teamMembers[0]; inde
 
   return (
     <motion.div
-      className="group bg-card rounded-2xl border border-border/50 hover:border-secondary/30 shadow-lg hover:shadow-2xl transition-[color,background-color,border-color,box-shadow] duration-slow relative overflow-hidden"
+      className="group bg-card rounded-2xl transition-[color,background-color,border-color,box-shadow] duration-slow relative overflow-hidden"
       {...revealSection}
     >
       {/* Top gradient bar */}
@@ -113,7 +109,7 @@ const TeamMemberCard = ({ member, index }: { member: typeof teamMembers[0]; inde
         {/* Header row */}
         <div className="flex items-start gap-5 mb-6">
           <motion.div
-            className={`w-20 h-20 bg-gradient-to-br ${member.accent} rounded-2xl flex items-center justify-center text-white shadow-lg flex-shrink-0`}
+            className={`w-20 h-20 bg-gradient-to-br ${member.accent} rounded-2xl flex items-center justify-center text-white  flex-shrink-0`}
             transition={{ duration: 0.5 }}
           >
             <member.icon className="w-8 h-8" />
@@ -156,7 +152,7 @@ const TeamMemberCard = ({ member, index }: { member: typeof teamMembers[0]; inde
 
       {/* Corner accent */}
       <motion.div
-        className="absolute bottom-0 right-0 w-20 h-20 bg-gradient-to-tl from-secondary/8 to-transparent rounded-tl-3xl"
+        className="absolute bottom-0 right-0 w-20 h-20 rounded-tl-3xl bg-secondary/8"
         {...revealPop()}
       />
     </motion.div>
@@ -170,10 +166,10 @@ const TeamPage = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
       <SEOHead
-        title="Our Team | Financial Advisors Panipat - Parasram India"
-        description="Meet the experienced financial advisors at Parasram India Panipat. 35+ years of combined expertise in equity, mutual funds, IPOs, and wealth management."
+        title="Our Team | Financial Advisors Panipat - Rajat Finance"
+        description="Meet the experienced financial advisors at Rajat Finance. 35+ years of combined expertise in equity, mutual funds, IPOs, and wealth management."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Our Team" },
@@ -181,7 +177,7 @@ const TeamPage = () => {
         faqItems={teamFAQs.map(f => ({ question: f.q, answer: f.a }))}
         jsonLd={{
           "@type": "Organization",
-          "name": "Shri Parasram Holdings Panipat",
+          "name": "Rajat Finance",
           "url": "https://www.sphpnp.com",
           "description": "Trusted stock brokerage firm, in Panipat since 1997, with 2,000+ active clients and ₹250Cr+ AUM managed.",
           "employee": teamMembers.map(m => ({
@@ -193,7 +189,7 @@ const TeamPage = () => {
             "description": m.description,
             "worksFor": {
               "@type": "Organization",
-              "name": "Shri Parasram Holdings Panipat"
+              "name": "Rajat Finance"
             }
           }))
           // aggregateRating + review removed: self-authored, and not rendered
@@ -214,7 +210,7 @@ const TeamPage = () => {
             transition={{ duration: 0.6 }}
           >
             <motion.span
-              className="inline-block text-secondary font-semibold text-sm uppercase tracking-wider mb-4"
+              className="inline-block text-secondary font-semibold text-sm mb-4"
               initial={{ opacity: 0, letterSpacing: "0em" }}
               animate={{ opacity: 1, letterSpacing: "0.15em" }}
               transition={{ delay: 0.2, duration: 0.8 }}
@@ -225,18 +221,18 @@ const TeamPage = () => {
               Meet Our Team
             </h1>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-6">
-              Meet the people behind Parasram Panipat
+              Meet the people behind Rajat Finance
             </p>
 
             <motion.div
-              className="inline-flex items-center gap-2 bg-card border border-border/50 rounded-full px-6 py-3 shadow-md"
+              className="inline-flex items-center gap-2 bg-card rounded-full px-6 py-3"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.6, duration: 0.5 }}
             >
               <Clock className="w-4 h-4 text-brand-gold" />
               <span className="text-sm text-foreground font-medium">
-                Panipat branch serving investors since 1997
+                Panipat office serving investors since 1997
               </span>
             </motion.div>
           </motion.div>
@@ -257,7 +253,7 @@ const TeamPage = () => {
                 <stat.icon className="w-5 h-5 text-secondary" />
                 <div>
                   <div className="text-lg font-bold text-foreground">{stat.value}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{stat.label}</div>
+                  <div className="text-xs text-muted-foreground">{stat.label}</div>
                 </div>
               </motion.div>
             ))}
@@ -292,7 +288,7 @@ const TeamPage = () => {
               { icon: Target, title: "Goal-Based Advice", desc: "We don't sell products - we craft personalized plans aligned with your life goals." },
               { icon: Handshake, title: "Relationship First", desc: "We build long-term relationships, not transactions. Many clients have been with us for 20+ years." },
               { icon: GraduationCap, title: "Investor Education", desc: "We believe informed investors make better decisions. Free workshops and guidance included." },
-              { icon: MapPin, title: "Local Presence", desc: "Walk into our Panipat branch anytime. Face-to-face advice you can trust." },
+              { icon: MapPin, title: "Local Presence", desc: "Walk into our Panipat office anytime. Face-to-face advice you can trust." },
               { icon: TrendingUp, title: "Proven Track Record", desc: "Consistent wealth creation across market cycles for over three decades." },
             ].map((item, i) => (
               <motion.div
@@ -300,7 +296,7 @@ const TeamPage = () => {
                 {...revealSection}
                 transition={{ delay: i * 0.08 }}
               >
-                <Card className="p-5 h-full hover:shadow-md transition-shadow border-border/50 hover:border-secondary/30">
+                <Card className="p-5 h-full transition-shadow border-border/50 hover:border-secondary/30">
                   <item.icon className="w-6 h-6 text-secondary mb-3" />
                   <h3 className="font-heading font-bold text-foreground text-sm mb-1.5">{item.title}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
@@ -324,7 +320,7 @@ const TeamPage = () => {
               Schedule a free consultation with any of our advisors. No commitments, no minimum investment.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold shadow-lg">
+              <Button asChild size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold ">
                 <Link to="/contact">
                   <Star className="w-5 h-5 mr-2 text-brand-gold" />
                   Book Free Consultation

@@ -1,16 +1,15 @@
 import { useState, ReactNode } from "react";
 import { useT } from "@/i18n/LanguageContext";
-import { ExternalLink, Instagram, Phone, Mail, Facebook, ArrowUp, Twitter, Github, Shield, AlertCircle, ChevronDown, ArrowRight, BadgeCheck } from "lucide-react";
+import { ExternalLink, Phone, Mail, ArrowUp, Github, Shield, AlertCircle, ChevronDown, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import BrandLogo from "@/components/BrandLogo";
+import { WORDMARK } from "@/components/brand-paths.generated";
 import { Link, useLocation } from "react-router-dom";
-import logo80 from "@/assets/logo-80.webp";
-import logo160 from "@/assets/logo-160.webp";
-import { TRADING_APPS } from "@/lib/trading-apps";
-import { APP_QR } from "@/components/apps/appMedia";
 
-import { revealFade, revealItem, revealSection } from "@/lib/motion";
+import { EASE_OUT, revealItem, revealSection } from "@/lib/motion";
 import { openConsentSettings } from "@/lib/consent";
-import { BRANCH_EMAILS, PRIMARY_EMAIL } from "@/lib/contact";
+import { AP_DISCLOSURE, BRAND, BRAND_EMAILS, GRIEVANCE_EMAIL, PRIMARY_EMAIL, REGULATOR_LINKS } from "@/config/brand";
+import ApDisclosure from "@/components/ApDisclosure";
 type FooterLink = { label: string; href: string; external?: boolean; title?: string };
 
 // Grouped as the header groups them, so a page sits in the same place in both.
@@ -49,19 +48,14 @@ const companyLinks: FooterLink[] = [
   { label: "Careers", href: "/careers" },
   { label: "Contact Us", href: "/contact" },
   { label: "Learning Center", href: "/learn" },
-  { label: "Stock Recommendations", href: "/learn/recommendations" },
   { label: "Help & Docs", href: "/help" },
 ];
 
 const importantLinks: FooterLink[] = [
-  { label: "About Company", href: "https://www.parasramindia.com/about-us/", external: true },
-  { label: "Research", href: "https://www.parasramindia.com/tools-and-research/", external: true },
-  { label: "Investor Charter", href: "https://www.parasramindia.com/investor-charter/", external: true },
   { label: "Investor Corner", href: "/investor-corner" },
-  { label: "SCORES Portal", href: "https://scores.sebi.gov.in", external: true, title: "SEBI Complaint Redressal" },
-  { label: "SMART ODR", href: "https://smartodr.in/login", external: true, title: "SEBI Online Dispute Resolution" },
-  { label: "NSE Investor", href: "https://www.nseindia.com/static/invest/investors-home", external: true },
-  { label: "BSE Investor", href: "https://www.bseindia.com/investor.html", external: true },
+  // The stockbroker's investor charter, linked only once its URL is configured.
+  ...(AP_DISCLOSURE.brokerInvestorCharterUrl ? [{ label: "Investor Charter", href: AP_DISCLOSURE.brokerInvestorCharterUrl, external: true }] : []),
+  ...REGULATOR_LINKS.map((l) => ({ ...l, external: true })),
   { label: "Forms & Downloads", href: "/downloads" },
 ];
 
@@ -73,21 +67,9 @@ const LEGAL_LINKS: FooterLink[] = [
   { label: "Disclaimer", href: "/disclaimer" },
 ];
 
-const regBadges = [
-  "SEBI INZ000220838",
-  "NSE · BSE Member",
-  "MCX INZ000033839",
-  "CDSL DP 12058200",
-  "NSDL DP IN302365",
-  "AMFI ARN-35616",
-];
-
 const socialLinks = [
-  { href: "https://www.instagram.com/parasrampanipat/", icon: Instagram, label: "Instagram" },
-  { href: "tel:+919416400314", icon: Phone, label: "Phone" },
+  { href: `tel:${BRAND.phone.href}`, icon: Phone, label: "Phone" },
   { href: `mailto:${PRIMARY_EMAIL}`, icon: Mail, label: "Email" },
-  { href: "https://www.facebook.com/share/18B5W5rZaT/", icon: Facebook, label: "Facebook" },
-  { href: "https://x.com/ParasramPanipat", icon: Twitter, label: "X" },
   // Source for this site. Not a social profile, but it shares the icon row
   // because it is the same kind of "go read more about us elsewhere" link.
   { href: "https://github.com/AdityaRajGoel/sphpnp", icon: Github, label: "Source code on GitHub" },
@@ -146,7 +128,7 @@ const Footer = () => {
   const { t } = useT();
   // The band links to /open-account; on that page and /contact it points back at itself.
   const { pathname } = useLocation();
-  const showCtaBand = pathname !== "/open-account" && pathname !== "/contact";
+  const showCtaBand = pathname !== "/" && pathname !== "/open-account" && pathname !== "/contact";
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const toggleSection = (section: string) =>
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -161,30 +143,31 @@ const Footer = () => {
 
       {/* CTA band - the footer's conversion anchor */}
       {showCtaBand && (
-      <div className="border-b border-primary-foreground/10">
+      <div>
         <div className="container mx-auto px-4 py-6 md:py-8">
           <motion.div
             className="flex flex-col md:flex-row items-center justify-between gap-4"
             {...revealItem()}
           >
             <div className="text-center md:text-left">
-              <h3 className="font-heading text-xl md:text-2xl font-bold">
-                Start your investment journey today
+              <h3 className="font-heading text-2xl font-medium md:text-[1.75rem]">
+                Open an account through our Panipat office
               </h3>
-              <p className="text-primary-foreground/60 text-sm mt-1">
-                Free Demat account · SEBI registered · Serving investors since 1970 · Real branch support in Panipat
+              <p className="mt-1 max-w-[60ch] text-base text-primary-foreground/75">
+                The research here is free. When you want to trade, we open your account with our stockbroker, and you can call or visit
+                us six days a week.
               </p>
             </div>
             <div className="flex items-center gap-3 flex-wrap justify-center">
               <a
-                href="tel:+919416400314"
-                className="inline-flex items-center gap-2 border border-primary-foreground/25 hover:border-secondary hover:text-secondary rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors"
+                href={`tel:${BRAND.phone.href}`}
+                className="inline-flex items-center gap-2 border border-primary-foreground/25 hover:border-secondary hover:text-secondary px-4 py-2.5 text-sm font-semibold transition-colors"
               >
-                <Phone className="w-4 h-4" /> +91 9416400314
+                <Phone className="w-4 h-4" /> {BRAND.phone.display}
               </a>
               <Link
                 to="/open-account"
-                className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-5 py-2.5 rounded-xl shadow-lg transition-transform"
+                className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-5 py-2.5 transition-transform"
               >
                 {t("footer.ctaBand")} <ArrowRight className="w-4 h-4" />
               </Link>
@@ -198,28 +181,19 @@ const Footer = () => {
         <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-6 md:gap-8">
           {/* Brand and branch */}
           <motion.div {...revealSection} className="lg:col-span-2 lg:pr-6">
-            <img
-              src={logo80}
-              srcSet={`${logo80} 80w, ${logo160} 160w`}
-              sizes="48px"
-              alt="Parasram India - Stock Broker Since 1970"
-              width={80}
-              height={80}
-              loading="lazy"
-              className="mb-4 h-12 w-auto brightness-0 invert"
-            />
+            <BrandLogo tone="inverse" size={48} className="mb-4" />
             <p className="mb-5 max-w-xs text-sm text-primary-foreground/70">
-              Science of Investment - your trusted partner for wealth creation since 1970.
+              {BRAND.tagline}.
             </p>
             <h4 className="mb-2 font-heading text-sm font-semibold">{t("footer.col.branch")}</h4>
             <address className="text-sm not-italic text-primary-foreground/70">
-              Shri Parasram Holdings, Shakuntala Complex,<br />Palika Bazaar, Panipat - 132103
+              {BRAND.name}, {BRAND.address.street},<br />{BRAND.address.locality} - {BRAND.address.postalCode}
             </address>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              <a href="tel:+919416400314" className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">+91 9416400314</a>
-              <a href="tel:+919999790011" className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">+91 9999790011</a>
-              <a href="tel:+919416400277" className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">+91 9416400277</a>
-              {BRANCH_EMAILS.map((e) => (
+              {BRAND.phones.map((ph) => (
+                <a key={ph.href} href={`tel:${ph.href}`} className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">{ph.display}</a>
+              ))}
+              {BRAND_EMAILS.map((e) => (
                 <a key={e} href={`mailto:${e}`} className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">{e}</a>
               ))}
             </div>
@@ -253,112 +227,64 @@ const Footer = () => {
           </FooterColumn>
         </div>
 
-        {/* Apps band: a Google Play QR per app (most clients are on Android) with
-            both store links; /apps has the iPhone codes and the desktop apps. */}
-        <motion.div {...revealSection} className="mb-8 flex flex-col gap-5 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-x-10 gap-y-5">
-            {TRADING_APPS.map((app) => (
-              <div key={app.id} className="flex items-center gap-3">
-                <a
-                  href={app.playHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Scan or tap to get ${app.name} on Google Play`}
-                  className="shrink-0 rounded-lg bg-white p-1 shadow-md transition-transform"
-                >
-                  <img src={APP_QR[app.id].android} alt={`QR code to download ${app.name} on Google Play`} width={56} height={56} className="h-14 w-14" loading="lazy" />
-                </a>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-semibold">
-                    {app.name}
-                    {app.isNew && <span className="ml-1.5 rounded-full bg-secondary px-1.5 py-px text-[9px] font-bold uppercase text-secondary-foreground">New</span>}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    <a href={app.playHref} target="_blank" rel="noopener noreferrer" aria-label={`Get ${app.name} on Google Play`} className="inline-flex min-h-[32px] items-center rounded-md bg-primary-foreground/10 px-2.5 text-xs font-medium transition-colors hover:bg-secondary/30">
-                      Google Play
-                    </a>
-                    <a href={app.iosHref} target="_blank" rel="noopener noreferrer" aria-label={`Get ${app.name} on the App Store`} className="inline-flex min-h-[32px] items-center rounded-md bg-primary-foreground/10 px-2.5 text-xs font-medium transition-colors hover:bg-secondary/30">
-                      App Store
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <Link to="/apps" className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline">
-            All apps, MoneyMaker desktop and TradeX API <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </motion.div>
-
         {/* Compliance & Grievance */}
         <motion.div
-          className="border-t border-primary-foreground/15 pt-6 mb-6"
+          className="pt-6 mb-6"
           {...revealItem()}
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-primary-foreground/5 rounded-xl p-4 border border-primary-foreground/10">
+            <div className="bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="w-4 h-4 text-secondary" />
-                <h5 className="font-semibold text-sm">Compliance Officer</h5>
+                <h5 className="font-semibold text-sm">Who we act for</h5>
               </div>
-              <p className="text-primary-foreground/60 text-xs leading-relaxed">
-                <strong className="text-primary-foreground/80">Mr. Vivek Sheel Aggarwal</strong><br />
-                Email: <a href="mailto:compliance@sphpl.com" className="tap-area hover:text-secondary transition-colors">compliance@sphpl.com</a><br />
-                Phone: <a href="tel:01147000044" className="tap-area hover:text-secondary transition-colors">011-47000044</a>, <a href="tel:+919999796260" className="tap-area hover:text-secondary transition-colors">9999796260</a> (Corporate Office)<br />
-                Hours: Mon – Sat, 9AM – 6PM
+              <ApDisclosure />
+              <p className="mt-2 text-primary-foreground/60 text-sm leading-relaxed">
+                Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`} className="tap-area hover:text-secondary transition-colors">{GRIEVANCE_EMAIL}</a>,{" "}
+                <a href={`tel:${BRAND.phone.href}`} className="tap-area hover:text-secondary transition-colors">{BRAND.phone.display}</a>. Mon – Sat, 9AM – 6PM.
               </p>
             </div>
 
-            <div className="bg-primary-foreground/5 rounded-xl p-4 border border-primary-foreground/10">
+            <div className="bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <AlertCircle className="w-4 h-4 text-brand-gold" />
                 <h5 className="font-semibold text-sm">Grievance Redressal</h5>
               </div>
-              <p className="text-primary-foreground/60 text-xs leading-relaxed">
-                If your grievance is not resolved within 30 days, escalate to{" "}
+              <p className="text-primary-foreground/60 text-sm leading-relaxed">
+                If your grievance is not resolved within 30 days, escalate it on{" "}
                 <a href="https://scores.sebi.gov.in" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline font-semibold">
                   SEBI SCORES
                 </a>{" "}
-                portal or contact the{" "}
-                <a href="https://igms.irda.gov.in" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline font-semibold">
-                  IRDAI IGMS
+                or through{" "}
+                <a href="https://smartodr.in/login" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline font-semibold">
+                  SMART ODR
                 </a>.
               </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Registration badges */}
-        <motion.div
-          className="flex flex-wrap justify-center gap-2 mb-6"
-          {...revealFade}
-          transition={{ duration: 0.5, delay: 0.35 }}
-        >
-          {regBadges.map((badge) => (
-            <span
-              key={badge}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-foreground/85 bg-primary-foreground/5 border border-primary-foreground/10 rounded-full px-3 py-1.5 hover:border-secondary/40 hover:text-primary-foreground/90 transition-colors"
-            >
-              <BadgeCheck className="w-3 h-3 text-secondary" />
-              {badge}
-            </span>
-          ))}
-        </motion.div>
+        {/* The name at full width: the footer closes on the brand, not on a sitemap. */}
+        {/* It rises out of the band's lower edge once, like a signature being set. */}
+        <div className="mb-6 w-full overflow-hidden" aria-hidden>
+          <motion.svg
+            viewBox={WORDMARK.viewBox}
+            className="block h-auto w-full fill-white/90"
+            initial={{ y: "70%", opacity: 0 }}
+            // motion-exempt: masked rise of the full-width wordmark, a far longer travel than the presets.
+            whileInView={{ y: "0%", opacity: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.9, ease: EASE_OUT }}
+          >
+            <path d={WORDMARK.d} />
+          </motion.svg>
+        </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-primary-foreground/20 pt-6">
+        <div className="pt-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <a
-              href="https://parasramindia.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-6 items-center gap-2 text-secondary hover:underline text-sm"
-            >
-              Visit Main Website
-              <ExternalLink className="w-4 h-4" />
-            </a>
-            <div className="text-center text-xs text-primary-foreground/50 max-w-3xl">
+            <div className="text-center text-sm text-primary-foreground/50 max-w-3xl">
               <nav aria-label="Legal">
                 <ul className="mb-2 flex flex-wrap justify-center gap-x-1 text-primary-foreground/70 [&>li+li]:before:mx-2 [&>li+li]:before:text-primary-foreground/30 [&>li+li]:before:content-['·']">
                   {LEGAL_LINKS.map((l) => (
@@ -379,7 +305,7 @@ const Footer = () => {
                 Investments in securities market are subject to market risks. Read all related documents carefully before investing.
               </p>
               <p className="mt-2">
-                © {new Date().getFullYear()} Shri Parasram Holdings Pvt. Ltd. (SPHPL). All rights reserved. | Panipat Branch
+                © {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.
               </p>
             </div>
             <button

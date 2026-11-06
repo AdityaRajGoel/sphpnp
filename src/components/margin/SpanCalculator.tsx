@@ -121,7 +121,7 @@ export default function SpanCalculator({ seed }: { seed?: string }) {
                 {search.isFetching && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" aria-hidden="true" />}
               </div>
               {open && !picked && debounced.length >= 2 && (
-                <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-popover py-1 text-popover-foreground shadow-lg">
+                <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md bg-popover py-1 text-popover-foreground">
                   {results.length === 0 && !search.isFetching && (
                     <li className="px-3 py-2.5 text-sm text-muted-foreground">{search.isError ? "Search is unavailable right now. Try again shortly." : "No contract matches. Try the symbol and expiry, e.g. NIFTY 27OCT."}</li>
                   )}
@@ -186,7 +186,7 @@ export default function SpanCalculator({ seed }: { seed?: string }) {
                 {legs.map((l, i) => (
                   <tr key={`${l.contract.id}-${i}`} className="border-b last:border-0">
                     <td className="px-4 py-3 font-medium sm:px-6">{l.contract.label}</td>
-                    <td className={`px-3 py-3 font-medium uppercase ${l.side === "buy" ? "text-secondary" : "text-destructive"}`}>{l.side}</td>
+                    <td className={`px-3 py-3 font-medium uppercase ${l.side === "buy" ? "text-gain" : "text-destructive"}`}>{l.side}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{l.lots}</td>
                     <td className="hidden px-3 py-3 text-right tabular-nums sm:table-cell">{(l.lots * l.contract.lotSize).toLocaleString("en-IN")}</td>
                     <td className="px-2 py-1 text-right sm:px-4">
@@ -228,8 +228,8 @@ export default function SpanCalculator({ seed }: { seed?: string }) {
         </Card>
         {margin.isError && <p className="mt-3 text-sm text-destructive">The margin service did not answer. Your positions are kept; it will retry when you change them.</p>}
         <p className="mt-3 max-w-3xl text-xs leading-5 text-muted-foreground">
-          SPAN and exposure come from the exchanges&apos; SPAN files, loaded through the day on Parasram&apos;s trading platform, and are
-          calculated for all positions together, so hedges and spreads get their offset. Parasram may add its own margin on top.
+          SPAN and exposure come from the exchanges&apos; SPAN files, loaded through the day on the stockbroker&apos;s trading platform, and are
+          calculated for all positions together, so hedges and spreads get their offset. The stockbroker may add its own margin on top.
         </p>
       </section>
     </div>

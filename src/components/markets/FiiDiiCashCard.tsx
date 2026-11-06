@@ -35,10 +35,10 @@ export default function FiiDiiCashCard() {
           <div key={r.category}>
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium">{r.category === "DII" ? "Domestic institutions" : "Foreign institutions"}</span>
-              <AnimatedNumber value={r.net_cr} format={(v) => `${v >= 0 ? "+" : "−"}${crore(v)}`} className={`text-xl font-bold ${r.net_cr >= 0 ? "text-secondary" : "text-destructive"}`} />
+              <AnimatedNumber value={r.net_cr} format={(v) => `${v >= 0 ? "+" : "−"}${crore(v)}`} className={`text-xl font-bold ${r.net_cr >= 0 ? "text-gain" : "text-destructive"}`} />
             </div>
             <div className="mt-2 space-y-1 text-xs">
-              {([["Bought", r.buy_cr, "bg-secondary/70"], ["Sold", r.sell_cr, "bg-destructive/70"]] as const).map(([label, value, bar]) => (
+              {([["Bought", r.buy_cr, "bg-gain/70"], ["Sold", r.sell_cr, "bg-destructive/70"]] as const).map(([label, value, bar]) => (
                 <div key={label} className="grid grid-cols-[3.5rem_1fr_6rem] items-center gap-2">
                   <span className="text-muted-foreground">{label}</span>
                   <span className="h-2 rounded-full bg-muted overflow-hidden" aria-hidden="true"><span className={`block h-full ${bar}`} style={{ width: `${(value / scale) * 100}%` }} /></span>

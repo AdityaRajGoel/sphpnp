@@ -32,7 +32,7 @@ const bannerStyles: Record<BannerType, { bg: string; icon: typeof Info; iconColo
   info: { bg: "bg-blue-500/10", icon: Info, iconColor: "text-blue-500" },
   warning: { bg: "bg-amber-500/10", icon: AlertTriangle, iconColor: "text-amber-500" },
   success: { bg: "bg-emerald-500/10", icon: CheckCircle, iconColor: "text-emerald-500" },
-  promo: { bg: "bg-purple-500/10", icon: Sparkles, iconColor: "text-purple-500" },
+  promo: { bg: "bg-secondary/10", icon: Sparkles, iconColor: "text-secondary" },
 };
 
 /*
@@ -76,7 +76,7 @@ const getThemeStyles = (theme: string, type: BannerType) => {
       };
     case 'brand-gradient':
       return { 
-        container: "bg-primary text-white border-primary/20", 
+        container: "bg-primary text-primary-foreground border-primary/20", 
         text: "text-white/90", 
         title: "text-white", 
         iconBg: "bg-white/10", 
@@ -206,16 +206,16 @@ const BannerMessage = () => {
     <Dialog open={isOpen} onOpenChange={(open) => {
       if (!open) dismiss();
     }}>
-      <DialogContent hideClose className={`w-[calc(100%-2rem)] max-w-4xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-0 border border-border/50 shadow-2xl ${activeBanner.image_url && hasContentArea ? "md:grid md:grid-cols-[1.1fr_0.9fr]" : ""} ${themeStyle.container}`}>
+      <DialogContent hideClose className={`w-[calc(100%-2rem)] max-w-4xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-0 border border-border/50  ${activeBanner.image_url && hasContentArea ? "md:grid md:grid-cols-[1.1fr_0.9fr]" : ""} ${themeStyle.container}`}>
         
         {/* Custom Labeled Close Button */}
         <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50">
             <button
             type="button"
             onClick={dismiss}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/65 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 transition-colors duration-fast"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/65 hover:bg-black/80 text-white transition-colors duration-fast"
             >
-              <span className="text-xs font-bold uppercase tracking-wider">Close</span>
+              <span className="text-xs font-bold">Close</span>
               <X className="w-4 h-4" />
             </button>
         </div>
@@ -237,7 +237,7 @@ const BannerMessage = () => {
         {hasContentArea && (
           <div className="p-6 sm:p-8 w-full flex flex-col items-center justify-center text-center md:items-start md:text-left">
             {activeBanner.type !== 'none' && (
-              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 mb-3 ${themeStyle.iconBg} shadow-sm border border-border/10`}>
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 mb-3 ${themeStyle.iconBg}  border border-border/10`}>
                  <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${themeStyle.iconCol}`} />
               </div>
             )}

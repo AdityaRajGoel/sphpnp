@@ -37,7 +37,7 @@ type Props = {
 /** Dense, scannable, sortable — the comparison surface a card grid can't be. */
 export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs, onToggleCompare }: Props) {
   return (
-    <div className="rounded-xl border border-border overflow-hidden">
+    <div className="rounded-xl overflow-hidden bg-card">
       {/* 14 columns: compact cells, and the checkbox + name stay pinned while the figures scroll on phones. */}
       <Table className="[&_th]:h-10 [&_th]:px-3 [&_th]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5">
         <TableHeader>

@@ -54,7 +54,7 @@ export default function ForecastPanel({ forecast }: { forecast: Forecast | null 
 
         {/* The disclaimer sits ABOVE the numbers, not under them: a reader who
             stops after the figures should already have read it. */}
-        <div className="mt-5 rounded-md border border-brand-gold/30 bg-brand-gold/10 p-4 text-sm">
+        <div className="mt-5 rounded-md border-brand-gold/30 bg-brand-gold/10 p-4 text-sm">
           <strong>Research output, not advice.</strong> {forecast.disclaimer}
         </div>
 
@@ -72,7 +72,7 @@ export default function ForecastPanel({ forecast }: { forecast: Forecast | null 
             </div>
           </div>
 
-          <div className="relative mt-3 h-2.5 rounded-full bg-gradient-to-r from-muted via-secondary/30 to-muted" aria-hidden="true">
+          <div className="relative mt-3 h-2.5 rounded-full bg-muted" aria-hidden="true">
             <span
               className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2 bg-foreground"
               style={{ left: `${Math.min(100, Math.max(0, position))}%` }}

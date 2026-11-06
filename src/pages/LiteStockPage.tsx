@@ -23,7 +23,7 @@ const StatementsSection = lazy(() => import("@/components/stock/StatementsSectio
 
 const rupees = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const count = (v: number | null | undefined) => (v === null || v === undefined ? "—" : Math.round(v).toLocaleString("en-IN"));
 
 /**
@@ -54,11 +54,11 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   const faq = s ? [
     { q: `What is the ${name} share price today?`, a: `${name} (NSE: ${symbol}) closed at ${rupees(s.last.close)} on ${shortDate(s.last.trade_date)}, ${pct(s.changePct)} on the day, from NSE's daily bhavcopy.` },
     { q: `What is the 52-week high and low of ${symbol}?`, a: `Over the last year ${symbol} traded between ${rupees(s.low52)} and ${rupees(s.high52)} on NSE.` },
-    { q: `How do I buy ${name} shares?`, a: `Open a Demat and trading account with Parasram and buy ${symbol} on NSE through the trading app, the web terminal or by calling the Panipat branch.` },
+    { q: `How do I buy ${name} shares?`, a: `Open a Demat and trading account through Rajat Finance and buy ${symbol} on NSE through the trading app, the web terminal or by calling our Panipat office.` },
   ] : [];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title={`${shortName} (${symbol}) Share Price Today`}
         description={`${name} (NSE: ${symbol}) share price, 52-week high and low, returns and delivery % from NSE's daily data.`}
@@ -118,8 +118,8 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               <h2 id="chart" className="text-xl font-bold">Price over the last year</h2>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {returns.map((r) => (
-                  <div key={r.key} className="rounded-lg border bg-card px-3 py-2 text-center">
-                    <div className="text-[11px] text-muted-foreground">{r.label}</div>
+                  <div key={r.key} className="rounded-lg bg-card px-3 py-2 text-center">
+                    <div className="text-xs text-muted-foreground">{r.label}</div>
                     <div className={`text-sm font-semibold tabular-nums ${tone(r.pct)}`}>{pct(r.pct)}</div>
                   </div>
                 ))}
@@ -141,18 +141,18 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <h2 id="listing" className="font-semibold">Listing details</h2>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="text-xs text-muted-foreground">Listed on NSE</dt><dd className="font-medium">{sec.listing_date ? shortDate(sec.listing_date) : "—"}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">ISIN</dt><dd className="font-mono text-xs font-medium">{sec.isin ?? "—"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">ISIN</dt><dd className="tabular-nums text-xs font-medium">{sec.isin ?? "—"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Face value</dt><dd className="font-medium">{sec.face_value !== null ? `₹${sec.face_value}` : "—"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Board and series</dt><dd className="font-medium">{sec.board === "sme" ? "SME" : "Main board"} · {sec.series}</dd></div>
                 </dl>
                 <a href={`https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-secondary hover:underline underline-offset-4">Live quote on NSE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>
               </Card>
               <Card className="p-5">
-                <h2 className="font-semibold">Trade {symbol} with Parasram</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Buy and sell {name} on NSE from one Demat account, with brokerage published up front and a branch in Panipat to call.</p>
+                <h2 className="font-semibold">Trade {symbol} through Rajat Finance</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Buy and sell {name} on NSE from one Demat account, with an office in Panipat to call.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link to="/open-account" className="inline-flex min-h-[44px] items-center rounded-lg bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90">Open a Demat account</Link>
-                  <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-semibold hover:border-secondary hover:text-secondary">Research 750 stocks</Link>
+                  <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold hover:text-secondary bg-card">Research 750 stocks</Link>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials from company filings via screener.in; research profiles are kept for the 750 stocks in the screener." : "Financials appear here as our data pass reaches this company; research profiles are kept for the 750 stocks in the screener."}</p>
               </Card>

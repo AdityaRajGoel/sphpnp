@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/BrandLogo";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +18,6 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/SEOHead";
-import logo80 from "@/assets/logo-80.webp";
 import PageTransition from "@/components/PageTransition";
 
 // ---- Types & Constants ----
@@ -42,7 +42,7 @@ const BANNER_TYPES = [
   { value: "info", label: "Info", icon: Info, color: "bg-blue-500/10 text-blue-600" },
   { value: "warning", label: "Warning", icon: AlertTriangle, color: "bg-amber-500/10 text-amber-600" },
   { value: "success", label: "Success", icon: CheckCircle, color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
-  { value: "promo", label: "Promo", icon: Sparkles, color: "bg-purple-500/10 text-purple-600" },
+  { value: "promo", label: "Promo", icon: Sparkles, color: "bg-secondary/10 text-secondary" },
 ];
 
 const BG_THEMES = [
@@ -263,7 +263,7 @@ const BannerManagerPage = () => {
   if (authLoading) {
     return (
     <PageTransition>
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-svh bg-background flex items-center justify-center">
         <div className="space-y-3 w-full max-w-md">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
@@ -276,9 +276,9 @@ const BannerManagerPage = () => {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <SEOHead title="Login | Banner Manager" description="Login to manage banners" noindex />
-        <Card className="w-full max-w-sm shadow-xl border-secondary/20">
+        <Card className="w-full max-w-sm border-secondary/20">
           <CardHeader className="text-center pb-2">
             <div className="mx-auto bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mb-4">
               <Lock className="w-6 h-6 text-primary" />
@@ -322,7 +322,7 @@ const BannerManagerPage = () => {
   }
 
   const renderForm = (title: string, onSave: () => void) => (
-    <Card className="border-secondary/30 mb-6 shadow-md">
+    <Card className="border-secondary/30 mb-6 ">
       <CardHeader className="p-4 sm:p-6 pb-2">
         <CardTitle className="text-base sm:text-lg">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">Changes are shown in the preview before they are published.</p>
@@ -330,7 +330,7 @@ const BannerManagerPage = () => {
       <CardContent className="space-y-5 p-4 sm:p-6 pt-0 sm:pt-4">
         
         {/* Basic Content */}
-        <div className="space-y-4 bg-muted/30 p-4 rounded-lg border border-border">
+        <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
           <h3 className="text-sm font-semibold text-foreground border-b pb-2">Popup Content</h3>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -364,7 +364,7 @@ const BannerManagerPage = () => {
         </div>
 
         {/* Media Upload */}
-        <div className="space-y-4 bg-muted/30 p-4 rounded-lg border border-border">
+        <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
           <h3 className="text-sm font-semibold text-foreground border-b pb-2 flex items-center justify-between">
             Media
             <span className="text-xs font-normal text-muted-foreground">Optional image to show in popup</span>
@@ -372,7 +372,7 @@ const BannerManagerPage = () => {
           
           <div className="flex sm:items-center flex-col sm:flex-row gap-4">
             {form.image_url ? (
-              <div className="relative w-full sm:w-48 h-32 rounded-md overflow-hidden border border-border bg-black/5 group">
+              <div className="relative w-full sm:w-48 h-32 rounded-md overflow-hidden bg-black/5 group">
                 <img src={form.image_url} alt="Banner Preview" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Button size="sm" variant="destructive" onClick={removeImage} className="h-8">Remove</Button>
@@ -403,7 +403,7 @@ const BannerManagerPage = () => {
                 {isUploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
                 {form.image_url ? "Change Image" : "Upload Image"}
               </Button>
-              <p className="text-[11px] text-muted-foreground leading-snug">
+              <p className="text-xs text-muted-foreground leading-snug">
                 For best results, upload a 16:9 or 4:3 image under 2MB. JPG, PNG, WEBP.
               </p>
             </div>
@@ -411,7 +411,7 @@ const BannerManagerPage = () => {
         </div>
 
         {/* Customizations / Actions */}
-        <div className="space-y-4 bg-muted/30 p-4 rounded-lg border border-border">
+        <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
           <h3 className="text-sm font-semibold text-foreground border-b pb-2">Customizations & Actions</h3>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
@@ -443,7 +443,7 @@ const BannerManagerPage = () => {
                     key={t.value}
                     type="button"
                     onClick={() => setForm({ ...form, type: t.value })}
-                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-[color,background-color,border-color,box-shadow,filter] ${
+                    className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-[color,background-color,border-color,box-shadow,filter] ${
                       form.type === t.value ? "ring-2 ring-primary border-transparent" : "opacity-70 grayscale"
                     } ${t.color}`}
                   >
@@ -479,7 +479,7 @@ const BannerManagerPage = () => {
           </div>
         </div>
 
-        <section aria-label="Popup preview" className="overflow-hidden rounded-xl border border-border bg-background">
+        <section aria-label="Popup preview" className="overflow-hidden rounded-xl bg-background">
           <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <h3 className="text-sm font-semibold">Live preview</h3>
             <span className={`text-xs font-medium ${form.is_active ? "text-secondary" : "text-muted-foreground"}`}>{form.is_active ? "Will be visible" : "Saved as disabled"}</span>
@@ -505,15 +505,15 @@ const BannerManagerPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background pb-12">
-      <SEOHead title="Banner Manager | Parasram India" description="Manage website popup banners" noindex />
+    <div className="min-h-svh bg-background pb-12">
+      <SEOHead title="Banner Manager" description="Manage website popup banners" noindex />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/50">
+      <header className="sticky top-0 z-50 bg-background/95 border-b border-border/50">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link to="/">
-              <img src={logo80} alt="Parasram India" className="h-8" />
+              <BrandLogo size={28} />
             </Link>
             <div className="hidden sm:block h-6 w-px bg-border/50" />
             <h1 className="hidden sm:block font-heading text-lg font-semibold text-foreground">
@@ -583,13 +583,13 @@ const BannerManagerPage = () => {
               ))}
             </div>
           ) : loadError ? (
-            <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+            <div role="alert" className="rounded-xl border-destructive/30 bg-destructive/5 p-6 text-center">
               <p className="font-semibold">Could not load popups</p>
               <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
               <Button variant="outline" className="mt-4" onClick={fetchBanners}><RefreshCw className="w-4 h-4 mr-2" />Try again</Button>
             </div>
           ) : banners.length === 0 && !creating ? (
-            <div className="text-center py-10 md:py-20 bg-muted/20 rounded-2xl border border-dashed border-border/60">
+            <div className="text-center py-10 md:py-20 bg-muted/20 rounded-2xl border-dashed">
               <Megaphone className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground text-xl font-medium">No popups yet</p>
               <p className="text-muted-foreground text-sm mt-2 max-w-sm mx-auto">
@@ -629,12 +629,12 @@ const BannerManagerPage = () => {
                             </p>
                             
                             <div className="flex items-center gap-2 mt-3 flex-wrap">
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${typeInfo.color}`}>
+                              <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${typeInfo.color}`}>
                                 <TypeIcon className="w-2.5 h-2.5" />
                                 {typeInfo.label}
                               </span>
                               
-                              <span className="text-[10px] bg-secondary/10 text-secondary border border-secondary/20 px-2 py-0.5 rounded-full font-medium">
+                              <span className="text-xs bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-medium">
                                 Theme: {BG_THEMES.find(t => t.value === banner.bg_theme)?.label || 'Light'}
                               </span>
 
@@ -643,14 +643,14 @@ const BannerManagerPage = () => {
                                   href={banner.link_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[11px] font-medium text-primary flex items-center gap-1 hover:underline ml-1"
+                                  className="text-xs font-medium text-primary flex items-center gap-1 hover:underline ml-1"
                                 >
                                   <ExternalLink className="w-3 h-3" />
                                   {banner.button_text || banner.link_text || "Link"}
                                 </a>
                               )}
                               {!banner.is_active && (
-                                <span className="text-[10px] bg-destructive/10 text-destructive border border-destructive/20 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ml-auto">
+                                <span className="text-xs bg-destructive/10 text-destructive border-destructive/20 font-bold px-2 py-0.5 rounded-full ml-auto">
                                   Disabled
                                 </span>
                               )}
@@ -660,7 +660,7 @@ const BannerManagerPage = () => {
                           <div className="flex items-center gap-2 shrink-0 border-l pl-4 ml-2">
                             <div className="flex flex-col items-center gap-1 mr-2">
                               <Switch checked={banner.is_active} onCheckedChange={() => handleToggle(banner)} disabled={busyBannerId === banner.id} title="Toggle Active" />
-                              <span className="text-[9px] text-muted-foreground font-medium uppercase">{banner.is_active ? 'On' : 'Off'}</span>
+                              <span className="text-xs text-muted-foreground font-medium uppercase">{banner.is_active ? 'On' : 'Off'}</span>
                             </div>
                             <Button
                               size="icon"

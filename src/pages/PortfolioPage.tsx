@@ -71,7 +71,7 @@ export default function PortfolioPage() {
 
   return (
     <PageTransition>
-      <SEOHead title="Portfolio Check | Shri Parasram Holdings" description="Upload your broker's holdings file and see red flags and insider moves across your stocks. The file stays in your browser." noindex />
+      <SEOHead title="Portfolio Check | Rajat Finance" description="Upload your broker's holdings file and see red flags and insider moves across your stocks. The file stays in your browser." noindex />
       <Header />
       <main className="container mx-auto max-w-6xl px-4 py-8">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "My Watchlist", url: "/watchlist" }, { name: "Portfolio check" }]} />
@@ -85,7 +85,7 @@ export default function PortfolioPage() {
           {holdings.length > 0 && <Button variant="outline" onClick={() => { setHoldings([]); save([]); }}><Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" /> Clear</Button>}
           {holdings.length > 0 && <Button asChild variant="ghost"><Link to="/tax-loss-harvesting-calculator">Tax saved by booking losses</Link></Button>}
         </PageHeader>
-        {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-lg border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
 
         {holdings.length === 0 && (
           <Card className="mt-4 p-5 md:p-6">
@@ -133,7 +133,7 @@ export default function PortfolioPage() {
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.price ? inr(r.price) : "—"}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.value !== null ? inr(r.value) : "—"}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.value !== null && total ? `${((r.value / total) * 100).toFixed(1)}%` : "—"}</td>
-                        <td className={`px-3 py-2.5 text-right font-semibold tabular-nums ${r.pnl === null ? "" : r.pnl >= 0 ? "text-secondary" : "text-destructive"}`}>{r.pnl === null ? "—" : signed(r.pnl)}</td>
+                        <td className={`px-3 py-2.5 text-right font-semibold tabular-nums ${r.pnl === null ? "" : r.pnl >= 0 ? "text-gain" : "text-destructive"}`}>{r.pnl === null ? "—" : signed(r.pnl)}</td>
                         <td className="px-3 py-2.5">
                           {f.length === 0 ? <span className="text-muted-foreground">{flags.isLoading ? "…" : "None"}</span> : (
                             <ul className="space-y-1">

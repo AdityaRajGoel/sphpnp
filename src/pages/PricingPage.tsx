@@ -13,7 +13,7 @@ import { revealItem, revealSection } from "@/lib/motion";
 import { RATE_CARD, RATE_SUMMARY, formatRule, rateRule } from "@/lib/brokerage";
 import ChargesBreakdown from "@/components/pricing/ChargesBreakdown";
 import BrokerComparison from "@/components/pricing/BrokerComparison";
-// Published tariff for Shri Parasram Holdings (as listed on broker-data
+// Published tariff for Rajat Finance (as listed on broker-data
 // aggregators sourced from the firm's tariff sheet). Keep in sync with the
 // branch's current schedule - update here when rates change.
 const accountCharges = [
@@ -65,7 +65,7 @@ const usps = [
 const faqs = [
   {
     q: "Is the Demat account really free to open?",
-    a: "Yes. Both the Demat and trading accounts are free to open at Parasram India Panipat. The only recurring cost is the Demat AMC of ₹885 per year; the trading account has no AMC.",
+    a: "Yes. Both the Demat and trading accounts are free to open at Rajat Finance. The only recurring cost is the Demat AMC of ₹885 per year; the trading account has no AMC.",
   },
   {
     q: "How is equity delivery brokerage calculated?",
@@ -99,7 +99,7 @@ const faqs = [
 
 const ChargesTable = ({ title, rows, cols }: { title: string; rows: { [k: string]: string | boolean | undefined }[]; cols: [string, string] }) => (
   <motion.div
-    className="bg-card border border-border/50 rounded-2xl overflow-hidden"
+    className="bg-card rounded-2xl overflow-hidden"
     {...revealSection}
   >
     <h2 className="font-heading text-lg font-bold text-foreground px-5 py-4 bg-muted/40 border-b border-border/50">
@@ -107,7 +107,7 @@ const ChargesTable = ({ title, rows, cols }: { title: string; rows: { [k: string
     </h2>
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-[11px] uppercase tracking-wide text-muted-foreground border-b border-border/40">
+        <tr className="text-xs text-muted-foreground border-b border-border/40">
           <th className="text-left px-5 py-2.5 font-medium">{cols[0]}</th>
           <th className="text-right px-5 py-2.5 font-medium">{cols[1]}</th>
         </tr>
@@ -129,10 +129,10 @@ const ChargesTable = ({ title, rows, cols }: { title: string; rows: { [k: string
 const PricingPage = () => {
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
         <SEOHead
-          title="Brokerage Charges & Pricing | Parasram India Panipat"
-          description={`Free Demat account opening, ${RATE_SUMMARY}. Parasram India's full charge sheet.`}
+          title="Brokerage Charges & Pricing | Rajat Finance"
+          description={`Free Demat account opening, ${RATE_SUMMARY}. Rajat Finance's full charge sheet.`}
           canonical="https://www.sphpnp.com/pricing"
           breadcrumbs={[{ name: "Home", url: "/" }, { name: "Pricing & Charges" }]}
           faqItems={faqs.map((f) => ({ question: f.q, answer: f.a }))}
@@ -144,7 +144,7 @@ const PricingPage = () => {
         <main className="container mx-auto px-4 py-10 md:py-16 max-w-4xl">
           {/* Hero */}
           <motion.div className="text-center mb-12" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
-            <span className="inline-flex items-center gap-1.5 text-secondary font-semibold text-sm uppercase tracking-[0.15em] mb-3">
+            <span className="inline-flex items-center gap-1.5 text-secondary font-semibold text-sm mb-3">
               <IndianRupee className="w-4 h-4" /> Transparent Pricing
             </span>
             <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4">
@@ -158,14 +158,14 @@ const PricingPage = () => {
 
           {/* Free-opening banner */}
           <motion.div
-            className="mb-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 bg-secondary/5 border border-secondary/20 rounded-2xl px-6 py-4 text-sm font-semibold"
+            className="mb-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 bg-secondary/5 rounded-2xl px-6 py-4 text-sm font-semibold"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
           >
             <span className="inline-flex items-center gap-1.5 text-secondary"><BadgeCheck className="w-4 h-4" /> ₹0 Account Opening</span>
             <span className="inline-flex items-center gap-1.5 text-secondary"><BadgeCheck className="w-4 h-4" /> Free Trading AMC</span>
-            <span className="inline-flex items-center gap-1.5 text-secondary"><BadgeCheck className="w-4 h-4" /> SEBI-registered · Serving since 1970</span>
+            <span className="inline-flex items-center gap-1.5 text-secondary"><BadgeCheck className="w-4 h-4" /> Authorised Person · Office in Panipat</span>
           </motion.div>
 
           <div className="space-y-8">
@@ -201,7 +201,7 @@ const PricingPage = () => {
               {usps.map((u) => (
                 <motion.div
                   key={u.title}
-                  className="group bg-card border border-border/50 rounded-2xl p-5 hover:border-secondary/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]"
+                  className="group bg-card rounded-2xl p-5 transition-[color,background-color,border-color,box-shadow]"
                   variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.45 } } }}
                 >
                   <div className="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center mb-3 group-hover:bg-secondary/20 transition-[color,background-color,border-color,transform] ease-out">
@@ -216,7 +216,7 @@ const PricingPage = () => {
             </motion.div>
 
             <motion.div
-              className="mt-5 bg-secondary/5 border border-secondary/20 rounded-2xl px-6 py-5 text-center"
+              className="mt-5 bg-secondary/5 rounded-2xl px-6 py-5 text-center"
               {...revealItem()}
             >
               <p className="text-sm text-muted-foreground mb-3">
@@ -237,7 +237,7 @@ const PricingPage = () => {
             className="mt-10 grid sm:grid-cols-2 gap-4"
             {...revealSection}
           >
-            <Link to="/brokerage-calculator" className="group flex items-center gap-3 bg-card border border-border/50 rounded-xl p-4 hover:border-secondary/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]">
+            <Link to="/brokerage-calculator" className="group flex items-center gap-3 bg-card rounded-xl p-4 transition-[color,background-color,border-color,box-shadow]">
               <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
                 <Calculator className="w-5 h-5 text-secondary" />
               </div>
@@ -247,7 +247,7 @@ const PricingPage = () => {
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary group-hover:translate-x-1 transition-[color,background-color,border-color,transform] ease-out" />
             </Link>
-            <Link to="/margin-calculator" className="group flex items-center gap-3 bg-card border border-border/50 rounded-xl p-4 hover:border-secondary/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]">
+            <Link to="/margin-calculator" className="group flex items-center gap-3 bg-card rounded-xl p-4 transition-[color,background-color,border-color,box-shadow]">
               <div className="w-10 h-10 rounded-lg bg-brand-gold/10 flex items-center justify-center">
                 <Calculator className="w-5 h-5 text-brand-gold" />
               </div>
@@ -266,7 +266,7 @@ const PricingPage = () => {
               {faqs.map((f, i) => (
                 <motion.details
                   key={f.q}
-                  className="group bg-card border border-border/50 rounded-xl px-5 py-4 open:border-secondary/40 transition-colors"
+                  className="group bg-card rounded-xl px-5 py-4 open:border-secondary/40 transition-colors"
                   {...revealItem()}
                   transition={{ delay: i * 0.06 }}
                 >
@@ -281,12 +281,12 @@ const PricingPage = () => {
           </section>
 
           {/* Disclaimer */}
-          <div className="mt-10 flex items-start gap-2.5 text-xs text-muted-foreground bg-muted/30 border border-border/50 rounded-xl p-4">
+          <div className="mt-10 flex items-start gap-2.5 text-xs text-muted-foreground bg-muted/30 rounded-xl p-4">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
             <p>
-              Rates shown are the published tariff for Shri Parasram Holdings Pvt. Ltd. and are indicative;
+              Rates shown are the published tariff for Rajat Finance and are indicative;
               statutory charges (STT, exchange transaction fees, SEBI fees, stamp duty) apply additionally as per
-              regulation. Please confirm the current schedule of charges at the Panipat branch or on your account
+              regulation. Please confirm the current schedule of charges at the Panipat office or on your account
               opening tariff sheet. Custom brokerage plans and MTF exposure are available on request.
             </p>
           </div>
@@ -301,12 +301,12 @@ const PricingPage = () => {
               Open your free Demat account today, or call us to discuss a plan that fits your trading style.
             </p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
-              <a href="tel:+919416400314" className="inline-flex items-center gap-2 border border-white/30 hover:border-secondary hover:text-secondary rounded-xl px-5 py-3 text-sm font-semibold transition-colors">
+              <a href="tel:+919416400314" className="inline-flex items-center gap-2 hover:text-secondary rounded-xl px-5 py-3 text-sm font-semibold transition-colors bg-card">
                 <Phone className="w-4 h-4" /> +91 9416400314
               </a>
               <Link
                 to="/open-account"
-                className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-6 py-3 rounded-xl shadow-lg transition-transform"
+                className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-6 py-3 rounded-xl transition-transform"
               >
                 Open Free Demat Account <ArrowRight className="w-4 h-4" />
               </Link>

@@ -56,16 +56,16 @@ const ProductsPage = () => {
   return (
     <PageTransition>
       <SEOHead 
-        title="Fixed Deposits, Bonds & Insurance | Parasram India Panipat" 
-        description="Explore fixed deposits, corporate bonds and insurance services with Parasram India Panipat. Diversify your portfolio beyond equities with safer instruments."
+        title="Fixed Deposits, Bonds & Insurance | Rajat Finance" 
+        description="Explore fixed deposits, corporate bonds and insurance services with Rajat Finance. Diversify your portfolio beyond equities with safer instruments."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Products" },
         ]}
         jsonLd={{
           "@type": "ItemList",
-          "name": "Fixed Income & Insurance Products by Parasram India",
-          "description": "Diversified wealth products including fixed deposits, corporate bonds, and insurance from Parasram India Panipat.",
+          "name": "Fixed Income & Insurance Products by Rajat Finance",
+          "description": "Diversified wealth products including fixed deposits, corporate bonds, and insurance from Rajat Finance.",
           "numberOfItems": 3,
           "itemListElement": products.map((p, idx) => ({
             "@type": "ListItem",
@@ -76,14 +76,14 @@ const ProductsPage = () => {
               "description": p.desc,
               "provider": {
                 "@type": "FinancialService",
-                "name": "Shri Parasram Holdings Panipat",
+                "name": "Rajat Finance",
                 "url": "https://www.sphpnp.com"
               }
             }
           }))
         }}
       />
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-svh bg-background flex flex-col">
         <ScrollProgress />
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Products" }]} />
@@ -94,7 +94,7 @@ const ProductsPage = () => {
           title={<>Diversified Wealth Products</>}
           subtitle="Beyond the stock market: fixed income and protection solutions to round out your portfolio."
           illustration="insurance-family"
-          badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Cover planned with you</span><span className="font-semibold">Health · Home · Vehicle · Life</span></p>}
+          badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Cover planned with you</span><span className="font-semibold">Health · Home · Vehicle · Life</span></p>}
         />
 
         {/* Content Section */}
@@ -104,7 +104,7 @@ const ProductsPage = () => {
               {products.map((product, idx) => (
                 <motion.div 
                   key={product.title}
-                  className="bg-card p-8 md:p-10 rounded-3xl border border-border/50 shadow-sm relative overflow-hidden group hover:border-brand-gold/50 transition-colors"
+                  className="bg-card p-8 md:p-10 rounded-3xl relative overflow-hidden group hover:border-brand-gold/50 transition-colors"
                   {...revealSection}
                   transition={{ delay: idx * 0.1, duration: 0.5 }}
                 >
@@ -117,7 +117,7 @@ const ProductsPage = () => {
                         sizes="(min-width: 1024px) 256px, (min-width: 768px) 224px, 100vw"
                         className="h-44 w-full object-contain p-4 transition-transform duration-slow ease-out group- md:aspect-square md:h-auto"
                       />
-                      <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/90 shadow-sm ring-1 ring-border">
+                      <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/90 ring-1 ring-border">
                         <product.icon className="h-4.5 w-4.5 text-secondary" aria-hidden="true" />
                       </span>
                     </div>
@@ -136,7 +136,7 @@ const ProductsPage = () => {
                         ))}
                       </div>
 
-                      <Button asChild className="group/btn bg-primary hover:bg-primary/90 text-white rounded-full px-6">
+                      <Button asChild className="group/btn bg-primary hover:bg-primary/90 text-primary-foreground px-6">
                         <Link to="/contact">
                           Inquire Now <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
                         </Link>

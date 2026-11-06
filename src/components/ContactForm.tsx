@@ -122,7 +122,7 @@ const ContactForm = () => {
   if (submitted) {
     return (
       <motion.div
-        className="bg-card border border-secondary/30 rounded-2xl p-8 text-center shadow-lg"
+        className="bg-card rounded-2xl p-8 text-center"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
       >
@@ -143,7 +143,7 @@ const ContactForm = () => {
     <motion.form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-card border border-border/50 rounded-2xl p-6 md:p-8 shadow-lg space-y-4"
+      className="bg-card rounded-2xl p-6 md:p-8 space-y-4"
       {...revealSection}
     >
       <h3 className="font-heading text-xl font-bold text-foreground mb-1">Send Us a Message</h3>

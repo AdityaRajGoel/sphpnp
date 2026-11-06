@@ -36,7 +36,7 @@ export const LEARN_ARTICLES: Record<string, LearnArticle> = {
       "A Demat account holds your shares and securities in electronic form - no paper certificates.",
       "It works alongside a trading account: the trading account places orders, the Demat account stores what you buy.",
       "In India, Demat accounts are held with CDSL or NSDL through a SEBI-registered broker (Depository Participant).",
-      "Opening is fully online with PAN, Aadhaar, a bank proof and a photo - and is free at Parasram India.",
+      "Opening is fully online with PAN, Aadhaar, a bank proof and a photo - and is free at Rajat Finance.",
     ],
     sources: [
       { label: "SEBI investor education portal", url: "https://investor.sebi.gov.in/" },
@@ -62,7 +62,7 @@ When you buy 10 shares of a company, your trading account executes the order and
 
 ## Who holds your Demat account in India?
 
-There are two central depositories in India - **CDSL** and **NSDL** - that actually maintain the electronic records. You don't deal with them directly. Instead you open your account through a **Depository Participant (DP)** - a SEBI-registered broker like Parasram India that acts as the bridge between you and the depository.
+There are two central depositories in India - **CDSL** and **NSDL** - that actually maintain the electronic records. You don't deal with them directly. Instead you open your account through a **Depository Participant (DP)** - a SEBI-registered broker like Rajat Finance that acts as the bridge between you and the depository.
 
 ## Documents you need to open a Demat account
 
@@ -82,7 +82,7 @@ There are two central depositories in India - **CDSL** and **NSDL** - that actua
 
 ## What charges should you know about?
 
-- **Account opening fee** - ₹0 at Parasram India.
+- **Account opening fee** - ₹0 at Rajat Finance.
 - **Annual Maintenance Charge (AMC)** - a small yearly fee to maintain the account.
 - **Brokerage** - charged per trade (use a [brokerage calculator](/brokerage-calculator) to estimate it).
 - **DP charges** - a small fee when you sell shares.
@@ -91,7 +91,7 @@ There are two central depositories in India - **CDSL** and **NSDL** - that actua
 
 Without a Demat account you simply cannot buy or hold shares, apply for IPOs, or invest in most mutual funds and bonds in India. It is the foundation of your entire investment journey - secure, paperless, and instantly accessible from your phone.
 
-> Ready to start? You can [open a free Demat account with Parasram India](/open-account) - SEBI-registered, serving investors since 1970, with a real branch in Panipat for in-person help.`,
+> Ready to start? You can [open a Demat account through Rajat Finance](/open-account), with a real office in Panipat for in-person help.`,
   },
 
   "pe-ratio": {
@@ -162,7 +162,7 @@ This is why seasoned investors pair P/E with other metrics like **ROE**, **debt-
 
 The P/E ratio is a brilliant *first filter*, not a *final verdict*. Use it to shortlist stocks, then dig into the **financial statements** and business quality before investing.
 
-> Want to screen Indian stocks by P/E instantly? Try the free [Parasram Stock Screener](/screener) with live NSE/BSE data.`,
+> Want to screen Indian stocks by P/E instantly? Try the free [Rajat Finance stock screener](/screener) with live NSE/BSE data.`,
   },
 
   "sip-vs-lumpsum": {
@@ -224,7 +224,7 @@ The catch: lumpsum requires (a) a large amount of idle money and (b) the emotion
 
 The most important factor isn't SIP vs lumpsum - it's **staying invested for the long term**. A SIP wins for most people simply because it removes emotion and keeps you investing through every market mood. Combined with the [power of compounding](/learn/power-of-compounding), a modest monthly SIP can grow into a substantial corpus over 15–20 years.
 
-> Start a SIP from as little as ₹500/month. [Talk to Parasram India](/contact) or [open a free account](/open-account) to begin.`,
+> Start a SIP from as little as ₹500/month. [Talk to Rajat Finance](/contact) or [open a free account](/open-account) to begin.`,
   },
 
   "power-of-compounding": {
@@ -295,7 +295,7 @@ At a 12% return, ₹1 lakh becomes ₹2 lakh in 6 years, ₹4 lakh in 12 years, 
 3. **Reinvest returns** - choose growth options over dividend payouts.
 4. **Be patient** - the biggest gains come in the final years.
 
-> A disciplined [monthly SIP](/learn/sip-vs-lumpsum) is the easiest way for most Indians to harness compounding. [Get started with Parasram India](/open-account).`,
+> A disciplined [monthly SIP](/learn/sip-vs-lumpsum) is the easiest way for most Indians to harness compounding. [Get started with Rajat Finance](/open-account).`,
   },
 
   "mutual-funds-guide": {
@@ -364,7 +364,7 @@ The Securities and Exchange Board of India (**SEBI**) strictly regulates every m
 3. **Choose SIP or lumpsum** - a [monthly SIP](/learn/sip-vs-lumpsum) suits most beginners.
 4. **Stay invested** and review once or twice a year.
 
-> Parasram India offers direct and regular mutual funds with SIPs from ₹500/month. [Invest online with Parasram Mutual Funds](https://parasrammf.com/), [open a free account](/open-account) or [explore our services](/services).`,
+> Compare every scheme by category on our [mutual fund returns page](/mutual-funds), and plan the amount with the [SIP calculator](/sip-calculator).`,
   },
 
   "ipo-guide": {
@@ -425,14 +425,14 @@ When an IPO is **oversubscribed** (more applications than shares), retail invest
 
 No. A listing "pop" is never guaranteed - many IPOs list flat or below their issue price. Treat an IPO like any other investment: read the DRHP, understand the business, check the valuation ([P/E ratio](/learn/pe-ratio)), and only apply if the company looks genuinely worth owning.
 
-> Parasram India helps you apply for IPOs via UPI/ASBA. [Open a free Demat account](/open-account) to get started, or [see our services](/services).`,
+> Rajat Finance helps you apply for IPOs via UPI/ASBA. [Open a free Demat account](/open-account) to get started, or [see our services](/services).`,
   },
 
   "full-service-vs-discount-broker": {
     slug: "full-service-vs-discount-broker",
     title: "Full-Service vs Discount Broker in India: Which to Pick?",
     metaDescription:
-      "Zerodha-style discount broker or a full-service broker like Parasram? Compare costs, research, support and call-to-trade to pick what fits your investing style.",
+      "Zerodha-style discount broker or a full-service broker? Compare costs, research, support and call-to-trade to pick what fits your investing style.",
     category: "basics",
     difficulty: "Beginner",
     readTime: 7,
@@ -457,7 +457,7 @@ Every stockbroker in India falls into one of two camps:
 
 | | **Discount broker** | **Full-service broker** |
 |---|---|---|
-| Examples | Zerodha, Groww, Upstox | Shri Parasram Holdings, Motilal Oswal, ICICI Direct |
+| Examples | Zerodha, Groww, Upstox | Rajat Finance, Motilal Oswal, ICICI Direct |
 | Brokerage | Flat ₹0-20 per order | Percentage of trade value (e.g. 0.15% delivery) |
 | Research & advice | None (DIY) | Daily research, stock recommendations, advisory |
 | Order placement | App only | App **plus** dealer desk (call-to-trade) |
@@ -493,7 +493,7 @@ Difference:           roughly the price of a coffee
 
 For occasional investors, the fee gap is small in absolute terms - what matters is whether you *use* the service layer. If you never call your broker, never read the research, and never need help, pay less. If you value your time more than ₹55 per trade, full service usually pays for itself.
 
-> Want the service without the metro-city price tag? [See our transparent charges](/pricing) or visit the Parasram India branch at Palika Bazaar, Panipat.`,
+> Want the service without the metro-city price tag? [See our transparent charges](/pricing) or visit the Rajat Finance at Palika Bazaar, Panipat.`,
   },
 
   "tax-on-share-market-income": {
@@ -568,7 +568,7 @@ Securities Transaction Tax is deducted automatically on every trade:
 3. Pay **advance tax** in quarterly instalments if your total tax liability exceeds ₹10,000.
 4. Harvest losses before 31 March - booked losses offset gains and reduce your bill.
 
-> Parasram India clients get help assembling capital gains statements, P&L reports and tax-filing paperwork - [one of the small tasks our branch handles](/pricing). This article is educational, not tax advice; consult a CA for your specific situation.`,
+> Rajat Finance clients get help assembling capital gains statements, P&L reports and tax-filing paperwork - [one of the small tasks our office handles](/pricing). This article is educational, not tax advice; consult a CA for your specific situation.`,
   },
 
   "how-to-buy-unlisted-shares": {
@@ -603,7 +603,7 @@ Unlisted shares are equity in companies that haven't (yet) listed on the NSE or 
 
 Unlike listed stocks, there is no exchange order book. The process is an **off-market transfer**:
 
-1. **Choose a dealer** - a broker or platform that holds or sources the shares. Work only with SEBI-registered intermediaries like [Parasram India's Unlisted Space](/unlisted-space).
+1. **Choose a dealer** - a broker or platform that holds or sources the shares. Work only with SEBI-registered intermediaries like [Rajat Finance's Unlisted Space](/unlisted-space).
 2. **Get a quote** - price per share and minimum lot are negotiated, not fixed. Quotes vary between dealers, so compare.
 3. **Pay and transfer** - you pay the dealer; the shares are transferred to your Demat account using the company's **ISIN** via an off-market DIS (delivery instruction slip) transaction, typically within 24-48 hours.
 4. **Verify** - the holding appears in your Demat statement like any listed share.
@@ -633,7 +633,7 @@ Note the longer 24-month threshold versus 12 months for listed shares. After the
 
 The unlisted market has no SEBI order-matching protections - your counterparty **is** the trade. A registered broker gives you verified inventory, documented transfers, and a real office to walk into if anything needs fixing.
 
-> Browse verified pre-IPO opportunities with live indicative prices at [Unlisted Space](/unlisted-space), or call the Panipat branch for current quotes.`,
+> Browse verified pre-IPO opportunities with live indicative prices at [Unlisted Space](/unlisted-space), or call our Panipat office for current quotes.`,
   },
 
   "fno-basics": {
@@ -724,7 +724,7 @@ A SEBI study found **9 out of 10 individual traders in equity F&O incurred net l
 
 F&O income is **non-speculative business income** - see our [tax guide](/learn/tax-on-share-market-income) for how that changes your ITR.
 
-> Check exact margins before trading with our [F&O margin calculator](/margin-calculator), and get research-backed guidance from the Parasram desk - [custom brokerage plans tailored to your volume](/pricing).`,
+> Check exact margins before trading with our [F&O margin calculator](/margin-calculator), and [talk to us](/contact) about a brokerage plan that fits your volume.`,
   },
 
   "margin-trading-facility-mtf": {
@@ -787,7 +787,7 @@ MTF fits investors who want more of a stock they already believe in; [F&O](/lear
 
 Sensible: high-conviction large-cap positions where you expect the move to outpace interest costs. Not sensible: averaging losers, chasing momentum in weak stocks, or funding money you may need on short notice.
 
-> At Parasram India, **MTF exposure is set per client** - for HNI clients and other investors alike, based on your risk profile and requirements, with no fixed cap. [Talk to the branch](/pricing) to set up MTF that fits how you invest.`,
+> At Rajat Finance, **MTF exposure is set per client** - for HNI clients and other investors alike, based on your risk profile and requirements, with no fixed cap. [Talk to us](/pricing) to set up MTF that fits how you invest.`,
   },
 
   "closing-auction-session-cas": {
@@ -946,7 +946,7 @@ As in CAS, **market orders get execution priority over limit orders**, and **ice
 - Expect to fill at the equilibrium price, not your limit.
 - Remember the derivatives segment is still open until 3:40 p.m.
 
-> Auction mechanics tend to cost people money through unexpected fills rather than obvious losses, which makes them easy to ignore until they matter. If you trade near the close and want to work through what should change in how you place orders, [speak to the Parasram India desk](/contact).
+> Auction mechanics tend to cost people money through unexpected fills rather than obvious losses, which makes them easy to ignore until they matter. If you trade near the close and want to work through what should change in how you place orders, [speak to the Rajat Finance desk](/contact).
 
 *This article explains market mechanics based on the SEBI circular cited above. It is educational content, not investment advice, and it does not recommend any security or strategy.*`,
   },
@@ -1110,7 +1110,7 @@ Most of the adjustment is behavioural rather than technical.
 - Market orders get matched before limit orders.
 - Check the indicative equilibrium price and imbalance before you place anything.
 
-> The pre-open is where a lot of retail orders quietly get worse fills than the investor expected - and a rule change is exactly when that gets more likely, not less. If you place orders at the open and want to review how your order types and timing should change from 7 September, [speak to the Parasram India desk](/contact).
+> The pre-open is where a lot of retail orders quietly get worse fills than the investor expected - and a rule change is exactly when that gets more likely, not less. If you place orders at the open and want to review how your order types and timing should change from 7 September, [speak to the Rajat Finance desk](/contact).
 
 *This article explains market mechanics based on the SEBI circular cited above. It is educational content, not investment advice, and it does not recommend any security or strategy.*`,
   },

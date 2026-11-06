@@ -100,7 +100,7 @@ const SmartPopup = () => {
             exit={{ opacity: 0 }}
           />
           <motion.div 
-            className="bg-card w-full max-w-md p-6 sm:p-8 rounded-surface border border-border shadow-2xl relative z-10 pointer-events-auto overflow-hidden"
+            className="bg-card w-full max-w-md p-6 sm:p-8 rounded-surface relative z-10 pointer-events-auto overflow-hidden"
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -118,9 +118,9 @@ const SmartPopup = () => {
             </button>
             
             <div className="relative z-10">
-              <h2 id={titleId} className="text-2xl font-bold font-heading text-foreground mb-3 pr-8">Talk to the Panipat branch</h2>
+              <h2 id={titleId} className="text-2xl font-bold font-heading text-foreground mb-3 pr-8">Talk to our Panipat office</h2>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                Questions about a demat account, an IPO or a SIP? Our team answers by phone, by email or at the branch.
+                Questions about a demat account, an IPO or a SIP? Our team answers by phone, by email or at our office.
               </p>
               
               <div className="flex flex-col gap-3">

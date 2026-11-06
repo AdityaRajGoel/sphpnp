@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useT } from "@/i18n/LanguageContext";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollProgress from "@/components/ScrollProgress";
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
@@ -112,7 +112,7 @@ const exportCsv = (rows: ScreenerStock[], summaries: Map<string, FundamentalsSum
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `parasram-screener-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `rajat-finance-screener-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -129,7 +129,7 @@ const StockLoadingAnimation = () => {
           return (
             <motion.div
               key={i}
-              className={`w-3 rounded-sm ${isGreen ? "bg-secondary/70" : "bg-destructive/70"}`}
+              className={`w-3 rounded-sm ${isGreen ? "bg-gain/70" : "bg-destructive/70"}`}
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: h, opacity: [0, 1, 0.7, 1] }}
               transition={{
@@ -151,7 +151,7 @@ const StockLoadingAnimation = () => {
         </motion.div>
         <div className="w-48 h-1 bg-muted rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-secondary via-primary to-destructive rounded-full"
+            className="h-full rounded-full bg-secondary"
             initial={{ x: "-100%" }}
             animate={{ x: "100%" }}
             transition={{ duration: 1.5, repeat: Infinity, ease: EASE_IN_OUT }}
@@ -192,7 +192,7 @@ const MarketSnapshot = () => {
   const advPct = adv + dec > 0 ? (adv / (adv + dec)) * 100 : 50;
 
   return (
-    <div className="mb-6 rounded-2xl border border-border/60 bg-card p-4">
+    <div className="mb-6 rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className={`w-2 h-2 rounded-full ${marketOpen ? "bg-secondary animate-pulse" : "bg-muted-foreground"}`} />
@@ -213,9 +213,9 @@ const MarketSnapshot = () => {
       <div className="flex gap-2 overflow-x-auto pb-1 -mb-1">
         {indices.map((idx) => (
           <div key={idx.key ?? idx.name} className="shrink-0 rounded-xl bg-muted/40 px-3 py-2 min-w-[118px]">
-            <div className="text-[10px] text-muted-foreground font-medium truncate">{idx.name}</div>
-            <div className="text-sm font-bold font-mono text-foreground">{idx.price}</div>
-            <div className={`text-[10px] font-semibold ${idx.up ? "text-secondary" : "text-destructive"}`}>{idx.change}</div>
+            <div className="text-xs text-muted-foreground font-medium truncate">{idx.name}</div>
+            <div className="text-sm font-bold tabular-nums text-foreground">{idx.price}</div>
+            <div className={`text-xs font-semibold ${idx.up ? "text-gain" : "text-destructive"}`}>{idx.change}</div>
           </div>
         ))}
       </div>
@@ -406,17 +406,17 @@ const StockScreenerPage = () => {
 
   return (
     <PageTransition>
-    <div className="min-h-screen bg-background">
-      <SEOHead 
-        title="Stock Screener: Live NSE &amp; BSE Stocks | Parasram India"
-        description="Screen and filter live Indian stocks by sector, market cap, P/E ratio, 52-week high/low range. Free real-time stock screener by Parasram India Panipat."
+    <div className="min-h-svh bg-background">
+      <SEOHead ogImage={ogImageFor("screener")} 
+        title="Stock Screener: Live NSE &amp; BSE Stocks"
+        description="Screen and filter live Indian stocks by sector, market cap, P/E ratio, 52-week high/low range. Free real-time stock screener by Rajat Finance."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Stock Screener" },
         ]}
         jsonLd={{
           "@type": "WebApplication",
-          "name": "Stock Screener - Parasram India",
+          "name": "Stock Screener - Rajat Finance",
           "description": "Free live Indian stock screener. Filter NSE/BSE stocks by sector, market cap, P/E ratio, and 52-week range with live prices.",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Web Browser",
@@ -424,7 +424,7 @@ const StockScreenerPage = () => {
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
           "provider": {
             "@type": "Organization",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com"
           },
           "featureList": [
@@ -539,7 +539,7 @@ const StockScreenerPage = () => {
             above it. Collapsed by default so the results stay near the top on a
             phone; open whenever one of them is in use. */}
         <details
-          className="group mb-6 rounded-lg border border-border bg-card"
+          className="group mb-6 rounded-lg bg-card"
           open={moreFiltersOpen}
           onToggle={(e) => setMoreFiltersOpen(e.currentTarget.open)}
         >
@@ -610,7 +610,7 @@ const StockScreenerPage = () => {
                     ? `${filtered.length} stocks matching criteria`
                     : "No stocks match your filters - try clearing search or changing the sector"}
                   {bgRefreshing && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brand-orange animate-pulse">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-orange animate-pulse">
                       <Loader2 className="w-3 h-3 animate-spin" /> Refreshing prices...
                     </span>
                   )}
@@ -625,7 +625,7 @@ const StockScreenerPage = () => {
                       role="tab"
                       aria-selected={viewMode === id}
                       onClick={() => setViewMode(id)}
-                      className={`shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                      className={`shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === id ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" /> {label}
                     </button>
@@ -719,10 +719,10 @@ const StockScreenerPage = () => {
                           </td>
                           <td className="px-4 py-3 text-right font-medium text-foreground">
                             ₹{s.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            {s.eod && <span className="ml-1 align-middle text-[10px] font-semibold text-muted-foreground" title="Last NSE close (end of day)">EOD</span>}
+                            {s.eod && <span className="ml-1 align-middle text-xs font-semibold text-muted-foreground" title="Last NSE close (end of day)">EOD</span>}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <span className={`inline-flex items-center gap-1 font-medium ${s.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>
+                            <span className={`inline-flex items-center gap-1 font-medium ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                               {s.change_pct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                               {s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%
                             </span>
@@ -777,7 +777,7 @@ const StockScreenerPage = () => {
                               <Link
                                 to={`/stock/${encodeURIComponent(s.symbol)}`}
                                 aria-label={`Open ${s.name} stock page`}
-                                className="inline-flex items-center gap-0.5 rounded-md border border-border px-2.5 min-h-[44px] md:min-h-0 md:h-8 text-xs font-semibold text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
+                                className="inline-flex items-center gap-0.5 rounded-md px-2.5 min-h-[44px] md:min-h-0 md:h-8 text-xs font-semibold text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors bg-card"
                               >
                                 Open <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover/row:translate-x-0.5" />
                               </Link>

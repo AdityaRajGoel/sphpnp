@@ -11,7 +11,7 @@ export const ILLUSTRATIONS = {
       1024,
       1600
     ],
-    "alt": "A Parasram advisor walking a client through a portfolio plan on screen"
+    "alt": "An advisor walking a client through a portfolio plan on screen"
   },
   "analyst-charts": {
     "hash": "59168fac",

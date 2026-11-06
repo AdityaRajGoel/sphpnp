@@ -18,42 +18,52 @@
 }
 @tailwind components;
 @tailwind utilities;
-/* Paras Ram India - Panipat Branch Design System */
+/* Rajat Finance design system: white paper, ledger ink, silver fields, one biro-blue action colour. */
 
 @layer base {
   :root {
-    --background: 210 50% 98%;
-    --foreground: 213 70% 15%;
+    /* Paper and ledger ink (#14213D): 15.2:1. */
+    --background: 0 0% 100%;
+    --foreground: 222 50% 16%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 213 70% 15%;
+    /* Surfaces are one silver step off the paper (#F1F2F4), never lifted by a shadow. */
+    --card: 216 14% 95%;
+    --card-foreground: 222 50% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 213 70% 15%;
+    --popover-foreground: 222 50% 16%;
 
-    --primary: 210 100% 20%;
+    --primary: 222 50% 16%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 150 60% 29%; /* 29% (was 32%): 4.5:1 as text on its own tints, 5.4:1 under white */
+    /* The one action colour, biro blue (#1F4FD8): 6.7:1 on paper and under white text. */
+    --secondary: 224 75% 48%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 30% 95%;
-    --muted-foreground: 213 30% 40%;
+    /* Rising prices and positive figures (#1B7A4B), 5.3:1 on paper. Losses stay --destructive. */
+    --gain: 151 64% 29%;
 
-    /* Neutral, as in dark mode: white on the old green accent was 3.09:1 on every outline/ghost hover. */
-    --accent: 210 30% 95%;
-    --accent-foreground: 213 70% 15%;
+    /* Silver, for rajat: the second field colour (#C9CDD2) and its light step (#EEF0F2). */
+    --silver: 213 8% 81%;
+    --silver-light: 210 13% 94%;
+
+    --muted: 210 13% 94%;
+    --muted-foreground: 222 16% 34%;
+
+    --accent: 210 13% 94%;
+    --accent-foreground: 222 50% 16%;
 
     --destructive: 0 72% 42%;
     --destructive-foreground: 210 40% 98%;
 
     /* 87% (was 90%): 1.37:1 against cards, level with the dark theme's 1.36:1.
        At 90% (1.27:1) white cards on the near-white page had no edge. */
-    --border: 214 28% 87%;
-    --input: 214 28% 87%;
-    --ring: 150 60% 29%; /* the green of the global focus outline, so every control rings alike */
+    --border: 214 12% 86%;
+    --input: 214 12% 80%;
+    --ring: 224 75% 48%; /* the action blue on every focus outline, so every control rings alike */
 
-    --radius: 0.5rem;
+    /* Square corners: 2px on controls, 4px on surfaces. */
+    --radius: 0.125rem;
 
     /* ---- Chart palette -------------------------------------------------
        Four hues, in this order, for segments of a whole (issue reservation,
@@ -80,7 +90,7 @@
        Anything that reads as a token or chip goes fully round. Mixing
        these freely is what makes a page look assembled rather than
        designed, so new UI picks one of the three. */
-    --radius-surface: 0.875rem;
+    --radius-surface: 0.25rem;
     --radius-pill: 9999px;
 
     /* Shadow colour for the whole elevation scale (tailwind.config boxShadow). */
@@ -119,13 +129,14 @@
     --duration-ambient: 1000ms;
 
     /* Custom brand colors */
-    --brand-navy: 210 100% 20%;
-    --brand-green: 150 50% 33%; /* 33% (was 40%): white on it and it on white both pass 4.5:1 */
+    --brand-navy: 222 50% 16%;
+    --brand-green: 151 64% 29%;
     --brand-light-blue: 210 60% 96%;
     /* Darkened for WCAG: gold/orange are used as accent text on light
        surfaces - these lightness values keep the hue but lift contrast
        above 3:1 (large/bold) and near 4.5:1 (small text). */
-    --brand-gold: 40 96% 40%;
+    /* Was a gold accent; now the dark silver, 6.0:1 on paper. */
+    --brand-gold: 215 9% 38%;
     --brand-orange: 22 95% 38%;
     --brand-warm: 30 80% 96%;
     --brand-copper: 20 70% 42%;
@@ -134,7 +145,8 @@
     /* The one gradient: the navy bands (hero, footer), two close navies so the
        band reads as a surface, not an effect. No orange/gold in it - the brand
        is navy and green, and a warm corner is what made the bands look stock. */
-    --gradient-hero: linear-gradient(180deg, hsl(213 70% 15%) 0%, hsl(210 100% 20%) 100%);
+    /* Kept as a variable for the components that read it, but flat: the bands are one ink. */
+    --gradient-hero: linear-gradient(hsl(222 50% 16%), hsl(222 50% 16%));
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -160,11 +172,16 @@
     --popover: 216 24% 10%;
     --popover-foreground: 210 25% 94%;
 
-    --primary: 152 50% 31%; /* white on it 5.5:1; text-primary is lightened below */
+    /* The ledger ink, lifted so it reads on the dark ground: white on it 8.3:1.
+       As text it is too dark there, so text-primary is lightened below. */
+    --primary: 222 35% 34%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 150 48% 52%;
-    --secondary-foreground: 220 50% 8%; /* navy on the dark-theme green: 8.2:1 (white was 1.85:1) */
+    --secondary: 222 90% 70%;
+    --secondary-foreground: 222 50% 10%;
+    --gain: 150 48% 52%;
+    --silver: 213 8% 40%;
+    --silver-light: 216 14% 14%;
 
     --muted: 216 20% 14%;
     --muted-foreground: 214 14% 66%;
@@ -179,7 +196,7 @@
     --input: 216 16% 20%;
 
     --shadow-tint: 220 40% 2%;
-    --ring: 150 45% 45%;
+    --ring: 222 90% 70%;
 
     /* Chart palette, dark. Chosen against the dark card surface, not derived
        from the light steps - see the note above. */
@@ -191,12 +208,12 @@
     /* Brand overrides for dark */
     --brand-navy: 216 30% 12%;
     --brand-charcoal: 216 28% 8%;
-    /* Brighter gold/orange on dark surfaces for legible accent text */
-    --brand-gold: 42 90% 58%;
+    /* The dark silver of the light theme, lifted for dark grounds. */
+    --brand-gold: 213 10% 72%;
     --brand-orange: 24 90% 60%;
     --brand-copper: 20 75% 60%;
 
-    --gradient-hero: linear-gradient(180deg, hsl(216 28% 9%) 0%, hsl(216 26% 12%) 100%);
+    --gradient-hero: linear-gradient(hsl(216 28% 10%), hsl(216 28% 10%));
 
     --sidebar-background: 216 26% 8%;
     --sidebar-foreground: 210 25% 94%;
@@ -257,17 +274,20 @@
   /* Green as TEXT on dark backgrounds needs the lighter end of the hue; the
      fills stay deep enough for white labels. Covers the dark theme and the navy
      bands (hero, footer, ticker) of the light theme. */
+  .dark .text-primary { color: hsl(210 25% 90%); }
   .dark .text-brand-green,
-  .dark .text-primary,
+  :root:not(.dark) :is(.bg-hero, .on-dark) .text-gain { color: hsl(150 60% 55%); }
+  /* The action blue as text on the ink bands: lightened to 7.4:1. */
   :root:not(.dark) :is(.bg-hero, .on-dark) .text-secondary,
-  :root:not(.dark) :is(.bg-hero, .on-dark) .hover\:text-secondary:hover { color: hsl(150 60% 55%); }
+  :root:not(.dark) :is(.bg-hero, .on-dark) .hover\:text-secondary:hover { color: hsl(222 90% 76%); }
   /* Red as text on the navy bands: the light-theme red measured 1.9:1 there. */
   :root:not(.dark) :is(.bg-hero, .on-dark) .text-destructive { color: hsl(0 90% 72%); }
   :root:not(.dark) .text-brand-gold:not(:is(.bg-hero, .on-dark) *) { color: hsl(38 96% 29%); }
   :root:not(.dark) .text-brand-orange:not(:is(.bg-hero, .on-dark) *) { color: hsl(22 95% 35%); }
 
+  /* The ink bands (footer, closing call): one flat colour. */
   .bg-hero {
-    background: var(--gradient-hero);
+    background-color: hsl(222 50% 16%);
   }
   
   /* Press feedback for things that are clickable but aren't <Button>:

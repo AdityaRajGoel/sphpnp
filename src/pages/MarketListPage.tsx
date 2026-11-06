@@ -123,7 +123,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
         <SEOHead
           title={kind === "index" ? `${title} Stocks List ${new Date().getFullYear()}: ${rows.length || ""} Companies` : `${sectorName ?? "Sector"} Stocks in India: List, P/E, Market Cap`}
           description={clip(answer) || `Constituents of the ${title} with price, market cap, P/E, P/B and ROE.`}
@@ -156,7 +156,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
               <h2 id="industries" className="text-xl font-bold">Industry breakdown</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {industries.map((i) => (
-                  <li key={i.name} className="rounded-md border px-2.5 py-1 text-sm">{i.name} <span className="tabular-nums text-muted-foreground">{i.count}</span></li>
+                  <li key={i.name} className="rounded-md px-2.5 py-1 text-sm bg-card">{i.name} <span className="tabular-nums text-muted-foreground">{i.count}</span></li>
                 ))}
               </ul>
             </section>
@@ -188,7 +188,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                             {r.metrics
                               ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="font-medium text-foreground underline-offset-4 group-hover:text-secondary group-hover:underline">{r.name}</Link>
                               : <span>{r.name}</span>}
-                            <span className="ml-2 font-mono text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
+                            <span className="ml-2 tabular-nums text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
                             {r.metrics && <ChevronRight className="ml-1 inline h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary" aria-hidden />}
                           </th>
                           {kind === "index" && <td className="hidden p-3 text-muted-foreground sm:table-cell">{r.industry ?? "—"}</td>}

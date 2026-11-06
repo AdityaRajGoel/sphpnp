@@ -1,87 +1,82 @@
 /**
- * The site-wide link preview: the 1200x630 image WhatsApp, LinkedIn, X and
- * Facebook show when www.sphpnp.com is shared.
+ * The link previews: the 1200x630 images WhatsApp, LinkedIn, X and Facebook show
+ * when a page of www.sphpnp.com is shared. One for the site, one for each section a
+ * visitor is likely to share.
  *
  *   node scripts/generate-og.mjs
  *
- * Rendered as HTML in Playwright's Chromium so it sets in IBM Plex Sans, the
- * site's own face (librsvg, used before, could only reach system Helvetica).
- * Same navy band as the site hero (--gradient-hero) and one accent, the green
- * the site uses as text on navy.
+ * Set like the site: white paper, the headline in EB Garamond, one ink field, and the
+ * coin struck across the seam between them. No illustration and no stock imagery:
+ * the type and the mark carry it. Each image carries the AP line, as the site does.
  *
- * JPEG on purpose - several link unfurlers still reject WebP and AVIF - and
- * kept well under WhatsApp's ~300 KB preview limit. The filename is versioned:
- * platforms cache previews by URL, so a new file is the only reliable way to
- * make them fetch the new artwork. Older files stay in public/ so previews
- * already cached against them keep resolving. Copy is factual (no
- * superlatives), as broker advertising should be.
+ * JPEG on purpose (several unfurlers still reject WebP and AVIF), kept well under
+ * WhatsApp's ~300 KB limit. Filenames are versioned: platforms cache previews by URL,
+ * so a new file is the only reliable way to make them fetch new artwork.
  */
-import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { chromium } from "playwright";
+import { AP_LINE, C, FONT_CSS, ROOT, coinSvg, openBrowser, outDir, pageWith, wordmarkSvg } from "./lib/brand-render.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "public", "og-sphpnp-2026-10.jpg");
 const W = 1200;
 const H = 630;
+export const OG_VERSION = "2026-11";
 
-const ART_SRC = path.join(ROOT, "new asset", "parasram-website-hero-refined.png");
-const LOGO_SRC = path.join(ROOT, "src", "assets", "logo.png");
-const FONT_SRC = path.join(ROOT, "node_modules", "@fontsource-variable", "ibm-plex-sans", "files", "ibm-plex-sans-latin-wght-normal.woff2");
+/** Keep the headlines to two lines; the script shrinks the type until they fit. */
+export const OG_PAGES = [
+  { slug: "site", file: `og-rajat-finance-${OG_VERSION}.jpg`, title: "The market, read plainly", sub: "IPOs, indices, a stock screener and research, from Palika Bazaar, Panipat." },
+  { slug: "ipo", title: "Every IPO, in one place", sub: "Open, upcoming and listed issues with dates, price bands, subscription and grey-market premium." },
+  { slug: "indices", title: "Every index, read in full", sub: "The Nifty, the Sensex and the sector indices, each with a year of closes." },
+  { slug: "screener", title: "Screen 500 NSE stocks", sub: "Filter by valuation, growth, returns and the numbers you choose." },
+  { slug: "calculators", title: "Work out the numbers first", sub: "SIP, lumpsum, margin, brokerage, capital gains and income tax calculators." },
+  { slug: "open-account", title: "Open your demat account", sub: "Start the form online and finish it with us at Palika Bazaar, Panipat." },
+  { slug: "contact", title: "Palika Bazaar, Panipat", sub: "Shakuntala Complex. Call +91 94164 00314 or write to rajat@sphpnp.com." },
+];
 
-const dataUri = (buf, type) => `data:${type};base64,${buf.toString("base64")}`;
-
-// The advisor scene from the hero art, cropped off its left-hand empty space.
-const art = await sharp(ART_SRC)
-  .extract({ left: Math.round(0.37 * 2560), top: Math.round(0.02 * 1440), width: Math.round(0.63 * 2560), height: Math.round(0.98 * 1440) })
-  .resize(1000, 808, { fit: "cover", position: "centre" })
-  .png()
-  .toBuffer();
-// Trimmed: the source PNG carries its own white margin, which shrank the mark inside the chip.
-const logo = await sharp(LOGO_SRC).flatten({ background: "#ffffff" }).trim().resize({ height: 96 }).png().toBuffer();
-
-const html = `<!doctype html>
-<html><head><meta charset="utf-8"><style>
-  @font-face { font-family: "Plex"; src: url(${dataUri(fs.readFileSync(FONT_SRC), "font/woff2")}) format("woff2"); font-weight: 100 700; }
-  * { margin: 0; box-sizing: border-box; }
-  body { width: ${W}px; height: ${H}px; overflow: hidden; font-family: "Plex", sans-serif; color: #fff;
-         background: linear-gradient(180deg, hsl(213 70% 15%) 0%, hsl(210 100% 20%) 100%);
-         display: grid; grid-template-columns: 1fr 500px; gap: 56px; align-items: center; padding: 0 64px; }
-  .copy { display: flex; flex-direction: column; height: 502px; }
-  .logo { align-self: flex-start; height: 68px; border-radius: 14px; background: #fff; padding: 10px 16px; }
-  .logo img { height: 100%; width: auto; display: block; }
-  .eyebrow { margin-top: 34px; font-size: 17px; font-weight: 600; letter-spacing: 0.14em; color: hsl(150 60% 55%); }
-  h1 { margin-top: 14px; font-size: 58px; line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; }
-  .creds { margin-top: 22px; font-size: 21px; font-weight: 500; color: rgb(255 255 255 / 0.82); }
-  .foot { margin-top: auto; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 0.16);
-          display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; }
-  .url { font-weight: 600; }
-  .tags { color: rgb(255 255 255 / 0.62); }
-  .art { width: 500px; height: 404px; border-radius: 20px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.14);
-         box-shadow: 0 28px 56px -16px rgb(0 0 0 / 0.5); }
-  .art img { width: 100%; height: 100%; display: block; }
+const html = ({ title, sub }) => `<!doctype html><html><head><meta charset="utf-8"><style>${FONT_CSS}
+  body{width:${W}px;height:${H}px;overflow:hidden;background:${C.paper};color:${C.ink};font-family:"Plex",sans-serif;position:relative}
+  .field{position:absolute;top:0;right:0;width:400px;height:100%;background:${C.ink}}
+  .coin{position:absolute;left:${800 - 170}px;top:${H / 2 - 170}px;width:340px;height:340px}
+  .copy{position:absolute;left:72px;top:64px;bottom:56px;width:520px;display:flex;flex-direction:column}
+  .word{height:30px;width:auto;display:block}
+  h1{margin-top:auto;font-family:"Garamond",serif;font-weight:500;font-size:92px;line-height:.98;letter-spacing:-.012em}
+  p{margin-top:22px;font-size:25px;line-height:1.36;color:#2B3650;max-width:30ch}
+  footer{margin-top:auto;padding-top:28px}
+  .url{font-size:24px;font-weight:600}
+  .ap{margin-top:6px;font-size:15px;color:#49536A;white-space:nowrap}
 </style></head><body>
+  <div class="field"></div>
   <div class="copy">
-    <div class="logo"><img src="${dataUri(logo, "image/png")}" alt=""></div>
-    <div class="eyebrow">SHRI PARASRAM HOLDINGS · PANIPAT</div>
-    <h1>Research, trade and invest with Parasram</h1>
-    <div class="creds">SEBI-registered · NSE · BSE · MCX · Since 1970</div>
-    <div class="foot"><span class="url">www.sphpnp.com</span><span class="tags">Screener · IPOs · F&amp;O · Free demat</span></div>
+    ${wordmarkSvg(C.ink, 'class="word" preserveAspectRatio="xMinYMid meet"')}
+    <h1>${title}</h1>
+    <p>${sub.replace(/\+91 (\d{5}) (\d{5})/g, "+91&nbsp;$1&nbsp;$2")}</p>
+    <footer><div class="url">sphpnp.com</div><div class="ap">${AP_LINE}</div></footer>
   </div>
-  <div class="art"><img src="${dataUri(art, "image/png")}" alt=""></div>
+  ${coinSvg('class="coin"')}
 </body></html>`;
 
-const browser = await chromium.launch();
-try {
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  await page.setContent(html);
-  await page.evaluate(() => document.fonts.ready);
-  const png = await page.screenshot({ type: "png" });
-  await sharp(png).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(OUT);
-} finally {
-  await browser.close();
+/** Shrinks the headline until it sits in two lines. */
+async function fitHeadline(page) {
+  await page.evaluate(() => {
+    const h = document.querySelector("h1");
+    let size = 92;
+    while (size > 56) {
+      h.style.fontSize = `${size}px`;
+      const lines = Math.round(h.getBoundingClientRect().height / (size * 0.98));
+      if (lines <= 2) break;
+      size -= 2;
+    }
+  });
 }
 
-console.log(`${path.relative(ROOT, OUT)}: ${Math.round(fs.statSync(OUT).size / 1024)} KB`);
+const browser = await openBrowser();
+const dir = outDir("public", "og");
+for (const og of OG_PAGES) {
+  const page = await pageWith(browser, html(og), W, H);
+  await fitHeadline(page);
+  const png = await page.screenshot({ type: "png" });
+  await page.close();
+  const out = og.file ? path.join(ROOT, "public", og.file) : path.join(dir, `${og.slug}-${OG_VERSION}.jpg`);
+  const info = await sharp(png).jpeg({ quality: 86, mozjpeg: true }).toFile(out);
+  console.log(`${path.relative(ROOT, out)}  ${(info.size / 1024).toFixed(0)} KB`);
+}
+await browser.close();

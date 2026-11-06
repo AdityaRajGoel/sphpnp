@@ -3,12 +3,12 @@ import { motion, Variants } from "motion/react";
 import { EASE_IN_OUT, EASE_OUT, revealItemX, revealPop, revealSection } from "@/lib/motion";
 
 const features = [
-  "SEBI Registered Stock Broker",
-  "Member of NSE, BSE & MCX",
-  "50+ Years of Market Experience",
-  "Research-Backed Recommendations",
-  "Dedicated Relationship Managers",
-  "Real-Time Portfolio Tracking",
+  "Live NSE prices, charts and F&O data",
+  "IPO tracker with subscription and GMP",
+  "Stock screener and company fundamentals",
+  "FII/DII flows and market breadth",
+  "Investor and tax calculators",
+  "Help in person at our Panipat office",
 ];
 
 /**
@@ -54,16 +54,16 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
     <section id="about" className="py-12 md:py-24 bg-background overflow-hidden relative">
 
       <div className="container mx-auto px-4 relative z-10">
-        {/* Stats strip */}
+        {/* What the site is for, in place of claims about scale */}
         <motion.div
-          className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20 bg-secondary/5 rounded-2xl p-8 border border-border/50"
+          className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20 bg-secondary/5 rounded-2xl p-8"
           {...revealSection}
         >
           {[
-            { icon: TrendingUp, value: "50+", label: "Years of Experience", color: "text-secondary" },
-            { icon: Users, value: "10L+", label: "Happy Clients", color: "text-brand-gold" },
-            { icon: Award, value: "SEBI", label: "Registered Broker", color: "text-primary" },
-            { icon: BarChart2, value: "NSE·BSE·MCX", label: "Exchange Member", color: "text-secondary" },
+            { icon: BarChart2, value: "Markets", label: "Live NSE data and charts", color: "text-secondary" },
+            { icon: TrendingUp, value: "IPOs", label: "Dates, subscription and GMP", color: "text-brand-gold" },
+            { icon: Award, value: "Research", label: "Screens and fundamentals", color: "text-primary" },
+            { icon: Users, value: "Panipat", label: "Real people to talk to", color: "text-secondary" },
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -72,7 +72,7 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
               transition={{ delay: i * 0.1, duration: 0.5 }}
             >
               <motion.div
-                className="w-12 h-12 rounded-xl bg-white border border-border/50 shadow-sm flex items-center justify-center group-hover:shadow-md transition-shadow"
+                className="w-12 h-12 rounded-xl bg-white flex items-center justify-center transition-shadow"
                 transition={{ duration: 0.5 }}
               >
                 <stat.icon className={`w-6 h-6 ${stat.color}`} />
@@ -96,27 +96,26 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
               className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6"
               variants={itemVariants}
             >
-              Welcome to Parasram India
+              About Rajat Finance
               <motion.span
                 className="block text-secondary mt-2"
                 {...revealSection}
                 transition={{ delay: 0.3, duration: 0.5 }}
               >
-               Panipat Branch Since 1997
+               Markets and research, from Panipat
               </motion.span>
             </Heading>
 
             <motion.p className="text-muted-foreground text-lg mb-6" variants={itemVariants}>
-              Parasram India is one of India's most trusted stock broking firms with over
-              five decades of experience in the financial markets. Our Panipat branch,
-              established in 1997, brings investment services right to your doorstep.
+              Rajat Finance is a Panipat firm and an Authorised Person of a SEBI-registered
+              stockbroker. We help investors open and run their trading and demat accounts with
+              that broker, and we publish free market data and research tools on this site.
             </motion.p>
 
             <motion.p className="text-muted-foreground mb-8" variants={itemVariants}>
-              Whether you're a seasoned investor or just starting your investment journey,
-              our team of experts is here to guide you every step of the way. We combine
-              traditional values with modern technology for a strong trading
-              experience.
+              Whether you are buying your first share or tracking a portfolio, you can look
+              something up here and then talk it through with a person at our office. We explain
+              how things work; decisions about what to buy or sell stay yours.
             </motion.p>
 
             <motion.div className="grid sm:grid-cols-2 gap-4" variants={containerVariants}>
@@ -151,14 +150,14 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
             variants={cardVariants}
           >
             <motion.div
-              className="bg-hero rounded-2xl p-8 lg:p-12 text-primary-foreground shadow-2xl"
+              className="bg-hero rounded-2xl p-8 lg:p-12 text-primary-foreground "
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <h2 className="font-heading text-2xl font-bold mb-6">Why Choose Our Panipat Branch?</h2>
+              <h2 className="font-heading text-2xl font-bold mb-6">Why talk to us in Panipat?</h2>
               <ul className="space-y-4">
                 {[
                   { num: 1, title: "Local Expertise", desc: "Team that understands local market dynamics" },
-                  { num: 2, title: "Personalized Service", desc: "Face-to-face consultations with our advisors" },
+                  { num: 2, title: "Face to face", desc: "Sit down with us to sort out an account or a form" },
                   { num: 3, title: "Quick Resolution", desc: "On-ground support for all your queries" },
                 ].map((item, index) => (
                   <motion.li
@@ -201,39 +200,24 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
           </motion.div>
         </div>
 
-        {/* Pan-India network strip - borrows the parent group's scale for branch trust */}
-        <motion.div
-          className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-center bg-muted/40 border border-border/40 rounded-2xl px-6 py-4"
-          {...revealSection}
-        >
-          <span className="text-sm font-semibold text-foreground">
-            Part of the Shri Parasram Holdings network
-          </span>
-          <span className="hidden sm:block w-px h-5 bg-border" />
-          <span className="text-sm text-muted-foreground">
-            <b className="text-secondary">350+</b> locations · <b className="text-secondary">160+</b> cities · <b className="text-secondary">1.3 Lakh+</b> network clients across India
-          </span>
-        </motion.div>
-
         {/* Vision & Mission */}
         <div className="mt-8 grid md:grid-cols-2 gap-6">
           <motion.div
-            className="bg-card border border-border/50 rounded-2xl p-6 md:p-8 hover:border-secondary/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]"
+            className="bg-card rounded-2xl p-6 md:p-8 transition-[color,background-color,border-color,box-shadow]"
             {...revealSection}
           >
-            <span className="inline-block text-secondary font-semibold text-xs uppercase tracking-[0.15em] mb-2">Our Vision</span>
+            <span className="inline-block text-secondary font-semibold text-xs mb-2">Our Vision</span>
             <p className="text-foreground/90 leading-relaxed">
-              To be the most trusted investment partner in Haryana - bringing
-              institutional-grade trading technology and research to every
-              investor, from first SIP to seasoned portfolio.
+              Market information as clear and complete as anywhere in India, for every
+              investor in Haryana, from a first SIP to a long-held portfolio.
             </p>
           </motion.div>
           <motion.div
-            className="bg-card border border-border/50 rounded-2xl p-6 md:p-8 hover:border-brand-gold/40 hover:shadow-lg transition-[color,background-color,border-color,box-shadow]"
+            className="bg-card rounded-2xl p-6 md:p-8 hover:border-brand-gold/40 transition-[color,background-color,border-color,box-shadow]"
             {...revealSection}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            <span className="inline-block text-secondary font-semibold text-xs uppercase tracking-[0.15em] mb-2">Our Mission</span>
+            <span className="inline-block text-secondary font-semibold text-xs mb-2">Our Mission</span>
             <p className="text-foreground/90 leading-relaxed">
               Foster investor confidence through fair practice, transparent
               pricing and personal guidance - so every client in Panipat invests

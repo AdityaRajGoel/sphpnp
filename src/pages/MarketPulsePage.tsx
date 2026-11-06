@@ -40,7 +40,7 @@ export default function MarketPulsePage() {
   return (
     <PageTransition>
       <SEOHead
-        title="Market Pulse: Nifty P/E, FII Positions & PCR | Parasram"
+        title="Market Pulse: Nifty P/E, FII Positions & PCR"
         description="Is the market expensive? Nifty and sector P/E against history, FII and DII F&O positions, option-chain PCR and max pain, FPI flows and bulk deals."
         breadcrumbs={breadcrumbs}
       />
@@ -55,7 +55,7 @@ export default function MarketPulsePage() {
           title="Market Pulse"
           description="How expensive the indices are against their own history, how institutions are positioned in F&O, where foreign money is flowing, and what traded today. Collected daily from NSE, BSE, NSDL and MoSPI."
         />
-        <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 backdrop-blur">
+        <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (
               <li key={s.id}>

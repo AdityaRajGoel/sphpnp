@@ -69,7 +69,7 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
           <motion.li key={f.id} {...revealItem(Math.min(i, 5))}>
             <Card className={`flex flex-wrap items-start justify-between gap-3 p-4 ${f.adverse ? "border-destructive/30" : ""}`}>
               <div className="min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-[0.6875rem] font-semibold text-muted-foreground">
                   {f.topic}
                   {f.adverse && <span className="inline-flex items-center gap-1 text-destructive"><AlertTriangle className="h-3 w-3" aria-hidden="true" /> Adverse</span>}
                 </div>

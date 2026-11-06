@@ -32,7 +32,7 @@ function MoverList({ title, note, movers, tracked, mode }: { title: string; note
             <tr key={m.symbol} className="border-t">
               <td className="px-4 py-2"><SymbolLink symbol={m.symbol} tracked={tracked} />{m.name && <div className="text-xs text-muted-foreground truncate max-w-[180px]">{m.name}</div>}</td>
               <td className="px-2 py-2 text-right tabular-nums">{m.price?.toLocaleString("en-IN") ?? "—"}</td>
-              <td className={`px-2 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-secondary" : "text-destructive"}`}>{pct(m.change_pct)}</td>
+              <td className={`px-2 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
               <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
                 {mode === "value" ? (m.value_cr === null ? "—" : `₹${m.value_cr.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`) : (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(0)}× wk avg`)}
               </td>
@@ -64,9 +64,9 @@ function InsiderList({ title, rows, tracked, tone }: { title: string; rows: Insi
                 <td className="w-2/5 px-4 py-2">
                   <div className="flex items-center justify-end gap-2">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                      <div className={`ml-auto h-full rounded-full ${tone === "buy" ? "bg-secondary" : "bg-destructive"}`} style={{ width: `${(Math.abs(r.net) / max) * 100}%` }} />
+                      <div className={`ml-auto h-full rounded-full ${tone === "buy" ? "bg-gain" : "bg-destructive"}`} style={{ width: `${(Math.abs(r.net) / max) * 100}%` }} />
                     </div>
-                    <span className={`w-20 text-right font-semibold tabular-nums ${tone === "buy" ? "text-secondary" : "text-destructive"}`}>{crore(r.net)}</span>
+                    <span className={`w-20 text-right font-semibold tabular-nums ${tone === "buy" ? "text-gain" : "text-destructive"}`}>{crore(r.net)}</span>
                   </div>
                 </td>
               </tr>
@@ -93,7 +93,7 @@ function DealsTable({ deals, tracked }: { deals: Deal[]; tracked?: Set<string> }
         <div className="flex bg-muted rounded-lg p-1" role="group" aria-label="Deal type">
           {(["all", "bulk", "block", "short"] as const).map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize transition-colors ${kind === k ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold capitalize transition-colors ${kind === k ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
               {k === "short" ? "Short" : k}
             </button>
           ))}
@@ -113,7 +113,7 @@ function DealsTable({ deals, tracked }: { deals: Deal[]; tracked?: Set<string> }
                 <td className="px-2 py-2"><SymbolLink symbol={d.symbol} tracked={tracked} /></td>
                 <td className="px-2 py-2 max-w-[240px] truncate" title={d.client ?? ""}>{d.client ?? "—"}</td>
                 <td className="px-2 py-2 whitespace-nowrap">
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.side === "buy" ? "bg-secondary/10 text-secondary" : "bg-destructive/10 text-destructive"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${d.side === "buy" ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive"}`}>
                     {DEAL_LABEL[d.kind]}{d.kind !== "short" && d.side ? ` ${d.side}` : ""}
                   </span>
                 </td>
@@ -178,7 +178,7 @@ export default function ActivitySection() {
           <h3 className="font-semibold">F&amp;O ban list</h3>
           <p className="text-xs text-muted-foreground mb-3">No fresh derivative positions allowed{ban[0]?.as_of ? ` for ${shortDate(ban[0].as_of)}` : ""}</p>
           {ban.length === 0 ? <p className="text-sm text-muted-foreground">No stock is in the ban period.</p> : (
-            <ul className="flex flex-wrap gap-1.5">{ban.map((b) => <li key={b.symbol} className="rounded-md border border-destructive/40 bg-destructive/5 px-2 py-0.5 text-xs font-semibold text-destructive"><SymbolLink symbol={b.symbol} tracked={tracked.data} /></li>)}</ul>
+            <ul className="flex flex-wrap gap-1.5">{ban.map((b) => <li key={b.symbol} className="rounded-md border-destructive/40 bg-destructive/5 px-2 py-0.5 text-xs font-semibold text-destructive"><SymbolLink symbol={b.symbol} tracked={tracked.data} /></li>)}</ul>
           )}
         </Card>
         <Card className="min-w-0 p-0 overflow-hidden lg:col-span-2">
@@ -193,7 +193,7 @@ export default function ActivitySection() {
                 {[...trackedFlags, ...surveillance.filter((f) => !tracked.data?.has(f.symbol))].map((f) => (
                   <tr key={`${f.symbol}|${f.flag}`} className="border-t">
                     <td className="px-4 py-2"><SymbolLink symbol={f.symbol} tracked={tracked.data} /></td>
-                    <td className="px-2 py-2 whitespace-nowrap"><span className="rounded-full bg-brand-orange/10 px-2 py-0.5 text-[11px] font-semibold text-brand-orange">{SURVEILLANCE_LABEL[f.flag]}{f.stage ? ` · ${f.stage}` : ""}</span></td>
+                    <td className="px-2 py-2 whitespace-nowrap"><span className="rounded-full bg-brand-orange/10 px-2 py-0.5 text-xs font-semibold text-brand-orange">{SURVEILLANCE_LABEL[f.flag]}{f.stage ? ` · ${f.stage}` : ""}</span></td>
                     <td className="px-4 py-2 text-xs text-muted-foreground">{f.detail ?? ""}</td>
                   </tr>
                 ))}

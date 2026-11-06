@@ -73,7 +73,7 @@ const CircuitWatch = ({ rows, asOf, loading = false }: CircuitWatchProps) => {
           <Gauge className="w-4 h-4 text-secondary" />
           Circuit Watch
         </h2>
-        <span className="text-[10px] text-muted-foreground">{asOfLabel ? `EOD · ${asOfLabel}` : "EOD"}</span>
+        <span className="text-xs text-muted-foreground">{asOfLabel ? `EOD · ${asOfLabel}` : "EOD"}</span>
       </div>
 
       <div className="flex gap-2 mb-3">
@@ -101,11 +101,11 @@ const CircuitWatch = ({ rows, asOf, loading = false }: CircuitWatchProps) => {
             <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
               {list.slice(0, TOP_N).map((s, i) => (
                 <div key={s.symbol} className="flex items-center gap-2 py-1.5 border-b border-border/30 last:border-0">
-                  <span className="w-4 text-[10px] font-bold text-muted-foreground/60 tabular-nums shrink-0">{i + 1}</span>
+                  <span className="w-4 text-xs font-bold text-muted-foreground/60 tabular-nums shrink-0">{i + 1}</span>
                   <div className="min-w-0 flex-1 text-xs font-semibold text-foreground truncate">{s.symbol}</div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs font-mono text-foreground">₹{s.close.toLocaleString("en-IN")}</div>
-                    <div className={`text-[10px] font-bold ${tab === "upper" ? "text-secondary" : "text-destructive"}`}>
+                    <div className="text-xs tabular-nums text-foreground">₹{s.close.toLocaleString("en-IN")}</div>
+                    <div className={`text-xs font-bold ${tab === "upper" ? "text-gain" : "text-destructive"}`}>
                       {s.changePct >= 0 ? "+" : ""}{s.changePct.toFixed(1)}%
                     </div>
                   </div>
@@ -115,7 +115,7 @@ const CircuitWatch = ({ rows, asOf, loading = false }: CircuitWatchProps) => {
           )}
         </motion.div>
       </AnimatePresence>
-      <p className="text-[9px] text-muted-foreground mt-2.5 text-center">
+      <p className="text-xs text-muted-foreground mt-2.5 text-center">
         Heuristic from the official EOD bhavcopy: closed at the day extreme with a ≥5% move (likely price-band lock).
       </p>
     </Card>

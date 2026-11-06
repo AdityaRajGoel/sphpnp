@@ -58,70 +58,70 @@ const REAL_ARTICLES: Article[] = [
     id: "r27", title: "Pre-Open Session: What Changes on 7 September 2026", slug: "pre-open-auction-session-2026",
     excerpt: "SEBI is rebuilding the 9:00-9:15 a.m. pre-open session to match the closing auction. Four sub-sessions, a random close between 9:08 and 9:10, and no stop loss orders.",
     content: "", category: "trading", cover_image: null, read_time: 9, published: true, created_at: "2026-08-09",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate", featured: true,
   },
   {
     id: "r26", title: "Closing Auction Session (CAS): The New Closing Price Rules", slug: "closing-auction-session-cas",
     excerpt: "From 3 August 2026 the closing price of every F&O stock is set by a 20-minute auction, not a 30-minute average. Timings, the 3% band, and why your stop loss will not be there.",
     content: "", category: "trading", cover_image: null, read_time: 12, published: true, created_at: "2026-08-09",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate", featured: true,
   },
   {
     id: "r21", title: "Full-Service vs Discount Broker: Which to Pick?", slug: "full-service-vs-discount-broker",
     excerpt: "Flat-fee app or a broker who picks up the phone? Compare costs, research, call-to-trade and support to find what fits your investing style.",
     content: "", category: "basics", cover_image: null, read_time: 7, published: true, created_at: "2026-07-10",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner", featured: true,
   },
   {
     id: "r22", title: "Tax on Share Market Income: STCG, LTCG & F&O", slug: "tax-on-share-market-income",
     excerpt: "20% STCG, 12.5% LTCG above ₹1.25 lakh, F&O as business income - how every type of market income is taxed in India, with a compliance checklist.",
     content: "", category: "investing", cover_image: null, read_time: 8, published: true, created_at: "2026-07-10",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate", featured: true,
   },
   {
     id: "r23", title: "How to Buy Unlisted Shares in India", slug: "how-to-buy-unlisted-shares",
     excerpt: "Off-market transfers, negotiated pricing, the 6-month post-IPO lock-in and 24-month LTCG rule - the full process and risks of pre-IPO investing.",
     content: "", category: "investing", cover_image: null, read_time: 7, published: true, created_at: "2026-07-10",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate",
   },
   {
     id: "r24", title: "Futures & Options (F&O) Basics for Beginners", slug: "fno-basics",
     excerpt: "Lots, expiry, SPAN margins, CE/PE premiums and the SEBI loss study - what every beginner should know before touching derivatives.",
     content: "", category: "trading", cover_image: null, read_time: 10, published: true, created_at: "2026-07-10",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate",
   },
   {
     id: "r25", title: "What is MTF? Margin Trading Facility Explained", slug: "margin-trading-facility-mtf",
     excerpt: "Buy delivery stocks by paying part of the value while your broker funds the rest. How pledging, interest and margin calls actually work.",
     content: "", category: "trading", cover_image: null, read_time: 6, published: true, created_at: "2026-07-10",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Intermediate",
   },
   {
     id: "r1", title: "What is a Demat Account?", slug: "demat-account",
     excerpt: "A demat account holds your shares in electronic format. Learn how it works, how to open one, and why it's essential for stock market investing in India.",
     content: "", category: "basics", cover_image: null, read_time: 5, published: true, created_at: "2025-12-01",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner", featured: true,
   },
   {
     id: "r2", title: "Understanding P/E Ratio: How to Value Stocks", slug: "pe-ratio",
     excerpt: "The P/E ratio is the most widely used valuation metric. Learn how to interpret it to evaluate whether a stock is cheap or expensive relative to earnings.",
     content: "", category: "analysis", cover_image: null, read_time: 7, published: true, created_at: "2025-11-28",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner", featured: true,
   },
   {
     id: "r3", title: "SIP vs Lumpsum: Which Investment Strategy Wins?", slug: "sip-vs-lumpsum",
     excerpt: "Compare rupee cost averaging through SIPs with lumpsum investing. Which strategy delivers better returns across market cycles?",
     content: "", category: "investing", cover_image: null, read_time: 8, published: true, created_at: "2025-11-25",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner",
   },
   {
@@ -142,7 +142,7 @@ const REAL_ARTICLES: Article[] = [
     id: "r6", title: "Mutual Funds: Types, Benefits & How to Invest", slug: "mutual-funds-guide",
     excerpt: "Everything about mutual funds - equity, debt, hybrid, index funds. Understand NAV, expense ratios, and CAGR returns. SEBI classification explained.",
     content: "", category: "basics", cover_image: null, read_time: 8, published: true, created_at: "2025-11-18",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner",
   },
   {
@@ -156,7 +156,7 @@ const REAL_ARTICLES: Article[] = [
     id: "r8", title: "The Power of Compounding: Why Start Early", slug: "power-of-compounding",
     excerpt: "Even small monthly investments can grow into crores over decades. Understand compound interest with real examples and the Rule of 72.",
     content: "", category: "investing", cover_image: null, read_time: 5, published: true, created_at: "2025-11-12",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner",
   },
   {
@@ -177,7 +177,7 @@ const REAL_ARTICLES: Article[] = [
     id: "r11", title: "Understanding IPO: Process, Allotment & Listing", slug: "ipo-guide",
     excerpt: "Complete guide to IPOs in India - DRHP, price bands, lot sizes, ASBA application process, GMP, listing day strategy, and grey market explained.",
     content: "", category: "basics", cover_image: null, read_time: 10, published: true, created_at: "2025-11-05",
-    source: "Parasram Research", source_url: "",
+    source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner",
   },
   {
@@ -231,9 +231,9 @@ const REAL_ARTICLES: Article[] = [
   },
   {
     id: "r19", title: "Unlisted Shares: How to Invest in Pre-IPO Companies", slug: "unlisted-shares",
-    excerpt: "Access pre-IPO opportunities through the unlisted share market. How pricing works, risks, documents needed, and how Parasram facilitates these transactions.",
+    excerpt: "Access pre-IPO opportunities through the unlisted share market. How pricing works, risks, documents needed, and how these transactions are settled.",
     content: "", category: "investing", cover_image: null, read_time: 7, published: true, created_at: "2025-10-04",
-    source: "Parasram India", source_url: "/unlisted-space",
+    source: "Rajat Finance", source_url: "/unlisted-space",
     difficulty: "Intermediate",
   },
   {
@@ -258,7 +258,7 @@ const NEWS_CATEGORY_COLORS: Record<string, string> = {
   Business: "bg-primary/10 text-primary",
   Policy: "bg-brand-orange/10 text-brand-orange",
   Banking: "bg-brand-copper/10 text-brand-copper",
-  Tech: "bg-purple-500/10 text-purple-500",
+  Tech: "bg-secondary/10 text-secondary",
   Global: "bg-blue-500/10 text-blue-500",
   Commodities: "bg-brand-gold/10 text-brand-gold",
 };
@@ -465,9 +465,9 @@ const LearningCenterPage = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-svh bg-background">
       <SEOHead 
-        title="Stock Market Learning Center | Parasram India"
+        title="Stock Market Learning Center"
         description="Learn about stock market investing, trading strategies, technical analysis, and personal finance. Free educational resources, live market news, and business TV." 
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -475,12 +475,12 @@ const LearningCenterPage = () => {
         ]}
         jsonLd={{
           "@type": "EducationalOrganization",
-          "name": "Parasram India Learning Center",
+          "name": "Rajat Finance Learning Center",
           "description": "Free stock market educational resources covering investing basics, trading strategies, technical analysis, mutual funds, F&O, and tax on capital gains.",
           "url": "https://www.sphpnp.com/learn",
           "provider": {
             "@type": "Organization",
-            "name": "Shri Parasram Holdings Panipat",
+            "name": "Rajat Finance",
             "url": "https://www.sphpnp.com"
           },
           "hasCourse": REAL_ARTICLES.slice(0, 10).map(a => ({
@@ -490,7 +490,7 @@ const LearningCenterPage = () => {
             "educationalLevel": a.difficulty || "Beginner",
             "provider": {
               "@type": "Organization",
-              "name": "Shri Parasram Holdings Panipat"
+              "name": "Rajat Finance"
             }
           }))
         }}
@@ -518,7 +518,7 @@ const LearningCenterPage = () => {
             <button key={s.key} onClick={() => setActiveSection(s.key)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
                 activeSection === s.key
-                  ? "bg-primary text-primary-foreground shadow-lg"
+                  ? "bg-primary text-primary-foreground "
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}>
               <s.icon className="w-4 h-4" />
@@ -606,7 +606,7 @@ const LearningCenterPage = () => {
                                       {article.category.charAt(0).toUpperCase() + article.category.slice(1)}
                                     </Badge>
                                     {article.difficulty && (
-                                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                                      <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                                         article.difficulty === "Beginner" ? "bg-secondary/10 text-secondary" :
                                         article.difficulty === "Advanced" ? "bg-destructive/10 text-destructive" :
                                         "bg-brand-gold/10 text-brand-gold"
@@ -615,7 +615,7 @@ const LearningCenterPage = () => {
                                   </div>
                                   {isRead 
                                     ? <CheckCircle2 className="w-4 h-4 text-secondary" />
-                                    : article.source && <span className="text-[10px] text-muted-foreground flex items-center gap-1"><ExternalLink className="w-3 h-3" />{article.source}</span>
+                                    : article.source && <span className="text-xs text-muted-foreground flex items-center gap-1"><ExternalLink className="w-3 h-3" />{article.source}</span>
                                   }
                                 </div>
                                 <h3 className="font-semibold text-lg text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">{article.title}</h3>
@@ -652,7 +652,7 @@ const LearningCenterPage = () => {
                           return (
                             <motion.div key={article.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: i * 0.04 }}>
-                              <Card className={`p-5 h-full flex flex-col cursor-pointer group overflow-hidden ${isRead ? "bg-muted/40" : "hover:shadow-md"} transition-[opacity,box-shadow]`}
+                              <Card className={`p-5 h-full flex flex-col cursor-pointer group overflow-hidden ${isRead ? "bg-muted/40" : ""} transition-[opacity,box-shadow]`}
                                 onClick={() => openArticle(article)} {...pressable(() => openArticle(article))}>
                                 <div className="flex items-center justify-between mb-2.5">
                                   <div className="flex items-center gap-1.5">
@@ -660,7 +660,7 @@ const LearningCenterPage = () => {
                                       {article.category.charAt(0).toUpperCase() + article.category.slice(1)}
                                     </Badge>
                                     {article.difficulty && (
-                                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                                      <span className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                                         article.difficulty === "Beginner" ? "bg-secondary/10 text-secondary" :
                                         article.difficulty === "Advanced" ? "bg-destructive/10 text-destructive" :
                                         "bg-brand-gold/10 text-brand-gold"
@@ -669,12 +669,12 @@ const LearningCenterPage = () => {
                                   </div>
                                   {isRead
                                     ? <CheckCircle2 className="w-3.5 h-3.5 text-secondary shrink-0" />
-                                    : article.source && <span className="text-[10px] text-muted-foreground flex items-center gap-1"><ExternalLink className="w-3 h-3" />{article.source}</span>
+                                    : article.source && <span className="text-xs text-muted-foreground flex items-center gap-1"><ExternalLink className="w-3 h-3" />{article.source}</span>
                                   }
                                 </div>
                                 <h3 className="font-semibold text-base text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">{article.title}</h3>
                                 <p className="text-xs text-muted-foreground flex-1 line-clamp-3 mb-3">{article.excerpt}</p>
-                                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                                <div className="flex items-center justify-between text-xs text-muted-foreground">
                                   <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{article.read_time} min</span>
                                   {LEARN_ARTICLES[article.slug] ? (
                                     <Link to={`/learn/${article.slug}`} onClick={(e) => e.stopPropagation()} className="relative z-10 flex items-center gap-1 py-3.5 -my-3.5 pr-3 -mr-3 group text-primary font-medium">Read guide <ChevronRight className="w-3 h-3 transition-transform duration-fast ease-out group-hover:translate-x-0.5" /></Link>
@@ -738,16 +738,16 @@ const LearningCenterPage = () => {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {currentNews.map((item, i) => (
                     <motion.div key={i} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                      <Card className="p-5 h-full flex flex-col hover:shadow-lg transition-shadow">
+                      <Card className="p-5 h-full flex flex-col transition-shadow">
                         <div className="flex items-center justify-between mb-3">
-                          <Badge className={`text-[10px] ${NEWS_CATEGORY_COLORS[item.category] || "bg-muted text-muted-foreground"}`} variant="outline">
+                          <Badge className={`text-xs ${NEWS_CATEGORY_COLORS[item.category] || "bg-muted text-muted-foreground"}`} variant="outline">
                             {item.category}
                           </Badge>
-                          <span className="text-[10px] text-muted-foreground">{item.timeAgo}</span>
+                          <span className="text-xs text-muted-foreground">{item.timeAgo}</span>
                         </div>
                         <h3 className="font-semibold text-sm text-foreground mb-2 line-clamp-2">{item.title}</h3>
                         <p className="text-xs text-muted-foreground flex-1 line-clamp-2 mb-3">{item.summary}</p>
-                        <div className="text-[10px] text-muted-foreground font-medium">{item.source}</div>
+                        <div className="text-xs text-muted-foreground font-medium">{item.source}</div>
                       </Card>
                     </motion.div>
                   ))}
@@ -829,7 +829,7 @@ const LearningCenterPage = () => {
                       </div>
                       <div className="p-4">
                         <div className="flex items-center gap-2 mb-1">
-                          <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                          <div className="w-2 h-2 rounded-full bg-destructive" />
                           <span className="text-xs font-bold text-destructive">LIVE</span>
                           <h3 className="font-heading text-lg font-bold text-foreground">{channel.name}</h3>
                         </div>

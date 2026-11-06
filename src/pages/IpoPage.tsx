@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, ExternalLink, LayoutGrid, Rocket, Table2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { ogImageFor } from "@/components/SEOHead";
 import PageTransition from "@/components/PageTransition";
 import ScrollProgress from "@/components/ScrollProgress";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -34,8 +34,6 @@ import {
   type SortDir,
   type SortKey,
 } from "@/lib/ipo-filters";
-/** Parasram's online IPO application (client login, then the issue). */
-const IPO_APPLY_URL = "https://dashboard.parasramindia.com/Account/Login?Link=1002";
 
 /**
  * Lifecycle order - open issues first, recent listings newest first - rather
@@ -97,7 +95,7 @@ export default function IpoPage() {
   };
 
   return <PageTransition>
-    <ScrollProgress /><SEOHead title="IPO Tracker & GMP History" description="Track Indian mainboard and SME IPO dates, price bands and recorded grey market premium history. Information only; not investment advice." breadcrumbs={[{ name: "Home", url: "/" }, { name: "IPO Tracker" }]} />
+    <ScrollProgress /><SEOHead ogImage={ogImageFor("ipo")} title="IPO Tracker & GMP History" description="Track Indian mainboard and SME IPO dates, price bands and recorded grey market premium history. Information only; not investment advice." breadcrumbs={[{ name: "Home", url: "/" }, { name: "IPO Tracker" }]} />
     <Header />
     <StockTicker />
     <main>
@@ -110,20 +108,20 @@ export default function IpoPage() {
         >
           {/* The firm's online application, moved here from the header's Services menu. */}
           <Button asChild size="sm" className="h-9 bg-secondary text-secondary-foreground hover:bg-secondary/90">
-            <a href={IPO_APPLY_URL} target="_blank" rel="noopener noreferrer">Apply for an IPO online <ExternalLink aria-hidden="true" /></a>
+            <Link to="/apps">How to apply in your app</Link>
           </Button>
           <Button asChild variant="outline" size="sm" className="h-9">
             <Link to="/ipo-pipeline">See the IPO pipeline <ArrowRight aria-hidden="true" /></Link>
           </Button>
           <HeaderStat label="Apply in minutes" value="UPI mandate · ASBA" />
         </PageHeader>
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground"><strong>Important:</strong> Grey market premium (GMP) is unofficial, unregulated and can change quickly. It is shown for information only and is not investment advice or a prediction of listing performance.</div>
+        <div className="rounded-xl border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground"><strong>Important:</strong> Grey market premium (GMP) is unofficial, unregulated and can change quickly. It is shown for information only and is not investment advice or a prediction of listing performance.</div>
 
         {!loading && !error && <div className="mt-10"><IpoMarketStats ipos={ipos} today={istToday()} /></div>}
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-10 mb-4">
           <div><h2 className="font-heading text-2xl font-bold">IPO calendar</h2><p className="text-sm text-muted-foreground mt-1">Mainboard and SME issues tracked by our scheduled data service. Select up to {MAX_COMPARE} to compare side by side.</p></div>
-          <div className="flex items-center gap-1 rounded-lg border border-border p-1">
+          <div className="flex items-center gap-1 rounded-lg p-1 bg-card">
             <button onClick={() => setView("cards")} aria-pressed={view === "cards"} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${view === "cards" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}><LayoutGrid className="w-3.5 h-3.5" />Cards</button>
             <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${view === "table" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}><Table2 className="w-3.5 h-3.5" />Table</button>
           </div>
@@ -172,10 +170,10 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
   const gmpPct = gmpPercent(ipo);
   const min = formatMinInvestment(ipo)?.amount;
   const subscribed = formatSubscription(ipo.subscription_total);
-  return <Card hidden={hidden} className="h-full border-border/70 transition-[border-color,box-shadow] hover:border-secondary/50 hover:shadow-lg relative">
+  return <Card hidden={hidden} className="h-full border-border/70 transition-[border-color,box-shadow] hover:border-secondary/50 relative">
     {/* Absolutely placed so the checkbox is not inside the card's link; lined up with the badge row. */}
     <label
-      className={`absolute top-4 right-4 md:top-5 md:right-5 z-10 flex h-6 items-center gap-1.5 text-[11px] font-semibold text-muted-foreground ${compareDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+      className={`absolute top-4 right-4 md:top-5 md:right-5 z-10 flex h-6 items-center gap-1.5 text-xs font-semibold text-muted-foreground ${compareDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
       onClick={(e) => { e.preventDefault(); if (!compareDisabled) onToggleCompare(); }}
     >
       <Checkbox checked={selected} disabled={compareDisabled} aria-label={`Add ${ipo.name} to comparison`} tabIndex={-1} />

@@ -68,9 +68,9 @@ export default function PipelineOverview({ companies, today }: { companies: Pipe
           <div className="mt-4 flex h-32 items-end gap-1.5" role="img" aria-label={`Filings per month: ${s.monthly.map((m) => `${m.label} ${m.count}`).join(", ")}`}>
             {s.monthly.map((m) => (
               <div key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-[10px] tabular-nums text-muted-foreground">{m.count || ""}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{m.count || ""}</span>
                 <div className="w-full rounded-t bg-secondary/70" style={{ height: `${(m.count / peak) * 100}%`, minHeight: m.count ? 2 : 0 }} />
-                <span className="text-[10px] text-muted-foreground">{m.label}</span>
+                <span className="text-xs text-muted-foreground">{m.label}</span>
               </div>
             ))}
           </div>

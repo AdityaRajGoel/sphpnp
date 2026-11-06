@@ -22,7 +22,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="min-w-0 p-4">
         <div className="text-xs text-muted-foreground">Foreign investors in equity, {shortDate(latestDate ?? null)}</div>
-        <div className={`text-3xl font-bold tabular-nums mt-1 ${equity?.net_cr !== undefined && equity.net_cr !== null && equity.net_cr >= 0 ? "text-secondary" : "text-destructive"}`}>{signedCr(equity?.net_cr ?? null)}</div>
+        <div className={`text-3xl font-bold tabular-nums mt-1 ${equity?.net_cr !== undefined && equity.net_cr !== null && equity.net_cr >= 0 ? "text-gain" : "text-destructive"}`}>{signedCr(equity?.net_cr ?? null)}</div>
         <div className="text-xs text-muted-foreground">{equity?.net_usd_mn !== null && equity?.net_usd_mn !== undefined ? `${equity.net_usd_mn >= 0 ? "+" : "−"}$${Math.abs(equity.net_usd_mn).toFixed(1)} million` : ""}</div>
         <table className="w-full text-xs mt-4">
           <caption className="sr-only">Net FPI investment by category and route</caption>
@@ -33,7 +33,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
                 <td className="py-1.5">{r.category}</td>
                 <td className="py-1.5 text-right tabular-nums">{crore(r.buy_cr)}</td>
                 <td className="py-1.5 text-right tabular-nums">{crore(r.sell_cr)}</td>
-                <td className={`py-1.5 text-right tabular-nums font-semibold ${r.net_cr !== null && r.net_cr >= 0 ? "text-secondary" : "text-destructive"}`}>{signedCr(r.net_cr)}</td>
+                <td className={`py-1.5 text-right tabular-nums font-semibold ${r.net_cr !== null && r.net_cr >= 0 ? "text-gain" : "text-destructive"}`}>{signedCr(r.net_cr)}</td>
               </tr>
             ))}
           </tbody>
@@ -65,7 +65,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
                     <td className="py-1.5">{r.category}</td>
                     <td className="py-1.5 text-right tabular-nums">{crore(r.buy_cr)}</td>
                     <td className="py-1.5 text-right tabular-nums">{crore(r.sell_cr)}</td>
-                    <td className={`py-1.5 text-right tabular-nums ${r.net_cr !== null && r.net_cr >= 0 ? "text-secondary" : "text-destructive"}`}>{signedCr(r.net_cr)}</td>
+                    <td className={`py-1.5 text-right tabular-nums ${r.net_cr !== null && r.net_cr >= 0 ? "text-gain" : "text-destructive"}`}>{signedCr(r.net_cr)}</td>
                     <td className="py-1.5 text-right tabular-nums">{crore(r.oi_cr)}</td>
                   </tr>
                 ))}

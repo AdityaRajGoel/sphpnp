@@ -85,7 +85,7 @@ export default function SectorHeatmapSection() {
               <span>Change today:</span>
               {[-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5].map((v) => (
                 <span key={v} className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-5 rounded-sm border border-border" style={{ background: fill(v) }} aria-hidden="true" />
+                  <span className="h-3 w-5 rounded-sm bg-card" style={{ background: fill(v) }} aria-hidden="true" />
                   {v === 0 ? "±0.25%" : v < 0 ? (v === -2.5 ? "−2% or more" : v === -1.5 ? "−1 to −2%" : "−0.25 to −1%") : v === 2.5 ? "+2% or more" : v === 1.5 ? "+1 to +2%" : "+0.25 to +1%"}
                 </span>
               ))}

@@ -59,7 +59,7 @@ export default function ExchangeHistory({ symbol }: { symbol: string }) {
           <Line dataKey="close" name="NSE close" stroke={CHART.primary} strokeWidth={2} dot={false} connectNulls />
         </ComposedChart>
       </ResponsiveContainer>
-      <p className="mt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Delivery, % of volume</p>
+      <p className="mt-3 text-xs font-medium text-muted-foreground">Delivery, % of volume</p>
       <ResponsiveContainer width="100%" height={110}>
         <ComposedChart data={series} syncId={`exh-${symbol}`} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={CHART.grid} vertical={false} />

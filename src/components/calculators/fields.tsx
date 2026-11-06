@@ -70,7 +70,7 @@ export function SliderField({ id, label, value, min, max, step, onChange, valueT
     <div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>
-        <span className="flex w-36 shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 py-1.5 text-sm focus-within:border-secondary focus-within:ring-1 focus-within:ring-secondary">
+        <span className="flex w-36 shrink-0 items-center gap-1 rounded-md bg-background px-2.5 py-1.5 text-sm focus-within:border-secondary focus-within:ring-1 focus-within:ring-secondary">
           {prefix && <span aria-hidden="true" className="text-muted-foreground">{prefix}</span>}
           <ValueInput id={id} value={value} min={min} max={max} step={step} onChange={onChange} />
           {suffix && <span aria-hidden="true" className="text-muted-foreground">{suffix}</span>}

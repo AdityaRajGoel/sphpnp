@@ -25,7 +25,7 @@ const toNumber = (s: string | undefined) => {
   return s && Number.isFinite(n) ? n : null;
 };
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-secondary" : "text-destructive");
+const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v < 1000 ? 2 : 0 })}`;
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const monthLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -93,12 +93,12 @@ export default function CommoditiesPage() {
     { q: "What are MCX trading hours?", a: "Metals and energy trade from 9:00 am to 11:30 pm IST, extended to 11:55 pm while US daylight saving time is in force. Agricultural contracts close earlier." },
     { q: "What does volatility mean in the research section?", a: "How widely the daily price has swung over the last year, as an annual figure: the standard deviation of daily returns, scaled to a year. A higher number means bigger day-to-day moves." },
     { q: "Does a strong month in the past mean it will repeat?", a: "No. The monthly averages describe what happened over the years shown, and a few large years can dominate them. They are not a forecast." },
-    { q: "How do I trade these in India?", a: "Gold, silver, copper, crude oil and natural gas trade as futures on MCX. Parasram offers MCX trading with a commodity account; see the MCX margin calculator for what a position needs." },
+    { q: "How do I trade these in India?", a: "Gold, silver, copper, crude oil and natural gas trade as futures on MCX. You can trade them with a commodity account opened through us; see the MCX margin calculator for what a position needs." },
     { q: "What is the gold to silver ratio?", a: `How many ounces of silver one ounce of gold buys${ratioRange ? `: ${ratioRange.last.toFixed(1)} on the latest close, against a 52-week range of ${ratioRange.low.toFixed(1)} to ${ratioRange.high.toFixed(1)}` : ""}. It is a measure of the two metals' relative price, not a signal.` },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-svh bg-background">
       <SEOHead
         title="Commodity Prices Today: MCX Gold, Silver, Crude Oil"
         description="MCX gold, silver, crude oil, natural gas, copper and aluminium prices today, plus ten years of returns, volatility, seasonality and correlations."
@@ -110,7 +110,7 @@ export default function CommoditiesPage() {
           description: "Annualised returns, one-year volatility, maximum drawdown, monthly seasonality and correlations from daily closes of COMEX gold, silver and copper futures, EIA Brent, WTI and Henry Hub spot prices, and MCX's most-held futures contracts.",
           url: "https://www.sphpnp.com/commodities#research",
           isBasedOn: ["https://fred.stlouisfed.org/series/DCOILBRENTEU", "https://fred.stlouisfed.org/series/DCOILWTICO", "https://fred.stlouisfed.org/series/DHHNGSP"],
-          creator: { "@type": "Organization", name: "Shri Parasram Holdings Pvt. Ltd.", url: "https://www.sphpnp.com" },
+          creator: { "@type": "Organization", name: "Rajat Finance", url: "https://www.sphpnp.com" },
           license: "https://www.sphpnp.com/terms",
           isAccessibleForFree: true,
           variableMeasured: ["Annualised return", "Volatility", "Maximum drawdown", "Monthly average return", "Correlation"],
@@ -139,7 +139,7 @@ export default function CommoditiesPage() {
                 return (
                   <li key={c.name}>
                     <Card className="h-full p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.name}</p>
+                      <p className="text-xs font-semibold text-muted-foreground">{c.name}</p>
                       <p className="mt-1 text-xl font-semibold tabular-nums">{c.price}</p>
                       <p className={`text-sm font-medium tabular-nums ${tone(change)}`}>{pct(change)}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{MCX_NOTES[c.name] ?? c.unit}{c.expiry && <> · {new Date(`${c.expiry}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })} contract</>}</p>
@@ -192,7 +192,7 @@ export default function CommoditiesPage() {
               </div>
               <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Returns">
                 {chosenReturns.map((r) => (
-                  <li key={r.key} className="rounded-md border px-2 py-1.5 text-center">
+                  <li key={r.key} className="rounded-md px-2 py-1.5 text-center bg-card">
                     <span className="block text-[0.6875rem] text-muted-foreground">{r.label}</span>
                     <span className={`block text-sm font-semibold tabular-nums ${tone(r.pct)}`}>{pct(r.pct)}</span>
                   </li>

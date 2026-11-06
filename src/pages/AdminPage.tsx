@@ -50,11 +50,11 @@ const TAG_PRESETS = [
 
 const GRADIENT_PRESETS = [
   { label: "Blue", value: "from-blue-600 to-blue-800" },
-  { label: "Indigo", value: "from-indigo-600 to-indigo-800" },
+  { label: "Indigo", value: "from-secondary to-secondary" },
   { label: "Green", value: "from-emerald-600 to-green-700" },
   { label: "Yellow", value: "from-yellow-500 to-amber-600" },
   { label: "Red", value: "from-red-500 to-rose-600" },
-  { label: "Purple", value: "from-purple-600 to-violet-700" },
+  { label: "Purple", value: "from-secondary to-secondary" },
   { label: "Teal", value: "from-teal-500 to-cyan-600" },
   { label: "Cyan", value: "from-blue-500 to-cyan-600" },
 ];
@@ -112,9 +112,9 @@ const LogoUpload = memo(({ form, setForm, shareId, password }: {
       <Label>Logo / Image</Label>
       <div className="flex items-center gap-3 mt-1">
         {form.image_url ? (
-          <img src={form.image_url} alt="Logo" className="w-14 h-14 rounded-xl object-contain border border-border bg-white" />
+          <img src={form.image_url} alt="Logo" className="w-14 h-14 rounded-xl object-contain bg-white" />
         ) : (
-          <div className="w-14 h-14 rounded-xl border border-dashed border-border flex items-center justify-center bg-muted/30"><ImageIcon className="w-6 h-6 text-muted-foreground" /></div>
+          <div className="w-14 h-14 rounded-xl border-dashed flex items-center justify-center bg-muted/30"><ImageIcon className="w-6 h-6 text-muted-foreground" /></div>
         )}
         <div className="flex flex-col gap-1">
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) handleUpload(file); }} />
@@ -154,7 +154,7 @@ const ShareForm = memo(({ form, setForm, onSave, onCancel, title, shareId, passw
           <div className="flex flex-wrap gap-1.5 mt-1 mb-2">
             {TAG_PRESETS.map((t) => (
               <button key={t.value} type="button" onClick={() => setForm({ ...form, tag: t.value, tag_color: t.color })}
-                className={`px-2 py-1 rounded-full text-[10px] font-semibold border transition-[color,background-color,border-color,box-shadow] ${form.tag === t.value && form.tag_color === t.color ? "ring-2 ring-secondary" : ""} ${t.color}`}>{t.label}</button>
+                className={`px-2 py-1 rounded-full text-xs font-semibold border transition-[color,background-color,border-color,box-shadow] ${form.tag === t.value && form.tag_color === t.color ? "ring-2 ring-secondary" : ""} ${t.color}`}>{t.label}</button>
             ))}
           </div>
           {/* Custom tag input */}
@@ -167,14 +167,14 @@ const ShareForm = memo(({ form, setForm, onSave, onCancel, title, shareId, passw
               className="h-8 text-xs flex-1"
             />
             {form.tag && (
-              <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${form.tag_color}`}>
+              <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-bold ${form.tag_color}`}>
                 {form.tag}
               </span>
             )}
           </div>
           {/* Tag color picker */}
           <div className="mt-1.5">
-            <p className="text-[10px] text-muted-foreground mb-1">Tag color:</p>
+            <p className="text-xs text-muted-foreground mb-1">Tag color:</p>
             <div className="flex flex-wrap gap-1.5">
               {TAG_PRESETS.map((t) => (
                 <button
@@ -182,7 +182,7 @@ const ShareForm = memo(({ form, setForm, onSave, onCancel, title, shareId, passw
                   type="button"
                   title={t.label}
                   onClick={() => setForm({ ...form, tag_color: t.color })}
-                  className={`px-2 py-0.5 rounded-full text-[9px] font-bold border transition-[color,background-color,border-color,box-shadow] ${t.color} ${form.tag_color === t.color ? "ring-2 ring-secondary scale-105" : ""}`}
+                  className={`px-2 py-0.5 rounded-full text-xs font-bold border transition-[color,background-color,border-color,box-shadow] ${t.color} ${form.tag_color === t.color ? "ring-2 ring-secondary scale-105" : ""}`}
                 >
                   Aa
                 </button>
@@ -212,9 +212,9 @@ const ShareListItem = memo(({ share, onEdit, onDelete }: { share: UnlistedShare;
   <Card className={`${!share.is_active ? "opacity-50" : ""}`}>
     <CardContent className="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
       {share.image_url ? (
-        <img src={share.image_url} alt={share.short_code} className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain border border-border bg-white shrink-0" />
+        <img src={share.image_url} alt={share.short_code} className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain bg-white shrink-0" />
       ) : (
-        <div className={`w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br ${share.gradient_color} rounded-xl flex items-center justify-center text-[10px] sm:text-xs font-bold text-white shrink-0`}>{share.short_code}</div>
+        <div className={`w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br ${share.gradient_color} rounded-xl flex items-center justify-center text-xs sm:text-xs font-bold text-white shrink-0`}>{share.short_code}</div>
       )}
       <div className="flex-1 min-w-0">
         <h3 className="font-semibold text-foreground text-xs sm:text-sm truncate">{share.name}</h3>
@@ -222,9 +222,9 @@ const ShareListItem = memo(({ share, onEdit, onDelete }: { share: UnlistedShare;
           {share.buy_price && <span className="text-xs text-secondary font-bold">Buy: {share.buy_price}</span>}
           {share.sell_price && <span className="text-xs text-destructive font-bold">Sell: {share.sell_price}</span>}
           {!share.buy_price && !share.sell_price && <span className="font-bold text-foreground text-xs">{share.price}</span>}
-          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${share.tag_color}`}>{share.tag}</span>
-          {share.sector && <span className="text-[9px] text-muted-foreground">({share.sector})</span>}
-          {!share.is_active && <span className="text-[9px] text-muted-foreground">(Hidden)</span>}
+          <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${share.tag_color}`}>{share.tag}</span>
+          {share.sector && <span className="text-xs text-muted-foreground">({share.sector})</span>}
+          {!share.is_active && <span className="text-xs text-muted-foreground">(Hidden)</span>}
         </div>
       </div>
       <div className="flex gap-1.5 shrink-0">
@@ -379,7 +379,7 @@ const LeadsPanel = ({ password }: { password: string }) => {
               <s.icon className={`w-5 h-5 ${s.color}`} />
               <div>
                 <div className="text-lg font-bold text-foreground">{s.value}</div>
-                <div className="text-[10px] text-muted-foreground">{s.label}</div>
+                <div className="text-xs text-muted-foreground">{s.label}</div>
               </div>
             </CardContent>
           </Card>
@@ -472,7 +472,7 @@ const LeadsPanel = ({ password }: { password: string }) => {
                     <select
                       value={lead.status}
                       onChange={(e) => updateLeadStatus(lead.id, e.target.value)}
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border-0 cursor-pointer ${statusColors[lead.status] || "bg-muted text-muted-foreground"}`}
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full border-0 cursor-pointer ${statusColors[lead.status] || "bg-muted text-muted-foreground"}`}
                     >
                       {LEAD_STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -496,7 +496,7 @@ const LeadsPanel = ({ password }: { password: string }) => {
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   <a
-                    href={`https://wa.me/91${lead.phone.replace(/\D/g, '').replace(/^91/, '')}?text=${encodeURIComponent(`Hi ${lead.name}, this is Parasram India, Panipat. Thank you for your interest in opening a Demat account with us!`)}`}
+                    href={`https://wa.me/91${lead.phone.replace(/\D/g, '').replace(/^91/, '')}?text=${encodeURIComponent(`Hi ${lead.name}, this is Rajat Finance, Panipat. Thank you for your interest in opening a Demat account with us!`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -557,10 +557,10 @@ const AnalyticsPanel = ({ password }: { password: string }) => {
 
       {/* Overview cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card><CardContent className="p-3 flex items-center gap-3"><Eye className="w-5 h-5 text-primary" /><div><div className="text-lg font-bold text-foreground">{data.totalPageViews}</div><div className="text-[10px] text-muted-foreground">Page Views</div></div></CardContent></Card>
-        <Card><CardContent className="p-3 flex items-center gap-3"><Globe className="w-5 h-5 text-secondary" /><div><div className="text-lg font-bold text-foreground">{data.uniqueSessions}</div><div className="text-[10px] text-muted-foreground">Sessions</div></div></CardContent></Card>
-        <Card><CardContent className="p-3 flex items-center gap-3"><FileText className="w-5 h-5 text-brand-gold" /><div><div className="text-lg font-bold text-foreground">{String((Object.values(data.formConversions || {}) as number[]).reduce((a, b) => a + b, 0))}</div><div className="text-[10px] text-muted-foreground">Form Submissions</div></div></CardContent></Card>
-        <Card><CardContent className="p-3 flex items-center gap-3"><MousePointer className="w-5 h-5 text-destructive" /><div><div className="text-lg font-bold text-foreground">{data.popularStocks?.length || 0}</div><div className="text-[10px] text-muted-foreground">Stocks Viewed</div></div></CardContent></Card>
+        <Card><CardContent className="p-3 flex items-center gap-3"><Eye className="w-5 h-5 text-primary" /><div><div className="text-lg font-bold text-foreground">{data.totalPageViews}</div><div className="text-xs text-muted-foreground">Page Views</div></div></CardContent></Card>
+        <Card><CardContent className="p-3 flex items-center gap-3"><Globe className="w-5 h-5 text-secondary" /><div><div className="text-lg font-bold text-foreground">{data.uniqueSessions}</div><div className="text-xs text-muted-foreground">Sessions</div></div></CardContent></Card>
+        <Card><CardContent className="p-3 flex items-center gap-3"><FileText className="w-5 h-5 text-brand-gold" /><div><div className="text-lg font-bold text-foreground">{String((Object.values(data.formConversions || {}) as number[]).reduce((a, b) => a + b, 0))}</div><div className="text-xs text-muted-foreground">Form Submissions</div></div></CardContent></Card>
+        <Card><CardContent className="p-3 flex items-center gap-3"><MousePointer className="w-5 h-5 text-destructive" /><div><div className="text-lg font-bold text-foreground">{data.popularStocks?.length || 0}</div><div className="text-xs text-muted-foreground">Stocks Viewed</div></div></CardContent></Card>
       </div>
 
       {/* Daily Views Chart */}
@@ -590,7 +590,7 @@ const AnalyticsPanel = ({ password }: { password: string }) => {
               <div className="space-y-1.5">
                 {data.topPages.map((p: { path: string; views: number }) => (
                   <div key={p.path} className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-muted-foreground truncate max-w-[200px]">{p.path}</span>
+                    <span className="tabular-nums text-muted-foreground truncate max-w-[200px]">{p.path}</span>
                     <span className="font-bold text-foreground">{p.views}</span>
                   </div>
                 ))}
@@ -607,7 +607,7 @@ const AnalyticsPanel = ({ password }: { password: string }) => {
               <div className="space-y-1.5">
                 {data.popularStocks.slice(0, 10).map((s: { symbol: string; views: number }) => (
                   <div key={s.symbol} className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-semibold text-foreground">{s.symbol}</span>
+                    <span className="tabular-nums font-semibold text-foreground">{s.symbol}</span>
                     <span className="text-muted-foreground">{s.views} views</span>
                   </div>
                 ))}
@@ -732,7 +732,7 @@ const AdminPage = () => {
   if (!authenticated) {
     return (
     <PageTransition>
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4"><Lock className="w-8 h-8 text-secondary" /></div>
@@ -756,8 +756,8 @@ const AdminPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <SEOHead title="Admin Panel | Parasram India" description="Admin panel" noindex />
+    <div className="min-h-svh bg-background">
+      <SEOHead title="Admin Panel" description="Admin panel" noindex />
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-5xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
