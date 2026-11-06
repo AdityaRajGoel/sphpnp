@@ -134,10 +134,13 @@ describe("AI analysis with an incomplete quote", () => {
   it("says support and resistance are unavailable rather than printing a level", async () => {
     await mountModal(STOCK_PAGE_SHAPED);
 
-    // Two withheld cells - support and resistance - beside two real ATR targets.
+    // Two withheld cells - support and resistance. The reply still carries ATR
+    // targets, as a report cached before 6 Nov 2026 does; none is ever shown.
     const withheld = await screen.findAllByText("Not available", {}, { timeout: 4000 });
     expect(withheld).toHaveLength(2);
-    expect(screen.getByText("₹1,040")).toBeDefined();
+    expect(screen.queryByText("₹1,040")).toBeNull();
+    expect(screen.queryByText(/Target/)).toBeNull();
+    expect(screen.queryByText("HOLD")).toBeNull();
 
     // The support/resistance band needs both ends; with neither there is no band.
     expect(screen.queryByText(/^Support ₹/)).toBeNull();

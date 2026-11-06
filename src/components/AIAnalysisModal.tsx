@@ -44,8 +44,7 @@ interface AIAnalysisModalProps {
 }
 
 // Loading steps mirror the ACTUAL server pipeline (1Y OHLCV -> indicators ->
-// patterns -> news -> fundamentals/peers -> model(s) -> report). The model step
-// differs by mode: single reasoning model vs the parallel committee.
+// patterns -> news -> fundamentals/peers -> model -> report).
 const REPORT_STEPS: { text: string; Icon: LucideIcon }[] = [
   { text: "Fetching 1-year price history", Icon: Database },
   { text: "Computing RSI, MACD, SMA & ADX", Icon: Activity },
@@ -53,18 +52,7 @@ const REPORT_STEPS: { text: string; Icon: LucideIcon }[] = [
   { text: "Reading latest news & events", Icon: Newspaper },
   { text: "Benchmarking fundamentals vs peers", Icon: Scale },
   { text: "Running the reasoning model", Icon: Cpu },
-  { text: "Grounding verdict in the quant engine", Icon: FileText },
-];
-
-const COMMITTEE_STEPS: { text: string; Icon: LucideIcon }[] = [
-  { text: "Fetching 1-year price history", Icon: Database },
-  { text: "Computing RSI, MACD, SMA & ADX", Icon: Activity },
-  { text: "Scanning candlestick patterns", Icon: LineChart },
-  { text: "Reading latest news & events", Icon: Newspaper },
-  { text: "Benchmarking fundamentals vs peers", Icon: Scale },
-  { text: "Convening the AI committee in parallel", Icon: Cpu },
-  { text: "Comparing independent verdicts", Icon: Scale },
-  { text: "Grounding verdict in the quant engine", Icon: FileText },
+  { text: "Checking the report against the quant scores", Icon: FileText },
 ];
 
 function IndicatorCard({ label, signal, desc, icon: Icon, delay }:
@@ -261,17 +249,17 @@ function useSummaryFundamentals(symbol: string | undefined, isOpen: boolean) {
   return row && row.symbol === symbol?.toUpperCase() ? row : null;
 }
 
-/** The report's verdict, levels and indicator readings as chat context lines; empty before a report exists. */
+/** The report's score, levels and indicator readings as chat context lines; empty before a report exists. No verdicts or targets: the site gives no calls. */
 export function reportFacts(sd: {
-  action_verdict?: string; rating_label?: string; sentiment_score?: number;
-  price_targets?: { support: number | null; resistance: number | null; target_1m: number; target_3m: number };
+  sentiment_score?: number;
+  price_targets?: { support: number | null; resistance: number | null };
   key_indicators?: Record<string, string>;
 } | undefined): string[] {
   if (!sd) return [];
   const lines: string[] = [];
-  if (sd.action_verdict) lines.push(`Report verdict: ${sd.action_verdict}${sd.rating_label ? ` (${sd.rating_label})` : ''}${typeof sd.sentiment_score === 'number' ? `, score ${sd.sentiment_score}/100` : ''}`);
+  if (typeof sd.sentiment_score === 'number') lines.push(`Report composite score: ${sd.sentiment_score}/100`);
   const t = sd.price_targets;
-  if (t) lines.push(`Report levels: support ${t.support ?? 'N/A'} | resistance ${t.resistance ?? 'N/A'} | 1M target ${t.target_1m} | 3M target ${t.target_3m}`);
+  if (t) lines.push(`Report levels: support ${t.support ?? 'N/A'} | resistance ${t.resistance ?? 'N/A'}`);
   const ind = Object.entries(sd.key_indicators ?? {}).slice(0, 12).map(([k, v]) => `${k}: ${v}`);
   if (ind.length) lines.push(`Report indicators: ${ind.join('; ')}`);
   return lines;
@@ -299,7 +287,6 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
       technical_signals: string[];
       bullish_signals: string[];
       bearish_signals: string[];
-      action_verdict: string;
       insights: { quality: number; valuation: number; growth: number };
       /** Against the previous cached report; null on a stock's first report. */
       changes?: { since: string; items: string[] } | null;
@@ -314,32 +301,15 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
       price_targets?: {
         support: number | null;
         resistance: number | null;
-        target_1m: number;
-        target_3m: number;
       };
       momentum_score?: number;
       // Null when today's traded volume was never fetched - distinct from
       // "Normal", which is a finding about how the stock actually traded.
       volume_signal?: string | null;
-      confidence?: number;
-      rating_label?: string;
       score_breakdown?: { technical: number; fundamental: number | null; analyst: number | null };
-      analyst_consensus?: {
-        rating: string | null;
-        mean: number | null;
-        count: number | null;
-        target_mean: number | null;
-        target_high: number | null;
-        target_low: number | null;
-      };
       data_source?: string;
       detected_patterns?: string[];
       news_headlines?: { title: string; publisher: string; ageDays: number | null; link: string }[];
-      committee?: {
-        members: { model: string; verdict: string | null; conviction: number | null }[];
-        quant_verdict: string;
-        agreement: string;
-      };
     }
   } | null>(null);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
@@ -347,15 +317,10 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
   const [isChatting, setIsChatting] = useState(false);
   const [activeTab, setActiveTab] = useState<'report' | 'chat'>('report');
   const [useWebSearch, setUseWebSearch] = useState(false);
-  // Opt-in "Deep" mode: two open models answer in parallel and their
-  // independent verdicts are compared against the quant engine.
-  const [useCommittee, setUseCommittee] = useState(false);
   // Debate mode: a bull, a bear and a risk pass argue the same data in
-  // parallel, and the report is the synthesis of the three. Independent of
-  // committee mode, which asks several MODELS the same question rather than
-  // asking one model several different questions.
+  // parallel, and the report is the synthesis of the three.
   const [useDebate, setUseDebate] = useState(false);
-  const analysisSteps = useCommittee ? COMMITTEE_STEPS : REPORT_STEPS;
+  const analysisSteps = REPORT_STEPS;
   const progress = analysisProgress(elapsedMs, aiResponseReady);
   const loadingStep = progressStep(progress, analysisSteps.length, aiResponseReady);
   const [copied, setCopied] = useState(false);
@@ -465,7 +430,6 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
           score: analysis.score,
           isBullish: analysis.isBullish,
           deep_report: true,
-          committee: useCommittee,
           debate: useDebate
         }
       })
@@ -663,15 +627,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
               <>
                 <button
                   onClick={() => {
-                    const verdict = geminiVerdict?.structured?.action_verdict || (analysis.isBullish ? "BULLISH" : "BEARISH");
                     const score = geminiVerdict?.structured?.sentiment_score ?? analysis.score;
-                    const oneLiner = geminiVerdict?.structured?.bullish_signals?.[0] || "";
-                    const text = `📊 *${stock.symbol} AI Analysis* by Rajat Finance AI\n\n` +
+                    const text = `📊 *${stock.symbol}: data summary* from Rajat Finance\n\n` +
                       `💰 Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n` +
-                      `📈 Signal: ${verdict}\n` +
-                      `🎯 AI Score: ${score}/100\n\n` +
-                      (oneLiner ? `${oneLiner}\n\n` : "") +
-                      `🔗 Analyse more stocks at sphpnp.com/screener`;
+                      `📐 Composite score: ${score}/100\n\n` +
+                      `Information only, not a recommendation.\n` +
+                      `🔗 More data at sphpnp.com/screener`;
                     const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
                     window.open(waUrl, "_blank");
                   }}
@@ -683,15 +644,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 </button>
                 <button
                   onClick={() => {
-                    const verdict = geminiVerdict?.structured?.action_verdict || (analysis.isBullish ? "BULLISH" : "BEARISH");
                     const score = geminiVerdict?.structured?.sentiment_score ?? analysis.score;
-                    const oneLiner = geminiVerdict?.structured?.bullish_signals?.[0] || "";
-                    const text = `${stock.symbol} AI Analysis by Rajat Finance AI\n\n` +
+                    const text = `${stock.symbol}: data summary from Rajat Finance\n\n` +
                       `Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n` +
-                      `Signal: ${verdict}\n` +
-                      `AI Score: ${score}/100\n\n` +
-                      (oneLiner ? `${oneLiner}\n\n` : "") +
-                      `Analyse more stocks at https://sphpnp.com/screener`;
+                      `Composite score: ${score}/100\n\n` +
+                      `Information only, not a recommendation.\n` +
+                      `More data at https://sphpnp.com/screener`;
                     navigator.clipboard.writeText(text);
                     // Brief visual feedback via React state (no direct DOM mutation)
                     setCopied(true);
@@ -718,11 +676,6 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
               <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col items-center justify-center py-8 md:py-14 p-6">
                 <AnalysisScanner />
-                {useCommittee && (
-                  <span className="inline-flex items-center gap-1.5 mb-3 px-3 py-1 rounded-full bg-brand-orange/10 border-brand-orange/30 text-brand-orange text-xs font-bold">
-                    <Cpu className="w-3 h-3" /> Committee Mode · models in parallel
-                  </span>
-                )}
                 <div className="w-64 flex items-center justify-between mb-1.5">
                   <span className="text-xs font-semibold text-muted-foreground">Analyzing</span>
                   <span className="text-xs font-bold text-brand-orange tabular-nums">
@@ -789,25 +742,6 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                   <button onClick={() => setActiveTab('chat')} aria-label="Ask AI questions" className={`py-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'chat' ? 'border-brand-orange text-brand-orange' : 'border-transparent text-muted-foreground'}`}><MessageSquare className="w-4 h-4" /> Ask questions</button>
                   <button
                     onClick={() => {
-                      const next = !useCommittee;
-                      setUseCommittee(next);
-                      // Re-run the analysis in the requested mode
-                      requestIdRef.current++;
-                      setGeminiVerdict(null);
-                      setIsAnalyzing(true);
-                      setElapsedMs(0);
-                      setMinTimeElapsed(false);
-                      setAiResponseReady(false);
-                      setRetryNonce(n => n + 1);
-                    }}
-                    title="Deep committee mode: two AI models analyse in parallel and their independent verdicts are compared"
-                    aria-pressed={useCommittee}
-                    className={`ml-auto my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${useCommittee ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
-                  >
-                    <Cpu className="w-3 h-3" /> Committee
-                  </button>
-                  <button
-                    onClick={() => {
                       setUseDebate(!useDebate);
                       // Re-run the analysis in the requested mode
                       requestIdRef.current++;
@@ -820,7 +754,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     }}
                     title="Debate mode: a bull case, a bear case and a risk review are argued separately, then weighed against each other in the report"
                     aria-pressed={useDebate}
-                    className={`my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${useDebate ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
+                    className={`ml-auto my-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${useDebate ? "bg-brand-orange text-white dark:text-brand-charcoal border-brand-orange" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-brand-orange/40"}`}
                   >
                     <Scale className="w-3 h-3" /> Debate
                   </button>
@@ -832,7 +766,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     <div className="bg-orange-500/10 border-orange-500/20 rounded-lg p-2 flex gap-2 items-center">
                       <AlertTriangle className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                       <div className="text-xs text-orange-700 dark:text-orange-400 font-medium leading-none">
-                        AI may provide inaccurate data. Please verify with financial experts.
+                        Information, not advice. Rajat Finance is not a SEBI-registered Research Analyst or Investment Adviser, and AI output can be wrong.
                       </div>
                     </div>
                     
@@ -889,7 +823,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                       )}
                     </div>
 
-                    {/* Price Targets Card - shown when AI has returned structured data */}
+                    {/* Price levels from the data: support and resistance only, never targets */}
                     {geminiVerdict?.structured?.price_targets && (
                       <motion.div
                         initial={{ opacity: 0, y: 16 }}
@@ -899,7 +833,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                       >
                         <div className="flex items-center gap-2 mb-4">
                           <Zap className="w-3.5 h-3.5 text-brand-orange" />
-                          <span className="text-xs font-bold text-muted-foreground">AI Price Targets</span>
+                          <span className="text-xs font-bold text-muted-foreground">Price levels in the data</span>
                           {geminiVerdict.structured.volume_signal && (
                             <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full border ${
                               geminiVerdict.structured.volume_signal === 'High' ? 'bg-orange-500/10 text-orange-500 border-orange-500/30' :
@@ -914,8 +848,6 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           {[
                             { label: "Support", value: geminiVerdict.structured.price_targets.support, color: "text-secondary", bg: "bg-secondary/10" },
                             { label: "Resistance", value: geminiVerdict.structured.price_targets.resistance, color: "text-destructive", bg: "bg-destructive/10" },
-                            { label: "Target 1M", value: geminiVerdict.structured.price_targets.target_1m, color: "text-brand-orange", bg: "bg-brand-orange/10" },
-                            { label: "Target 3M", value: geminiVerdict.structured.price_targets.target_3m, color: "text-brand-gold", bg: "bg-brand-gold/10" },
                           ].map(({ label, value, color, bg }) => (
                             <div key={label} className={`${bg} rounded-lg p-3 text-center`}>
                               <p className="text-xs font-bold text-muted-foreground uppercase mb-1">{label}</p>
@@ -988,7 +920,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           {/* Sentiment Meter */}
                           <div className="bg-card rounded-xl p-4 flex flex-col items-center justify-center text-center">
-                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">AI Sentiment</span>
+                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">Composite score</span>
                             <div className="relative w-20 h-20 flex items-center justify-center">
                               <svg className="w-full h-full transform -rotate-90">
                                 <circle cx="40" cy="40" r="36" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-muted/30" />
@@ -997,7 +929,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                   initial={{ strokeDashoffset: 2 * Math.PI * 36 }}
                                   animate={{ strokeDashoffset: 2 * Math.PI * 36 * (1 - geminiVerdict.structured.sentiment_score / 100) }}
                                   transition={{ duration: 1.5, ease: EASE_OUT }}
-                                  className={geminiVerdict.structured.sentiment_score > 60 ? "text-gain" : geminiVerdict.structured.sentiment_score > 40 ? "text-brand-gold" : "text-destructive"} 
+                                  className="text-secondary"
                                 />
                               </svg>
                               <div className="absolute inset-0 flex items-center justify-center flex-col">
@@ -1007,19 +939,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                             </div>
                           </div>
 
-                          {/* Action Verdict and Insight Badges */}
+                          {/* Technical signals read off the data; no call */}
                           <div className="bg-card rounded-xl p-4 flex flex-col items-center justify-center text-center">
-                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">Verdict & Insights</span>
-                            <div className={`text-2xl font-black px-4 py-2 rounded-lg border-2 mb-3 ${
-                              geminiVerdict.structured.action_verdict === 'BUY' ? 'bg-secondary/10 text-secondary border-secondary/50' :
-                              geminiVerdict.structured.action_verdict === 'SELL' ? 'bg-destructive/10 text-destructive border-destructive/50' :
-                              'bg-brand-gold/10 text-brand-gold border-brand-gold/50'
-                            }`}>
-                              {geminiVerdict.structured.action_verdict}
-                            </div>
+                            <span className="text-xs font-bold text-muted-foreground uppercase mb-2">Signals in the data</span>
                             <div className="flex flex-wrap gap-1 justify-center">
-                              {(geminiVerdict.structured.technical_signals || []).slice(0, 2).map((tag, i) => (
-                                <span key={i} className="text-[8px] font-bold bg-muted px-1.5 py-0.5 rounded">
+                              {(geminiVerdict.structured.technical_signals || []).slice(0, 4).map((tag, i) => (
+                                <span key={i} className="text-xs font-medium bg-muted px-1.5 py-0.5 rounded">
                                   {tag}
                                 </span>
                               ))}
@@ -1047,46 +972,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           )}
                         </div>
 
-                        {/* Analyst Consensus - real Wall Street data from Yahoo */}
-                        {geminiVerdict.structured.analyst_consensus && geminiVerdict.structured.analyst_consensus.count ? (
-                          <div className="bg-secondary/5 rounded-xl p-4">
-                            <div className="flex items-center justify-between mb-3">
-                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
-                                <Users className="w-3 h-3" /> Analyst Consensus
-                                <span className="text-xs font-normal normal-case">({geminiVerdict.structured.analyst_consensus.count} analysts)</span>
-                              </div>
-                              {geminiVerdict.structured.analyst_consensus.rating && (
-                                <span className="text-xs font-black uppercase px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary">
-                                  {geminiVerdict.structured.analyst_consensus.rating.replace(/_/g, " ")}
-                                </span>
-                              )}
-                            </div>
-                            <div className="grid grid-cols-3 gap-2 text-center">
-                              {[
-                                { label: "Low", value: geminiVerdict.structured.analyst_consensus.target_low, color: "text-destructive" },
-                                { label: "Mean Target", value: geminiVerdict.structured.analyst_consensus.target_mean, color: "text-brand-orange" },
-                                { label: "High", value: geminiVerdict.structured.analyst_consensus.target_high, color: "text-secondary" },
-                              ].map(({ label, value, color }) => (
-                                <div key={label} className="bg-card/60 rounded-lg p-2">
-                                  <p className="text-[8px] font-bold text-muted-foreground uppercase mb-0.5">{label}</p>
-                                  <p className={`text-sm font-black tabular-nums ${color}`}>{value ? `₹${value.toLocaleString("en-IN")}` : "-"}</p>
-                                  {value && analysis.priceNum > 0 && label === "Mean Target" && (
-                                    <p className={`text-[8px] font-medium mt-0.5 ${value >= analysis.priceNum ? "text-gain" : "text-destructive"}`}>
-                                      {value >= analysis.priceNum ? "+" : ""}{(((value - analysis.priceNum) / analysis.priceNum) * 100).toFixed(1)}% upside
-                                    </p>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ) : null}
-
-                        {/* Recent News - headlines fed into the verdict (Yahoo Finance) */}
+                        {/* Recent News - headlines fed into the report (Yahoo Finance) */}
                         {geminiVerdict.structured.news_headlines && geminiVerdict.structured.news_headlines.length > 0 && (
                           <div className="bg-muted/30 rounded-xl p-4">
                             <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2 mb-3">
                               <Newspaper className="w-3 h-3" /> Recent News
-                              <span className="text-xs font-normal normal-case">factored into this verdict</span>
+                              <span className="text-xs font-normal normal-case">used in this report</span>
                             </div>
                             <ul className="space-y-2">
                               {geminiVerdict.structured.news_headlines.slice(0, 5).map((n, i) => {
@@ -1114,48 +1005,13 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           </div>
                         )}
 
-                        {/* AI Committee - independent model verdicts vs the quant engine */}
-                        {geminiVerdict.structured.committee && geminiVerdict.structured.committee.members.length > 0 && (
-                          <div className="bg-secondary/5 border-brand-orange/20 rounded-xl p-4">
-                            <div className="flex items-center justify-between mb-3">
-                              <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
-                                <Cpu className="w-3 h-3" /> AI Committee
-                                <span className="text-xs font-normal normal-case">independent second opinions</span>
-                              </div>
-                              <span className={`text-xs font-black uppercase px-2.5 py-0.5 rounded-full border ${geminiVerdict.structured.committee.agreement === "Unanimous" ? "bg-gain/10 text-gain border-gain/30" : geminiVerdict.structured.committee.agreement === "Split" ? "bg-destructive/10 text-destructive border-destructive/30" : "bg-brand-gold/15 text-brand-gold border-brand-gold/30"}`}>
-                                {geminiVerdict.structured.committee.agreement}
-                              </span>
-                            </div>
-                            <div className="space-y-1.5">
-                              {geminiVerdict.structured.committee.members.map((m, i) => (
-                                <div key={i} className="flex items-center justify-between gap-2 text-xs">
-                                  <span className="text-muted-foreground truncate flex-1" title={m.model}>{m.model.replace(/ \(OpenRouter\)$/, "").replace(/:free$/, "")}</span>
-                                  <span className={`font-black ${m.verdict === "BUY" ? "text-gain" : m.verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
-                                    {m.verdict ?? "-"}
-                                  </span>
-                                  {m.conviction != null && <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">{m.conviction}%</span>}
-                                </div>
-                              ))}
-                              <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-border/40">
-                                <span className="text-muted-foreground font-semibold">Quant engine (authoritative)</span>
-                                <span className={`font-black ${geminiVerdict.structured.committee.quant_verdict === "BUY" ? "text-gain" : geminiVerdict.structured.committee.quant_verdict === "SELL" ? "text-destructive" : "text-foreground"}`}>
-                                  {geminiVerdict.structured.committee.quant_verdict}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Quant Score Breakdown - shows how the composite rating was built */}
+                        {/* Quant Score Breakdown - shows how the composite score was built */}
                         {geminiVerdict.structured.score_breakdown && (
                           <div className="bg-muted/30 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-3">
                               <div className="text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
                                 <BarChart2 className="w-3 h-3" /> Quant Score Breakdown
                               </div>
-                              {geminiVerdict.structured.confidence != null && (
-                                <span className="text-xs font-bold text-muted-foreground">Confidence {geminiVerdict.structured.confidence}%</span>
-                              )}
                             </div>
                             <div className="space-y-2">
                               {[

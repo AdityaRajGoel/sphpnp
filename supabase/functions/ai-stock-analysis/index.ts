@@ -4,6 +4,7 @@ import { AI_DEADLINE_MS, AI_MIN_STEP_MS, runCascade, type CascadeStep } from "..
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchCompanyRecord, formatCompanyRecord } from "../_shared/company-record.ts";
 import { reportChanges } from "../_shared/report-diff.ts";
+import { researchOnly } from "../_shared/research-only.ts";
 import { ROLES, buildRolePrompt, buildSynthesisPrompt, hasQuorum, type RoleOutput } from "../_shared/analysis-roles.ts";
 import { shouldServeCachedReport } from "../_shared/report-cache.ts";
 import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
@@ -246,7 +247,7 @@ function stripPreamble(raw: string): string {
 // ─────────────────────────────────────────────────────────────
 // System prompts
 // ─────────────────────────────────────────────────────────────
-const CHAT_SYSTEM_PROMPT =`You are 'Parasram Intelligence', the research assistant on the website of Shri Parasram Holdings Pvt. Ltd. (Panipat branch), a SEBI-registered stockbroker that has served investors since 1970.
+const CHAT_SYSTEM_PROMPT =`You are the research assistant on the website of Rajat Finance, Panipat, an Authorised Person of Shri Parasram Holdings Pvt. Ltd. Rajat Finance is not registered with SEBI as a Research Analyst or Investment Adviser, so you explain data; you never recommend.
 You answer questions about one listed Indian company, for an investor reading its stock page.
 
 GROUNDING (most important):
@@ -262,9 +263,9 @@ ANSWER SHAPE:
 
 TONE: clear, plain English, professional; no hype, no 'As an AI', no exclamation marks. Never use em dashes (the long dash character); use hyphens, commas or colons.
 
-When asked whether to buy or sell, or for a price target: lay out what the data shows for and against, name the levels that matter from the data, and add one short line that this is research information, not personal investment advice.`;
+When asked whether to buy, sell or hold, or for a price target: do not give a call, a rating or a target. Lay out what the data shows for and against and the support and resistance levels in the data, then say in one short line that Rajat Finance is not a SEBI-registered Research Analyst or Investment Adviser and this is information, not advice.`;
 
-const REPORT_SYSTEM_PROMPT = `You are an elite Indian stock market analyst for 'Parasram Intelligence' - the research desk of Parasram India, one of India's oldest brokerages (serving investors since 1970; SEBI-registered stockbroker).
+const REPORT_SYSTEM_PROMPT = `You write data-led research summaries of Indian listed stocks for the website of Rajat Finance, Panipat, an Authorised Person of Shri Parasram Holdings Pvt. Ltd. Rajat Finance is not registered with SEBI as a Research Analyst or Investment Adviser: describe what the data shows, and never give a buy, sell, hold, accumulate or reduce call, a rating, an entry or exit price, a stop-loss or a price target.
 
 CRITICAL INSTRUCTION: Return your entire response as a single valid JSON object with exactly two keys: "markdown_report" and "structured_data".
 
@@ -274,11 +275,10 @@ THE markdown_report MUST:
 - CRITICAL FORMATTING: Do NOT output your markdown tables on a single line! You MUST use literal newline characters (\n) to separate every single row of the table.
 - Use bullet points for pros/cons/risks - never long paragraphs
 - Keep every paragraph to MAX 2 sentences
-- Include specific ₹ price levels, not vague language
+- Quote specific ₹ levels from the data (support, resistance, 52-week range, moving averages), not vague language
 - Reference Indian market context (NSE, BSE, SEBI, FII/DII, RBI, Nifty, sectoral indices)
 - Include a "### Financial Overview" table summarizing key metrics
-- Include a "### Trade Setup" section with Entry, Stop-Loss, Target 1, Target 2, Risk-Reward ratio
-- End with a "### Verdict" section with a clear BUY/SELL/HOLD/WATCH recommendation
+- End with a "### What to watch" section: the figures, levels and events to follow next, with no call or target
 
 JSON STRUCTURE:
 {
@@ -288,7 +288,6 @@ JSON STRUCTURE:
     "technical_signals": ["<4-6 specific signals like 'RSI at 62 - neutral zone' or 'Price above 200-DMA'>"],
     "bullish_signals": ["<3-5 specific positive factors with numbers>"],
     "bearish_signals": ["<3-5 specific risk factors with numbers>"],
-    "action_verdict": "<exactly one of: BUY | SELL | HOLD | WATCH>",
     "insights": { "quality": <0-100>, "valuation": <0-100>, "growth": <0-100> },
     "key_indicators": {
       "RSI": "<value and interpretation, e.g. '58.3 - Neutral'>",
@@ -305,9 +304,7 @@ JSON STRUCTURE:
     },
     "price_targets": {
       "support": <nearest strong support price>,
-      "resistance": <nearest resistance price>,
-      "target_1m": <1-month price target>,
-      "target_3m": <3-month price target>
+      "resistance": <nearest resistance price>
     },
     "momentum_score": <0-100>,
     "volume_signal": "<High | Normal | Low>"
@@ -316,10 +313,8 @@ JSON STRUCTURE:
 
 QUALITY RULES:
 - Every number in structured_data must be a real number, not a string (except where strings are specified)
-- price_targets must be realistic - derived from 52W range, not arbitrary percentages
-- support should be BELOW current price, resistance ABOVE
-- target_1m and target_3m should account for the current trend direction
-- sentiment_score must align with action_verdict (BUY=60-90, HOLD=40-60, SELL=10-40)
+- price_targets holds only support and resistance, derived from the 52W range: support BELOW the current price, resistance ABOVE
+- sentiment_score is a 0-100 reading of the data (50 = neutral), not a recommendation
 - Provide at least 4 technical_signals, 3 bullish_signals, and 3 bearish_signals
 - Never use em dashes (the long dash character) anywhere in the markdown_report. Use hyphens, commas, or colons instead.`;
 
@@ -346,7 +341,7 @@ function validateAndFixStructuredData(data: any): any {
 
   // Validate price_targets
   if (data.price_targets) {
-    for (const key of ['support', 'resistance', 'target_1m', 'target_3m']) {
+    for (const key of ['support', 'resistance']) {
       if (typeof data.price_targets[key] === 'string') {
         data.price_targets[key] = parseFloat(data.price_targets[key].replace(/[₹,]/g, '')) || 0;
       }
@@ -367,12 +362,6 @@ function validateAndFixStructuredData(data: any): any {
   if (!Array.isArray(data.technical_signals)) data.technical_signals = [];
   if (!Array.isArray(data.bullish_signals)) data.bullish_signals = [];
   if (!Array.isArray(data.bearish_signals)) data.bearish_signals = [];
-
-  // Validate action_verdict
-  const validVerdicts = ['BUY', 'SELL', 'HOLD', 'WATCH'];
-  if (!validVerdicts.includes(data.action_verdict)) {
-    data.action_verdict = data.sentiment_score > 60 ? 'BUY' : data.sentiment_score > 40 ? 'HOLD' : 'SELL';
-  }
 
   // Validate volume_signal
   const validVolume = ['High', 'Normal', 'Low'];
@@ -406,7 +395,7 @@ async function askOpenRouter(prompt: string, isChat: boolean = false, modelOverr
       "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
       "HTTP-Referer": "https://www.sphpnp.com",
-      "X-Title": "Parasram Intelligence"
+      "X-Title": "Rajat Finance research"
     },
     body: JSON.stringify({
       model,
@@ -420,9 +409,8 @@ async function askOpenRouter(prompt: string, isChat: boolean = false, modelOverr
   if (!response.ok) {
     const err = await response.text();
     // Body to the log only, status to the caller: this message is pushed to
-    // `errors` below and can be serialised straight to the browser, either
-    // inside committee_debug on a successful run or in the joined message on
-    // total cascade failure. An upstream 4xx/5xx body is not something to
+    // `errors` below and can be serialised straight to the browser in the
+    // joined message on total cascade failure. An upstream 4xx/5xx body is not something to
     // hand back to a public page - the status is all the caller can act on.
     console.warn(`OpenRouter API Error (${response.status}): ${err.slice(0, 200)}`);
     throw new Error(`OpenRouter: HTTP ${response.status}`);
@@ -1431,37 +1419,31 @@ ${s.fundamentals ? `## Real Fundamentals (Yahoo Finance)
 | **Beta** | ${s.fundamentals.beta ?? "N/A"} |
 | **Dividend Yield** | ${s.fundamentals.dividendYield ?? "N/A"}% |` : "## Fundamentals\nReal fundamentals unavailable - base your assessment on technicals, valuation (P/E) and price action."}
 
-${s.fundamentals?.numAnalysts ? `## Wall Street Analyst Consensus (${s.fundamentals.numAnalysts} analysts)
-- Recommendation: **${(s.fundamentals.analystRecKey || "N/A").toUpperCase()}** (mean ${s.fundamentals.analystRecMean}/5 - 1=Strong Buy, 5=Sell)
-- Price Targets → Mean ₹${s.fundamentals.targetMean ?? "N/A"} · High ₹${s.fundamentals.targetHigh ?? "N/A"} · Low ₹${s.fundamentals.targetLow ?? "N/A"}` : ""}
-
 ${s.newsItems && s.newsItems.length > 0 ? `## 📰 Recent News & Events (Yahoo Finance, last ~45 days)
 ${s.newsItems.map((n: NewsHeadline) => `- ${n.ageDays != null ? `${n.ageDays}d ago` : "recent"}: ${n.title}${n.publisher ? ` (${n.publisher})` : ""}`).join("\n")}
 
-Factor these headlines into your Executive Summary, Risk Factors and Verdict reasoning. If any headline signals a material event (quarterly result, regulatory/SEBI action, management change, rating downgrade/upgrade, large order win/loss, M&A, fraud/probe), call it out explicitly and let it shape your conviction and the risk section. A materially negative event MUST appear as a key risk and should temper conviction; a strong positive catalyst should be noted as support. Do NOT let a single headline override the QUANT ENGINE score below, but your narrative verdict must acknowledge the news backdrop.` : "## 📰 Recent News\nNo recent headlines retrieved - base the verdict on price action, technicals and fundamentals."}
+Factor these headlines into your Executive Summary, Risk Factors and What to watch. If any headline signals a material event (quarterly result, regulatory/SEBI action, management change, rating downgrade/upgrade, large order win/loss, M&A, fraud/probe), call it out explicitly and let it shape the risk section. A materially negative event MUST appear as a key risk; a strong positive catalyst should be noted. Do NOT let a single headline override the QUANT ENGINE score below, but your summary must acknowledge the news backdrop.` : "## 📰 Recent News\nNo recent headlines retrieved - base the summary on price action, technicals and fundamentals."}
 
 ${s.companyRecord || ""}
 
 ## ⚙️ QUANT ENGINE OUTPUT - AUTHORITATIVE (computed deterministically from the real data above)
-- **Composite Score: ${s.quant.composite}/100** - Technical ${s.quant.tech} · Fundamental ${s.quant.fundAvail ? s.quant.fund : "N/A"} · Analyst ${s.quant.analyst ?? "N/A"}
-- **Rating: ${s.quant.rating_label}** → Verdict: **${s.quant.verdictUI}** · Confidence ${s.quant.confidence}%
-- **Computed levels** → Support ${na(s.targets.support, (n) => `₹${n}`)} · Resistance ${na(s.targets.resistance, (n) => `₹${n}`)} · 1M Target ₹${s.targets.target_1m} · 3M Target ₹${s.targets.target_3m}
+- **Composite Score: ${s.quant.composite}/100** - Technical ${s.quant.tech} · Fundamental ${s.quant.fundAvail ? s.quant.fund : "N/A"}
+- **Computed levels** → Support ${na(s.targets.support, (n) => `₹${n}`)} · Resistance ${na(s.targets.resistance, (n) => `₹${n}`)}
 
-⚠️ CRITICAL: The QUANT ENGINE score, rating, verdict and price targets above are computed from real market data and are AUTHORITATIVE. Your report MUST explain and justify these numbers. Do NOT invent a different verdict, score, or targets that contradict them. Build your Trade Setup around the computed support/resistance/targets. Any of them shown as N/A could not be computed because its input was never fetched - leave it out of the Trade Setup rather than substituting a level of your own.
+⚠️ CRITICAL: The QUANT ENGINE score and levels above are computed from real market data and are AUTHORITATIVE. Explain what drives the score; do not invent a different score or levels. A level shown as N/A could not be computed because its input was never fetched - leave it out rather than substituting one of your own. Give no buy, sell or hold call, rating, entry, stop-loss or price target anywhere in the report.
 
 Provide a comprehensive professional analysis. The markdown_report must include:
-1. **Executive Summary** - 2-line verdict with conviction level
+1. **Executive Summary** - 2 lines on what the data shows
 2. **Financial Overview** - table of key metrics with sector comparison
 3. **Price Action${s.volSignal ? " & Volume" : ""}** - gap analysis${s.dayPos === null ? " (intraday range not available - do not describe intraday positioning)" : `, intraday positioning (${s.dayPos}% of day range)`}${s.volSignal ? `, volume assessment (${s.volSignal})` : ". Today's traded volume was NOT fetched: do not assess volume, do not call the stock quiet or active, and say the volume data was unavailable"}
 4. **Technical Analysis** - RSI (${s.rsiVal}), MACD (${s.macd.trend}), ADX (${s.adxVal}), key moving averages (SMA 20: ₹${s.sma20}, SMA 50: ₹${s.sma50}, SMA 200: ₹${s.sma200})${s.nearestSupport === null ? ". Support/resistance levels are unavailable (no 52-week range) - do not invent them" : `, support ₹${s.nearestSupport} / resistance ₹${s.nearestResistance}`}
 5. **Fundamental Assessment** - P/E vs Sector Avg (${s.secPE}), ROE quality vs peers (${s.secROE}%), debt health vs peers (${s.secDE})${s.mcapTier ? `, ${s.mcapTier} considerations` : ""}
 6. **Risk Factors** - 3 specific risks with estimated % impact
-7. **Trade Setup** - table with Entry Zone, Stop-Loss, Target 1, Target 2, Risk-Reward Ratio
-8. **Verdict** - final BUY/SELL/HOLD/WATCH call with timeframe
+7. **What to watch** - the figures, levels and events to follow next
 
 ${s.nearestSupport === null
-  ? `For structured_data price_targets: set "support" and "resistance" to null - the 52-week range they are derived from was not available. Calculate realistic target_1m and target_3m from the ATR and current price instead.`
-  : `For structured_data price_targets: support ≈ ₹${s.nearestSupport}, resistance ≈ ₹${s.nearestResistance}. Calculate realistic target_1m and target_3m from these levels.`}`;
+  ? `For structured_data price_targets: set "support" and "resistance" to null - the 52-week range they are derived from was not available.`
+  : `For structured_data price_targets: support ≈ ₹${s.nearestSupport}, resistance ≈ ₹${s.nearestResistance}.`}`;
 }
 
 function buildChatPrompt(s: any, context: string, chatHistory: any[], chatMessage: string): string {
@@ -1516,8 +1498,7 @@ serve(async (req) => {
   const requestStartedAt = Date.now();
   try {
     const payload = await req.json();
-    const { is_chat, chat_message, chat_history, context, use_web_search, committee, debate, ...stockData } = payload;
-    const committeeMode = !!committee && !is_chat;
+    const { is_chat, chat_message, chat_history, context, use_web_search, debate, ...stockData } = payload;
     const debateMode = !!debate && !is_chat;
 
     // Supabase client (service role) for the report cache
@@ -1551,9 +1532,7 @@ serve(async (req) => {
       console.warn("Rate limit check failed (non-fatal):", e instanceof Error ? e.message : e);
     }
 
-    // Committee and plain reports cache under separate keys ("SYM#committee"
-    // vs "SYM") so each mode stays fresh without clobbering the other.
-    const cacheKey = committeeMode ? `${stockData.symbol}#committee` : stockData.symbol;
+    const cacheKey = stockData.symbol;
 
     // ── Serve today's cached report if one already exists. One report per
     //    symbol per IST trading day - chat mode is never served from this
@@ -1571,7 +1550,8 @@ serve(async (req) => {
         if (shouldServeCachedReport({ isChat: !!is_chat, cachedCreatedAt: cached?.created_at })) {
           console.log(`✓ Cache hit ${stockData.symbol} (today's report, generated ${cached!.created_at})`);
           return new Response(
-            JSON.stringify({ success: true, verdict: cached!.report, model: cached!.model, cached: true }),
+            // researchOnly: reports cached before 6 Nov 2026 still carry calls and targets.
+            JSON.stringify({ success: true, verdict: researchOnly(cached!.report), model: cached!.model, cached: true }),
             { headers: { ...corsHeaders, "Content-Type": "application/json" } },
           );
         }
@@ -1654,7 +1634,6 @@ serve(async (req) => {
 
     let result;
     const errors: string[] = [];
-    const committeeMembers: { model: string; verdict: string | null; conviction: number | null }[] = [];
     const webSearchEnabled = !!use_web_search;
 
     if (webSearchEnabled) {
@@ -1671,56 +1650,6 @@ serve(async (req) => {
     } else {
       // Standard cascade: Groq → Cerebras → Gemini → (paid OpenRouter) → free OpenRouter → NVIDIA NIM → Bytez
       const cascadeStart = requestStartedAt;
-
-      // ── Committee mode (opt-in "Deep"): multiple free models in parallel,
-      //    each also giving an INDEPENDENT verdict. Members are drawn from the
-      //    proven free providers (Groq's two models, Cerebras) so the committee
-      //    still convenes when one of them is down. The free OpenRouter model was
-      //    dropped (Oct 2026): it timed out every run, and allSettled waited
-      //    22s for it before any report could show. NVIDIA and
-      //    Bytez are free too but are deliberately NOT members: they sit at the
-      //    bottom of the cascade precisely because they are unproven here, and
-      //    a second opinion is only worth having from a provider whose output
-      //    shape we trust. Falls back to the normal cascade when nobody
-      //    responds. ──
-      if (committeeMode) {
-        const committeePrompt = finalPrompt + `\n\nADDITIONALLY: in structured_data include "independent_verdict" (exactly one of BUY | SELL | HOLD | WATCH) - YOUR OWN independent judgement from the raw market data above, which MAY differ from the quant engine - and "independent_conviction" (a number 0-100). Everything else must still respect the quant engine as instructed.`;
-        const candidates: { name: string; run: () => Promise<{ result: unknown; model: string }> }[] = [];
-        if (GROQ_API_KEY) {
-          // Most capable / most distinct Groq model first for diversity...
-          const gm = GROQ_MODELS[GROQ_MODELS.length - 1] ?? "openai/gpt-oss-120b";
-          candidates.push({ name: `groq:${gm}`, run: () => askGroq(committeePrompt, false, gm) });
-          // ...but also field the known-good workhorse so the committee still
-          // convenes if the capable model is decommissioned/unavailable.
-          const g0 = GROQ_MODELS[0];
-          if (g0 && g0 !== gm) {
-            candidates.push({ name: `groq:${g0}`, run: () => askGroq(committeePrompt, false, g0) });
-          }
-        }
-        if (CEREBRAS_API_KEY) {
-          candidates.push({ name: `cerebras:${CEREBRAS_MODEL}`, run: () => askCerebras(committeePrompt, false) });
-        }
-        const chosen = candidates.slice(0, 4);
-        console.log(`→ Committee: ${chosen.map((c) => c.name).join(" + ")} in parallel...`);
-        const settled = await Promise.allSettled(
-          chosen.map((c) => withTimeout(c.run(), FREE_MODEL_TIMEOUT_MS, c.name)),
-        );
-        for (const s of settled) {
-          if (s.status !== "fulfilled") {
-            const msg = s.reason instanceof Error ? s.reason.message : String(s.reason);
-            errors.push(`committee: ${msg.slice(0, 120)}`);
-            continue;
-          }
-          const sd = (s.value.result as any)?.structured_data ?? {};
-          committeeMembers.push({
-            model: s.value.model,
-            verdict: typeof sd.independent_verdict === "string" ? sd.independent_verdict.toUpperCase() : null,
-            conviction: typeof sd.independent_conviction === "number" ? Math.round(sd.independent_conviction) : null,
-          });
-          if (!result) result = s.value; // first fulfilled member authors the report
-        }
-        console.log(`Committee members responded: ${committeeMembers.length}/${chosen.length}`);
-      }
 
       // ── Ordered by what answers (Oct 2026 logs): Groq served every report and
       //    chat while the free OpenRouter models timed out (Nemotron, 22s each)
@@ -1764,9 +1693,6 @@ serve(async (req) => {
       const sd = validateAndFixStructuredData((result.result as any).structured_data || {}) || {};
 
       sd.sentiment_score = q.composite;
-      sd.action_verdict = q.verdictUI;
-      sd.rating_label = q.rating_label;
-      sd.confidence = q.confidence;
       sd.momentum_score = q.momentum_score;
       sd.insights = q.insights;
       sd.score_breakdown = { technical: q.tech, fundamental: q.fundAvail ? q.fund : null, analyst: q.analyst };
@@ -1774,7 +1700,7 @@ serve(async (req) => {
       // volume_signal is null when today's volume was not. Both stay null here:
       // validateAndFixStructuredData would otherwise have coerced them to 0 and
       // "Normal", and the modal renders "Normal" as a finding about the stock.
-      sd.price_targets = { support: t.support, resistance: t.resistance, target_1m: t.target_1m, target_3m: t.target_3m };
+      sd.price_targets = { support: t.support, resistance: t.resistance };
       sd.volume_signal = enriched.volSignal === null
         ? null
         : /High/i.test(enriched.volSignal) ? "High" : /Low/i.test(enriched.volSignal) ? "Low" : "Normal";
@@ -1788,12 +1714,6 @@ serve(async (req) => {
           return d > 8 ? `${Math.round(d)}% Premium to sector` : d < -8 ? `${Math.round(-d)}% Discount to peers` : "In-line with sector";
         })(),
       };
-      if (f?.numAnalysts > 0) {
-        sd.analyst_consensus = {
-          rating: f.analystRecKey, mean: f.analystRecMean, count: f.numAnalysts,
-          target_mean: f.targetMean, target_high: f.targetHigh, target_low: f.targetLow,
-        };
-      }
       sd.data_source = enriched.dataSource;
       sd.changes = reportChanges(
         previousReport ? { sd: previousReport.report?.structured_data, price: previousReport.price, createdAt: previousReport.created_at } : null,
@@ -1803,24 +1723,11 @@ serve(async (req) => {
       sd.news_headlines = (enriched.newsItems || []).map((n: NewsHeadline) => ({
         title: n.title, publisher: n.publisher, ageDays: n.ageDays, link: n.link,
       }));
-      // Committee overlay: each member's independent verdict vs the quant engine.
-      if (committeeMembers.length > 0) {
-        const verdicts = committeeMembers.map((m) => m.verdict).filter((v): v is string => !!v);
-        const allAgreeQuant = verdicts.length > 0 && verdicts.every((v) => v === q.verdictUI);
-        const membersAgree = verdicts.length > 1 && verdicts.every((v) => v === verdicts[0]);
-        const agreement = allAgreeQuant
-          ? "Unanimous"
-          : membersAgree
-          ? "Models diverge from quant"
-          : verdicts.length <= 1
-          ? "Partial"
-          : "Split";
-        sd.committee = { members: committeeMembers, quant_verdict: q.verdictUI, agreement };
-      }
       (result.result as any).structured_data = sd;
+      result = { ...result, result: researchOnly(result.result) };
     }
 
-    console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''} | Verdict ${enriched.quant?.verdictUI} (${enriched.quant?.composite}/100)`);
+    console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''} | Score ${enriched.quant?.composite}/100`);
 
     // Persist to cache so subsequent viewers of this symbol are served instantly
     if (!is_chat && stockData.symbol && result.result && typeof result.result === "object") {
@@ -1842,11 +1749,6 @@ serve(async (req) => {
         success: true,
         verdict: result.result,
         model: result.model,
-        // Self-diagnosis for committee runs: which members were fielded and
-        // why any failed. Also proves which code version is deployed.
-        ...(committeeMode
-          ? { committee_debug: { members_responded: committeeMembers.length, errors: errors.slice(0, 6) } }
-          : {}),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

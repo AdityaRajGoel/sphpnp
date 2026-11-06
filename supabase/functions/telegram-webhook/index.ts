@@ -23,7 +23,7 @@ const unauthorized = () =>
   });
 
 const HELP = [
-  'Parasram watchlist alerts.',
+  'Rajat Finance watchlist alerts.',
   'Open your watchlist on www.sphpnp.com and tap "Alert me on Telegram" to link it here.',
   '/list - the stocks you get alerts for',
   '/stop - stop all alerts',
