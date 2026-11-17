@@ -43,7 +43,7 @@ import AnalystFundView from "@/components/stock/AnalystFundView";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
 import StockProvenance from "@/components/stock/StockProvenance";
 import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
-import StatementsSection from "@/components/stock/StatementsSection";
+const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
 import RiskPanel from "@/components/stock/RiskPanel";
 import ForecastPanel from "@/components/stock/ForecastPanel";
@@ -313,7 +313,9 @@ export default function StockPage() {
                     source={statementSourceLabel(st.statements)}
                   />
                 </Suspense>
-                <StatementsSection statements={st.statements} symbol={s.header?.symbol} />
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                  <StatementsSection statements={st.statements} symbol={s.header?.symbol} />
+                </Suspense>
                 <EfficiencyDays ratios={st.statements.ratios} />
                 {st.profile?.screener && <CompanyInsights screener={st.profile.screener} />}
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}

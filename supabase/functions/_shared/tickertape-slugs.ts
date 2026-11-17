@@ -88,6 +88,7 @@ export const TICKERTAPE_PATHS: Record<string, string> = {
   "HUDCO": "/stocks/housing-and-urban-development-corporation-HUDC",
   "ICICIBANK": "/stocks/icici-bank-ICBK",
   "ICICIGI": "/stocks/icici-lombard-general-insurance-company-ICIL",
+  "ICICILIFE": "/stocks/icici-prudential-life-insurance-company-ICIR",
   "ICICIPRULI": "/stocks/icici-prudential-life-insurance-company-ICIR",
   "IDBI": "/stocks/idbi-bank-IDBI",
   "IDEA": "/stocks/vodafone-idea-VODA",

@@ -41,8 +41,8 @@ if (learnArticleSlugs.length === 0) {
 // search engines never find. fetchStockRoutes throws on an empty or failed
 // fetch, so a bad response fails the build rather than silently shrinking it.
 const stockRoutes = await fetchStockRoutes();
-// The lighter pages for every other traded NSE stock.
-const liteRoutes = await fetchLiteStockRoutes();
+// The lighter pages for long-tail NSE securities: only include in sitemap if opt-in prerendered.
+const liteRoutes = process.env.PRERENDER_INCLUDE_LITE === '1' ? await fetchLiteStockRoutes() : [];
 // Every IPO page in the catalogue - they were all answering crawlers with the
 // 404 page before the prerender learned about them.
 const ipoRoutes = await fetchIpoRoutes();

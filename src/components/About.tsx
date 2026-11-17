@@ -72,7 +72,7 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
               transition={{ delay: i * 0.1, duration: 0.5 }}
             >
               <motion.div
-                className="w-12 h-12 rounded-xl bg-white flex items-center justify-center transition-shadow"
+                className="w-12 h-12 rounded-xl bg-card border border-border/60 dark:bg-muted/60 flex items-center justify-center transition-shadow"
                 transition={{ duration: 0.5 }}
               >
                 <stat.icon className={`w-6 h-6 ${stat.color}`} />

@@ -104,7 +104,7 @@ export function IllustrationFrame({ tone = "dark", badge, animated = true, revea
         transition={live ? FLOAT_TRANSITION : undefined}
         className={`rounded-[1.5rem] p-1.5 sm:rounded-[2rem] sm:p-2 ${shell}`}
       >
-        <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)] sm:rounded-[calc(2rem-0.5rem)]">
+        <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-white dark:bg-card/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-none sm:rounded-[calc(2rem-0.5rem)]">
           <Illustration {...image} className={`block h-auto w-full ${image.className ?? ""}`} />
         </div>
       </motion.div>

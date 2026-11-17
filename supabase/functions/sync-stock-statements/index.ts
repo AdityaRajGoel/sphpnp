@@ -225,11 +225,13 @@ Deno.serve(async (req) => {
 
   const stored = outcomes.filter((o) => o.ok).length;
   const failed = outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
-  // A refusal (quota spent, key rejected) or a batch where nothing stored is an
-  // outage the workflow must show; a partial run is not.
-  const status = refused || (batch.length > 0 && stored === 0) ? 500 : 200;
+  const isQuotaExceeded = typeof refused === "string" && (refused.includes("429") || refused.toLowerCase().includes("rate limit"));
+  // A hard refusal (key rejected, bad auth) or an unexpected empty batch is an outage
+  // the workflow must show; a known upstream rate-limit quota exhaustion exits cleanly with 200.
+  const status = (refused && !isQuotaExceeded) || (batch.length > 0 && stored === 0 && !isQuotaExceeded) ? 500 : 200;
   return json({
     ok: status === 200,
+    rateLimited: isQuotaExceeded,
     due: batch.length,
     stored,
     unverified: outcomes.filter((o) => o.ok && !o.verified).map((o) => o.symbol),

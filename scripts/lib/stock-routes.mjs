@@ -27,10 +27,10 @@ export function readSupabaseConfig() {
   };
 }
 
-export async function fetchStockRoutes() {
+export async function fetchStockRoutes({ minMarketCap = 0 } = {}) {
   const { url, key } = readSupabaseConfig();
   const res = await fetch(
-    `${url}/rest/v1/screener_stocks?select=symbol&order=symbol`,
+    `${url}/rest/v1/screener_stocks?select=symbol,market_cap&order=symbol`,
     { headers: { apikey: key, Authorization: `Bearer ${key}` } },
   );
   if (!res.ok) {
@@ -44,6 +44,15 @@ export async function fetchStockRoutes() {
     throw new Error('screener_stocks returned no symbols - refusing to build an incomplete site');
   }
   return rows
+    .filter((r) => {
+      if (!r || !r.symbol) return false;
+      if (r.market_cap !== undefined && r.market_cap !== null) {
+        const mc = Number(r.market_cap);
+        if (mc <= 0) return false;
+        if (minMarketCap > 0 && mc < minMarketCap) return false;
+      }
+      return true;
+    })
     .map((r) => String(r.symbol || '').trim().toUpperCase())
     .filter(Boolean)
     .map((s) => `/stock/${encodeURIComponent(s)}`);

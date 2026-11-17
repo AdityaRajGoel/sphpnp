@@ -23,7 +23,7 @@ export default function MarketSheet() {
   const asOf = rows[0]?.trade_date ?? null;
 
   return (
-    <div data-ui className="flex h-full flex-col bg-white text-ink">
+    <div data-ui className="flex h-full flex-col bg-card border border-border/60 text-card-foreground">
       <div className="flex items-baseline justify-between gap-4 px-6 pb-3 pt-6 md:px-8">
         <h2 className="font-heading text-[1.75rem] leading-tight">The close{asOf ? `, ${shortDate(asOf)}` : ""}</h2>
         <Link to="/indices" className="text-sm font-medium text-secondary underline-offset-4 hover:underline">All 22 indices</Link>
@@ -42,14 +42,14 @@ export default function MarketSheet() {
         <tbody>
           {isLoading &&
             ROWS.slice(0, 7).map((r) => (
-              <tr key={r} className="odd:bg-silver-light">
+              <tr key={r} className="odd:bg-muted/40">
                 <td className="px-6 py-3 md:px-8" colSpan={5}>
-                  <span className="block h-4 w-40 animate-pulse bg-silver" />
+                  <span className="block h-4 w-40 animate-pulse bg-muted" />
                 </td>
               </tr>
             ))}
           {rows.map((r) => (
-            <tr key={r.index_name} className="odd:bg-silver-light">
+            <tr key={r.index_name} className="odd:bg-muted/40">
               <th scope="row" className="px-6 py-3 text-left font-medium md:px-8">
                 <Link to={`/indices/${r.index_name.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-secondary">
                   {LABEL[r.index_name.toUpperCase()] ?? r.index_name}

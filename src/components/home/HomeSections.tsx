@@ -62,7 +62,7 @@ export function IndexPanel() {
           <motion.h2 id="index-panel-h" className="font-heading text-[2.25rem] leading-tight md:text-right md:text-[2.75rem]" {...revealItem(0)}>One index, read in full</motion.h2>
           <ul className="mt-10 space-y-10">{NOTES_LEFT.map((x, i) => <Note key={x.t} {...x} align="left" i={i + 1} />)}</ul>
         </div>
-        <Link to="/indices/nifty-50" data-ui className="block bg-silver-light p-6 transition-colors hover:bg-silver md:col-span-4">
+        <Link to="/indices/nifty-50" data-ui className="block bg-card border border-border/60 p-6 transition-colors hover:bg-muted/80 md:col-span-4">
           <p className="font-heading text-[1.75rem]">Nifty 50</p>
           <p className="mt-2 font-sans text-[2.5rem] font-semibold leading-none tabular-nums">{fmt(n?.close)}</p>
           <p className={`mt-2 font-sans text-base tabular-nums ${n?.change_pct == null ? "" : n.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
@@ -124,7 +124,7 @@ function MarketClock() {
         : "NSE is closed now. It next opens at 09:15 on the next trading day.";
   return (
     <div className="mb-12 md:col-span-4 md:mb-0">
-      <p className={`inline-block px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white" : "bg-silver text-ink"}`}>{open ? "Open" : "Closed"}</p>
+      <p className={`inline-block px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white" : "bg-muted text-muted-foreground border border-border/40"}`}>{open ? "Open" : "Closed"}</p>
       <p className="mt-4 max-w-[28ch] font-heading text-[1.75rem] leading-tight">{line}</p>
     </div>
   );
@@ -163,24 +163,24 @@ export function HoursTable() {
 /** How it works: what you send, and what comes back. */
 export function AccountSteps() {
   return (
-    <section aria-labelledby="steps-h" className="bg-silver-light py-28 md:py-40">
+    <section aria-labelledby="steps-h" className="bg-silver-light dark:bg-card/40 py-28 md:py-40">
       <div className="container mx-auto px-4">
         <div className="max-w-[560px] md:ml-[25%]">
           <h2 id="steps-h" className="font-heading text-[2.25rem] leading-tight">Opening an account</h2>
           <div className="mt-14 space-y-20">
             <div>
               <p className="font-sans text-xl font-medium">First, send your name and number.</p>
-              <div className="mt-4 bg-white p-5 font-sans text-base" data-ui>
+              <div className="mt-4 bg-card border border-border/60 p-5 font-sans text-base" data-ui>
                 <p className="text-sm text-muted-foreground">Name</p>
-                <p className="mt-1 bg-silver-light px-3 py-2">Your full name, as on your PAN</p>
+                <p className="mt-1 bg-muted px-3 py-2">Your full name, as on your PAN</p>
                 <p className="mt-4 text-sm text-muted-foreground">Mobile</p>
-                <p className="mt-1 bg-silver-light px-3 py-2 tabular-nums">98xxx xxxxx</p>
+                <p className="mt-1 bg-muted px-3 py-2 tabular-nums">98xxx xxxxx</p>
               </div>
               <p className="mt-6 pl-14 font-sans text-base">We call you back, usually within a working day, and tell you what to keep ready.</p>
             </div>
             <div>
               <p className="font-sans text-xl font-medium">Then finish KYC, online or at the office.</p>
-              <ul className="mt-4 space-y-2 bg-white p-5 font-sans text-base" data-ui>
+              <ul className="mt-4 space-y-2 bg-card border border-border/60 p-5 font-sans text-base" data-ui>
                 <li>PAN card</li>
                 <li>Aadhaar linked to your mobile</li>
                 <li>A cancelled cheque or a bank statement</li>
@@ -190,7 +190,7 @@ export function AccountSteps() {
             </div>
             <div>
               <p className="font-sans text-xl font-medium">Then you trade.</p>
-              <p className="mt-4 bg-white p-5 font-sans text-base md:w-[760px] md:max-w-[calc(100vw-25vw-2rem)]" data-ui>
+              <p className="mt-4 bg-card border border-border/60 p-5 font-sans text-base md:w-[760px] md:max-w-[calc(100vw-25vw-2rem)]" data-ui>
                 Your trading and demat account is opened with, and held by, {AP_DISCLOSURE.brokerName} You log in to its apps; we help with the
                 first login, the forms that come later, and any request you would rather make by phone.
               </p>
@@ -217,11 +217,11 @@ export function ReviewBlock() {
           <span className="block text-base text-white/75">Google review, {r.time}</span>
         </p>
       </div>
-      <figure className="order-1 bg-silver p-8 md:order-2 md:col-span-7 md:p-12">
-        <motion.blockquote {...revealItem(0)} className="max-w-[30ch] font-heading text-[1.5rem] leading-[1.2] text-ink md:text-[2rem]" style={{ textIndent: "-0.4em" }}>
+      <figure className="order-1 bg-silver dark:bg-card border border-transparent dark:border-border/60 p-8 md:order-2 md:col-span-7 md:p-12">
+        <motion.blockquote {...revealItem(0)} className="max-w-[30ch] font-heading text-[1.5rem] leading-[1.2] text-ink dark:text-foreground md:text-[2rem]" style={{ textIndent: "-0.4em" }}>
           “{r.content}”
         </motion.blockquote>
-        <figcaption className="mt-8 font-sans text-base text-ink">
+        <figcaption className="mt-8 font-sans text-base text-ink dark:text-foreground/90">
           Rated {GOOGLE_REVIEWS_SNAPSHOT.rating.toFixed(1)} from {GOOGLE_REVIEWS_SNAPSHOT.totalReviews} reviews on Google, as of {shortDate(GOOGLE_REVIEWS_SNAPSHOT.capturedOn)}.{" "}
           <a href={GOOGLE_REVIEWS_SNAPSHOT.mapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Read them</a>
         </figcaption>

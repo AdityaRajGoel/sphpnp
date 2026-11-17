@@ -1,0 +1,35 @@
+# Headless Rune development & agent workspace on the VPS (https://github.com/unstablebuild/rune)
+# Provides GPU-accelerated terminal multiplexing, encrypted peer-to-peer workspace access,
+# and native AI agent execution directly on the VPS filesystem.
+#
+# Usage:
+#   docker compose up -d
+#   docker compose logs -f rune   # displays sign-in code
+#
+# Connect from your local Rune client:
+#   workspace open rune://sphpnp-vps/home/rune/app
+
+name: sphpnp-rune
+
+services:
+  rune:
+    image: unstablebuild/rune:latest
+    container_name: sphpnp-rune
+    hostname: sphpnp-vps
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /opt/sphpnp/app:/home/rune/app
+      - /var/log/sphpnp:/home/rune/logs:ro
+      - rune-data:/home/rune/.local/share/rune
+    environment:
+      - RUNE_WORKSPACE=/home/rune/app
+      - TZ=Asia/Kolkata
+    ports:
+      # Bound to loopback; access via encrypted peer network or SSH port forward
+      - "127.0.0.1:7863:7863"
+    mem_limit: 1024m
+
+volumes:
+  rune-data:

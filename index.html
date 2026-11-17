@@ -48,8 +48,8 @@
   <!-- Fonts are self-hosted (@fontsource IBM Plex, imported in src/main.tsx). -->
   <!-- The saved theme is applied before first paint. ThemeToggle used to add the
        class after React mounted, so a dark-theme visitor saw the light page (and
-       a white splash) first, then the switch. -->
-  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+       a white splash) first, then the switch. Respects system prefers-color-scheme when unset. -->
+  <script>try{var t=localStorage.getItem("theme");var d=window.matchMedia("(prefers-color-scheme: dark)").matches;if(t==="dark"||(!t&&d)){document.documentElement.classList.add("dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0E131F");}}catch(e){}</script>
   <!-- Critical inline CSS to avoid render-blocking -->
   <style>
     :root {

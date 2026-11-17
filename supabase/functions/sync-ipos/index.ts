@@ -55,7 +55,7 @@ const chittorgarhApi = (year: number, board: Board) =>
   `https://webnodejs.chittorgarh.com/cloud/report/data-read/82/1/10/${yearPath(year)}/0/${board}/0`;
 
 const USER_AGENT = "Mozilla/5.0 (compatible; sphpnp-ipo-monitor/1.0; +https://www.sphpnp.com)";
-const FETCH_TIMEOUT_MS = 30_000;
+const FETCH_TIMEOUT_MS = 12_000;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

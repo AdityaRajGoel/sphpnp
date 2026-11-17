@@ -184,7 +184,7 @@ export default function HelpPage() {
           <div className="relative w-full max-w-sm">
             <label htmlFor="help-filter" className="sr-only">Filter help topics</label>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="help-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter topics, e.g. query" className="bg-white pl-9 text-foreground" autoComplete="off" />
+            <Input id="help-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter topics, e.g. query" className="bg-card dark:bg-muted/30 border-border/80 pl-9 text-foreground placeholder:text-muted-foreground" autoComplete="off" />
           </div>
         </ImageBanner>
 

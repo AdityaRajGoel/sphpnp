@@ -135,7 +135,7 @@ const NSE_SYMBOLS: { symbol: string; yahoo: string; name: string; sector: string
   // Insurance
   { symbol: "SBILIFE", yahoo: "SBILIFE.NS", name: "SBI Life Insurance", sector: "Insurance" },
   { symbol: "HDFCLIFE", yahoo: "HDFCLIFE.NS", name: "HDFC Life Insurance", sector: "Insurance" },
-  { symbol: "ICICIPRULI", yahoo: "ICICIPRULI.NS", name: "ICICI Prudential Life", sector: "Insurance" },
+  { symbol: "ICICILIFE", yahoo: "ICICILIFE.NS", name: "ICICI Prudential Life", sector: "Insurance" },
   { symbol: "ICICIGI", yahoo: "ICICIGI.NS", name: "ICICI Lombard GIC", sector: "Insurance" },
   { symbol: "NIACL", yahoo: "NIACL.NS", name: "New India Assurance", sector: "Insurance" },
   { symbol: "STARHEALTH", yahoo: "STARHEALTH.NS", name: "Star Health Insurance", sector: "Insurance" },

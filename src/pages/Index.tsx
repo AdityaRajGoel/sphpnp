@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
+import StockTicker from "@/components/StockTicker";
 import SEOHead from "@/components/SEOHead";
 import BannerMessage from "@/components/BannerMessage";
 import FloatingActions from "@/components/FloatingActions";
@@ -33,7 +34,7 @@ function NextCards() {
   return (
     <div className="grid grid-cols-2 gap-1">
       {cards.map((c) => (
-        <Link key={c.to} to={c.to} className="group bg-white p-5 transition-colors hover:bg-silver-light">
+        <Link key={c.to} to={c.to} className="group bg-card border border-border/60 p-5 transition-colors hover:bg-muted/80">
           <span className="block font-sans text-base text-muted-foreground">{c.title}</span>
           <span className="mt-2 block font-heading text-[1.5rem] leading-tight text-foreground group-hover:text-secondary">{c.figure}</span>
         </Link>
@@ -58,6 +59,7 @@ const Index = () => (
       />
       <BannerMessage />
       <Header />
+      <StockTicker />
       <main id="main">
         <section aria-labelledby="home-h" className="grid lg:min-h-[calc(100svh-var(--site-chrome))] lg:grid-cols-12">
           <div className="flex flex-col justify-center px-4 py-16 md:px-8 lg:col-span-5 lg:py-20">

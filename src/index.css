@@ -289,6 +289,12 @@
   .bg-hero {
     background-color: hsl(222 50% 16%);
   }
+  .dark .bg-hero {
+    background-color: hsl(216 28% 10%);
+  }
+  .dark .text-ink {
+    color: hsl(var(--foreground));
+  }
   
   /* Press feedback for things that are clickable but aren't <Button>:
      cards, tiles, links acting as targets. Gives the interface the

@@ -324,10 +324,16 @@ async function prerender() {
       }
 
       const stockRoutes = await fetchStockRoutes();
-      console.log(`Derived ${stockRoutes.length} stock routes from screener_stocks.`);
-      // Every other traded NSE stock gets the lighter page (LiteStockPage).
-      const liteRoutes = await fetchLiteStockRoutes();
-      console.log(`Derived ${liteRoutes.length} lighter stock routes from nse_securities.`);
+      console.log(`Derived ${stockRoutes.length} stock routes (large cap, F&O, midcap, and major smallcap) from screener_stocks.`);
+      // Lighter pages for long-tail NSE securities (~2,400 symbols) are served dynamically via the client-side SPA shell.
+      // Set PRERENDER_INCLUDE_LITE=1 to opt-in to prerendering all long-tail stocks.
+      let liteRoutes = [];
+      if (process.env.PRERENDER_INCLUDE_LITE === '1') {
+        liteRoutes = await fetchLiteStockRoutes();
+        console.log(`Derived ${liteRoutes.length} lighter stock routes from nse_securities (opt-in).`);
+      } else {
+        console.log(`Skipping ~2,400 long-tail lighter stock routes from build prerendering (served dynamically).`);
+      }
       const ipoRoutes = await fetchIpoRoutes();
       console.log(`Derived ${ipoRoutes.length} IPO routes from ipos.`);
       const listRoutes = await fetchMarketListRoutes();

@@ -166,7 +166,7 @@ const Header = () => {
       </a>
       <UtilityBar />
 
-      <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "bg-background/95" : ""}`}>
+      <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "bg-background/90 backdrop-blur-md border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
         <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-1">
           {/* Fixed-height logo box so the header never changes size; the shrink on
               scroll is a transform, which costs no layout. */}
