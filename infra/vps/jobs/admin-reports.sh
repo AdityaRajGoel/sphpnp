@@ -3,6 +3,7 @@
 #   /var/www/admin/traffic-today.html   GoAccess report for today so far
 #   /var/www/admin/client-errors.txt    latest browser error reports, newest first
 #   /var/www/admin/status.txt           last build, backup, sync failures, disk, memory
+#   /var/www/admin/security.txt         admin sign-ins, access by IP, SSH/Webmin logins
 set -uo pipefail
 
 WEB=/var/www/admin
@@ -43,3 +44,6 @@ fi
   echo "Load:            $(cut -d' ' -f1-3 /proc/loadavg)"
   echo "Containers not running: $(docker ps -a --filter status=exited --filter status=restarting --format '{{.Names}}' | grep -vE 'migrate' | tr '\n' ' ')"
 } > "$WEB/.status.txt" && mv "$WEB/.status.txt" "$WEB/status.txt"
+
+# Security log (security-report.py): also archives new sign-ins and alerts on new IPs.
+python3 /opt/sphpnp/jobs/security-report.py > "$WEB/.security.txt" 2>&1 && mv "$WEB/.security.txt" "$WEB/security.txt"

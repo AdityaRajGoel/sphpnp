@@ -82,6 +82,8 @@ J=/opt/sphpnp/jobs/sync.sh
 20 0  * * *     deploy flock -n /tmp/logs-archive.lock /opt/sphpnp/jobs/logs-archive.sh
 40 0  * * *     deploy flock -n /tmp/traffic-report.lock /opt/sphpnp/jobs/traffic-report.sh
 */10 * * * *    deploy flock -n /tmp/admin-reports.lock /opt/sphpnp/jobs/admin-reports.sh
+# IP location data for the security log (DB-IP Lite, published at the start of each month).
+40 3  3 * *     deploy flock -n /tmp/geoip-update.lock /opt/sphpnp/jobs/geoip-update.sh
 
 # --- Data freshness watchdog (hourly): alerts when a dataset stops moving, whatever its job reports ---
 55 *  * * *     deploy flock -n /tmp/freshness.lock /opt/sphpnp/jobs/freshness.sh

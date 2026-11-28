@@ -109,6 +109,8 @@ the admin sign-in on `admin.sphpnp.com`, served by Authelia (`tools/authelia/`).
 | Supabase Studio | database, auth users, storage (nginx adds Studio's own credentials) | `https://admin.sphpnp.com:8445` |
 | GoAccess | traffic from the nginx logs: today (every 10 min) and one report per day | `https://admin.sphpnp.com/traffic-today.html`, `/traffic/` |
 | Browser errors | `src/lib/client-errors.ts` posts to `/api/client-error`; nginx logs it | `https://admin.sphpnp.com/client-errors.txt` |
+| Security log | admin sign-ins (Authelia), access by IP with user, tool and device, SSH and Webmin logins, scanners, fail2ban bans; city and network per IP from DB-IP Lite (offline, `jobs/geoip-update.sh` monthly); new sign-ins archived to `/var/log/sphpnp/security/` (kept); a sign-in from a new IP sends an ntfy alert (`jobs/security-report.py`, every 10 min) | `https://admin.sphpnp.com/security.txt` |
+| Webmin | server administration; listens on 127.0.0.1:10000, its own login after Authelia | `https://admin.sphpnp.com:8452` |
 | Service board | every service on one page with live status (Homepage; Gatus, Glances and container widgets) | `https://admin.sphpnp.com:8450` |
 | Deployments | list the built releases, switch the live one, start a rebuild | dashboard, `https://admin.sphpnp.com/` |
 | Dozzle | live container logs in the browser (read-only docker socket) | `https://admin.sphpnp.com:8447` |
@@ -198,7 +200,7 @@ yet; see [`anythingmcp/README.md`](anythingmcp/README.md).
 
 ## Firewall and rate limits
 
-- ufw: 22 (rate-limited), 80, 443 and 8443-8450 (admin tools behind the Authelia sign-in; 8446
+- ufw: 22 (rate-limited), 80, 443 and 8443-8452 (admin tools behind the Authelia sign-in; 8446
   is ntfy's push endpoint, the only one open). Docker
   ports are all on 127.0.0.1, which ufw cannot see, so nothing else is reachable. The
   host-network tools bind loopback too: Homepage via `HOSTNAME: 127.0.0.1` (Next.js
@@ -206,7 +208,7 @@ yet; see [`anythingmcp/README.md`](anythingmcp/README.md).
   on udp 5353). Check with `sudo ss -tulpn | grep -v 127.0.0` - only sshd and nginx.
 - Contabo Firewall (free, Customer Panel → Network Services → Firewall) filters before
   traffic reaches the VPS. It blocks everything once assigned, so add the rules first:
-  TCP 22, 80, 443, 8443-8450 from any IPv4/IPv6. ufw stays as the on-server layer.
+  TCP 22, 80, 443, 8443-8452 from any IPv4/IPv6. ufw stays as the on-server layer.
 - BBR congestion control (`/etc/sysctl.d/61-sphpnp-bbr.conf`, `tcp_bbr` in
   `/etc/modules-load.d/bbr.conf`): most visitors are in India and the server is in Europe,
   where cubic backs off hard on packet loss.

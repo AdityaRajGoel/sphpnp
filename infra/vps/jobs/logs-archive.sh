@@ -2,6 +2,7 @@
 # Daily log archive and error digest -> /var/log/sphpnp/
 #   containers/<date>/<container>.log.gz  every Supabase and tools container, last 24h
 #   nginx/<date>-error.log.gz             nginx error log lines for the day
+#   nginx/<date>-admin-access.log.gz      admin requests for the day (security-report.py)
 #   errors/<date>.log                     one digest: container errors, nginx errors,
 #                                         failed syncs, failed or rolled-back builds
 # Docker keeps only 5 x 20 MB per container and nginx rotates after 14 days, so this
@@ -44,6 +45,11 @@ gzip -9f "$ROOT/nginx/$DAY-error.log"
 client_day=$(date -d yesterday +%F)
 browser_errors=$(sudo cat /var/log/nginx/client-errors.log.1 /var/log/nginx/client-errors.log 2>/dev/null | grep -c "\"time\":\"$client_day" || true)
 echo "[browser] error reports from visitors: $browser_errors (details: https://admin.sphpnp.com/client-errors.txt)" >> "$DIGEST"
+
+# Admin requests (nginx keeps 14 days; sign-ins themselves stay in Authelia's database
+# and /var/log/sphpnp/security/).
+cat /var/log/nginx/admin-access.log.1 /var/log/nginx/admin-access.log 2>/dev/null | grep -F "\"time\":\"$client_day" \
+  | gzip -9 > "$ROOT/nginx/$DAY-admin-access.log.gz" || true
 
 sync_log="/var/log/sphpnp-sync/$DAY.log"
 if [ -f "$sync_log" ]; then

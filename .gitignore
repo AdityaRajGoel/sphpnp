@@ -94,3 +94,6 @@ sphpnp.com-Performance/
 new asset/
 *.pdf
 .gstack/
+
+# Rebrand hand-off bundle (brand assets, git bundle, patch): local only
+rajat-finance-ship/

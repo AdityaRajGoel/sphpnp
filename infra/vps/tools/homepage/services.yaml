@@ -82,6 +82,14 @@
         icon: si-sentry
         href: https://admin.sphpnp.com/client-errors.txt
         description: Errors reported by visitors' browsers
+    - Security log:
+        icon: si-letsencrypt
+        href: https://admin.sphpnp.com/security.txt
+        description: Admin sign-ins, IPs and locations, SSH and Webmin logins
+    - Webmin:
+        icon: si-linux
+        href: https://admin.sphpnp.com:8452/
+        description: Server administration (its own login after Authelia)
     - Broken links:
         icon: si-linktree
         href: https://admin.sphpnp.com/link-check.txt
