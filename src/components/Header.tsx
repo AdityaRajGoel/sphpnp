@@ -8,6 +8,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import MotionToggle from "@/components/MotionToggle";
 import MegaDropdown from "@/components/header/MegaDropdown";
 import MobileMenu from "@/components/header/MobileMenu";
+import MarketStrip from "@/components/header/MarketStrip";
 import { activeSection, megaMenuItems } from "@/components/header/megaMenuData";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useT } from "@/i18n/LanguageContext";
@@ -164,9 +165,10 @@ const Header = () => {
       >
         Skip to main content
       </a>
+      <MarketStrip />
       <UtilityBar />
 
-      <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "bg-background/90 backdrop-blur-md border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
+      <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
         <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-1">
           {/* Fixed-height logo box so the header never changes size; the shrink on
               scroll is a transform, which costs no layout. */}
