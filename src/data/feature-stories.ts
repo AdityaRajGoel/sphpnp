@@ -24,7 +24,7 @@ export const SERVICE_STORIES: StoryItem[] = [
     slug: "ipo-guidance",
     eyebrow: "IPOs",
     title: "Apply for IPOs with the details in front of you",
-    body: "Issue dates, price bands, subscription and a transparent record of grey-market premium, then apply through the UPI mandate or ASBA in a few taps.",
+    body: "Issue dates, price bands, subscription, the issue breakdown and the company's financials, then apply through the UPI mandate or ASBA in a few taps.",
     points: ["Mainboard and SME issues", "Listing-day performance for listed issues", "The pipeline of companies that have filed with SEBI"],
     to: "/ipo",
     cta: "See current IPOs",

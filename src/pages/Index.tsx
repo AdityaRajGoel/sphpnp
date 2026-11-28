@@ -54,7 +54,7 @@ const Index = () => (
     <div className="min-h-svh bg-background">
       <SEOHead
         title="Best Stock Broker in Panipat | Rajat Finance"
-        description="Live NSE prices, IPO GMP, a stock screener, F&O and FII/DII data, plus an office in Panipat to open your trading account with."
+        description="Live NSE prices, IPO dates and subscription, a stock screener, F&O and FII/DII data, plus an office in Panipat to open your trading account with."
         breadcrumbs={[{ name: "Home", url: "/" }]}
       />
       <BannerMessage />
@@ -80,7 +80,7 @@ const Index = () => (
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08, ease: EASE_OUT }}
             >
-              NSE prices, IPOs with grey-market premium, F&amp;O and foreign-investor flows, free to read. When you want an account, our
+              NSE prices, IPOs with subscription and financials, F&amp;O and foreign-investor flows, free to read. When you want an account, our
               office in Palika Bazaar, Panipat opens it with you.
             </motion.p>
             <motion.div

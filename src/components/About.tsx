@@ -4,7 +4,7 @@ import { EASE_OUT, revealItemX, revealSection } from "@/lib/motion";
 
 const features = [
   "Live NSE prices, charts and F&O data",
-  "IPO tracker with subscription and GMP",
+  "IPO tracker with subscription and financials",
   "Stock screener and company fundamentals",
   "FII/DII flows and market breadth",
   "Investor and tax calculators",
@@ -61,7 +61,7 @@ const About = ({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) => 
         >
           {[
             { icon: BarChart2, value: "Markets", label: "Live NSE data and charts", color: "text-secondary" },
-            { icon: TrendingUp, value: "IPOs", label: "Dates, subscription and GMP", color: "text-brand-gold" },
+            { icon: TrendingUp, value: "IPOs", label: "Dates, subscription and financials", color: "text-brand-gold" },
             { icon: Award, value: "Research", label: "Screens and fundamentals", color: "text-primary" },
             { icon: Users, value: "Panipat", label: "Real people to talk to", color: "text-secondary" },
           ].map((stat, i) => (

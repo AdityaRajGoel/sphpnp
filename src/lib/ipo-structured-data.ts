@@ -80,14 +80,15 @@ export function ipoDataset(ipo: Ipo | null): Record<string, unknown> | null {
     ipo.lot_size !== null ? "Lot size" : null,
     ipo.subscription_retail !== null ? "Subscription by category" : null,
     ipo.listing_price !== null ? "Listing price and listing gain" : null,
-    "Grey market premium history",
+    // Listed issues only: GMP is not published before listing (SEBI PR 75/2026).
+    ipo.status === "listed" && ipo.gmp_withheld !== true ? "Grey market premium history (before listing)" : null,
   ].filter((m): m is string => m !== null);
 
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: `${ipo.name} IPO: dates, price band and subscription`,
-    description: `Issue dates, price band, lot size, subscription by category and listing performance for the ${ipo.name} ${ipo.type} IPO, with recorded grey market premium observations.`,
+    description: `Issue dates, price band, lot size, subscription by category and listing performance for the ${ipo.name} ${ipo.type} IPO, with the issue breakdown and company financials.`,
     url: `https://www.sphpnp.com/ipo/${ipo.slug}`,
     identifier: ipo.slug,
     isAccessibleForFree: true,
@@ -125,7 +126,7 @@ export function ipoMetaDescription(ipo: Ipo): string {
   const facts = [b && `price band ${b}`, lot, timing].filter(Boolean);
 
   let s = facts.length ? `${head}: ${facts.join(", ")}.` : `${head}: dates, price band and lot size.`;
-  for (const tail of ["GMP history, subscription and allotment details.", "Information only, not advice.", "Tracked by Rajat Finance."]) {
+  for (const tail of ["Subscription, issue breakdown and financials.", "Information only, not advice.", "Tracked by Rajat Finance."]) {
     if (s.length >= DESC_MIN && tail !== "Information only, not advice.") continue;
     if (`${s} ${tail}`.length <= DESC_MAX) s = `${s} ${tail}`;
   }

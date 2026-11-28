@@ -50,8 +50,9 @@ export const DEFAULT_FILTERS: IpoFilters = {
  * a meaningfully different question from "issues trading at/below par".
  */
 export const GMP_BAND_OPTIONS: { id: GmpBandId; label: string; test: (gmp: number | null) => boolean }[] = [
+  // GMP is only published for listed issues (SEBI PR 75/2026), so these bands filter on their last recorded GMP.
   { id: "all", label: "Any GMP", test: () => true },
-  { id: "awaited", label: "Not yet quoted", test: (gmp) => gmp === null },
+  { id: "awaited", label: "No GMP shown", test: (gmp) => gmp === null },
   { id: "negative", label: "At or below par", test: (gmp) => gmp !== null && gmp <= 0 },
   { id: "modest", label: "₹1–50", test: (gmp) => gmp !== null && gmp > 0 && gmp <= 50 },
   { id: "strong", label: "₹51–150", test: (gmp) => gmp !== null && gmp > 50 && gmp <= 150 },

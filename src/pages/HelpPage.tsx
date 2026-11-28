@@ -331,7 +331,7 @@ export default function HelpPage() {
             <DocSection id="ipo" title="IPOs" lead="Current, upcoming and listed issues, and the pipeline behind them.">
               <Features
                 items={[
-                  ["IPO tracker", "Dates, price band, lot size, subscription and grey-market premium history. Listed issues show their listing gain.", "/ipo"],
+                  ["IPO tracker", "Dates, price band, lot size, subscription, issue breakdown and financials. Listed issues show their listing gain.", "/ipo"],
                   ["IPO detail", "Open any issue for its timeline, subscription by category and listing-day performance."],
                   ["IPO pipeline", "Companies that have filed offer documents, by stage, with monthly filing counts and typical time to launch.", "/ipo-pipeline"],
                 ]}

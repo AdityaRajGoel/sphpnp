@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
+import { formatDate, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpLabel, gmpPercent, gmpWithheld, signTone, type Ipo } from "@/lib/ipo";
 import { MAX_COMPARE, type SortDir, type SortKey } from "@/lib/ipo-filters";
 
 const STATUS_LABEL: Record<Ipo["status"], string> = { upcoming: "Upcoming", open: "Open", closed: "Closed", listed: "Listed" };
@@ -19,7 +19,7 @@ const COLUMNS: { key: SortKey; label: string; align?: "right" }[] = [
   { key: "min_investment", label: "Min. investment", align: "right" },
   { key: "close_date", label: "Closes", align: "right" },
   { key: "listing_date", label: "Listing", align: "right" },
-  { key: "gmp", label: "GMP", align: "right" },
+  { key: "gmp", label: "Last GMP", align: "right" },
   { key: "gmp_pct", label: "GMP %", align: "right" },
   { key: "subscription_total", label: "Subscribed", align: "right" },
   { key: "listing_gain_pct", label: "Listing gain", align: "right" },
@@ -81,15 +81,20 @@ export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs,
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatMinInvestment(ipo)?.amount ?? <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatDate(ipo.close_date)}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatDate(ipo.listing_date)}</TableCell>
-                <TableCell className={`text-right tabular-nums font-semibold ${signTone(ipo.gmp)}`}>
-                  <span className="inline-flex items-center justify-end gap-2">
-                    <GmpSparkline history={ipo.gmp_history ?? []} />
-                    {formatGmp(ipo.gmp)}
-                  </span>
-                </TableCell>
-                <TableCell className={`text-right tabular-nums whitespace-nowrap ${signTone(gmpPercent(ipo))}`}>
-                  {formatGmpPercent(gmpPercent(ipo)) ?? "—"}
-                </TableCell>
+                {gmpWithheld(ipo) ? (
+                  // Not published before listing (SEBI PR 75/2026).
+                  <TableCell colSpan={2} className="text-right text-xs text-muted-foreground whitespace-nowrap" title="GMP is not published for issues that have not listed (SEBI advisory, 23 Nov 2026)">Not published</TableCell>
+                ) : <>
+                  <TableCell className={`text-right tabular-nums font-semibold ${signTone(ipo.gmp)}`}>
+                    <span className="inline-flex items-center justify-end gap-2">
+                      <GmpSparkline history={ipo.gmp_history ?? []} />
+                      {gmpLabel(ipo)}
+                    </span>
+                  </TableCell>
+                  <TableCell className={`text-right tabular-nums whitespace-nowrap ${signTone(gmpPercent(ipo))}`}>
+                    {formatGmpPercent(gmpPercent(ipo)) ?? "—"}
+                  </TableCell>
+                </>}
                 <TableCell className="text-right tabular-nums whitespace-nowrap">
                   {formatSubscription(ipo.subscription_total) ?? <span className="text-muted-foreground">—</span>}
                 </TableCell>

@@ -3,7 +3,8 @@ import { X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
+import { formatDate, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpLabel, gmpPercent, gmpWithheld, signTone, type Ipo } from "@/lib/ipo";
+import GmpNotice from "@/components/ipo/GmpNotice";
 import { compareInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 
@@ -16,14 +17,17 @@ const ROWS: Row[] = [
   { label: "Issue size", render: (ipo) => ipo.size },
   { label: "Lot size", render: (ipo) => formatLotSize(ipo.lot_size) },
   { label: "Min. investment", render: (ipo) => formatMinInvestment(ipo)?.amount ?? "Not yet published" },
-  { label: "GMP %", render: (ipo) => formatGmpPercent(gmpPercent(ipo)) ?? "—" },
+  { label: "Fresh issue / OFS", render: (ipo) => (ipo.fresh_issue_crore === null && ipo.ofs_crore === null ? "—" : `₹${(ipo.fresh_issue_crore ?? 0).toLocaleString("en-IN")} / ₹${(ipo.ofs_crore ?? 0).toLocaleString("en-IN")} Cr`) },
+  { label: "Promoter holding", render: (ipo) => (ipo.promoter_holding_pre === null ? "—" : `${ipo.promoter_holding_pre}% → ${ipo.promoter_holding_post ?? "—"}%`) },
   { label: "Subscribed", render: (ipo) => formatSubscription(ipo.subscription_total) ?? "—" },
   { label: "Opens", render: (ipo) => formatDate(ipo.open_date) },
   { label: "Closes", render: (ipo) => formatDate(ipo.close_date) },
   { label: "Listing date", render: (ipo) => formatDate(ipo.listing_date) },
+  { label: "Listing gain", render: (ipo) => (ipo.listing_gain_pct === null ? "—" : <span className={signTone(ipo.listing_gain_pct)}>{`${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}</span>) },
+  // Listed issues only; "Not published" before listing (SEBI PR 75/2026).
   {
-    label: "Latest GMP",
-    render: (ipo) => <span className={`${signTone(ipo.gmp)} ${ipo.gmp === null ? "" : "font-semibold"}`}>{formatGmp(ipo.gmp)}</span>,
+    label: "Last GMP",
+    render: (ipo) => <span className={gmpWithheld(ipo) ? "text-muted-foreground" : `${signTone(ipo.gmp)} font-semibold`}>{gmpLabel(ipo)}{!gmpWithheld(ipo) && gmpPercent(ipo) !== null ? ` (${formatGmpPercent(gmpPercent(ipo))})` : ""}</span>,
   },
 ];
 
@@ -44,9 +48,7 @@ export default function IPOCompareDialog({ open, onOpenChange, ipos, onRemove }:
         <DialogHeader>
           <DialogTitle>Comparing {ipos.length} IPOs</DialogTitle>
         </DialogHeader>
-        <div className="rounded-lg border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
-          GMP is unofficial and unregulated. It is shown for information only and is not a prediction of listing performance.
-        </div>
+        <GmpNotice compact />
         {chart && <IPOSectionInfographic chart={chart} title={`Comparing ${ipos.length} IPOs`} />}
         <div className="overflow-x-auto -mx-6 px-6">
           <table className="w-full text-sm min-w-[520px]">

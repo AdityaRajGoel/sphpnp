@@ -20,7 +20,7 @@ const SEGMENT_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(-
 /** A share segment thinner than this cannot hold a rounded end, so it is floored. */
 const MIN_SEGMENT_PERCENT = 1.5;
 
-function ShareChart({ groups }: { groups: SectionInfographic["groups"] }) {
+export function ShareChart({ groups }: { groups: SectionInfographic["groups"] }) {
   return (
     <div className="space-y-4">
       {groups.map((group) => {

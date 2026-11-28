@@ -1,6 +1,6 @@
 import { ExternalLink, FileText, Landmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, gmpWithheld, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
 
 const Detail = ({ label, value }: { label: string; value: string }) => (
   <div className="flex items-start justify-between gap-4">
@@ -65,7 +65,8 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
           <Detail label="Closes" value={formatDate(ipo.close_date)} />
           <Detail label="Allotment" value={formatDate(ipo.allotment_date)} />
           <Detail label="Listing" value={formatDate(ipo.listing_date)} />
-          <Detail label="Est. listing price" value={formatRupees(ipo.est_listing_price)} />
+          {/* GMP-derived, so held back before listing like the GMP itself (SEBI PR 75/2026). */}
+          {!gmpWithheld(ipo) && <Detail label="Est. listing price (GMP-based)" value={formatRupees(ipo.est_listing_price)} />}
           <Detail label="Listing price" value={ipo.listing_price === null ? "Awaited" : formatRupees(ipo.listing_price)} />
           <Detail label="Listing gain" value={formatListingGain(ipo.listing_gain_pct) ?? "Awaited"} />
           <Detail label="Registrar" value={formatRegistrar(ipo.registrar)} />

@@ -47,15 +47,15 @@ describe("ipoStats", () => {
     expect(s.worst!.name).toBe("B");
   });
 
-  it("finds open issues closing within two days and averages their GMP", () => {
+  it("finds open issues closing within two days and averages live subscription", () => {
     const s = ipoStats([
-      ipo({ slug: "o1", status: "open", close_date: "2026-09-15", gmp: 10 }),
-      ipo({ slug: "o2", status: "open", close_date: "2026-09-20", gmp: 30 }),
+      ipo({ slug: "o1", status: "open", close_date: "2026-09-15", subscription_total: 2 }),
+      ipo({ slug: "o2", status: "open", close_date: "2026-09-20", subscription_total: 6 }),
       ipo({ slug: "u", status: "upcoming" }),
     ], today);
     expect(s.open).toBe(2);
     expect(s.upcoming).toBe(1);
     expect(s.closingSoon.map((i) => i.slug)).toEqual(["o1"]);
-    expect(s.avgOpenGmpPct).toBeCloseTo(20, 10);
+    expect(s.avgLiveSubscription).toBeCloseTo(4, 10);
   });
 });

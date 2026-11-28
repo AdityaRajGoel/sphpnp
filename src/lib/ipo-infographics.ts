@@ -54,7 +54,7 @@ export type SectionInfographic = {
  * somewhere other than March has no stub here, and marking every column
  * "part period" would be worse than marking none.
  */
-const isFullYearPeriod = (label: string) => /(31[\s-]*mar|mar\w*[\s.]*31)/i.test(label);
+export const isFullYearPeriod = (label: string) => /(31[\s-]*mar|mar\w*[\s.]*31)/i.test(label);
 
 function markPartialPeriods(bars: InfographicBar[]): InfographicBar[] {
   const full = bars.filter((bar) => isFullYearPeriod(bar.label));

@@ -7,6 +7,7 @@
 
 import { deriveIpoStatus, istDate } from "./ipo-status.ts";
 import { ipoMatchKey, type IpoStatus } from "./ipo-parse.ts";
+import { gmpPublishable } from "./ipo-publication.ts";
 import type { NewsItem } from "./google-news.ts";
 
 export type TickerKind = "ipo" | "gainer" | "loser" | "news" | "ex_date" | "announcement" | "global" | "results";
@@ -78,7 +79,8 @@ export function ipoItems(ipos: TickerIpo[], gmpByIpo: Map<string, number>, today
     const status = deriveIpoStatus(ipo, ipo.status, today);
     const name = cleanName(ipo.name);
     const href = `/ipo/${ipo.slug}`;
-    const gmp = gmpText(gmpByIpo.get(ipo.slug), ipo);
+    // Every GMP line below is for an issue that has not listed, so none is shown (SEBI PR 75/2026).
+    const gmp = gmpPublishable({ status, listing_date: ipo.listing_date }, today) ? gmpText(gmpByIpo.get(ipo.slug), ipo) : null;
     if (status === "open") {
       const closes = ipo.close_date ? (ipo.close_date === today ? "closes today" : `closes ${shortDate(ipo.close_date)}`) : null;
       const parts = [`${name} IPO open`, closes, band(ipo), gmp,

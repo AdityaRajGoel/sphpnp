@@ -53,6 +53,7 @@ const formatDateRange = (ipo: IpoRow) => {
 };
 
 import { forListing, LIST_HISTORY_POINTS } from "../_shared/ipo-payload.ts";
+import { forPublication } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
 
 const client = () => createClient(
@@ -141,7 +142,8 @@ Deno.serve(async (req) => {
       };
     })
       .filter((ipo) => single || !isOrphanIpo(ipo))
-      .map((ipo) => forListing(ipo, single));
+      // After the status is derived: whether GMP may be shown depends on it (SEBI PR 75/2026).
+      .map((ipo) => forListing(forPublication(ipo, today), single));
 
     return new Response(JSON.stringify({ success: true, ipos: payload, fetchedAt: new Date().toISOString() }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   } catch (error) {

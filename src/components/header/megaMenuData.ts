@@ -102,7 +102,7 @@ export const megaMenuItems: MegaMenuItem[] = [
       {
         title: "IPO",
         items: [
-          { label: "IPO Tracker", href: "/ipo", icon: Landmark, description: "Dates, price bands and GMP" },
+          { label: "IPO Tracker", href: "/ipo", icon: Landmark, description: "Dates, subscription and financials" },
           { label: "IPO Pipeline", href: "/ipo-pipeline", icon: History, description: "Issues filed with SEBI" },
         ],
       },

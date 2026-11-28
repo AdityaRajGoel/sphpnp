@@ -42,7 +42,7 @@ This file is intended to provide Large Language Models and AI Agents with a clea
 - [Brokerage Calculator](https://www.sphpnp.com/brokerage-calculator): Transparent breakdown of brokerage, STT, GST, exchange charges, and net P&L.
 - [Brokerage Charges & Pricing](https://www.sphpnp.com/pricing): The published rate card - free Demat account opening, 0.15% equity delivery, 0.02% intraday and futures, ₹30 per lot on options, with the full sheet of statutory and exchange charges.
 - [SIP Calculator](https://www.sphpnp.com/sip-calculator): SIP future-value calculator plus a backtest of a monthly SIP on real mutual fund NAV history (XIRR, CAGR, returns by start year).
-- [IPO Tracker](https://www.sphpnp.com/ipo): Mainboard and SME IPO calendar with recorded grey market premium history, subscription, and listing gains derived from NSE listing-day prices.
+- [IPO Tracker](https://www.sphpnp.com/ipo): Mainboard and SME IPO calendar with subscription, issue breakdown, company financials and listing gains derived from NSE listing-day prices. Grey market premium is not published for issues that have not listed, following SEBI's advisory of 23 Nov 2026 (press release 75/2026).
 - [IPO Pipeline](https://www.sphpnp.com/ipo-pipeline): Companies that have filed DRHP/RHP documents with SEBI, filings per month and time from draft to launch.
 - [Market Reports & Data Downloads](https://www.sphpnp.com/reports): NSE, BSE and MCX bhavcopy and end-of-day reports to download, FII/DII activity and corporate actions to track, and option-chain data to export.
 

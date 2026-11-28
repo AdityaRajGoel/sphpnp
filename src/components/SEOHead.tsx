@@ -124,7 +124,7 @@ const SEOHead = ({
       "@type": "WebSite",
       "name": BRAND.name,
       "url": BASE_URL,
-      "description": "Indian stock market research from Panipat: live NSE prices, IPOs and GMP, stock screener, F&O and FII/DII data, and investor calculators.",
+      "description": "Indian stock market research from Panipat: live NSE prices, IPO dates and subscription, stock screener, F&O and FII/DII data, and investor calculators.",
       "inLanguage": "en-IN",
       "potentialAction": {
         "@type": "SearchAction",

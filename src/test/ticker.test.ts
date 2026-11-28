@@ -18,11 +18,11 @@ const ipo = (over: Partial<TickerIpo>): TickerIpo => ({
 });
 
 describe("ipoItems", () => {
-  it("announces an open issue with its close date, band, GMP % and subscription", () => {
+  it("announces an open issue with its close date, band and subscription, and no GMP (SEBI PR 75/2026)", () => {
     const [item] = ipoItems([ipo({ slug: "rentomojo", name: "Rentomojo IPO", status: "upcoming", open_date: "2026-09-09", close_date: "2026-09-12", price_band_min: 95, price_band_max: 100, subscription_total: 4.712 })],
       new Map([["rentomojo", 18]]), TODAY);
     expect(item).toMatchObject({ kind: "ipo", tag: "IPO OPEN", href: "/ipo/rentomojo", tone: "up" });
-    expect(item.text).toBe("Rentomojo IPO open · closes 12 Sept · ₹95-100 · GMP ₹18 (+18.0%) · subscribed 4.71x");
+    expect(item.text).toBe("Rentomojo IPO open · closes 12 Sept · ₹95-100 · subscribed 4.71x");
   });
 
   it("re-derives status from dates: a stale 'open' label past close reads as listing", () => {

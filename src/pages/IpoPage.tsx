@@ -19,7 +19,8 @@ import IpoMarketStats from "@/components/ipo/IpoMarketStats";
 import StockTicker from "@/components/StockTicker";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
 import { istToday } from "@/lib/market-data";
-import { formatGmp, formatGmpPercent, formatMinInvestment, formatSubscription, getIpos, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
+import { formatGmpPercent, formatMinInvestment, formatSubscription, getIpos, gmpLabel, gmpPercent, gmpWithheld, signTone, type Ipo } from "@/lib/ipo";
+import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
 import IpoTimeline from "@/components/ipo/IpoTimeline";
 import {
   compareSlugsToParam,
@@ -95,7 +96,7 @@ export default function IpoPage() {
   };
 
   return <PageTransition>
-    <ScrollProgress /><SEOHead ogImage={ogImageFor("ipo")} title="IPO Tracker & GMP History" description="Track Indian mainboard and SME IPO dates, price bands and recorded grey market premium history. Information only; not investment advice." breadcrumbs={[{ name: "Home", url: "/" }, { name: "IPO Tracker" }]} />
+    <ScrollProgress /><SEOHead ogImage={ogImageFor("ipo")} title="IPO Tracker: Dates, Subscription & Listing Gains" description="Mainboard and SME IPO dates, price bands, lot sizes, subscription, issue breakdown, financials and listing gains. Information only, not advice." breadcrumbs={[{ name: "Home", url: "/" }, { name: "IPO Tracker" }]} />
     <Header />
     <StockTicker />
     <main>
@@ -104,7 +105,7 @@ export default function IpoPage() {
           className="mb-6"
           eyebrow={<><Rocket className="h-3.5 w-3.5" aria-hidden="true" /> IPO Central</>}
           title="IPO decisions, grounded in the details."
-          description="Issue dates, price bands and a transparent record of observed GMP—not a recommendation to apply, buy or sell."
+          description="Issue dates, price bands, subscription, the issue breakdown and the company's financials—not a recommendation to apply, buy or sell."
         >
           {/* The firm's online application, moved here from the header's Services menu. */}
           <Button asChild size="sm" className="h-9 bg-secondary text-secondary-foreground hover:bg-secondary/90">
@@ -115,7 +116,8 @@ export default function IpoPage() {
           </Button>
           <HeaderStat label="Apply in minutes" value="UPI mandate · ASBA" />
         </PageHeader>
-        <div className="rounded-xl border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground"><strong>Important:</strong> Grey market premium (GMP) is unofficial, unregulated and can change quickly. It is shown for information only and is not investment advice or a prediction of listing performance.</div>
+        <GmpNotice />
+        <GmpAdvisoryDialog />
 
         {!loading && !error && <div className="mt-10"><IpoMarketStats ipos={ipos} today={istToday()} /></div>}
 
@@ -187,7 +189,10 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
       </div>
       <dl className="grid grid-cols-3 gap-x-3 gap-y-4 mt-5 text-sm">
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Price band</dt><dd className="font-semibold mt-1 break-words">{ipo.price}</dd></div>
-        <div className="min-w-0"><dt className="text-xs text-muted-foreground">Latest GMP</dt><dd className={`font-semibold mt-1 ${signTone(ipo.gmp)}`}>{formatGmp(ipo.gmp)}{gmpPct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({formatGmpPercent(gmpPct)})</span>}</dd></div>
+        {/* Before listing the GMP slot shows the issue size instead (SEBI PR 75/2026). */}
+        {gmpWithheld(ipo)
+          ? <div className="min-w-0"><dt className="text-xs text-muted-foreground">Issue size</dt><dd className="font-semibold mt-1 break-words">{ipo.size}</dd></div>
+          : <div className="min-w-0"><dt className="text-xs text-muted-foreground">Last GMP</dt><dd className={`font-semibold mt-1 ${signTone(ipo.gmp)}`}>{gmpLabel(ipo)}{gmpPct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({formatGmpPercent(gmpPct)})</span>}</dd></div>}
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Subscribed</dt><dd className="font-semibold mt-1">{subscribed ?? <span className="text-muted-foreground font-normal text-xs">{ipo.status === "upcoming" ? "Opens soon" : "Not yet reported"}</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Min. investment</dt><dd className="font-semibold mt-1">{min ?? <span className="text-muted-foreground font-normal text-xs">Not yet published</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Lot size</dt><dd className="font-semibold mt-1">{ipo.lot_size === null ? <span className="text-muted-foreground font-normal text-xs">Not disclosed</span> : `${ipo.lot_size.toLocaleString("en-IN")} shares`}</dd></div>

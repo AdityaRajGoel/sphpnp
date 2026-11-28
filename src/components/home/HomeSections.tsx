@@ -234,7 +234,7 @@ const FAQS = [
   { q: "Is Rajat Finance a stockbroker?", a: `No. Rajat Finance is an Authorised Person of ${AP_DISCLOSURE.brokerName}, a SEBI-registered stockbroker. Your account is opened with and held by the stockbroker; we open it with you and help you run it.` },
   { q: "Do you give stock tips?", a: "No. The site shows market data, screens and model output for information. Rajat Finance is not registered as a Research Analyst or an Investment Adviser, and does not tell anyone what to buy or sell." },
   { q: "Is the research here free?", a: "Yes, every page, without an account. Signing in only saves your watchlist, portfolio and IPO alerts." },
-  { q: "Where does the data come from?", a: "NSE and BSE end-of-day files and live quotes, NSE Indices for valuations, AMFI for mutual fund NAVs, SEBI for offer documents, and IPO trackers for the grey-market premium." },
+  { q: "Where does the data come from?", a: "NSE and BSE end-of-day files and live quotes, NSE Indices for valuations, AMFI for mutual fund NAVs, SEBI for offer documents, and each issue's own published details for IPOs." },
   { q: "Where is the office?", a: `${BRAND.address.street}, ${BRAND.address.locality} ${BRAND.address.postalCode}. Call ${BRAND.phones.map((p) => p.display).join(", ")}.` },
 ];
 

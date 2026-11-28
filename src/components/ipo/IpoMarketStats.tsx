@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import AnimatedNumber from "@/components/ui/animated-number";
-import { formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
+import { formatSubscription, type Ipo } from "@/lib/ipo";
 import { formatCrore } from "@/lib/fundamentals";
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -13,7 +13,8 @@ export type IpoStats = {
   open: number;
   closingSoon: Ipo[];
   upcoming: number;
-  avgOpenGmpPct: number | null;
+  /** Mean total subscription of issues open or closed and awaiting listing. */
+  avgLiveSubscription: number | null;
   listedThisYear: Ipo[];
   /** Of those, how many carry a recorded listing gain. */
   withGain: number;
@@ -39,7 +40,8 @@ export function ipoStats(ipos: Ipo[], today: string): IpoStats {
     open: open.length,
     closingSoon: open.filter((i) => i.close_date !== null && i.close_date <= soon).sort((a, b) => a.close_date!.localeCompare(b.close_date!)),
     upcoming: ipos.filter((i) => i.status === "upcoming").length,
-    avgOpenGmpPct: mean(open.map(gmpPercent).filter((v): v is number => v !== null)),
+    // Replaces the average open-issue GMP, which is no longer published (SEBI PR 75/2026).
+    avgLiveSubscription: mean(ipos.filter((i) => (i.status === "open" || i.status === "closed") && i.subscription_total !== null).map((i) => i.subscription_total!)),
     listedThisYear: listed,
     withGain: withGain.length,
     avgListingGain: mean(withGain.map((i) => i.listing_gain_pct!)),
@@ -70,9 +72,9 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           <div className="text-xs text-muted-foreground">{s.upcoming} upcoming · {s.closingSoon.length} closing within 2 days</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Average GMP, open issues</div>
-          <AnimatedNumber value={s.avgOpenGmpPct} format={(v) => signed(v)} className={`mt-1 block text-3xl font-bold ${tone(s.avgOpenGmpPct)}`} />
-          <div className="text-xs text-muted-foreground">of the upper price band · unofficial</div>
+          <div className="text-xs text-muted-foreground">Average subscription, live issues</div>
+          <AnimatedNumber value={s.avgLiveSubscription} format={(v) => formatSubscription(v) ?? "—"} className="mt-1 block text-3xl font-bold" />
+          <div className="text-xs text-muted-foreground">open, or closed and awaiting listing</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Average listing gain, {today.slice(0, 4)}</div>
@@ -129,7 +131,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           )}
         </Card>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Listing gain is the listing-day price against the issue price. Past listings do not indicate future ones; GMP is unregulated. Not investment advice.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Listing gain is the listing-day price against the issue price. Past listings do not indicate future ones. Not investment advice.</p>
     </section>
   );
 }

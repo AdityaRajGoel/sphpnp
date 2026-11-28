@@ -4,7 +4,7 @@ import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { EASE_OUT } from "@/lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getIpos, formatGmp, formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
+import { getIpos, formatSubscription, type Ipo } from "@/lib/ipo";
 
 const STATUS: Record<Ipo["status"], { label: string; cls: string }> = {
   open: { label: "Open", cls: "bg-gain text-white" },
@@ -22,7 +22,7 @@ const band = (ipo: Ipo) =>
 /**
  * The page's live thing: this week's issues set as a departure board. Each row is a
  * button; the open row (the first issue taking bids, else the fourth) shows its lot,
- * size, subscription and grey-market premium, and any other row opens on click.
+ * size and subscription, and any other row opens on click. No GMP: SEBI PR 75/2026.
  */
 export default function IpoBoard() {
   const { data, isLoading } = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
@@ -45,7 +45,6 @@ export default function IpoBoard() {
         {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="h-[72px] animate-pulse bg-white/5" />)}
         {rows.map((ipo, idx) => {
           const open = ipo.slug === openSlug;
-          const pct = gmpPercent(ipo);
           return (
             <motion.div
               key={ipo.slug}
@@ -69,8 +68,11 @@ export default function IpoBoard() {
                   {day(ipo.open_date)} to {day(ipo.close_date)}
                 </span>
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">{band(ipo)}</span>
+                {/* Issue size, or the listing gain once listed: no GMP column (SEBI PR 75/2026). */}
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">
-                  {ipo.gmp === null ? "GMP –" : `GMP ${formatGmp(ipo.gmp)}${pct === null ? "" : ` (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`}`}
+                  {ipo.status === "listed" && ipo.listing_gain_pct !== null
+                    ? `Listed ${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`
+                    : ipo.size}
                 </span>
                 <motion.span
                   key={ipo.status}
@@ -114,7 +116,7 @@ export default function IpoBoard() {
         })}
       </div>
       <p className="px-6 pt-4 font-sans text-sm text-white/75">
-        Grey-market premium is an unofficial quote, not an exchange price.{" "}
+        GMP is not published before listing, following SEBI's advisory of 23 Nov 2026. Not a recommendation to apply.{" "}
         <Link to="/ipo" className="font-semibold text-white underline underline-offset-4">Every IPO</Link>
       </p>
     </section>

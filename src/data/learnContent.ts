@@ -382,7 +382,7 @@ The Securities and Exchange Board of India (**SEBI**) strictly regulates every m
       "An IPO is when a private company sells shares to the public and lists on the NSE/BSE for the first time.",
       "You apply through your bank's ASBA/UPI - money is only blocked, not debited, until shares are allotted.",
       "Applications are in lots; oversubscribed IPOs allot via a lottery, so you may get partial or no allotment.",
-      "Grey Market Premium (GMP) is an unofficial signal of demand - informative but never a guarantee.",
+      "Grey Market Premium (GMP) is unofficial and unregulated; SEBI's advisory of 23 Nov 2026 says not to treat it as a guide to listing price or returns.",
     ],
     sources: [
       { label: "NSE: current and upcoming IPOs", url: "https://www.nseindia.com/market-data/all-upcoming-issues-ipo" },
@@ -406,7 +406,7 @@ An **IPO (Initial Public Offering)** is the moment a private company offers its 
 
 - **Lot size** - you can't buy a single share in an IPO; you apply in fixed *lots* (e.g. 1 lot = 100 shares).
 - **ASBA / UPI** - the application method where your money is **blocked** in your bank account, not debited. It's only taken if you actually get shares.
-- **GMP (Grey Market Premium)** - an unofficial, unregulated indicator of demand before listing. Useful as a *sentiment gauge*, never a promise.
+- **GMP (Grey Market Premium)** - an unofficial, unregulated price quoted outside the exchange before listing. SEBI's advisory of 23 Nov 2026 (press release 75/2026) warns it is no indicator of the listing price or of returns, asks registered intermediaries not to publish it for upcoming IPOs, and notes that GMP-linked deals have no investor protection or grievance redressal. Read the RHP instead.
 - **Cut-off price** - retail investors can select this to automatically bid at the final decided price.
 
 ## How to apply for an IPO (step by step)

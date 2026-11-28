@@ -127,7 +127,8 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
         <IPOSectionViewToggle value={view} onChange={setView} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
-        {sections.map((section) => {
+        {/* Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too. */}
+        {sections.filter((section) => !/recommendation/i.test(section.title)).map((section) => {
           // A chart for the handful of sections that have an honest one; the
           // rest (registrar, lead managers, contact details) are unchanged.
           // It sits ABOVE the table rather than replacing any of it - the
