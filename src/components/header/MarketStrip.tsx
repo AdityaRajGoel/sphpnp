@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { marketSnapshots, type MarketStatus, type Snapshot } from "@/lib/market-data";
+import { isPrerender } from "@/lib/prerender";
 
 type Quote = { label: string; title: string; to: string; value: string | null; change: string | null; up: boolean | null };
 
@@ -24,6 +25,9 @@ export default function MarketStrip() {
     queryFn: () => marketSnapshots<MarketStatus>(["market_status"]),
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
+    // Never in the build's prerender: ~1,200 captures would each query the database
+    // and bake a stale quote into the static HTML (the live feed skips it too).
+    enabled: !isPrerender(),
   });
   const gift = (status.data?.[0] as Snapshot<MarketStatus> | undefined)?.payload.gift_nifty ?? null;
   const index = (key: string) => indices.find((i) => i.key === key);
