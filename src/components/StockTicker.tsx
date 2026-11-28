@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useLiveMarket, LiveStock } from "@/hooks/useLiveMarket";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -69,15 +69,25 @@ const PriceCell = ({ item }: { item: LiveStock }) => {
   );
 };
 
+/** Where an item leads: a stock to its own page, MCX contracts and rupee pairs to commodities (which quotes USD/INR), India VIX to market pulse. Every item used to open the screener. */
+export const tickerItemHref = (item: LiveStock): string =>
+  item.symbol ? `/stock/${encodeURIComponent(item.symbol)}`
+    : item.source === "MCX" || item.unit || /\/INR$/i.test(item.name) ? "/commodities"
+      : "/market-pulse";
+
+/** A move that rounds to zero is neither up nor down: "+0.00%" used to show red. */
+const isFlat = (change: string) => /^[+-]?0(\.0+)?%$/.test(change.trim());
+
 const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", textClass = "text-primary-foreground" }: TickerRowProps) => {
-  const navigate = useNavigate();
   const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className={`${bgClass} ${textClass} py-1 md:py-1.5 overflow-hidden whitespace-nowrap relative border-b border-black/5 dark:border-white/5`}>
-      {/* Edge fade masks */}
-      <div className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-[#1a1f2e]" />
-      <div className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none bg-[#1a1f2e]" />
+      {/* Edge fades. They were solid 64px blocks in the light-theme navy, so they
+          hid prices outright and showed as two off-colour slabs in dark mode. */}
+      <div aria-hidden className="absolute left-0 top-0 bottom-0 w-10 z-10 pointer-events-none bg-gradient-to-r from-[#1a1f2e] dark:from-brand-charcoal to-transparent" />
+      <div aria-hidden className="absolute right-0 top-0 bottom-0 w-10 z-10 pointer-events-none bg-gradient-to-l from-[#1a1f2e] dark:from-brand-charcoal to-transparent" />
+      {items.length === 0 && <p className="px-4 text-xs text-white/70">Live prices are unavailable right now.</p>}
 
       {/* autoFill repeats the items until one copy spans the row: without it each copy
           is stretched to the row's width, and the 10 commodities (2,288px) left a blank
@@ -91,24 +101,24 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
         play={!prefersReducedMotion}
         className="flex items-center"
       >
-        {items.map((item, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`${item.name} ${item.price} ${item.change}, open the stock screener`}
+        {items.map((item) => (
+          // Keyed by name, not position: the price flash belongs to the instrument.
+          <Link
+            key={item.name}
+            to={tickerItemHref(item)}
+            aria-label={`${item.name} ${item.unit ? `${item.unit} ` : ""}${item.price}, ${item.change}`}
             className="relative inline-flex items-center gap-1 md:gap-1.5 text-xs md:text-sm cursor-pointer select-none px-1 md:px-1.5 py-2.5 -my-2 rounded-md hover:bg-white/10 transition-colors group"
-            onClick={() => navigate("/screener")}
           >
             <span className="font-semibold text-white">{item.name}</span>
             {item.unit ? <span className="opacity-50 text-xs md:text-xs">{item.unit}</span> : null}
             <PriceCell item={item} />
             {/* Green up, red down, as on every exchange screen: gold and orange were
                 both warm and hard to tell apart at a glance. Mono so digits hold still. */}
-            <span className={`tabular-nums text-xs md:text-xs ${item.up ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`tabular-nums text-xs md:text-xs ${isFlat(item.change) ? "text-white/60" : item.up ? "text-emerald-400" : "text-red-400"}`}>
               {item.change}
             </span>
-            <span className="text-white/20 text-sm mx-0.5">·</span>
-          </button>
+            <span aria-hidden className="text-white/20 text-sm mx-0.5">·</span>
+          </Link>
         ))}
       </Marquee>
     </div>
@@ -251,7 +261,7 @@ const StockTicker = () => {
           badge starts, or text reads through underneath it. */}
       {/* On a phone the badge alone, one word: the countdowns and a 56px fade used to
           cover most of the single ticker row. */}
-      <div className="absolute top-0 right-0 h-full md:h-7 flex items-center gap-2 z-20 pl-6 md:pl-14 pr-2 bg-[#1a1f2e]">
+      <div className="absolute top-0 right-0 h-full md:h-7 flex items-center gap-2 z-20 pl-6 md:pl-14 pr-2 bg-[#1a1f2e] dark:bg-brand-charcoal">
         {/* Status badge */}
         <div title={statusLabel} aria-label={statusLabel} role="status" className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full ${
           marketOpen 
@@ -259,19 +269,19 @@ const StockTicker = () => {
             : marketStatusText === "Pre-Market"
               ? "bg-brand-orange/20 border border-brand-orange/30"
               : marketStatusText === "After Hours"
-                ? "bg-secondary/20 border border-secondary/30"
+                ? "bg-white/10 border border-white/15"
                 : "bg-destructive/15 border border-destructive/20"
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${
             marketOpen ? "bg-secondary animate-pulse" 
             : marketStatusText === "Pre-Market" ? "bg-brand-orange animate-pulse"
-            : marketStatusText === "After Hours" ? "bg-secondary animate-pulse"
+            : marketStatusText === "After Hours" ? "bg-white/60"
             : "bg-destructive/60"
           }`} />
           <span className={`text-xs font-semibold ${
             marketOpen ? "text-secondary" 
             : marketStatusText === "Pre-Market" ? "text-brand-orange"
-            : marketStatusText === "After Hours" ? "text-secondary"
+            : marketStatusText === "After Hours" ? "text-white/80"
             : "text-[#ff8a8a]"
           }`}>
             <span className="md:hidden" aria-hidden>{SHORT_STATUS[marketStatusText] ?? "Closed"}</span>
@@ -281,19 +291,19 @@ const StockTicker = () => {
 
         {/* Countdown / date info */}
         {marketOpen && closeCountdown && (
-          <span className="text-[8px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
+          <span className="text-[11px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             Closes in {closeCountdown}
           </span>
         )}
         {!marketOpen && nextOpenCountdown && (
-          <span className="text-[8px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
+          <span className="text-[11px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             Opens in {nextOpenCountdown}
           </span>
         )}
         {!marketOpen && lastTradingDate && !nextOpenCountdown && (
-          <span className="text-[8px] text-primary-foreground/40 font-medium hidden md:inline">
+          <span className="text-[11px] text-primary-foreground/40 font-medium hidden md:inline">
             Closing: {formatTradingDate(lastTradingDate)}
           </span>
         )}

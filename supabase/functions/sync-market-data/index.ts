@@ -23,7 +23,7 @@ import { symbolResolver } from "../_shared/ticker.ts";
 import {
   ddmmyyyy, isoDate, parseAsm, parseBseBhavcopy, parseConstituents, parseDeals, parseFoBan, parseGsm, parseIndexCloseAll,
   parseCombineOi, parseLotSizes, parseMovers, parseOiSpurts, parseNseBhavdataFull, parseNseIpos, parseParticipantOi, parsePledges, parseWeek52,
-  parseBandHitters, parseBreadth, parseMarketStatus, parsePreOpen, parseVariations, parseWeek52Live,
+  parseBandHitters, parseBreadth, parseMarketStatus, parseVix, parsePreOpen, parseVariations, parseWeek52Live,
   weekdaysBack, yyyymmdd, type DealKind,
 } from "../_shared/market-files.ts";
 import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFpiSectorFortnightly, parseNseEventCalendar, type MacroMonthly } from "../_shared/market-extra.ts";
@@ -351,7 +351,9 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
         ...(breadth ? [{ kind: "breadth", as_of: breadth.as_of, payload: breadth }] : []),
       ];
       const status = parseMarketStatus(await api("marketStatus"));
-      if (status.gift_nifty || status.nifty) snapshots.push({ kind: "market_status", as_of: status.gift_nifty?.as_of ?? status.nifty?.as_of ?? null, payload: status });
+      // India VIX from NSE itself, for the price feed and the header strip; a failure here never costs the rest.
+      const vix = await api("allIndices").then(parseVix).catch(() => null);
+      if (status.gift_nifty || status.nifty) snapshots.push({ kind: "market_status", as_of: status.gift_nifty?.as_of ?? status.nifty?.as_of ?? null, payload: { ...status, vix } });
       const rows = snapshots.map((s) => ({ ...s, fetched_at: now }));
       return { rows: await upsert(sb, "market_snapshots", rows, "kind"), kinds: rows.map((r) => r.kind) };
     }

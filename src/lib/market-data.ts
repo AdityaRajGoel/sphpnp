@@ -49,6 +49,7 @@ export type Breadth = { as_of: string | null; advances: number; declines: number
 export type MarketStatus = {
   gift_nifty: { last: number; change: number | null; change_pct: number | null; expiry: string | null; as_of: string | null } | null;
   nifty: { last: number; change: number | null; change_pct: number | null; status: string | null; as_of: string | null } | null;
+  vix?: { last: number; change: number | null; change_pct: number | null; prev_close: number | null; as_of: string | null } | null;
 };
 export type PreOpen = { advances: number | null; declines: number | null; unchanged: number | null; movers: Mover[] };
 export type Deal = { deal_key: string; trade_date: string; kind: "bulk" | "block" | "short"; symbol: string; company: string | null; client: string | null; side: "buy" | "sell" | null; quantity: number | null; price: number | null };

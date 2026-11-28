@@ -127,6 +127,23 @@ async function mcxCommodities(sb: any): Promise<Map<string, McxRow>> {
   return activeContracts(latest);
 }
 
+// India VIX from NSE (market_status, written by sync-market-data every 15 minutes
+// in market hours) in place of Yahoo's ^INDIAVIX, whose last print stops short of
+// NSE's close. Used while market hours keep it within 20 minutes, or after hours
+// within a long weekend; otherwise Yahoo stays the fallback for a stopped job.
+const NSE_VIX_LIVE_MAX_AGE_MS = 20 * 60 * 1000;
+// deno-lint-ignore no-explicit-any
+async function nseVix(sb: any, marketOpen: boolean) {
+  if (!sb) return null;
+  const { data, error } = await sb.from("market_snapshots").select("payload").eq("kind", "market_status").maybeSingle();
+  if (error) console.error("market_status read failed:", error.message);
+  const v = data?.payload?.vix as { last: number; change_pct: number | null; as_of: string | null } | null | undefined;
+  if (!v || typeof v.last !== "number" || v.change_pct === null || !v.as_of) return null;
+  const age = Date.now() - Date.parse(v.as_of);
+  if (!(age <= (marketOpen ? NSE_VIX_LIVE_MAX_AGE_MS : MCX_MAX_AGE_MS))) return null;
+  return { name: "INDIA VIX", price: formatPrice(v.last, false), change: `${v.change_pct >= 0 ? "+" : ""}${v.change_pct.toFixed(2)}%`, up: v.change_pct >= 0, unit: "" };
+}
+
 async function fetchETCommodity(symbol: string) {
   try {
     const res = await fetch(`https://economictimes.indiatimes.com/commoditysummary/symbol-${symbol}.cms`, {
@@ -291,6 +308,8 @@ Deno.serve(async (req) => {
         if (!q) return null;
         return {
           name: stock.name,
+          // The NSE symbol, so the ticker can open the stock's own page.
+          symbol: stock.symbol.replace(/\.NS$/, ""),
           price: formatPrice(q.price),
           change: `${q.changePercent >= 0 ? '+' : ''}${q.changePercent.toFixed(2)}%`,
           up: q.changePercent >= 0,
@@ -394,12 +413,13 @@ Deno.serve(async (req) => {
     const advances = validMarket.filter(s => s.changePercent > 0).length;
     const declines = validMarket.filter(s => s.changePercent < 0).length;
 
-    // Extract VIX from commodities
-    const vixResult = commodityResults.find(c => c?.name === "INDIA VIX");
+    // VIX: NSE's own figure when the sync has a recent one, else Yahoo's.
+    const vixNse = await nseVix(sb, marketStatus.isOpen).catch(() => null);
+    const vixResult = vixNse ?? commodityResults.find(c => c?.name === "INDIA VIX");
 
     const indices = indexResults.filter(Boolean);
     const stocksData = stockResults.filter(Boolean);
-    const commodities = commodityResults.filter(Boolean);
+    const commodities = commodityResults.map(c => (c?.name === "INDIA VIX" && vixNse ? vixNse : c)).filter(Boolean);
     const globalMarkets = globalResults.filter(Boolean);
     const sectors = sectorResults.filter(Boolean);
 

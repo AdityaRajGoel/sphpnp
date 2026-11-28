@@ -18,6 +18,8 @@ export type LiveIndex = {
 
 export type LiveStock = {
   name: string;
+  /** NSE symbol, on the ticker's stock rows. */
+  symbol?: string;
   price: string;
   change: string;
   up: boolean;
@@ -133,14 +135,15 @@ export const LiveMarketProvider = ({ children }: { children: ReactNode }) => {
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchData = useCallback(async () => {
+  /** Resolves to the market-open flag the response carried, so the poll can pick its cadence from it. */
+  const fetchData = useCallback(async (): Promise<boolean | null> => {
     // A static capture must never hold a live quote: it would be served as
     // "current" long after it went stale, and ~400 captures hammer the function.
     // Loading stays true: every consumer then renders its skeleton, so the static
     // HTML carries the page's structure but no prices at all - live figures are
     // fetched in the visitor's browser.
     if (isPrerender()) {
-      return;
+      return null;
     }
     try {
       const { data, error } = await supabase.functions.invoke('fetch-stock-prices');
@@ -172,9 +175,12 @@ export const LiveMarketProvider = ({ children }: { children: ReactNode }) => {
         if (data.lastTradingDate) setLastTradingDate(data.lastTradingDate);
         setNextMarketOpen(data.nextMarketOpen || null);
         setMarketClose(data.marketClose || null);
+        return typeof data.marketOpen === "boolean" ? data.marketOpen : null;
       }
+      return null;
     } catch {
       // keep showing the last good data
+      return null;
     } finally {
       setLoading(false);
     }
@@ -190,14 +196,22 @@ export const LiveMarketProvider = ({ children }: { children: ReactNode }) => {
     let initialTimer: ReturnType<typeof setTimeout> | null = null;
     let wakeTimeout: ReturnType<typeof setTimeout> | null = null;
     let visible = !document.hidden;
+    let cadence = 0;
 
-    const startInterval = () => {
+    // The cadence comes from the response just received. It used to be read from
+    // state straight after the first fetch was STARTED, before the response had
+    // set marketOpen, so every visit polled at the closed-market 5 minutes even
+    // during trading hours - and a page left open across 9:15 never sped up.
+    const schedule = (open: boolean | null) => {
+      const ms = (open ?? marketOpenRef.current) ? 60_000 : 300_000;
+      if (interval && ms === cadence) return;
       if (interval) clearInterval(interval);
-      const ms = marketOpenRef.current ? 60_000 : 300_000;
+      cadence = ms;
       interval = setInterval(() => {
-        if (!document.hidden) fetchData();
+        if (!document.hidden) fetchData().then(schedule);
       }, ms);
     };
+    const refetch = () => fetchData().then(schedule);
 
     const handleWakeup = () => {
       visible = !document.hidden;
@@ -206,10 +220,7 @@ export const LiveMarketProvider = ({ children }: { children: ReactNode }) => {
         // rather than leaving them up as if live until the refetch lands.
         if (isStale(fetchedAtRef.current, marketOpenRef.current)) setLoading(true);
         if (wakeTimeout) clearTimeout(wakeTimeout);
-        wakeTimeout = setTimeout(() => {
-          fetchData();
-          startInterval();
-        }, 800);
+        wakeTimeout = setTimeout(refetch, 800);
       } else if (interval) {
         clearInterval(interval);
         interval = null;
@@ -219,20 +230,14 @@ export const LiveMarketProvider = ({ children }: { children: ReactNode }) => {
     const handleOnline = () => {
       if (wakeTimeout) clearTimeout(wakeTimeout);
       wakeTimeout = setTimeout(() => {
-        if (!document.hidden) {
-          fetchData();
-          startInterval();
-        }
+        if (!document.hidden) refetch();
       }, 500);
     };
 
     // Fetched straight away: with no invented placeholder quotes to show, a
     // delay here would only lengthen the skeleton. The request is async and
     // does not block rendering.
-    initialTimer = setTimeout(() => {
-      fetchData();
-      startInterval();
-    }, 0);
+    initialTimer = setTimeout(refetch, 0);
     
     document.addEventListener('visibilitychange', handleWakeup);
     window.addEventListener('online', handleOnline);

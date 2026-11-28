@@ -430,10 +430,26 @@ export function parseBreadth(raw: unknown): Breadth | null {
   return { as_of: istTimestamp(d.timestamp), advances, declines, unchanged, total };
 }
 
+export type IndexQuote = { last: number; change: number | null; change_pct: number | null; prev_close: number | null; as_of: string | null };
+
 export type MarketStatus = {
   gift_nifty: { last: number; change: number | null; change_pct: number | null; expiry: string | null; as_of: string | null } | null;
   nifty: { last: number; change: number | null; change_pct: number | null; status: string | null; as_of: string | null } | null;
+  /** From api/allIndices; absent on snapshots written before it was collected. */
+  vix?: IndexQuote | null;
 };
+
+/**
+ * India VIX from NSE's own index list (api/allIndices). Yahoo's ^INDIAVIX
+ * stops short of the close: 16.55 against NSE's 16.68 on 27 Nov 2026.
+ */
+export function parseVix(raw: unknown): IndexQuote | null {
+  const d = isRecord(raw) ? raw : {};
+  const row = jsonRows(d.data).find((r) => /^india vix$/i.test(str(r.index) ?? str(r.indexSymbol) ?? ""));
+  const last = num(row?.last);
+  if (!row || last === null) return null;
+  return { last, change: num(row.variation), change_pct: num(row.percentChange), prev_close: num(row.previousClose), as_of: istTimestamp(d.timestamp) };
+}
 
 /** GIFT Nifty's near-month future and the capital market's state (api/marketStatus). */
 export function parseMarketStatus(raw: unknown): MarketStatus {
