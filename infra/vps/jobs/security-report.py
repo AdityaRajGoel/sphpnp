@@ -18,6 +18,7 @@ journal; owner of the Authelia database). `--selftest` checks the parsers.
 import datetime as dt
 import glob
 import gzip
+import ipaddress
 import json
 import os
 import re
@@ -39,9 +40,14 @@ DAYS = 30
 PORT_TOOL = {"443": "dashboard", "8443": "Gatus", "8444": "Glances", "8445": "Studio", "8447": "Dozzle",
              "8448": "PgHero", "8449": "changedetection", "8450": "service board", "8451": "pgAdmin", "8452": "Webmin"}
 
-SSH_OK = re.compile(r"Accepted (\w+) for (\S+) from ([\d.:a-fA-F]+)")
-SSH_FAIL = re.compile(r"(?:Invalid user (\S*) from|Failed \w+ for (?:invalid user )?(\S+) from|authenticating user (\S+)) ([\d.:a-fA-F]+)")
-WEBMIN = re.compile(r"(Successful|Invalid|Failed|Non-existent) login as (\S+) from ([\d.:a-fA-F]+)")
+# Anchored to the whole message, with the IP taken from the end where sshd and Webmin put
+# it: a client chooses the user name, and an unanchored match let a name such as
+# "Accepted publickey for root from 9.9.9.9" read as a successful login. Only messages
+# from these programs (journal SYSLOG_IDENTIFIER) are read at all.
+SSH_IDENTS = {"sshd", "sshd-session"}
+SSH_OK = re.compile(r"^Accepted (\w+) for (\S+) from (\S+) port \d+(?: ssh2.*)?$")
+SSH_FAIL = re.compile(r"^(?:Invalid user (.*) from|Failed \w+ for (?:invalid user )?(.*) from|Connection (?:closed|reset) by (?:invalid|authenticating) user (.*)) (\S+) port \d+(?: ssh2| \[preauth\])*$")
+WEBMIN = re.compile(r"^(Successful|Invalid|Failed|Non-existent) login as (.+) from (\S+)$")
 
 
 def device(ua: str) -> str:
@@ -55,18 +61,53 @@ def device(ua: str) -> str:
     return f"{browser} on {system}"
 
 
-def parse_journal(lines):
-    """(time, source, user, ip, ok) for SSH and Webmin logins; failures too."""
+def valid_ip(ip: str) -> bool:
+    try:
+        ipaddress.ip_address(ip)
+        return True
+    except ValueError:
+        return False
+
+
+def parse_journal(entries):
+    """(time, source, user, ip, ok) for SSH and Webmin logins; failures too.
+
+    `entries` are (iso time, SYSLOG_IDENTIFIER, MESSAGE). Failures are matched first,
+    and a message whose IP is not an address is dropped.
+    """
     out = []
-    for line in lines:
-        ts = line.split(" ", 1)[0]
-        if m := SSH_OK.search(line):
-            out.append((ts, f"SSH ({m.group(1)})", m.group(2), m.group(3), True))
-        elif m := SSH_FAIL.search(line):
-            out.append((ts, "SSH", next(g for g in m.groups()[:3] if g is not None) or "?", m.group(4), False))
-        elif m := WEBMIN.search(line):
-            out.append((ts, "Webmin", m.group(2), m.group(3), m.group(1) == "Successful"))
+    for ts, ident, msg in entries:
+        row = None
+        if ident in SSH_IDENTS:
+            if m := SSH_FAIL.match(msg):
+                row = (ts, "SSH", next(g for g in m.groups()[:3] if g is not None)[:40] or "?", m.group(4), False)
+            elif m := SSH_OK.match(msg):
+                row = (ts, f"SSH ({m.group(1)})", m.group(2), m.group(3), True)
+        elif ident == "webmin" and (m := WEBMIN.match(msg)):
+            row = (ts, "Webmin", m.group(2)[:40], m.group(3), m.group(1) == "Successful")
+        if row and valid_ip(row[3]):
+            out.append(row)
     return out
+
+
+def read_journal(days: int):
+    """(iso time, identifier, message) for sshd and Webmin, from the structured journal."""
+    proc = subprocess.run(["journalctl", "--since", f"-{days} days", "-o", "json", "--no-pager",
+                           "-g", "Accepted |Invalid user |Failed (password|publickey)|by (invalid|authenticating) user|login as ",
+                           *[f"SYSLOG_IDENTIFIER={i}" for i in sorted(SSH_IDENTS | {"webmin"})]],
+                          capture_output=True, text=True)
+    entries = []
+    for line in proc.stdout.splitlines():
+        try:
+            e = json.loads(line)
+            msg = e.get("MESSAGE")
+            if isinstance(msg, list):  # non-UTF-8 messages come as byte arrays
+                msg = bytes(msg).decode("utf-8", "replace")
+            ts = dt.datetime.fromtimestamp(int(e["__REALTIME_TIMESTAMP"]) / 1e6).astimezone().isoformat(timespec="seconds")
+            entries.append((ts, e.get("SYSLOG_IDENTIFIER", ""), str(msg)))
+        except (ValueError, KeyError, TypeError):
+            continue
+    return entries
 
 
 class Geo:
@@ -144,8 +185,10 @@ def main() -> None:
         state = json.load(open(STATE))
     except (OSError, ValueError):
         state = {}
-    first_run = "known_ips" not in state
-    known = state.setdefault("known_ips", {})
+    # Known sign-in IPs per source, so a journal line can never pre-approve an IP for
+    # Authelia (or the reverse).
+    state.pop("known_ips", None)
+    known_by = state.setdefault("known", {})
     names = state.setdefault("rdns", {})
     geo = Geo()
     where = lambda ip: f"{geo(ip)}{' | ' + rdns(ip, names) if rdns(ip, names) else ''}"
@@ -153,10 +196,17 @@ def main() -> None:
     con = sqlite3.connect(f"file:{AUTHELIA_DB}?mode=ro", uri=True)
     auth = con.execute("select id, time, successful, banned, username, remote_ip, request_uri from authentication_logs "
                        "where time >= ? order by id", (since.strftime("%Y-%m-%d"),)).fetchall()
-    journal = subprocess.run(["journalctl", "--since", f"-{DAYS} days", "-o", "short-iso", "--no-pager",
-                              "-g", "Accepted |Invalid user |Failed (password|publickey)|authenticating user|login as "],
-                             capture_output=True, text=True).stdout.splitlines()
-    logins = parse_journal(journal)
+    logins = parse_journal(read_journal(DAYS))
+    # A source not seen before is seeded once from its full history, silently, so the
+    # alerts start from what is already known rather than from an empty list.
+    history = {"authelia": [(t[:19], ip) for _, t, ok, _, _, ip, _ in auth if ok and ip],
+               "ssh": [(t, ip) for t, src, _, ip, ok in logins if ok and src.startswith("SSH")],
+               "webmin": [(t, ip) for t, src, _, ip, ok in logins if ok and src == "Webmin"]}
+    for source, items in history.items():
+        if source not in known_by:
+            seed = known_by[source] = {}
+            for t, ip in sorted(items):
+                seed.setdefault(ip, t)
     access = read_access_logs(since)
 
     # Archive new events (kept indefinitely) and alert on new IPs.
@@ -169,10 +219,10 @@ def main() -> None:
         with open(f"{ARCHIVE_DIR}/{t[:7]}.log", "a") as f:
             # Reverse DNS only for sign-ins: scanners send thousands of failures a month.
             f.write(f"{t}  {'OK  ' if ok else 'FAIL'}  {src:<16} {u:<12} {ip:<40} {where(ip) if ok else geo(ip)} {extra}\n")
+        known = known_by.setdefault(src.split()[0].lower(), {})  # authelia | ssh | webmin
         if ok and ip not in known:
             known[ip] = t
-            if not first_run:
-                notify("New IP signed in", f"{u} via {src} from {ip}\n{where(ip)}\nhttps://admin.sphpnp.com/security.txt")
+            notify("New IP signed in", f"{u} via {src} from {ip}\n{where(ip)}\nhttps://admin.sphpnp.com/security.txt")
     state["archived_auth_id"] = max([last_id] + [a[0] for a in auth])
     state["archived_journal_until"] = max([last_journal] + [l[0] for l in logins])
 
@@ -232,9 +282,10 @@ def main() -> None:
     p("\n== Currently banned by fail2ban")
     p("  " + (banned[:1500] or "(none or unavailable)"))
 
-    p("\n== Known sign-in IPs (first seen); a new one triggers an ntfy alert")
-    for ip, t in sorted(known.items(), key=lambda x: x[1]):
-        p(f"  {t}  {ip:<16} {where(ip)}")
+    p("\n== Known sign-in IPs by source (first seen); a new one triggers an ntfy alert")
+    for source, ips in sorted(known_by.items()):
+        for ip, t in sorted(ips.items(), key=lambda x: x[1]):
+            p(f"  {source:<9} {t[:19]}  {ip:<16} {where(ip)}")
 
     state["rdns"] = dict(list(names.items())[-500:])
     tmp = STATE + ".tmp"
@@ -243,19 +294,28 @@ def main() -> None:
 
 
 def selftest() -> None:
-    lines = [
-        "2026-11-28T19:20:01+05:30 sphpnp-prod sshd-session[1]: Accepted publickey for deploy from 202.12.103.67 port 5000 ssh2: ED25519 SHA256:x",
-        "2026-11-28T19:21:01+05:30 sphpnp-prod sshd-session[2]: Invalid user admin from 45.1.2.3 port 4000",
-        "2026-11-28T19:22:01+05:30 sphpnp-prod sshd-session[3]: Connection closed by authenticating user root 45.1.2.4 port 22 [preauth]",
-        "2026-11-28T19:23:01+05:30 sphpnp-prod webmin[4]: Successful login as root from 202.12.103.67",
-        "2026-11-28T19:24:01+05:30 sphpnp-prod webmin[4]: Invalid login as root from 45.1.2.5",
+    t = "2026-11-28T19:20:01+05:30"
+    entries = [
+        (t, "sshd-session", "Accepted publickey for deploy from 202.12.103.67 port 5000 ssh2: ED25519 SHA256:x"),
+        (t, "sshd-session", "Invalid user admin from 45.1.2.3 port 4000"),
+        (t, "sshd", "Connection closed by authenticating user root 45.1.2.4 port 22 [preauth]"),
+        (t, "webmin", "Successful login as root from 202.12.103.67"),
+        (t, "webmin", "Invalid login as root from 45.1.2.5"),
     ]
-    got = parse_journal(lines)
+    got = parse_journal(entries)
     assert got[0][1:] == ("SSH (publickey)", "deploy", "202.12.103.67", True), got[0]
     assert got[1][2:] == ("admin", "45.1.2.3", False), got[1]
     assert got[2][2:] == ("root", "45.1.2.4", False), got[2]
     assert got[3][1:] == ("Webmin", "root", "202.12.103.67", True), got[3]
     assert got[4][1:] == ("Webmin", "root", "45.1.2.5", False), got[4]
+    # A client-chosen user name must never read as a success, or move the IP.
+    forged = parse_journal([
+        (t, "sshd-session", "Invalid user Accepted publickey for root from 9.9.9.9 port 1 from 45.1.2.6 port 22"),
+        (t, "webmin", "Invalid login as x from 9.9.9.9 from 45.1.2.7"),
+        (t, "sudo", "Accepted publickey for deploy from 9.9.9.9 port 1 ssh2"),
+        (t, "sshd", "Accepted publickey for deploy from not-an-ip port 1 ssh2"),
+    ])
+    assert [(r[3], r[4]) for r in forged] == [("45.1.2.6", False), ("45.1.2.7", False)], forged
     assert device("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0 Safari/537.36") == "Chrome on Windows"
     assert device("curl/8.5").startswith("script/scanner")
     print("selftest ok")
