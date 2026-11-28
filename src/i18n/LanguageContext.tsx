@@ -14,8 +14,13 @@ const isLang = (v: string | null): v is Lang => !!v && LANGUAGES.some((l) => l.c
 
 const readInitialLang = (): Lang => {
   if (typeof window === "undefined") return DEFAULT_LANG;
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return isLang(stored) ? stored : DEFAULT_LANG;
+  // Storage throws with site data blocked; this runs at the app's root, so unguarded it blanked the whole site.
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isLang(stored) ? stored : DEFAULT_LANG;
+  } catch {
+    return DEFAULT_LANG;
+  }
 };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

@@ -18,10 +18,12 @@ const SmartPopup = () => {
   const openerRef = useRef<Element | null>(null);
 
   useEffect(() => {
-    // Check if we've already shown it today
-    const lastShown = localStorage.getItem('parasram_popup_shown_date');
+    // Check if we've already shown it today. Storage throws in Safari private
+    // mode and with site data blocked; unguarded, that error took the page down.
     const today = new Date().toDateString();
-    
+    let lastShown: string | null = null;
+    try { lastShown = localStorage.getItem('parasram_popup_shown_date'); } catch { /* treat as not shown */ }
+
     if (lastShown === today) return; // Already shown today
 
     // Trigger conditions: > 40 seconds on page OR > 60% scroll down
@@ -29,7 +31,7 @@ const SmartPopup = () => {
       // Small delay on scroll to not seem overly aggressive
       const timer = setTimeout(() => {
         setIsVisible(true);
-        localStorage.setItem('parasram_popup_shown_date', today);
+        try { localStorage.setItem('parasram_popup_shown_date', today); } catch { /* shows again next time */ }
       }, 500);
       return () => clearTimeout(timer);
     }

@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 const ThemeToggle = () => {
   const [dark, setDark] = useState(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("theme");
+      // Storage throws with site data blocked; unguarded, the header took every page down.
+      let stored: string | null = null;
+      try { stored = localStorage.getItem("theme"); } catch { /* fall back to the system setting */ }
       if (stored) return stored === "dark";
       return window.matchMedia("(prefers-color-scheme: dark)").matches;
     }
@@ -18,11 +20,11 @@ const ThemeToggle = () => {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (dark) {
       root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
+      try { localStorage.setItem("theme", "dark"); } catch { /* not remembered */ }
       metaTheme?.setAttribute("content", "#0E131F");
     } else {
       root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+      try { localStorage.setItem("theme", "light"); } catch { /* not remembered */ }
       metaTheme?.setAttribute("content", "#14213D");
     }
   }, [dark]);
