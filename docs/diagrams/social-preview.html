@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- GitHub social preview card, 1280x640. Render: node docs/diagrams/render.mjs social-preview -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="diagram.css">
+<style>
+  html, body { margin: 0; }
+  #d {
+    width: 1280px; height: 640px; position: relative; overflow: hidden;
+    background: hsl(222 50% 16%); color: #fff; font-family: "IBM Plex Sans", sans-serif;
+  }
+  .copy { position: absolute; left: 72px; top: 76px; width: 620px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img.mark { width: 56px; height: 56px; }
+  .brand img.word { height: 34px; filter: brightness(0) invert(1); }
+  h1 { font-size: 47px; line-height: 1.12; font-weight: 650; letter-spacing: -0.02em; margin: 56px 0 22px; }
+  p { max-width: 560px; font-size: 21px; line-height: 1.45; color: hsl(220 30% 80%); margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .chips span {
+    font-size: 17px; padding: 7px 15px; border-radius: 999px;
+    background: hsl(222 46% 22%); border: 1px solid hsl(222 34% 30%); color: hsl(220 40% 94%);
+  }
+  .foot {
+    position: absolute; left: 72px; bottom: 52px; font-family: "IBM Plex Mono", monospace;
+    font-size: 19px; color: hsl(220 30% 78%);
+  }
+  .foot b { color: #fff; font-weight: 500; }
+  .shot {
+    position: absolute; border-radius: 14px; overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 1px hsl(222 40% 8% / .4), 0 24px 48px -12px hsl(223 60% 4% / .7);
+  }
+  .shot img { display: block; width: 100%; }
+  .desk { left: 690px; top: 70px; width: 760px; }
+  .phone { left: 1000px; top: 230px; width: 200px; border-radius: 22px; border: 6px solid hsl(222 40% 9%); }
+</style>
+</head>
+<body>
+<div id="d">
+  <div class="copy">
+    <div class="brand">
+      <img class="mark" src="../../public/brand/mark.svg" alt="">
+      <img class="word" src="../../public/brand/wordmark.svg" alt="Rajat Finance">
+    </div>
+    <h1>Free Indian stock research,<br>built in the open</h1>
+    <p>Every number from NSE, BSE, RBI and AMFI, with a plain note on what it means. No login, no paywall.</p>
+    <div class="chips"><span>Stocks</span><span>IPOs &amp; GMP</span><span>F&amp;O</span><span>Mutual funds</span><span>FII/DII flows</span></div>
+  </div>
+  <div class="foot"><b>github.com/AdityaRajGoel/sphpnp</b> · www.sphpnp.com</div>
+  <div class="shot desk"><img src="../images/readme/desktop-stock-page.webp" alt=""></div>
+  <div class="shot phone"><img src="../images/readme/phone-stock-page.webp" alt=""></div>
+</div>
+<script>
+  Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])
+    .then(() => document.documentElement.setAttribute("data-ready", ""));
+</script>
+</body>
+</html>

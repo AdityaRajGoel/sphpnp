@@ -97,3 +97,9 @@ new asset/
 
 # Rebrand hand-off bundle (brand assets, git bundle, patch): local only
 rajat-finance-ship/
+
+# Local AI-tool config (kept on disk, not in the public repo)
+.claude/
+.codex/
+.mcp.json
+skills-lock.json

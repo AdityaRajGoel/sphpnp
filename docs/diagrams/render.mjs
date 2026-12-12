@@ -12,7 +12,18 @@ const all = ["architecture", "nightly-timeline", "ai-assistant", "release-flow"]
 const todo = names.length ? names : all;
 
 const browser = await chromium.launch({ channel: "chrome" });
-for (const name of todo) {
+
+// GitHub social preview (Settings → Social preview): one PNG at exactly 1280x640.
+if (todo.includes("social-preview")) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
+  await page.goto(pathToFileURL(join(here, "social-preview.html")).href);
+  await page.waitForSelector("html[data-ready]");
+  await page.locator("#d").screenshot({ path: resolve(here, "../images/social-preview.png") });
+  console.log("social-preview.png 1280x640");
+  await page.close();
+}
+
+for (const name of todo.filter((n) => n !== "social-preview")) {
   for (const theme of ["light", "dark"]) {
     const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 2 });
     await page.goto(`${pathToFileURL(join(here, `${name}.html`))}?theme=${theme}`);
