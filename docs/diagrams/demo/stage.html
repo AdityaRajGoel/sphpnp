@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Static layers for the README demo (see render-demo.mjs). Params: ?mode=bg&path=/x | intro | outro | title&eyebrow=..&title=.. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../diagram.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #d { width: 1920px; height: 1200px; position: relative; overflow: hidden; color: #fff; font-family: "IBM Plex Sans", sans-serif;
+       background: linear-gradient(135deg, hsl(222 50% 19%), hsl(222 52% 12%)); }
+  #d::before { content: ""; position: absolute; inset: 0;
+       background-image: linear-gradient(hsl(0 0% 100% / .035) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / .035) 1px, transparent 1px);
+       background-size: 48px 48px; }
+  .win { position: absolute; left: 160px; top: 56px; width: 1600px; height: 1004px; border-radius: 14px; background: #fff; overflow: hidden;
+         box-shadow: 0 0 0 1px hsl(223 60% 4% / .5), 0 40px 80px -24px hsl(223 60% 4% / .75), 0 14px 28px -12px hsl(223 60% 4% / .5); }
+  .bar { height: 44px; background: hsl(220 25% 96%); border-bottom: 1px solid hsl(220 22% 86%); display: flex; align-items: center; padding: 0 18px; position: relative; }
+  .dots { display: flex; gap: 8px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: hsl(220 14% 79%); }
+  .pill { position: absolute; left: 50%; transform: translateX(-50%); min-width: 340px; text-align: center; padding: 6px 18px; border-radius: 999px;
+          background: #fff; border: 1px solid hsl(220 22% 86%); font: 500 15px "IBM Plex Mono", monospace; color: hsl(222 16% 34%); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .brand { display: flex; align-items: center; gap: 22px; } .brand .mark { width: 88px; height: 88px; } .brand .word { height: 52px; filter: brightness(0) invert(1); }
+  h1 { font-size: 64px; line-height: 1.12; font-weight: 650; letter-spacing: -0.02em; margin: 56px 0 22px; }
+  .mono { font: 500 24px "IBM Plex Mono", monospace; color: hsl(220 30% 78%); }
+  .eyebrow { font: 600 18px "IBM Plex Mono", monospace; letter-spacing: .14em; color: hsl(220 30% 78%); text-transform: uppercase; }
+  .star { margin-top: 36px; font-size: 28px; font-weight: 600; padding: 14px 34px; border-radius: 999px; background: hsl(222 46% 22%); border: 1px solid hsl(222 34% 34%); }
+  #card { position: absolute; left: 0; top: 0; display: inline-flex; flex-direction: column; gap: 8px; padding: 16px 30px 18px; border-radius: 14px;
+          background: hsl(222 46% 22%); border: 1px solid hsl(222 34% 32%); box-shadow: 0 14px 30px -12px hsl(223 60% 4% / .7); }
+  #card .t { font-size: 34px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  #card .eyebrow { display: flex; align-items: center; gap: 10px; } #card .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: hsl(224 90% 72%); }
+</style>
+</head>
+<body>
+<div id="d"></div>
+<script>
+  const q = new URLSearchParams(location.search), mode = q.get("mode"), d = document.getElementById("d");
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const brand = `<div class="brand"><img class="mark" src="../../../public/brand/mark.svg"><img class="word" src="../../../public/brand/wordmark.svg"></div>`;
+  if (mode === "bg") d.innerHTML = `<div class="win"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="pill">${esc("sphpnp.com" + q.get("path"))}</div></div></div>`;
+  if (mode === "intro") d.innerHTML = `<div class="center">${brand}<h1>Free Indian stock research,<br>built in the open</h1><div class="mono">www.sphpnp.com</div></div>`;
+  if (mode === "outro") d.innerHTML = `<div class="center"><div class="eyebrow">Open source · AGPL-3.0</div><h1 style="margin:28px 0 8px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:56px">github.com/AdityaRajGoel/sphpnp</h1><div class="star">★ Star the repo</div><div class="mono" style="margin-top:44px">www.sphpnp.com</div></div>`;
+  if (mode === "title") { document.body.style.background = "transparent"; d.style.background = "none"; d.style.overflow = "visible"; d.style.setProperty("--x", 0);
+    d.innerHTML = `<div id="card"><div class="eyebrow">${esc(q.get("eyebrow"))}</div><div class="t">${esc(q.get("title"))}</div></div>`;
+    document.styleSheets[0]; d.classList.add("t"); }
+  Promise.all([document.fonts.load('600 20px "IBM Plex Mono"'), document.fonts.load('600 20px "IBM Plex Sans"'), document.fonts.ready, ...[...document.images].map(i => i.decode())])
+    .then(() => document.documentElement.setAttribute("data-ready", ""));
+</script>
+<style>#d.t::before { display: none; }</style>
+</body>
+</html>
