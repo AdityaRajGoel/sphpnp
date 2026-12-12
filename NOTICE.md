@@ -2,7 +2,8 @@
 
 | Material | Licence |
 |---|---|
-| Source code (`src/`, `scripts/`, `supabase/`, `infra/`, config files) | [MIT](LICENSE) |
+| Source code (`src/`, `scripts/`, `supabase/`, `infra/`, config files) | [AGPL-3.0-or-later](LICENSE) |
+| Components adapted from shadcn/ui and Animate UI (`src/components/ui/`) | MIT (original parts) and AGPL-3.0-or-later (our changes) |
 | Documentation (`README.md`, `docs/`, guides) | [CC BY 4.0](LICENSE-docs.md) |
 | Brand assets, names and regulatory identifiers (below) | Not licensed. All rights reserved. |
 | Market and economic data | Belongs to its publishers (below) |

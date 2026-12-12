@@ -4,8 +4,8 @@ Thanks for helping. Rajat Finance aims to be the most useful free stock research
 investors, and contributions of every size are welcome: bug reports, data corrections, ideas,
 documentation and code.
 
-The code is [MIT-licensed](LICENSE). By opening a pull request you agree that your contribution is
-licensed under the same terms (documentation under [CC BY 4.0](LICENSE-docs.md)). No separate
+The code is licensed under the [GNU AGPL v3 or later](LICENSE). By opening a pull request you agree that your
+contribution is licensed under the same terms (documentation under [CC BY 4.0](LICENSE-docs.md)). No separate
 agreement is needed. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to contribute

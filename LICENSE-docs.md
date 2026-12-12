@@ -10,5 +10,5 @@ You may share and adapt it for any purpose, including commercially, as long as y
 appropriate credit ("Rajat Finance, www.sphpnp.com"), link to the licence, and indicate if
 changes were made.
 
-Source code is licensed separately under the MIT licence ([`LICENSE`](LICENSE)). Some material
+Source code is licensed separately under the GNU AGPL v3 or later ([`LICENSE`](LICENSE)). Some material
 is covered by neither licence; see [`NOTICE.md`](NOTICE.md).

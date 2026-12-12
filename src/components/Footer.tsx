@@ -306,7 +306,7 @@ const Footer = () => {
               </p>
               <p className="mt-2">
                 © {new Date().getFullYear()} {BRAND.legalName}. Site content all rights reserved.{" "}
-                <a href="https://github.com/AdityaRajGoel/sphpnp" target="_blank" rel="noopener noreferrer" className="tap-area underline-offset-2 hover:underline">Source code (MIT)</a>
+                <a href="https://github.com/AdityaRajGoel/sphpnp" target="_blank" rel="noopener noreferrer" className="tap-area underline-offset-2 hover:underline">Source code (AGPL)</a>
                 {" · "}
                 <a href="/third-party-licenses.txt" className="tap-area underline-offset-2 hover:underline">Open-source licences</a>
               </p>

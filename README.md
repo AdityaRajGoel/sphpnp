@@ -14,7 +14,7 @@
 [Contributing](CONTRIBUTING.md)
 
 [![CI](https://github.com/AdityaRajGoel/sphpnp/actions/workflows/ci.yml/badge.svg)](https://github.com/AdityaRajGoel/sphpnp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Live site](https://img.shields.io/badge/live-www.sphpnp.com-0b5fff.svg)](https://www.sphpnp.com)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Stars](https://img.shields.io/github/stars/AdityaRajGoel/sphpnp?style=flat&logo=github)](https://github.com/AdityaRajGoel/sphpnp/stargazers)
@@ -30,7 +30,7 @@
     <td width="25%" valign="top"><img src="docs/images/readme/icon-free.svg" width="28" alt=""><br><b>Free, no login</b><br>No sign-up and no paywall. Open a page and read.</td>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-sources.svg" width="28" alt=""><br><b>Official sources</b><br>Data from NSE, BSE, MCX, RBI, MoSPI, SEBI and AMFI.</td>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>3,990 prerendered pages</b><br>Real HTML on first load, readable by people and crawlers alike.</td>
-    <td width="25%" valign="top"><img src="docs/images/readme/icon-open.svg" width="28" alt=""><br><b>Open source</b><br>MIT code, CC BY 4.0 docs. Fork it, run it, fix a number.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-open.svg" width="28" alt=""><br><b>Open source</b><br>AGPL code, CC BY 4.0 docs. Fork it and run it, as long as your version stays open too.</td>
   </tr>
 </table>
 
@@ -407,7 +407,10 @@ Contributions are welcome: bug fixes, data corrections, new data sources, docs a
 
 ## License
 
-- **Code:** [MIT](LICENSE).
+- **Code:** [GNU Affero General Public License v3.0 or later](LICENSE). You may use, change and run
+  this code, including commercially, but if you run a modified version as a website or service, you
+  must publish its complete source under the same licence and offer it to your users. Files adapted
+  from shadcn/ui and Animate UI in `src/components/ui/` keep their original MIT notice.
 - **Documentation:** [CC BY 4.0](LICENSE-docs.md).
 - **Not covered:** brand assets, names and logos, regulatory identifiers, and third-party market data
   are excluded. See [NOTICE.md](NOTICE.md) for the full list.

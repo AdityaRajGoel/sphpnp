@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 // Packages whose lockfile entry omits the licence; checked against their own LICENSE file.
 const KNOWN = { "class-variance-authority": "Apache-2.0" };
 
-// Licences that allow use in a closed or MIT-licensed web app without releasing our source.
+// Permissive licences, all compatible with distributing the site under AGPL-3.0-or-later.
+// A copyleft dependency (GPL, LGPL, AGPL, MPL, EUPL, SSPL) needs a deliberate review first.
 export const ALLOWED = new Set([
   "MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "OFL-1.1",
   "BlueOak-1.0.0", "Unlicense", "CC0-1.0", "MIT AND ISC", "(MIT OR Apache-2.0)",

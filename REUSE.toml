@@ -6,7 +6,14 @@ version = 1
 path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Rajat Finance and contributors"
-SPDX-License-Identifier = "MIT"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# shadcn/ui and Animate UI components, adapted: their MIT notice stays alongside ours.
+[[annotations]]
+path = "src/components/ui/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["2023 shadcn", "Animate UI contributors", "2026 Rajat Finance and contributors"]
+SPDX-License-Identifier = "MIT AND AGPL-3.0-or-later"
 
 [[annotations]]
 path = ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "NOTICE.md", "LICENSE-docs.md", "docs/**/*.md"]
@@ -46,4 +53,4 @@ SPDX-License-Identifier = "CC-BY-4.0"
 path = ["docs/images/readme/icon-*.svg", "docs/diagrams/diagram.js"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Lucide Contributors", "2026 Rajat Finance and contributors"]
-SPDX-License-Identifier = "ISC AND MIT"
+SPDX-License-Identifier = "ISC AND AGPL-3.0-or-later"
