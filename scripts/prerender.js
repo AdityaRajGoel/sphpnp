@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import { fetchStockRoutes, fetchLiteStockRoutes, assertStockPageCaptured } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
+import { fetchDealPartyRoutes } from './lib/deal-party-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
@@ -141,6 +142,9 @@ const RETRY_DELAY_MS = 3000;
 /** How long the head (canonical + title) may take after the body is ready. */
 const HEAD_WAIT_MS = 30000;
 
+/** The investors index and the per-investor pages: data-list-state ready plus table rows. */
+const isDealPartyRoute = (route) => route === '/bulk-block-deals/investors' || route.startsWith('/bulk-block-deals/investor/');
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -211,7 +215,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route.startsWith('/indices/') || route.startsWith('/sectors/')) {
+    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Panels below the page's own data (results, red flags, peers, news) load
@@ -253,7 +257,7 @@ async function captureOnce(browser, port, route) {
     if (route === '/ipo' || route === '/ipo-pipeline' || route.startsWith('/ipo/')) {
       assertIpoPageCaptured(route, html);
     }
-    if (route === '/indices' || route.startsWith('/indices/') || route.startsWith('/sectors/')) {
+    if (route === '/indices' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
       assertListPageCaptured(route, html);
     }
     return html;
@@ -353,6 +357,8 @@ async function prerender() {
       console.log(`Derived ${ipoRoutes.length} IPO routes from ipos.`);
       const listRoutes = await fetchMarketListRoutes();
       console.log(`Derived ${listRoutes.length} index and sector list routes.`);
+      const partyRoutes = await fetchDealPartyRoutes();
+      console.log(`Derived ${partyRoutes.length} bulk and block deal investor routes (index plus top parties).`);
 
       // New IPOs arrive several times a day, but pages are only prerendered on
       // deploy. vercel.json rewrites any /ipo/:slug without a file to this shell,
@@ -379,7 +385,7 @@ async function prerender() {
       // so a page that is not ready fails the build rather than shipping.
       // PRERENDER_ONLY=/,/screener captures just those routes, for checking a change locally.
       const only = process.env.PRERENDER_ONLY?.split(',').map((r) => r.trim()).filter(Boolean);
-      const queue = only?.length ? only : [...routes, ...listRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
+      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
       const total = queue.length;
       let next = 0;
       let done = 0;

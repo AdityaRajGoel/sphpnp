@@ -3,6 +3,8 @@ import { Card } from "@/components/ui/card";
 import { revealSection } from "@/lib/motion";
 import { useStockMarketData } from "@/hooks/useStockMarketData";
 import { lakhs, shortDate } from "@/lib/market-data";
+import { partyPath } from "@/lib/deal-parties";
+import { Link } from "react-router-dom";
 
 const KIND = { bulk: "Bulk", block: "Block", short: "Short sale" } as const;
 
@@ -31,7 +33,7 @@ export default function StockDeals({ symbol }: { symbol: string }) {
             {deals.slice(0, 20).map((d) => (
               <tr key={d.deal_key} className="border-b last:border-0">
                 <td className="p-3 whitespace-nowrap text-muted-foreground">{shortDate(d.trade_date)}</td>
-                <td className="p-3">{d.client ?? "—"}</td>
+                <td className="p-3">{d.client && d.kind !== "short" ? <Link to={partyPath(d.client)} className="hover:text-secondary hover:underline underline-offset-2">{d.client}</Link> : d.client ?? "—"}</td>
                 <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${d.side === "buy" ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive"}`}>{KIND[d.kind]}{d.kind !== "short" && d.side ? ` ${d.side}` : ""}</span></td>
                 <td className="p-3 text-right tabular-nums">{d.quantity?.toLocaleString("en-IN") ?? "—"}</td>
                 <td className="p-3 text-right tabular-nums">{d.price === null ? "—" : `₹${d.price.toLocaleString("en-IN")}`}</td>

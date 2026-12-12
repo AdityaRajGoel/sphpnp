@@ -82,6 +82,7 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Market Pulse", href: "/market-pulse", icon: Gauge, description: "Valuations, FII flows and deals" },
           { label: "FII & DII Data", href: "/fii-dii-data", icon: Landmark, description: "Daily institutional buying and selling" },
           { label: "Bulk & Block Deals", href: "/bulk-block-deals", icon: Briefcase, description: "Large trades and who made them" },
+          { label: "Deal Investors", href: "/bulk-block-deals/investors", icon: Briefcase, description: "Clients ranked by bulk and block deal value" },
           { label: "ASM & GSM List", href: "/surveillance", icon: ShieldCheck, description: "Stocks under exchange surveillance, by stage" },
           { label: "Results Calendar", href: "/results-calendar", icon: Calendar, description: "Results dates and corporate events" },
           { label: "Economy", href: "/economy", icon: Landmark, description: "Inflation, growth and RBI rates" },

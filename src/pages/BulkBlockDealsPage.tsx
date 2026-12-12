@@ -19,6 +19,7 @@ import { EmptyState } from "@/components/markets/chart-kit";
 import { istToday, shortDate, type Deal } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 import DownloadCsv, { type CsvColumn } from "@/components/DownloadCsv";
+import { partyPath } from "@/lib/deal-parties";
 import {
   KINDS, KIND_LABEL, PAGE_SIZE, RANGES, SIDES, aggregateInvestors, dealValueCr, fetchDealsPage,
   fetchPricedDeals, filtersToParams, parseDealFilters, rangeStart, sortByValue, summariseDeals,
@@ -80,7 +81,7 @@ function DealRow({ d }: { d: Deal }) {
         <Link to={`/stock/${encodeURIComponent(d.symbol)}`} title={d.company ?? undefined} className="font-semibold hover:text-secondary hover:underline underline-offset-2">{d.symbol}</Link>
       </th>
       <td className="whitespace-nowrap px-3 text-muted-foreground">{shortDate(d.trade_date)}</td>
-      <td className="max-w-[16rem] truncate px-3" title={d.client ?? undefined}>{d.client ?? <span className="text-muted-foreground">Not disclosed</span>}</td>
+      <td className="max-w-[16rem] truncate px-3" title={d.client ?? undefined}>{d.client ? (d.kind === "short" ? d.client : <Link to={partyPath(d.client)} className="hover:text-secondary hover:underline underline-offset-2">{d.client}</Link>) : <span className="text-muted-foreground">Not disclosed</span>}</td>
       <td className="whitespace-nowrap px-3 text-muted-foreground">{KIND_LABEL[d.kind]}</td>
       <td className="whitespace-nowrap px-3">{d.side === "buy" ? "Buy" : d.side === "sell" ? "Sell" : "—"}</td>
       <td className="px-3 text-right">{shares(d.quantity)}</td>
@@ -90,12 +91,12 @@ function DealRow({ d }: { d: Deal }) {
   );
 }
 
-function InvestorPanel({ rows, isPending, isError, rangeLabel, onPick }: { rows: InvestorActivity[]; isPending: boolean; isError: boolean; rangeLabel: string; onPick: (client: string) => void }) {
+function InvestorPanel({ rows, isPending, isError, rangeLabel }: { rows: InvestorActivity[]; isPending: boolean; isError: boolean; rangeLabel: string }) {
   return (
     <Card className="overflow-hidden p-0">
       <div className="p-4 pb-2">
         <h2 id="investors" className="font-heading text-base font-semibold">Most active investors in this range</h2>
-        <p className="text-xs text-muted-foreground">Bulk and block deals in the last {rangeLabel}, by value traded. Select a name to see its deals.</p>
+        <p className="text-xs text-muted-foreground">Bulk and block deals in the last {rangeLabel}, by value traded. Select a name for all of its deals, or <Link to="/bulk-block-deals/investors" className="font-medium text-secondary hover:underline">browse all investors</Link>.</p>
       </div>
       {isPending ? (
         <div className="space-y-2 p-4"><Skeleton className="h-10" /><Skeleton className="h-10" /><Skeleton className="h-10" /><Skeleton className="h-10" /></div>
@@ -107,13 +108,13 @@ function InvestorPanel({ rows, isPending, isError, rangeLabel, onPick }: { rows:
         <ol className="border-t border-border">
           {rows.map((r) => (
             <li key={r.client} className="border-b border-border last:border-0">
-              <button type="button" onClick={() => onPick(r.client)} className="w-full px-4 py-2.5 text-left transition-colors hover:bg-muted/40">
+              <Link to={partyPath(r.client)} className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-muted/40">
                 <span className="block truncate text-sm font-medium" title={r.client}>{r.client}</span>
                 <span className="mt-0.5 flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-muted-foreground">
                   <span>₹{crore(r.grossCr)} cr · {r.deals} deal{r.deals === 1 ? "" : "s"}, {r.stocks} stock{r.stocks === 1 ? "" : "s"}</span>
                   <span className="text-foreground">{Math.abs(r.netCr) < 0.005 ? "Net nil" : `Net ${r.netCr > 0 ? "bought" : "sold"} ₹${crore(Math.abs(r.netCr))} cr`}</span>
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ol>
@@ -153,12 +154,6 @@ export default function BulkBlockDealsPage() {
     const id = setTimeout(() => update({ q: term }), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [term, filters.q, update]);
-
-  // The ranking spans bulk and block, buys and sells: show all of a client's deals, not the slice the filters left.
-  const pickInvestor = (client: string) => {
-    setTerm(client);
-    update({ q: client, kind: "all", side: "all" });
-  };
 
   const onSort = (key: SortKey) =>
     update(filters.sort === key ? { dir: filters.dir === "asc" ? "desc" : "asc" } : { sort: key, dir: key === "symbol" || key === "client" ? "asc" : "desc" });
@@ -309,7 +304,7 @@ export default function BulkBlockDealsPage() {
           </section>
 
           <aside aria-labelledby="investors" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            <InvestorPanel rows={investors} isPending={!live || rangeDeals.isPending} isError={rangeDeals.isError} rangeLabel={rangeLabel} onPick={pickInvestor} />
+            <InvestorPanel rows={investors} isPending={!live || rangeDeals.isPending} isError={rangeDeals.isError} rangeLabel={rangeLabel} />
           </aside>
         </div>
 

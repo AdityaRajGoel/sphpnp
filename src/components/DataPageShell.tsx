@@ -12,12 +12,12 @@ type Faq = { q: string; a: string };
 type Props = {
   seoTitle: string; seoDescription: string; path: string;
   title: string; description: string; crumb: string;
-  faq?: Faq[]; actions?: ReactNode; children: ReactNode;
+  trail?: { name: string; url: string }[]; faq?: Faq[]; actions?: ReactNode; children: ReactNode;
 };
 
 /** Page chrome for the plain data pages: head tags, header, breadcrumbs, title with a one-line "what this shows", optional FAQ, footer. */
-export default function DataPageShell({ seoTitle, seoDescription, path, title, description, crumb, faq, actions, children }: Props) {
-  const crumbs = [{ name: "Home", url: "/" }, { name: crumb }];
+export default function DataPageShell({ seoTitle, seoDescription, path, title, description, crumb, trail = [], faq, actions, children }: Props) {
+  const crumbs = [{ name: "Home", url: "/" }, ...trail, { name: crumb }];
   return (
     <div className="min-h-svh bg-background">
       <SEOHead

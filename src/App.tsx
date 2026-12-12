@@ -92,6 +92,8 @@ const GiftNiftyPage = lazy(() => import("./pages/GiftNiftyPage"));
 const CommoditiesPage = lazy(() => import("./pages/CommoditiesPage"));
 const FiiDiiPage = lazy(() => import("./pages/FiiDiiPage"));
 const BulkBlockDealsPage = lazy(() => import("./pages/BulkBlockDealsPage"));
+const InvestorDealsPage = lazy(() => import("./pages/InvestorDealsPage"));
+const InvestorDealsIndexPage = lazy(() => import("./pages/InvestorDealsIndexPage"));
 const EconomyPage = lazy(() => import("./pages/EconomyPage"));
 const EconomyRatesPage = lazy(() => import("./pages/EconomyRatesPage"));
 const RegulatoryUpdatesPage = lazy(() => import("./pages/RegulatoryUpdatesPage"));
@@ -221,6 +223,8 @@ const AnimatedRoutes = () => {
         <Route path="/commodity-research" element={<Navigate to="/commodities#research" replace />} />
         <Route path="/fii-dii-data" element={<FiiDiiPage />} />
         <Route path="/bulk-block-deals" element={<BulkBlockDealsPage />} />
+        <Route path="/bulk-block-deals/investors" element={<InvestorDealsIndexPage />} />
+        <Route path="/bulk-block-deals/investor/:slug" element={<InvestorDealsPage />} />
         <Route path="/surveillance" element={<SurveillancePage />} />
         <Route path="/screens" element={<ScreensPage />} />
         <Route path="/screens/:id" element={<ScreensPage />} />
