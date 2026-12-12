@@ -23,8 +23,8 @@ const pp = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)} pp`;
 /**
  * Who holds the stock, from Tickertape: how institutions' holdings have moved
  * quarter to quarter (mutual funds and insurers split out of "domestic
- * institutions"), and the funds holding the most of it. Analyst buy/sell
- * ratings and the scorecard are deliberately not shown: as an Authorised Person
+ * institutions"), and the funds holding the most of it. Analysts' buy/sell
+ * split and the scorecard are deliberately not shown (only the coverage count): as an Authorised Person
  * we must not publish recommendations, ours or anyone else's.
  */
 export default function AnalystFundView({ tickertape, pe }: { tickertape: TickertapeProfile; pe: number | null }) {
@@ -33,17 +33,24 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
   const prior = holdings[holdings.length - 2];
   const mfChange = latest?.mutual_funds != null && prior?.mutual_funds != null ? latest.mutual_funds - prior.mutual_funds : null;
   const funds = tickertape.top_funds.slice(0, 6);
-  const { sector } = tickertape;
-  if (holdings.length === 0 && funds.length === 0) return null;
+  const { analysts, sector } = tickertape;
+  if (!analysts && holdings.length === 0 && funds.length === 0) return null;
 
   let i = 0;
   return (
     <motion.section {...revealSection} aria-labelledby="analyst-heading" className="space-y-4">
-      <h2 id="analyst-heading" className="text-h3">Fund holdings</h2>
+      <h2 id="analyst-heading" className="text-h3">Coverage &amp; fund holdings</h2>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {sector.pe !== null && (
+        {(analysts || sector.pe !== null) && (
           <motion.div {...revealItem(i++)} className="min-w-0">
             <Card className="p-4 h-full space-y-4">
+              {/* Coverage count only: the buy/hold/sell split is a recommendation however it is labelled. */}
+              {analysts && (
+                <div>
+                  <div className="text-xs text-muted-foreground mb-1">Analyst coverage</div>
+                  <div className="font-semibold tabular-nums">{analysts.total} analysts track this stock</div>
+                </div>
+              )}
               {sector.pe !== null && (
                 <div className="text-sm">
                   <div className="text-xs text-muted-foreground mb-1">Valuation vs {sector.name ?? "sector"}</div>
@@ -130,7 +137,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Holdings from market data; not a recommendation by Rajat Finance.
+        Coverage and holdings from market data; not a recommendation by Rajat Finance.
       </p>
     </motion.section>
   );
