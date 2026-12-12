@@ -7,6 +7,8 @@
 
 **Free, login-free Indian stock research. Data and education, never tips.**
 
+[English](README.md) | [हिन्दी](README.hi.md)
+
 [**Live site**](https://www.sphpnp.com) &nbsp;·&nbsp;
 [Report a bug](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=bug_report.yml) &nbsp;·&nbsp;
 [Report a wrong number](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=data_error.yml) &nbsp;·&nbsp;
