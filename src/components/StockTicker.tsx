@@ -236,8 +236,9 @@ const StockTicker = () => {
   // Fixed height: the skeleton used to be shorter than the loaded rows, so every
   // page on the site dropped by 13-23px the moment live prices arrived. Both
   // states now fill the same box.
+  // Hidden on phones: they already get the index strip above the header.
   return (
-    <div className="on-dark border-b border-[#1a1f2e]/20 dark:border-brand-orange/20 bg-[#1a1f2e] dark:bg-brand-charcoal relative h-9 md:h-[78px] overflow-hidden">
+    <div className="on-dark border-b border-[#1a1f2e]/20 dark:border-brand-orange/20 bg-[#1a1f2e] dark:bg-brand-charcoal relative h-9 max-md:hidden md:h-[78px] overflow-hidden">
       {loading ? (
         <TickerSkeleton rows={isMobile ? 1 : 2} />
       ) : (

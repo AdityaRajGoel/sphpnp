@@ -44,6 +44,10 @@ const UtilityBar = () => (
       <div className="flex items-center gap-4">
         <Link to="/investor-corner" className={`${UTIL_LINK} hidden lg:inline-flex`}>Investor Corner</Link>
         <Link to="/help" className={`${UTIL_LINK} hidden lg:inline-flex`}>Help</Link>
+        <a href={BRAND.repoUrl} target="_blank" rel="noopener noreferrer" className={`${UTIL_LINK} hidden lg:inline-flex`}>
+          <Star className="h-3 w-3" aria-hidden="true" />
+          Star on GitHub
+        </a>
       </div>
     </div>
   </div>
@@ -239,7 +243,7 @@ const Header = () => {
             <div className="flex items-center gap-0.5">
               <LanguageSwitcher labelClassName="hidden 2xl:inline" />
               <span className="contents max-sm:hidden"><MotionToggle /></span>
-              <ThemeToggle />
+              <span className="contents max-sm:hidden"><ThemeToggle /></span>
             </div>
             {watchlist.length > 0 && (
               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="relative" title={`My Watchlist (${watchlist.length})`}>

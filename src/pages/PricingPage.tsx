@@ -89,7 +89,11 @@ const faqs = [
   },
   {
     q: "Why is your brokerage higher than a discount broker's?",
-    a: "On the headline rate a discount broker is cheaper per order. What the difference buys is a dealer desk, daily research, branch support and free algo registration and setup - with no hidden extras: DP charges on selling, call & trade, pledges, bank transfers, physical statements and paperwork are all ₹0 here. Against other full-service brokers our delivery brokerage is lower than most. Custom plans narrow the gap further for every client.",
+    a: "On the headline rate a discount broker is cheaper per order. What the difference buys is a dealer desk, StockAnts Premium research, branch support and free algo registration and setup - with no hidden extras: DP charges on selling, call & trade, pledges, bank transfers, physical statements and paperwork are all ₹0 here. Against other full-service brokers our delivery brokerage is lower than most. Custom plans narrow the gap further for every client.",
+  },
+  {
+    q: "Do you give stock recommendations?",
+    a: "Rajat Finance does not: we are an Authorised Person, not a SEBI-registered Research Analyst or Investment Adviser. Clients of Shri Parasram Holdings get StockAnts Premium, a separate research service. Its research and stock recommendations come from StockAnts, which is responsible for them.",
   },
   {
     q: "Do you offer custom brokerage plans?",

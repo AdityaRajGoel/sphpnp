@@ -26,10 +26,11 @@ const AskAI = () => {
           onPointerEnter={() => void loadPanel()}
           onFocus={() => void loadPanel()}
           aria-label="Ask AI: open the research assistant"
-          className="[html[data-menu-open]_&]:hidden fixed left-4 bottom-[calc(5.75rem+var(--consent-dock-height,0px))] z-40 inline-flex h-12 items-center gap-2 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-elev-2 transition-[transform,box-shadow] duration-fast ease-out hover:shadow-elev-3 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:bottom-6 md:left-6"
+          className="[html[data-menu-open]_&]:hidden fixed left-4 bottom-[calc(1rem+var(--consent-dock-height,0px))] z-40 inline-flex h-12 items-center justify-center gap-2 rounded-pill bg-primary max-sm:w-12 sm:px-4 text-sm font-semibold text-primary-foreground shadow-elev-2 transition-[transform,box-shadow] duration-fast ease-out hover:shadow-elev-3 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:bottom-6 md:left-6"
         >
           <Sparkles className="h-4 w-4" aria-hidden />
-          Ask AI
+          {/* Icon only on phones, where the label covered page content. */}
+          <span className="max-sm:sr-only">Ask AI</span>
         </button>
       )}
       {mounted && (

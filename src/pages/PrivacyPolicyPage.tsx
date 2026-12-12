@@ -53,7 +53,7 @@ const PrivacyPolicyPage = () => {
                 <h3 className="text-xl font-bold text-foreground mt-8 mb-4">2. Information We Collect</h3>
                 <ul className="list-disc pl-5 text-muted-foreground space-y-2">
                   <li><strong>Personal Identification Information:</strong> Name, address, email, phone number, PAN, Aadhaar, and bank details required for rigorous KYC compliance.</li>
-                  <li><strong>Financial Information:</strong> Income details, trading history, and portfolio data necessary for executing trades and providing advisory services.</li>
+                  <li><strong>Financial Information:</strong> Income details, trading history, and portfolio data necessary for executing trades and servicing your account.</li>
                   <li><strong>Usage Data:</strong> We may monitor your interaction with our website (e.g., time on page, scroll depth) to show relevant offers and improve user experience.</li>
                 </ul>
 

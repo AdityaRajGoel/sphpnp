@@ -18,6 +18,8 @@ export const BRAND = {
   /** Short line under the wordmark. */
   descriptor: "Indian markets, IPOs and research",
   url: "https://www.sphpnp.com",
+  /** Public source code (AGPL-3.0). */
+  repoUrl: "https://github.com/AdityaRajGoel/sphpnp",
   logo: "/logo.png",
   city: "Panipat",
   region: "Haryana",

@@ -45,7 +45,7 @@ const products = [
     desc: "Life and general insurance solutions to protect your family and assets.",
     benefits: [
       "Life, Health, and Wealth protection plans",
-      "Unbiased advisory linking proper risk coverage",
+      "Help matching cover to your needs",
       "Claim support and policy issuance",
       "Partnered with leading insurance providers"
     ]

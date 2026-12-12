@@ -459,7 +459,7 @@ Every stockbroker in India falls into one of two camps:
 |---|---|---|
 | Examples | Zerodha, Groww, Upstox | Rajat Finance, Motilal Oswal, ICICI Direct |
 | Brokerage | Flat ₹0-20 per order | Percentage of trade value (e.g. 0.15% delivery) |
-| Research & advice | None (DIY) | Daily research, stock recommendations, advisory |
+| Research | None (DIY) | Research reports, in-house or from a research partner |
 | Order placement | App only | App **plus** dealer desk (call-to-trade) |
 | Support | Chatbots, tickets | Relationship manager, branch walk-in |
 | Extra services | Rare | IPO help, tax paperwork, MTF, insurance, bonds |
@@ -473,8 +473,8 @@ If you are comfortable researching stocks yourself, place your own orders on an 
 The percentage brokerage buys things a flat-fee app cannot give you:
 
 1. **A human on the phone.** A [free call-to-trade desk](/pricing) means you can run your business while your dealer executes your order - no app, no screens.
-2. **Research you didn't have to do.** Daily reports, support/resistance levels and stock recommendations from SEBI-registered analysts.
-3. **Someone who knows your portfolio.** Advice on rebalancing, tax-loss harvesting timing, IPO applications and paperwork.
+2. **Research you didn't have to do.** Full-service brokers usually include research reports. Clients of Shri Parasram Holdings get StockAnts Premium, a separate research service whose recommendations come from StockAnts.
+3. **Someone who knows your account.** Help with IPO applications, paperwork, statements and account questions.
 4. **Negotiable pricing.** Full-service brokerage is rarely fixed - clients get [custom plans](/pricing) tailored to their trading volume and needs, which can approach discount-broker economics while keeping the service.
 
 ## The honest middle path

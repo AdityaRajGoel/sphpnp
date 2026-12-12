@@ -554,7 +554,7 @@ const FnODashboardPage = () => {
           <p className="text-xs text-muted-foreground mt-1.5">
             Derivatives are leveraged instruments. New to derivatives? Start with our{" "}
             <a href="/learn/fno-basics" className="text-secondary font-semibold hover:underline">F&amp;O basics guide</a>{" "}
-            and consult our SEBI-registered research desk before taking positions.
+            and consider speaking to a SEBI-registered investment adviser before taking positions.
           </p>
         </div>
 

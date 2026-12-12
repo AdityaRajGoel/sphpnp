@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { megaMenuItems, type SubItem } from "./megaMenuData";
 import { useT } from "@/i18n/LanguageContext";
 import MotionToggle from "@/components/MotionToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type Props = {
   activeLabel: string | null;
@@ -152,9 +153,10 @@ const MobileMenu = ({ activeLabel, navLabel, onClose }: Props) => {
 
       <div className="shrink-0 border-t border-border bg-card">
         <div className="container mx-auto px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {/* Display settings live here on phones, keeping the header to logo, language and menu. */}
           <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground sm:hidden">
-            <span>Animations</span>
-            <MotionToggle />
+            <span>Theme and animations</span>
+            <span className="flex items-center gap-1"><ThemeToggle /><MotionToggle /></span>
           </div>
           <Button asChild className="min-h-11 w-full bg-brand-navy font-semibold text-white hover:bg-brand-navy/90">
             <Link to="/open-account" onClick={onClose} aria-current={pathname === "/open-account" ? "page" : undefined}>{t("cta.openAccount")}</Link>

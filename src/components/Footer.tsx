@@ -72,7 +72,7 @@ const socialLinks = [
   { href: `mailto:${PRIMARY_EMAIL}`, icon: Mail, label: "Email" },
   // Source for this site. Not a social profile, but it shares the icon row
   // because it is the same kind of "go read more about us elsewhere" link.
-  { href: "https://github.com/AdityaRajGoel/sphpnp", icon: Github, label: "Source code on GitHub" },
+  { href: BRAND.repoUrl, icon: Github, label: "Source code on GitHub" },
 ];
 
 // Collapsible on mobile, always open on md+
@@ -306,7 +306,7 @@ const Footer = () => {
               </p>
               <p className="mt-2">
                 © {new Date().getFullYear()} {BRAND.legalName}. Site content all rights reserved.{" "}
-                <a href="https://github.com/AdityaRajGoel/sphpnp" target="_blank" rel="noopener noreferrer" className="tap-area underline-offset-2 hover:underline">Source code (AGPL)</a>
+                <a href={BRAND.repoUrl} target="_blank" rel="noopener noreferrer" className="tap-area underline-offset-2 hover:underline">Source code (AGPL)</a>
                 {" · "}
                 <a href="/third-party-licenses.txt" className="tap-area underline-offset-2 hover:underline">Open-source licences</a>
               </p>

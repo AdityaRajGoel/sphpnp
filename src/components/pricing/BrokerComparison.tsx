@@ -44,7 +44,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Service",
     rows: [
-      { label: "Research", ours: "Daily reports and stock recommendations from SEBI-registered analysts", fullService: "Included, often tiered by account size", discount: "None, or a paid add-on" },
+      { label: "Research", ours: "StockAnts Premium for Shri Parasram Holdings clients: research and stock recommendations from StockAnts, not from Rajat Finance", fullService: "Included, often tiered by account size", discount: "None, or a paid add-on" },
       { label: "Point of contact", ours: "Your own dealer and the Panipat office", fullService: "Relationship manager, often for larger accounts", discount: "App, chat and support tickets" },
       { label: "Algo trading", ours: "Free algo registration and setup, help building and deploying strategies, custom exposure plans", fullService: "Varies; platforms often paid", discount: "Self-serve APIs; data feeds often paid" },
       { label: "Margin trading (MTF)", ours: "Custom exposure by risk profile, no fixed cap", fullService: "Standard limits set by the broker", discount: "Standard limits set by the broker" },
