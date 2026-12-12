@@ -7,21 +7,52 @@
 
 **Free, login-free Indian stock research. Data and education, never tips.**
 
+[**Live site**](https://www.sphpnp.com) &nbsp;·&nbsp;
+[Report a bug](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=bug_report.yml) &nbsp;·&nbsp;
+[Report a wrong number](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=data_error.yml) &nbsp;·&nbsp;
+[Request a feature](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=feature_request.yml) &nbsp;·&nbsp;
+[Contributing](CONTRIBUTING.md)
+
 [![CI](https://github.com/AdityaRajGoel/sphpnp/actions/workflows/ci.yml/badge.svg)](https://github.com/AdityaRajGoel/sphpnp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Live site](https://img.shields.io/badge/live-www.sphpnp.com-0b5fff.svg)](https://www.sphpnp.com)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Stars](https://img.shields.io/github/stars/AdityaRajGoel/sphpnp?style=flat&logo=github)](https://github.com/AdityaRajGoel/sphpnp/stargazers)
 
 <img src="docs/images/readme/desktop-home.webp" alt="Rajat Finance home page: Nifty 50 hero, index cards and IPO summary" width="900">
 
 </div>
 
-## What it is
+<br>
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-free.svg" width="28" alt=""><br><b>Free, no login</b><br>No sign-up and no paywall. Open a page and read.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-sources.svg" width="28" alt=""><br><b>Official sources</b><br>Data from NSE, BSE, MCX, RBI, MoSPI, SEBI and AMFI.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>3,990 prerendered pages</b><br>Real HTML on first load, readable by people and crawlers alike.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-open.svg" width="28" alt=""><br><b>Open source</b><br>MIT code, CC BY 4.0 docs. Fork it, run it, fix a number.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="#about">About</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#data-pipeline">Data pipeline</a> ·
+  <a href="#ai-assistant">AI assistant</a> ·
+  <a href="#deploy-and-release">Release flow</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#contributing">Contributing</a> ·
+  <a href="#regulatory-and-compliance">Compliance</a>
+</p>
+
+## About
 
 [www.sphpnp.com](https://www.sphpnp.com) is **Rajat Finance**, a free market-research site for Indian
 investors. It covers NSE and BSE stocks, IPOs, F&O, currency and commodity derivatives, mutual funds,
-FII/DII flows, bulk and block deals, and the Indian economy. There is no sign-up and no paywall.
-Every number is shown with a plain-language note on what it means.
+FII/DII flows, bulk and block deals, and the Indian economy. Every number is shown with a plain-language
+note on what it means.
 
 Rajat Finance is an Authorised Person (AP) of **Shri Parasram Holdings Pvt. Ltd.**, a SEBI-registered
 stockbroker (details under [Regulatory and compliance](#regulatory-and-compliance)).
@@ -104,138 +135,45 @@ translations.
 One VPS runs everything. Sources are fetched on a schedule, written to Postgres, and read by the
 browser through PostgREST. Pages are prerendered, so crawlers and first paint get real HTML.
 
-```mermaid
-flowchart LR
-  subgraph SRC["Data sources"]
-    direction TB
-    EX["NSE, BSE, MCX"]
-    GOV["AMFI, RBI, MoSPI, SEBI, FBIL"]
-    OTH["Other feeds and news"]
-  end
-
-  subgraph VPS["Single VPS"]
-    direction LR
-    CRON["cron: sync.sh and jobs"]
-    HOST["Host Node fetchers<br/>scripts/host-*.mts"]
-    EDGE["Deno edge functions<br/>sync-*, fetch-*"]
-    DB[("Postgres + TimescaleDB")]
-    REST["PostgREST"]
-    NGINX["nginx<br/>Brotli, HTTP/2"]
-    AI["ai-stock-analysis"]
-    AUTH["Authelia 2FA"]
-    ADMIN["Admin tools"]
-  end
-
-  GH["GitHub Actions<br/>AMFI fetch"]
-  LLM["LLM providers<br/>Groq first"]
-  NEWS["Google News headlines"]
-  APP["React app<br/>static prerendered pages"]
-  USER(("Visitor"))
-
-  EX --> EDGE
-  GOV --> EDGE
-  OTH --> EDGE
-  EX -. "blocks Deno" .-> HOST
-  GH --> EDGE
-  CRON --> EDGE
-  CRON --> HOST
-  HOST --> DB
-  EDGE --> DB
-  DB --> REST
-  REST --> APP
-  NGINX --> APP
-  APP --> USER
-  USER --> NGINX
-  APP -->|"Ask AI"| AI
-  AI --> DB
-  AI --> NEWS
-  AI --> LLM
-  USER -->|"admin"| AUTH
-  AUTH --> ADMIN
-  ADMIN --> DB
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/diagram-architecture-dark.webp">
+    <img src="docs/images/readme/diagram-architecture-light.webp" alt="Architecture diagram. Public sources feed Deno edge functions, Node host scripts and GitHub Actions. These write to Postgres with TimescaleDB, which PostgREST serves to the React app. nginx serves prerendered pages to the visitor. Side lanes show the AI assistant and the admin tools behind two-factor sign-in." width="900">
+  </picture>
+</p>
 
 Why two kinds of fetcher: some sources (BSE, MCX, parts of NSE) refuse requests from Deno's network
 stack. Those are fetched by Node scripts on the host (`scripts/host-*.mts`, run by the shell wrappers
 in `infra/vps/jobs/`) and posted into the same tables. See [docs/data-sources.md](docs/data-sources.md)
 and [docs/data-feeds.md](docs/data-feeds.md).
 
+A stock page loads in two steps: HTML first, data second.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant N as nginx
+  participant P as PostgREST
+  B->>N: GET /stock/RELIANCE
+  N-->>B: prerendered HTML (readable at once)
+  B->>B: React hydrates
+  B->>P: quote, history, metrics (anon key, RLS)
+  P-->>B: JSON, cached by TanStack Query
+```
+
 ## Data pipeline
 
 Syncs run on a cron schedule ([`sphpnp-sync.cron`](infra/vps/jobs/sphpnp-sync.cron)). Market-hours
-jobs poll often; end-of-day jobs run after the close. A separate hourly check watches the data itself,
-because a sync can report success while its source has frozen.
+jobs poll often; end-of-day jobs run after the close. The nightly sequence ends with the site build at
+04:30. A separate hourly check watches the data itself, because a sync can report success while its
+source has frozen.
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant C as cron
-  participant S as sync.sh
-  participant F as Edge function or host fetcher
-  participant U as Upstream source
-  participant D as Postgres
-  participant W as freshness.sh
-  participant N as Alert (ntfy)
-
-  C->>S: scheduled run (flock prevents overlap)
-  S->>F: call sync-* with shared secret
-  F->>U: fetch with browser-like headers
-  U-->>F: rows
-  F->>D: upsert, paged writes
-  S-->>C: log line in sync log
-  Note over W,D: every hour
-  W->>D: newest content date and last fetch time per dataset
-  alt dataset stale
-    W->>N: one alert until it recovers
-  else fresh
-    W-->>W: write freshness report
-  end
-```
-
-The nightly site build runs from the same cron (the daily backup to the server, with an offsite copy to
-R2, runs separately at 03:15):
-
-```mermaid
-flowchart TD
-  T["04:30 cron"] --> B{"Market hours?<br/>Mon-Fri 09:00-15:45 IST"}
-  B -- "yes" --> P["Set pending flag, skip"]
-  P --> Q["15:50 run publishes it"]
-  B -- "no" --> R["npm run build"]
-  Q --> R
-  R --> S["vite build"]
-  S --> M["generate sitemap"]
-  M --> PR["prerender every page with headless Chrome"]
-  PR --> V{"deploy-site.sh checks:<br/>required files, 300+ pages,<br/>canonicals, stock pages in sitemap"}
-  V -- "fail" --> K["Live site untouched"]
-  V -- "pass" --> L["Copy to releases/STAMP"]
-  L --> SW["Switch current symlink"]
-```
-
-## How a stock page loads
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant B as Browser
-  participant N as nginx
-  participant R as React app
-  participant Q as TanStack Query
-  participant P as PostgREST
-  participant D as Postgres
-
-  B->>N: GET /stock/RELIANCE
-  N-->>B: prerendered HTML (static file from current release)
-  Note over B: Content and metadata visible immediately
-  B->>N: JS, CSS (hashed, cached)
-  B->>R: hydrate
-  R->>Q: request quote, history, metrics
-  Q->>P: REST calls (anon key, Row Level Security)
-  P->>D: SQL
-  D-->>P: rows
-  P-->>Q: JSON
-  Q-->>R: cached and refreshed data
-  R-->>B: live price, charts, tables
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/diagram-nightly-timeline-dark.webp">
+    <img src="docs/images/readme/diagram-nightly-timeline-light.webp" alt="A 24-hour timeline in IST. Market-hours polling runs from 09:00 to 15:59, MCX futures every 5 minutes to 23:55, end-of-day syncs from 16:15 to 21:30, and overnight jobs from 00:15 to 02:10. The backup runs at 03:15 and the site build at 04:30. A freshness check runs every hour at minute 55. Below, the night in order: MCX close, free sources, backup, site build, go live, link check." width="900">
+  </picture>
+</p>
 
 ## AI assistant
 
@@ -244,60 +182,47 @@ Providers run in order inside one shared deadline (52 seconds, set in
 [`_shared/ai-cascade.ts`](supabase/functions/_shared/ai-cascade.ts)), and each step gets only the time
 that is left. That stops slow providers from stacking their timeouts.
 
-```mermaid
-flowchart TD
-  Q["Question + current page route"] --> V["Validate and trim input, rate limit per client"]
-  V --> C{"Cached answer?"}
-  C -- "yes" --> OUT
-  C -- "no" --> CTX["Assemble context from the database<br/>quotes, fundamentals, filings, deals"]
-  CTX --> W{"Needs web context?"}
-  W -- "yes" --> NW["Fetch recent headlines"]
-  W -- "no" --> PR
-  NW --> PR["Build prompt with analysis role and compliance rules"]
-  PR --> G["Groq models"]
-  G -- "fail or timeout" --> CE["Cerebras"]
-  CE -- "fail or timeout" --> GE["Gemini"]
-  GE -- "fail or timeout" --> OR["OpenRouter"]
-  OR -- "fail or timeout" --> NV["NVIDIA"]
-  NV -- "fail or timeout" --> BY["Bytez"]
-  G -- "answer" --> OUT
-  CE -- "answer" --> OUT
-  GE -- "answer" --> OUT
-  OR -- "answer" --> OUT
-  NV -- "answer" --> OUT
-  BY -- "answer" --> OUT
-  OUT["Answer with sources, no buy or sell advice"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/diagram-ai-assistant-dark.webp">
+    <img src="docs/images/readme/diagram-ai-assistant-light.webp" alt="AI assistant flow. A question and the current page, plus site data and optional news headlines, go to a cascade of six providers: Groq, Cerebras, Gemini, OpenRouter, NVIDIA and Bytez, inside one 52 second deadline. The result is an answer with sources, or a clear error if every step fails." width="900">
+  </picture>
+</p>
 
 Providers without a configured key are skipped. If every step fails, the user gets a clear error, not
 a partial guess.
 
 ## Deploy and release
 
-```mermaid
-flowchart LR
-  DEV["git push or pull request"] --> CI
-  subgraph CI["GitHub Actions: ci.yml"]
-    direction TB
-    T1["tsc typecheck"] --> T2["Vitest"] --> T3["vite build"] --> T4["ESLint, zero warnings"] --> T5["Playwright smoke tests"]
-    T5 --> T6["Docker image build"]
-  end
-  CI --> OK{"Green?"}
-  OK -- "no" --> FIX["Fix and push again"]
-  OK -- "yes" --> RS["rsync to /opt/sphpnp/app<br/>on the VPS"]
-  RS --> BS["build-site.sh<br/>build, prerender"]
-  BS --> DS["deploy-site.sh<br/>validate dist"]
-  DS --> REL["releases/STAMP"]
-  REL --> LINK["current symlink switched atomically"]
-  LINK --> HC["VPS health check<br/>site, API, headers, certs"]
-  LINK -. "rollback" .-> OLD["Point current at an older release"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/diagram-release-flow-dark.webp">
+    <img src="docs/images/readme/diagram-release-flow-light.webp" alt="Release flow. A pull request passes CI, is reviewed and merged. The code is rsynced to the VPS, built and prerendered, and checked. If checks pass, the current symlink moves to the new release folder; if they fail, the live site is untouched. Rollback points the symlink at an older release." width="900">
+  </picture>
+</p>
 
 CI does not deploy by itself; the push to the server is a manual `rsync` described in
 [`infra/vps/README.md`](infra/vps/README.md). The server keeps the last few releases, so a rollback is
 one symlink change.
 
 ## Tech stack
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS">
+  <img src="https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square&logo=shadcnui&logoColor=white" alt="shadcn/ui">
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Deno-000000?style=flat-square&logo=deno&logoColor=white" alt="Deno">
+  <img src="https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/nginx-009639?style=flat-square&logo=nginx&logoColor=white" alt="nginx">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions">
+</p>
 
 | Layer | What |
 |---|---|
@@ -309,7 +234,8 @@ one symlink change.
 | Admin | Dashboards and tools behind Authelia two-factor sign-in |
 | Quality | Vitest, Playwright, ESLint, TypeScript strict checks, a pre-commit secret scan |
 
-## Repository structure
+<details>
+<summary><b>Repository structure</b></summary>
 
 ```
 src/
@@ -328,9 +254,11 @@ infra/vps/
   tools/ admin/ security/       ops tools, Authelia, admin panel
 scripts/             sitemap, prerender, IndexNow, host-*.mts fetchers, brand asset generators
 e2e/                 Playwright specs
-docs/                data sources, data feeds, design system, runbooks
+docs/                data sources, data feeds, design system, runbooks, diagram sources
 .github/             CI, issue forms, scheduled workflows
 ```
+
+</details>
 
 ## Getting started
 
@@ -341,12 +269,11 @@ git clone https://github.com/AdityaRajGoel/sphpnp
 cd sphpnp
 npm install
 cp .env.example .env    # then fill in your Supabase values
-npm run dev
+npm run dev             # http://localhost:8080
 ```
 
-The dev server runs on <http://localhost:8080>.
-
-### Environment
+<details>
+<summary><b>Environment variables</b></summary>
 
 Only `VITE_*` variables belong in `.env`. They are **embedded in the client bundle and are public by
 design**. The Supabase anon key is safe to expose because every table is protected by Row Level
@@ -373,7 +300,10 @@ ADMIN_PASSWORD=...
 
 See [`.env.example`](.env.example) for the full annotated list.
 
-## Scripts
+</details>
+
+<details>
+<summary><b>Scripts</b></summary>
 
 | Command | Purpose |
 |---|---|
@@ -387,7 +317,10 @@ See [`.env.example`](.env.example) for the full annotated list.
 | `npm run check:secrets` | Scan staged files for credentials |
 | `npm run brand:logo`, `brand:og`, `brand:kit` | Regenerate brand assets |
 
-## Testing and CI
+</details>
+
+<details>
+<summary><b>Testing and CI</b></summary>
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and on pull requests:
 typecheck, unit tests, production build, ESLint with zero warnings, Playwright smoke tests, and a
@@ -404,7 +337,10 @@ npx tsc --noEmit -p tsconfig.app.json                 # typecheck
 npx eslint . --max-warnings=0                         # lint, as CI runs it
 ```
 
-## Hosting
+</details>
+
+<details>
+<summary><b>Hosting</b></summary>
 
 Production runs on a single VPS. Everything needed to rebuild it is in
 [`infra/vps`](infra/vps/README.md): bootstrap scripts, the Supabase Docker config, nginx for
@@ -416,6 +352,17 @@ For a quick local preview without prerendering:
 ```sh
 docker compose up --build   # http://localhost:8090
 ```
+
+</details>
+
+<details>
+<summary><b>Editing the diagrams</b></summary>
+
+The diagrams above are HTML pages in [`docs/diagrams`](docs/diagrams), styled with the site's design
+tokens. After editing one, run `node docs/diagrams/render.mjs [name]` to regenerate the light and dark
+WebP files in `docs/images/readme` (needs Google Chrome and the dev dependencies).
+
+</details>
 
 ## Security
 
@@ -443,14 +390,33 @@ Contributions are welcome: bug fixes, data corrections, new data sources, docs a
 - Pull requests use the [PR template](.github/pull_request_template.md). Run typecheck, tests and lint before opening one.
 - Keep the compliance rule: no buy or sell calls, ratings or price targets in code, copy or data.
 
+### Contributors
+
+<a href="https://github.com/AdityaRajGoel/sphpnp/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=AdityaRajGoel/sphpnp" alt="Contributors to Rajat Finance">
+</a>
+
+### Star history
+
+<a href="https://star-history.com/#AdityaRajGoel/sphpnp&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=AdityaRajGoel/sphpnp&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=AdityaRajGoel/sphpnp&type=Date" alt="Star history chart" width="600">
+  </picture>
+</a>
+
 ## License
 
 - **Code:** [MIT](LICENSE).
 - **Documentation:** [CC BY 4.0](LICENSE-docs.md).
 - **Not covered:** brand assets, names and logos, regulatory identifiers, and third-party market data
   are excluded. See [NOTICE.md](NOTICE.md) for the full list.
-
-Third-party dependencies remain under their own licenses.
+- **Per file:** [`REUSE.toml`](REUSE.toml) records the licence of every path in the
+  [REUSE](https://reuse.software) format, with full texts in [`LICENSES/`](LICENSES).
+- **Dependencies:** [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) lists every package that ships
+  in the site (MIT, ISC, Apache-2.0, BSD, and the SIL Open Font License for IBM Plex). The site serves
+  the same list at [`/third-party-licenses.txt`](https://www.sphpnp.com/third-party-licenses.txt).
+  `npm run licenses` regenerates it, and a test fails if a copyleft or unlicensed package is added.
 
 ## Regulatory and compliance
 

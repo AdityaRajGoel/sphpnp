@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rajat Finance AI assistant</title>
+<link rel="stylesheet" href="diagram.css"><script src="diagram.js"></script>
+<style>
+  .num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 14px "IBM Plex Mono", monospace; background: color-mix(in srgb, var(--pink) 16%, transparent); color: var(--pink); flex: none; }
+  .track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+</style></head>
+<body>
+<div class="canvas" id="d" style="height:552px">
+  <div class="head"><h1>How the AI assistant answers</h1><span>data and education, not advice</span></div>
+
+  <svg class="wires" viewBox="0 0 1000 552">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke" stroke="none"/></marker></defs>
+    <g marker-end="url(#ah)">
+      <path d="M324 118H380"/><path class="dash" d="M736 118H680"/><path d="M530 168V208"/>
+      <path d="M171.0 316H195.0"/><path d="M329.4 316H353.4"/><path d="M487.8 316H511.8"/><path d="M646.2 316H670.2"/><path d="M804.6 316H828.6"/>
+      <path d="M292 404V436"/><path class="dash" d="M788 404V436"/>
+    </g>
+  </svg>
+
+  <div class="card p" style="left:24px;top:70px;width:300px;height:96px">
+    <div class="row"><span class="tile"><i data-i="message-square"></i></span><span class="ttl">Your question</span></div>
+    <div class="sub">plus the page you are on</div>
+  </div>
+  <div class="card navy" style="left:380px;top:70px;width:300px;height:96px">
+    <div class="row"><span class="tile"><i data-i="database"></i></span><span class="ttl">Context from the site</span></div>
+    <div class="sub">quotes, metrics and filings from our own tables</div>
+  </div>
+  <div class="card dashed b" style="left:736px;top:70px;width:240px;height:96px">
+    <div class="row"><span class="tile"><i data-i="newspaper"></i></span><span class="ttl">News headlines</span></div>
+    <div class="sub">only when the question needs them</div>
+  </div>
+
+  <div class="card" style="left:24px;top:208px;width:952px;height:196px;background:var(--raised);box-shadow:var(--shadow);justify-content:flex-start;padding:14px 16px;gap:0">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="label" style="color:var(--pink)">Provider cascade, in order</span><span class="label" style="color:var(--accent)">One shared 52 s deadline</span></div>
+    <div class="track" style="margin-top:14px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px" class="sub"><span class="mono" style="font-size:14px">0 s</span><span class="mono" style="font-size:14px">52 s</span></div>
+  </div>
+  <div class="card p chipcard" style="left:40.0px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">1</span><span class="ttl">Groq</span></div>
+  <div class="card p chipcard" style="left:198.4px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">2</span><span class="ttl">Cerebras</span></div>
+  <div class="card p chipcard" style="left:356.8px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">3</span><span class="ttl">Gemini</span></div>
+  <div class="card p chipcard" style="left:515.2px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">4</span><span class="ttl">OpenRouter</span></div>
+  <div class="card p chipcard" style="left:673.6px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">5</span><span class="ttl">NVIDIA</span></div>
+  <div class="card p chipcard" style="left:832.0px;top:290px;width:128px;height:52px;flex-direction:row;align-items:center;gap:8px;padding:0 10px;box-shadow:none"><span class="num">6</span><span class="ttl">Bytez</span></div>
+  <div class="sub" style="left:40px;top:354px;width:920px;font-size:15px">A step that fails or times out passes on whatever time is left. Providers without a key are skipped.</div>
+
+  <div class="card g" style="left:24px;top:436px;width:536px;height:92px">
+    <div class="row"><span class="tile"><i data-i="circle-check"></i></span><span class="ttl">Answer with sources</span></div>
+    <div class="sub">names the site data it used. No buy or sell calls.</div>
+  </div>
+  <div class="card dashed o" style="left:600px;top:436px;width:376px;height:92px">
+    <div class="row"><span class="tile"><i data-i="triangle-alert"></i></span><span class="ttl">If every step fails</span></div>
+    <div class="sub">a clear error, never a partial guess</div>
+  </div>
+</div>
+</body></html>

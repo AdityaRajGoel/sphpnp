@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rajat Finance daily schedule</title>
+<link rel="stylesheet" href="diagram.css"><script src="diagram.js"></script>
+<style>
+  /* 24h axis: x = 150 + hour * 34.4 */
+  .lane { left: 24px; width: 952px; height: 74px; border-radius: 14px; background: var(--raised); border: 1px solid var(--border); }
+  .lname { left: 40px; width: 104px; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 6px; line-height: 1.2; }
+  .bar { height: 30px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; background: var(--c); }
+  [data-theme="dark"] .bar { color: hsl(223 55% 7%); }
+  .session { background: color-mix(in srgb, var(--accent) 9%, transparent); border-left: 1.5px dashed color-mix(in srgb, var(--accent) 50%, transparent); border-right: 1.5px dashed color-mix(in srgb, var(--accent) 50%, transparent); }
+  .hr { font: 500 14px "IBM Plex Mono", monospace; color: var(--muted); width: 40px; text-align: center; margin-left: -20px; }
+  .tick { width: 2px; height: 16px; border-radius: 1px; background: var(--green); margin-left: -1px; }
+  .flag { font: 600 15px "IBM Plex Mono", monospace; color: var(--ink); white-space: nowrap; }
+  .step { justify-content: flex-start; padding-top: 14px; gap: 4px; }
+  .step .time { font: 600 18px "IBM Plex Mono", monospace; color: var(--c); }
+</style></head>
+<body>
+<div class="canvas" id="d" style="height:560px">
+  <div class="head"><h1>A day on the server</h1><span>all times IST (server clock)</span></div>
+
+  <!-- hour labels -->
+  <div class="hr" style="left:150px;top:66px">00</div>
+  <div class="hr" style="left:287.6px;top:66px">04</div>
+  <div class="hr" style="left:425.2px;top:66px">08</div>
+  <div class="hr" style="left:562.8px;top:66px">12</div>
+  <div class="hr" style="left:700.4px;top:66px">16</div>
+  <div class="hr" style="left:838px;top:66px">20</div>
+  <div class="hr" style="left:975.6px;top:66px">24</div>
+
+  <!-- lanes -->
+  <div class="lane" style="top:92px"></div>
+  <div class="lane" style="top:176px"></div>
+  <div class="lane" style="top:260px;height:56px"></div>
+  <div class="lname" style="top:92px;height:74px"><span style="color:var(--blue);font-size:18px"><i data-i="activity"></i></span>Market hours</div>
+  <div class="lname" style="top:176px;height:74px"><span style="color:var(--orange);font-size:18px"><i data-i="clock"></i></span>Outside hours</div>
+  <div class="lname" style="top:260px;height:56px"><span style="color:var(--green);font-size:18px"><i data-i="eye"></i></span>Watchdog</div>
+
+  <!-- NSE session 09:15-15:30 -->
+  <div class="session" style="left:468.2px;top:92px;width:215px;height:224px;border-radius:0"></div>
+  <div class="label" style="left:478px;top:324px;font-size:13.5px;color:var(--accent)">NSE session 09:15 to 15:30</div>
+
+  <!-- market hours -->
+  <div class="bar b" style="left:459.6px;top:100px;width:240px;height:26px;font-size:14.5px;border-radius:7px">movers, OI, screener file</div>
+  <div class="bar b" style="left:459.6px;top:132px;width:512px;height:26px;font-size:14.5px;border-radius:7px;background:color-mix(in srgb,var(--blue) 62%,var(--card))">MCX futures every 5 minutes, to 23:55</div>
+
+  <!-- outside market hours -->
+  <div class="bar o" style="left:150px;top:184px;width:236px">00:15 to 02:10</div>
+  <div class="sub" style="left:150px;top:220px;width:300px;font-size:14.5px;line-height:1.2;white-space:nowrap">MCX close, backfill, free sources</div>
+  <div class="bar o" style="left:709px;top:184px;width:186px">16:15 to 21:30</div>
+  <div class="bar o" style="left:935px;top:184px;width:41px;background:color-mix(in srgb,var(--orange) 60%,var(--card))"></div>
+  <div class="sub" style="left:709px;top:220px;width:267px;font-size:14.5px;line-height:1.2;white-space:nowrap">bhavcopy, FPI flows, F&amp;O, scores</div>
+
+  <!-- watchdog ticks -->
+  <div id="ticks"></div>
+  <div class="sub" style="left:690px;top:324px;width:286px;text-align:right;font-size:14.5px">freshness check hourly at :55</div>
+
+  <!-- 03:15 and 04:30 flags -->
+  <div class="flag" style="left:50px;top:324px;width:204px;text-align:right">Backup 03:15</div>
+  <div class="flag" style="left:309px;top:324px">Build 04:30</div>
+  <svg class="wires" viewBox="0 0 1000 560" style="z-index:0">
+    <line x1="262" y1="262" x2="262" y2="342" style="stroke:var(--ink);stroke-width:3"/>
+    <line x1="305.5" y1="262" x2="305.5" y2="342" style="stroke:var(--accent);stroke-width:3"/>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke" stroke="none"/></marker></defs>
+    <g marker-end="url(#ah)">
+      <path d="M164 470H184"/>
+      <path d="M327 470H347"/>
+      <path d="M490 470H510"/>
+      <path d="M653 470H673"/>
+      <path d="M816 470H836"/>
+    </g>
+  </svg>
+
+  <div class="label" style="left:24px;top:386px">The night, in order</div>
+  <div class="card step " style="left:24px;top:414px;width:137px;height:112px"><span class="time">00:40</span><span class="ttl">MCX close</span><span class="sub">futures, options</span></div>
+  <div class="card step b" style="left:187px;top:414px;width:137px;height:112px"><span class="time">02:00</span><span class="ttl">Free sources</span><span class="sub">about 3,150 stocks</span></div>
+  <div class="card step g" style="left:350px;top:414px;width:137px;height:112px"><span class="time">03:15</span><span class="ttl">Backup</span><span class="sub">server, then R2 copy</span></div>
+  <div class="card step navy" style="left:513px;top:414px;width:137px;height:112px;--c:var(--on-navy)"><span class="time" style="color:var(--on-navy)">04:30</span><span class="ttl">Site build</span><span class="sub">prerender, checks</span></div>
+  <div class="card step o" style="left:676px;top:414px;width:137px;height:112px"><span class="time">then</span><span class="ttl">Go live</span><span class="sub">if checks pass</span></div>
+  <div class="card step p" style="left:839px;top:414px;width:137px;height:112px"><span class="time">05:10</span><span class="ttl">Link check</span><span class="sub">whole sitemap</span></div>
+</div>
+<script>
+  const t = document.getElementById("ticks");
+  for (let h = 0; h < 24; h++) {
+    const d = document.createElement("div");
+    d.className = "tick";
+    d.style.cssText = `position:absolute;left:${150 + (h + 55 / 60) * 34.4}px;top:282px`;
+    t.appendChild(d);
+  }
+</script>
+</body></html>

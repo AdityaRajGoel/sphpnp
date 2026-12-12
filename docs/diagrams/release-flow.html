@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rajat Finance release flow</title>
+<link rel="stylesheet" href="diagram.css"><script src="diagram.js"></script>
+<style>
+  .n { font: 600 14px "IBM Plex Mono", monospace; color: var(--c); letter-spacing: .04em; }
+  .rel { height: 64px; flex-direction: row; align-items: center; gap: 12px; padding: 0 16px; box-shadow: none; background: var(--card); }
+  .rel .mono { font-size: 16px; font-weight: 500; }
+  .tag { font: 600 13px "IBM Plex Mono", monospace; padding: 3px 9px; border-radius: 999px; background: var(--green); color: #fff; letter-spacing: .04em; }
+  [data-theme="dark"] .tag { color: hsl(223 55% 7%); }
+</style></head>
+<body>
+<div class="canvas" id="d" style="height:484px">
+  <div class="head"><h1>From pull request to live site</h1><span>manual rsync deploy, atomic switch</span></div>
+
+  <div class="label" style="left:24px;top:68px;color:var(--blue)">On GitHub</div>
+  <div style="left:24px;top:90px;width:524px;height:2px;background:color-mix(in srgb,var(--blue) 40%,transparent);border-radius:1px"></div>
+  <div class="label" style="left:576px;top:68px;color:var(--orange)">On the VPS</div>
+  <div style="left:576px;top:90px;width:400px;height:2px;background:color-mix(in srgb,var(--orange) 40%,transparent);border-radius:1px"></div>
+
+  <svg class="wires" viewBox="0 0 1000 484">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke" stroke="none"/></marker></defs>
+    <g marker-end="url(#ah)">
+      <path d="M164 160H192"/><path d="M356 160H384"/><path d="M548 160H576"/><path d="M740 160H768"/>
+      <path class="dash" d="M658 224V256"/>
+      <path d="M872 224V334"/>
+      <path class="dash acc" d="M828 408V442H504V408"/>
+    </g>
+  </svg>
+
+  <div class="card b" style="left:24px;top:104px;width:140px;height:120px"><span class="n">1</span><div class="row"><i data-i="git-pull-request" style="font-size:19px;color:var(--c)"></i><span class="ttl">Pull request</span></div><span class="sub">from a fork or branch</span></div>
+  <div class="card b" style="left:192px;top:104px;width:164px;height:120px"><span class="n">2</span><div class="row"><i data-i="flask-conical" style="font-size:19px;color:var(--c)"></i><span class="ttl">CI</span></div><span class="sub">typecheck, lint, tests, build, e2e</span></div>
+  <div class="card b" style="left:384px;top:104px;width:164px;height:120px"><span class="n">3</span><div class="row"><i data-i="git-merge" style="font-size:19px;color:var(--c)"></i><span class="ttl">Review</span></div><span class="sub">maintainer reads, then merges</span></div>
+  <div class="card o" style="left:576px;top:104px;width:164px;height:120px"><span class="n">4</span><div class="row"><i data-i="hammer" style="font-size:19px;color:var(--c)"></i><span class="ttl">Build</span></div><span class="sub">rsync, vite build, prerender, checks</span></div>
+  <div class="card navy" style="left:768px;top:104px;width:208px;height:120px;--c:var(--on-navy)"><span class="n" style="color:var(--on-navy)">5</span><div class="row"><i data-i="arrow-right-left" style="font-size:19px"></i><span class="ttl">Release switch</span></div><span class="sub">the symlink moves to the new folder in one step</span></div>
+
+  <div class="card dashed" style="left:548px;top:258px;width:232px;height:64px;--c:var(--muted)"><span class="ttl">If checks fail</span><span class="sub">the live site is untouched</span></div>
+  <div class="chip c" style="left:884px;top:262px;--c:var(--accent)">current</div>
+
+  <div class="label" style="left:24px;top:300px">Releases on the server</div>
+  <div class="card rel" style="left:24px;top:334px;width:296px"><i data-i="package" style="font-size:20px;color:var(--muted)"></i><span class="mono" style="color:var(--muted)">20261210-0430</span></div>
+  <div class="card rel" style="left:356px;top:334px;width:296px"><i data-i="package" style="font-size:20px;color:var(--muted)"></i><span class="mono" style="color:var(--muted)">20261211-0430</span><span class="chip" style="margin-left:auto;font-size:13px">previous</span></div>
+  <div class="card rel g" style="left:688px;top:334px;width:288px;border-color:var(--green)"><i data-i="package" style="font-size:20px;color:var(--green)"></i><span class="mono">20261212-0430</span><span class="tag" style="margin-left:auto">LIVE</span></div>
+
+  <div class="sub" style="left:24px;top:424px;width:460px;color:var(--accent);font-weight:500">Rollback: point the symlink at an older release. No rebuild.</div>
+</div>
+</body></html>

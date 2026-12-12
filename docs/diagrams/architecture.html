@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rajat Finance architecture</title>
+<link rel="stylesheet" href="diagram.css"><script src="diagram.js"></script></head>
+<body>
+<div class="canvas" id="d" style="height:640px">
+  <div class="head"><h1>How the site is built</h1><span>sources, fetchers, database, site, visitor</span></div>
+
+  <div class="zone" style="left:220px;top:66px;width:612px;height:318px"></div>
+  <div class="zone-label" style="left:238px;top:77px">One VPS</div>
+
+  <svg class="wires" viewBox="0 0 1000 640">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke" stroke="none"/></marker></defs>
+    <g marker-end="url(#ah)">
+      <path d="M200 152H238"/><path d="M200 264H238"/>
+      <path d="M200 364H443V176H458"/>
+      <path d="M543 232V256"/><path d="M628 304H664"/><path d="M739 200V256"/>
+      <path d="M814 152H837V192H860"/><path d="M814 304H837V264H860"/>
+      <path d="M434 472H486"/><path d="M716 472H748"/>
+      <path d="M434 576H486"/><path d="M716 576H748"/>
+    </g>
+    <path d="M428 152H443"/><path d="M428 264H443"/>
+    <circle cx="443" cy="152" r="4" fill="var(--line)" stroke="none"/><circle cx="443" cy="264" r="4" fill="var(--line)" stroke="none"/>
+  </svg>
+
+  <!-- 1 sources -->
+  <div class="card" style="left:24px;top:104px;width:176px;height:208px;gap:6px">
+    <div class="row"><span class="tile"><i data-i="globe"></i></span><span class="ttl">Public sources</span></div>
+    <div class="sub" style="margin-top:8px;line-height:1.55">NSE, BSE, MCX<br>RBI, MoSPI, SEBI<br>AMFI, NSDL, FBIL<br>Google News</div>
+  </div>
+  <div class="card dashed b" style="left:24px;top:330px;width:176px;height:80px">
+    <div class="row"><i data-i="github" style="font-size:20px;color:var(--blue)"></i><span class="ttl">GitHub Actions</span></div>
+    <div class="sub">for sources that block the VPS</div>
+  </div>
+
+  <!-- 2 fetch -->
+  <div class="card b" style="left:238px;top:104px;width:190px;height:96px">
+    <div class="row"><span class="tile"><i data-i="zap"></i></span><span class="ttl">Deno functions</span></div>
+    <div class="sub">sync jobs run by cron</div>
+  </div>
+  <div class="card b" style="left:238px;top:216px;width:190px;height:96px">
+    <div class="row"><span class="tile"><i data-i="terminal"></i></span><span class="ttl">Node scripts</span></div>
+    <div class="sub">for sources that block Deno</div>
+  </div>
+
+  <!-- 3 store -->
+  <div class="card navy" style="left:458px;top:104px;width:170px;height:128px">
+    <div class="row"><span class="tile"><i data-i="database"></i></span><span class="ttl">Postgres</span></div>
+    <div class="sub">with TimescaleDB: prices, filings, IPOs, deals</div>
+  </div>
+  <div class="card g" style="left:458px;top:256px;width:170px;height:96px">
+    <div class="row"><span class="tile"><i data-i="server"></i></span><span class="ttl">PostgREST</span></div>
+    <div class="sub">read API with row-level security</div>
+  </div>
+
+  <!-- 4 serve -->
+  <div class="card o" style="left:664px;top:104px;width:150px;height:96px">
+    <div class="row"><span class="tile"><i data-i="file-code"></i></span><span class="ttl">nginx</span></div>
+    <div class="sub">3,990 prerendered pages</div>
+  </div>
+  <div class="card o" style="left:664px;top:256px;width:150px;height:96px">
+    <div class="row"><span class="tile"><i data-i="layout-dashboard"></i></span><span class="ttl">React app</span></div>
+    <div class="sub">hydrates, then loads data</div>
+  </div>
+
+  <!-- 5 visitor -->
+  <div class="card" style="left:860px;top:158px;width:116px;height:140px;align-items:center;text-align:center;gap:8px">
+    <span class="tile" style="width:44px;height:44px;font-size:24px"><i data-i="monitor"></i></span>
+    <span class="ttl">Visitor</span><span class="sub">no sign-up</span>
+  </div>
+
+  <!-- AI lane -->
+  <div class="card p" style="left:24px;top:420px;width:952px;height:88px;background:var(--raised)">
+    <div class="row" style="position:absolute;left:16px;top:16px;width:170px"><span class="tile"><i data-i="sparkles"></i></span><span class="ttl">AI assistant</span></div>
+    <div class="sub" style="position:absolute;left:16px;top:56px;width:180px">answers from site data</div>
+  </div>
+  <div class="card p" style="left:214px;top:434px;width:220px;height:60px"><span class="ttl">Ask AI panel</span><span class="sub">on every page</span></div>
+  <div class="card p" style="left:486px;top:434px;width:230px;height:60px"><span class="ttl">ai-stock-analysis</span><span class="sub">site data, optional headlines</span></div>
+  <div class="card p" style="left:748px;top:434px;width:212px;height:60px"><span class="ttl">6 model providers</span><span class="sub">one shared 52 s deadline</span></div>
+
+  <!-- Admin lane -->
+  <div class="card" style="left:24px;top:524px;width:952px;height:88px;background:var(--raised);--c:var(--accent)">
+    <div class="row" style="position:absolute;left:16px;top:16px;width:170px"><span class="tile"><i data-i="shield-check"></i></span><span class="ttl">Admin</span></div>
+    <div class="sub" style="position:absolute;left:16px;top:56px;width:180px">behind two-factor</div>
+  </div>
+  <div class="card" style="left:214px;top:538px;width:220px;height:60px"><span class="ttl">Staff browser</span><span class="sub">sphpnp admin pages</span></div>
+  <div class="card" style="left:486px;top:538px;width:230px;height:60px;--c:var(--accent)"><span class="ttl">Authelia sign-in</span><span class="sub">password plus 2FA</span></div>
+  <div class="card" style="left:748px;top:538px;width:212px;height:60px"><span class="ttl">Admin tools</span><span class="sub">panel, Webmin, reports</span></div>
+</div>
+</body></html>
