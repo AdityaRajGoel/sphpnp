@@ -490,24 +490,15 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       return { rows: await upsert(sb, "fo_lot_sizes", [...new Map(rows.map((r) => [r.symbol, r])).values()], "symbol") };
     }
     case "calendar": {
-      // Same gap as `fpi`: api.bseindia.com fails from this runtime and answers 200
-      // from the VPS host. Either feed may be supplied by jobs/host-fetch.sh; each
-      // one that is missing is still fetched here, so a partial feed still works.
+      // BSE's CDN has refused this runtime outright since 24 Sep 2026 (403 to Deno and curl,
+      // 200 to Node on the same host), so BSE rows come only from jobs/host-fetch.sh (twice a
+      // day), which posts them as body.bse. A call without them (the cron's plain
+      // `calendar` pass) refreshes the NSE half and leaves the BSE rows as they are.
       const nse = parseNseEventCalendar(body.nse ?? await fetchJson("https://www.nseindia.com/api/event-calendar"));
-      if (body.bse === undefined) await sleep(1000);
-      // BSE's CDN has refused this runtime outright since 24 Sep 2026 (403 to Deno and
-      // curl, 200 to Node on the same host), so its half is best-effort here: the NSE
-      // rows are still written and host-fetch.sh supplies BSE twice a day.
-      let bseRaw: unknown = body.bse;
-      let bseError: string | undefined;
-      if (bseRaw === undefined) {
-        try { bseRaw = await fetchJson("https://api.bseindia.com/BseIndiaAPI/api/Corpforthresults/w", BSE_HEADERS); }
-        catch (e) { bseError = (e as Error).message; }
-      }
-      const bse = bseRaw === undefined ? [] : parseBseResultsCalendar(bseRaw, await bseCodes(sb));
+      const bse = body.bse === undefined ? [] : parseBseResultsCalendar(body.bse, await bseCodes(sb));
       const rows = [...new Map([...nse, ...bse].map((e) => [e.event_key, e])).values()];
       await sb.from("corporate_calendar").delete().lt("event_date", daysAgo(60));
-      return { rows: await upsert(sb, "corporate_calendar", rows, "event_key"), nse: nse.length, bse: bse.length, bseError };
+      return { rows: await upsert(sb, "corporate_calendar", rows, "event_key"), nse: nse.length, bse: bse.length };
     }
     case "macro_ingest": {
       const rows = (Array.isArray(body.rows) ? body.rows : []).filter((r): r is MacroMonthly =>

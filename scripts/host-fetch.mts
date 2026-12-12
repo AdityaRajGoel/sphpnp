@@ -76,16 +76,11 @@ if (fpi.ok) {
 await sleep(DELAY_BETWEEN_FETCHES_MS);
 
 // --- Results calendar (NSE + BSE) -------------------------------------------
-// NSE sets cookies on the home page before its API answers; a plain call gets a 401.
-const nseCookies = await fetch("https://www.nseindia.com/", {
-  headers: { "User-Agent": BROWSER_UA },
-  signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-}).then((r) => r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ")).catch(() => "");
-
-const nse = await get("https://www.nseindia.com/api/event-calendar", {
+// NSE moved to nseindia.in (the .com address answers 301 and its home page 403s); the
+// API answers 200 there without the cookie dance (measured 2026-12-12 from the host).
+const nse = await get("https://www.nseindia.in/api/event-calendar", {
   "User-Agent": BROWSER_UA,
-  Referer: "https://www.nseindia.com/companies-listing/corporate-filings-event-calendar",
-  ...(nseCookies ? { Cookie: nseCookies } : {}),
+  Referer: "https://www.nseindia.in/companies-listing/corporate-filings-event-calendar",
 });
 await sleep(DELAY_BETWEEN_FETCHES_MS);
 const bse = await get("https://api.bseindia.com/BseIndiaAPI/api/Corpforthresults/w", {

@@ -4,7 +4,7 @@
 // hidden. So: open a page once in that browser and call the same JSON endpoints the
 // pages themselves call. MCX_MODE picks the job (one page load per run):
 //   (default)  every few minutes in MCX hours: futures market watch, spot prices, iCOMDEX
-//   eod        nightly: the last few days' bhavcopy (futures and options) and the contract calendar
+//   eod        nightly: the last few days' bhavcopy (futures and options), the contract calendar, spot and iCOMDEX
 //   backfill   MCX_BACKFILL_FROM=2016-01-01 [MCX_BACKFILL_TO=...] [MCX_BACKFILL_KINDS=FUTCOM,OPTFUT]
 // Since December 2026 the date-wise bhavcopy 404s without the X-Requested-With header
 // that jQuery adds; the market watch does not care. The session allows ~2,700 calls.
@@ -61,6 +61,13 @@ async function postDay(page: Page, day: Date, kinds: string[]): Promise<number> 
   return stored;
 }
 
+/** Spot prices and the iCOMDEX indices; either missing must not lose the rest of a post. */
+async function spotAndIndices(page: Page) {
+  const spot = ((await getJson(page, "/GetSpotMarketPrice?culture=en")) as { Data?: { Data?: unknown } } | null)?.Data?.Data;
+  const indices = ((await getJson(page, "/market-data/mcx-icomdex-indices/GetMCXIComdexIndexDetailsFilter?instrument_Identifier=0")) as { Data?: unknown } | null)?.Data;
+  return { spot, indices };
+}
+
 const browser = await chromium.launch({ headless: true, channel: process.env.MCX_CHANNEL ?? "chromium", args: ["--disable-blink-features=AutomationControlled"] });
 try {
   const ctx = await browser.newContext({ userAgent: USER_AGENT, locale: "en-IN", viewport: { width: 1366, height: 900 } });
@@ -89,15 +96,17 @@ try {
     for (const day of days) stored += await postDay(page, day, ["FUTCOM", "OPTFUT"]);
     const calendar = ((await getJson(page, "/market-data/contractavailablefortrading/StaggeredProductDetailsCurrent?InstrumentName=FUTCOM&Product=&ProductMonth=ALL&OptionType=ALL&StrikePrice=")) as { Data?: unknown } | null)?.Data;
     const post = calendar ? await postRows({ calendar }) : null;
-    console.log(`eod ${days.map(ddmmyyyy).join(",")}: ${stored} bhavcopy posts, calendar ${post ? post.status : "unavailable"}`);
+    // Nightly too, so spot and the indices heal even when no live run happened (weekend, outage).
+    const { spot, indices } = await spotAndIndices(page);
+    const extras = spot || indices ? await postRows({ spot, indices }) : null;
+    console.log(`eod ${days.map(ddmmyyyy).join(",")}: ${stored} bhavcopy posts, calendar ${post ? post.status : "unavailable"}, spot/indices ${extras ? extras.status : "unavailable"}`);
     if (stored === 0) throw new Error("no bhavcopy day carried data");
   } else {
     const watch = (await getJson(page, "/market-data/market-watch/GetMarketWatch?culture=en")) as { data?: { Data?: { InstrumentName?: string }[] } } | null;
     const rows = (watch?.data?.Data ?? []).filter((x) => x.InstrumentName === "FUTCOM");
     if (rows.length === 0) throw new Error("GetMarketWatch carried no FUTCOM rows");
     // Spot and the indices ride along; either missing must not lose the futures.
-    const spot = ((await getJson(page, "/GetSpotMarketPrice?culture=en")) as { Data?: { Data?: unknown } } | null)?.Data?.Data;
-    const indices = ((await getJson(page, "/market-data/mcx-icomdex-indices/GetMCXIComdexIndexDetailsFilter?instrument_Identifier=0")) as { Data?: unknown } | null)?.Data;
+    const { spot, indices } = await spotAndIndices(page);
     const post = await postRows({ rows, spot, indices });
     console.log(`posted ${rows.length} futures, spot ${Array.isArray(spot) ? spot.length : "missing"}, indices ${indices ? "ok" : "missing"} -> ${post.status} ${(await post.text()).slice(0, 200)}`);
   }

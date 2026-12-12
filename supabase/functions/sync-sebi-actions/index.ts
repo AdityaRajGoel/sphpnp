@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
 
   for (const stock of batch) {
     if (Date.now() - started > RUN_BUDGET_MS) break;
+    const failedBefore = failures.length;
     for (const { category, sid, ssid } of SEARCHES) {
       try {
         const rows = parseSebiRows(await search(sid, ssid, searchName(stock.name)));
@@ -91,6 +92,9 @@ Deno.serve(async (req) => {
       }
       await sleep(PACING_MS);
     }
+    // Every search of a stock failed: SEBI's listing is down (it answered 404 to a whole batch on
+    // 10 Dec 2026, then recovered). Stop instead of hammering it; the cursor stays, the batch retries.
+    if (failures.length - failedBefore === SEARCHES.length) break;
     lastDone = stock.symbol;
   }
 
@@ -111,8 +115,7 @@ Deno.serve(async (req) => {
     );
   }
 
-  const searches = batch.length * SEARCHES.length;
-  const status = searches > 0 && failures.length === searches ? 500 : 200;
+  const status = batch.length > 0 && lastDone === null ? 500 : 200;
   const byCategory = found.reduce<Record<string, number>>((acc, a) => ({ ...acc, [a.category]: (acc[a.category] ?? 0) + 1 }), {});
   return json({ ok: status === 200, stocks: batch.map((s) => s.symbol), found: found.length, byCategory, failures: failures.slice(0, 10), cursor: atEnd ? null : lastDone }, status);
 });

@@ -26,9 +26,30 @@ async function post(dataset: string, body: string): Promise<string> {
   return `${res.status} ${(await res.text()).slice(0, 300)}`;
 }
 
+// RBI's RSS sits behind several origin servers and one of them kept serving a copy frozen on
+// 23 Nov 2026 (Last-Modified of that day) while the others were current; the CDN then caches
+// whichever answered. A fresh query string reaches a (possibly) different server, so retry a few
+// times, spaced out, and keep the copy with the newest item.
+const RSS_TRIES = 4;
+const STALE_AFTER_MS = 4 * 86_400_000;
+const newestPubDate = (xml: string) => Math.max(0, ...[...xml.matchAll(/<pubDate>([^<]+)</g)].map((m) => Date.parse(`${m[1]} +0530`) || 0));
+
+async function freshestRss(url: string): Promise<{ status: number; text: string }> {
+  let best = { status: 0, text: "" };
+  for (let i = 0; i < RSS_TRIES; i++) {
+    const res = await fetch(i === 0 ? url : `${url}?t=${Date.now()}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const text = res.ok ? await res.text() : "";
+    if (!best.text || newestPubDate(text) > newestPubDate(best.text)) best = { status: res.status, text };
+    if (best.text && Date.now() - newestPubDate(best.text) < STALE_AFTER_MS) break;
+    await sleep(GAP_MS);
+  }
+  return best;
+}
+
 async function feed(dataset: string, url: string, headers: Record<string, string> = {}) {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const rss = dataset.startsWith("rbi-") && url.endsWith(".xml");
+    const res = rss ? await freshestRss(url).then((r) => ({ ok: r.text !== "", status: r.status, text: async () => r.text })) : await fetch(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) { console.log(`${dataset}: fetch failed (HTTP ${res.status})`); return; }
     console.log(`${dataset}: ${await post(dataset, await res.text())}`);
   } catch (e) {
