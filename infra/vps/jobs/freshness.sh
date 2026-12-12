@@ -19,6 +19,8 @@ mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 # name | SQL returning the newest date | allowed age in days
 CHECKS=$(cat <<'EOF'
 Equity EOD bars (NSE/BSE)|select max(trade_date) from eq_eod|4
+Currency derivatives (NSE)|select max(trade_date) from cd_futures_daily|4
+F&O volatility (NSE)|select max(trade_date) from fo_volatility_daily|4
 Index valuations (NSE)|select max(trade_date) from index_valuation_daily|4
 Option chain EOD|select max(trade_date) from option_chain_eod|4
 Bulk/block deals|select max(trade_date) from deal_history|6

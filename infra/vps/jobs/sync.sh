@@ -68,7 +68,7 @@ case "$mode" in
 
   market-data)
     failed=0
-    for ds in index_valuation participant_oi option_chain fo_bhavcopy eq_eod pledges deals nse_ipos fpi fpi_sectors week52 movers constituents surveillance mwpl oi_spurts lot_sizes calendar sast credit_ratings announcements etfs; do
+    for ds in index_valuation participant_oi cd_derivatives fo_volatility option_chain fo_bhavcopy eq_eod pledges deals nse_ipos fpi fpi_sectors week52 movers constituents surveillance mwpl oi_spurts lot_sizes calendar sast credit_ratings announcements etfs; do
       call sync-market-data "{\"dataset\":\"$ds\"}" 170
       log "sync-market-data $ds ($CODE): $BODY"
       [ "$CODE" = "200" ] || failed=$((failed + 1))
@@ -78,7 +78,7 @@ case "$mode" in
 
   market-backfill)
     # Walks each history back from its cursor until `wrapped`; costs nothing once complete.
-    for ds in index_valuation participant_oi eq_eod; do
+    for ds in index_valuation participant_oi cd_derivatives fo_volatility eq_eod; do
       fails=0
       for i in $(seq 1 25); do
         call sync-market-data "{\"dataset\":\"$ds\",\"backfill\":true}" 170

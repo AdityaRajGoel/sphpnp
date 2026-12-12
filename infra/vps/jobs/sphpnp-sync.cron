@@ -22,6 +22,9 @@ J=/opt/sphpnp/jobs/sync.sh
 # so a missed run heals) after each filing wave; the ETF board with NAV once the session has closed.
 40 9,12,15,18,21 * * 1-6 deploy flock -n /tmp/sync-filings.lock bash -c '$J once sync-market-data "{\"dataset\":\"announcements\"}" 120; $J once sync-market-data "{\"dataset\":\"sast\"}" 90; $J once sync-market-data "{\"dataset\":\"credit_ratings\"}" 90'
 10 17 * * 1-5   deploy flock -n /tmp/sync-etfs.lock $J once sync-market-data '{"dataset":"etfs"}' 90
+# Currency derivatives bhavcopy and F&O volatility: both land after the close; the 19:00 market-data pass usually
+# has them, this one catches a late publication (a day's file that is missing is skipped, never an error).
+20 21 * * 1-5   deploy flock -n /tmp/sync-cd-vol.lock bash -c '$J once sync-market-data "{\"dataset\":\"cd_derivatives\"}" 120; $J once sync-market-data "{\"dataset\":\"fo_volatility\"}" 90'
 30 19 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 30 21 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 45 18 * * 1-5   deploy flock -n /tmp/sync-market-feed.lock $J once sync-market-feed '{}' 120

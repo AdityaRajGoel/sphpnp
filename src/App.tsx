@@ -22,6 +22,7 @@ import SmartPopup from "@/components/SmartPopup";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import CookieConsent from "@/components/CookieConsent";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
+import AskAI from "@/components/assistant/AskAI";
 
 const PageTracker = () => { usePageTracking(); return null; };
 const ScrollToHash = () => { useScrollToHash(); return null; };
@@ -100,6 +101,9 @@ const EconomyCalendarPage = lazy(() => import("./pages/EconomyCalendarPage"));
 const ScreensPage = lazy(() => import("./pages/ScreensPage"));
 const ResultsCalendarPage = lazy(() => import("./pages/ResultsCalendarPage"));
 const EtfsPage = lazy(() => import("./pages/EtfsPage"));
+const CurrencyDerivativesPage = lazy(() => import("./pages/CurrencyDerivativesPage"));
+const FoVolatilityPage = lazy(() => import("./pages/FoVolatilityPage"));
+const DeliveryPage = lazy(() => import("./pages/DeliveryPage"));
 const GlobalMarketsPage = lazy(() => import("./pages/GlobalMarketsPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -227,6 +231,9 @@ const AnimatedRoutes = () => {
         <Route path="/updates" element={<UpdatesPage />} />
         <Route path="/results-calendar" element={<ResultsCalendarPage />} />
         <Route path="/etfs" element={<EtfsPage />} />
+        <Route path="/markets/currency" element={<CurrencyDerivativesPage />} />
+        <Route path="/markets/volatility" element={<FoVolatilityPage />} />
+        <Route path="/markets/delivery" element={<DeliveryPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
         <Route path="/markets/:list" element={<MarketMoversPage />} />
@@ -341,6 +348,7 @@ const App = () => (
             <SmartPopup />
             <CookieConsent />
             <StickyMobileCTA />
+            <AskAI />
             <ErrorBoundary>
               <Suspense fallback={<PageFallback />}>
                 <AnimatedRoutes />

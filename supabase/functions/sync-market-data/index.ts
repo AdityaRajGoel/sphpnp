@@ -3,7 +3,7 @@
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
-//          | "sast" | "credit_ratings" | "announcements" | "etfs"
+//          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs"
 //          | "macro_ingest", backfill?: true, rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
@@ -31,6 +31,7 @@ import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFp
 import { parseAnnouncementsJson, parseCreditRatings, parseSast, ratingSymbolLookup } from "../_shared/nse-filings.ts";
 import { parseEtfs } from "../_shared/nse-etf.ts";
 import { allPages } from "../_shared/paging.ts";
+import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
 import { aroundSpot, contractInfoUrl, INDEX_UNDERLYINGS, isAfterClose, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain } from "../_shared/option-chain.ts";
 
@@ -108,6 +109,14 @@ const indexValuationFor = (ctx: Ctx) => async (date: string) =>
 
 const participantOiFor = (ctx: Ctx) => async (date: string) =>
   await upsert(ctx.sb, "participant_oi_daily", parseParticipantOi(await fetchText(`${ARCHIVE}/content/nsccl/fao_participant_oi_${ddmmyyyy(date)}.csv`)), "trade_date,client_type");
+
+const cdDerivativesFor = (ctx: Ctx) => async (date: string) => {
+  const { futures, options } = parseCdBhavcopy(await unzipFirstFile(await fetchBytes(`${ARCHIVE}/archives/cd/bhav/BhavCopy_NSE_CD_0_0_0_${yyyymmdd(date)}_F_0000.csv.zip`)));
+  return await upsert(ctx.sb, "cd_futures_daily", futures, "trade_date,symbol,expiry") + await upsert(ctx.sb, "cd_options_daily", options, "trade_date,symbol");
+};
+
+const foVolatilityFor = (ctx: Ctx) => async (date: string) =>
+  await upsert(ctx.sb, "fo_volatility_daily", parseFoVolatility(await fetchText(`${ARCHIVE}/archives/nsccl/volt/FOVOLT_${ddmmyyyy(date)}.csv`)), "trade_date,symbol");
 
 async function bseCodes(sb: SupabaseClient): Promise<Map<string, string>> {
   const { data } = await sb.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null);
@@ -188,6 +197,20 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       const f = await latestFile((d) => `${ARCHIVE}/content/nsccl/fao_participant_oi_${ddmmyyyy(d)}.csv`);
       if (!f) return { rows: 0, note: "no file in the last week" };
       return { date: f.date, rows: await upsert(sb, "participant_oi_daily", parseParticipantOi(f.text), "trade_date,client_type") };
+    }
+    case "cd_derivatives": {
+      if (body.backfill) return await backfill(ctx, dataset, 365, 12, cdDerivativesFor(ctx));
+      for (const date of weekdaysBack(today, 6)) {
+        try { return { date, rows: await cdDerivativesFor(ctx)(date) }; } catch (e) { if (!(e instanceof NotFound)) throw e; }
+        await sleep(600);
+      }
+      return { rows: 0, note: "no currency bhavcopy in the last week - kept the previous days" };
+    }
+    case "fo_volatility": {
+      if (body.backfill) return await backfill(ctx, dataset, 365, 30, foVolatilityFor(ctx));
+      const f = await latestFile((d) => `${ARCHIVE}/archives/nsccl/volt/FOVOLT_${ddmmyyyy(d)}.csv`);
+      if (!f) return { rows: 0, note: "no file in the last week" };
+      return { date: f.date, rows: await upsert(sb, "fo_volatility_daily", parseFoVolatility(f.text), "trade_date,symbol") };
     }
     case "option_chain": {
       const out: Record<string, unknown>[] = [];

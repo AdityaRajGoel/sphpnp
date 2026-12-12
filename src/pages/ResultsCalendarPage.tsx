@@ -187,7 +187,7 @@ export default function ResultsCalendarPage() {
         </section>
 
         <p className="mt-8 text-xs text-muted-foreground">
-          From NSE and BSE board-meeting intimations. Dates can change; check the company&apos;s own announcement. Information only, not investment advice or a recommendation to buy or sell any security.
+          Source: NSE and BSE board-meeting intimations and corporate-event calendars. Dates can change; check the company&apos;s own announcement. Information only, not investment advice or a recommendation to buy or sell any security.
           See also <Link to="/holidays" className="underline underline-offset-4 hover:text-secondary">market holidays</Link> and <Link to="/market-pulse" className="underline underline-offset-4 hover:text-secondary">Market Pulse</Link>.
         </p>
       </main>

@@ -211,7 +211,7 @@ const Week52TrackerPage = () => {
         {loading ? <Skeleton className="h-96 w-full" /> : <ExtremeTable rows={side === "high" ? highs : lows} side={side} />}
 
         <p className="text-xs text-muted-foreground mt-4">
-          Prices refresh every five minutes; the 52-week range is from the quote feed. 1Y return, 200-day trend, RSI, delivery and volume are
+          Source: NSE and BSE quote feeds, with the update time shown above. Prices refresh every five minutes; the 52-week range is from the quote feed. 1Y return, 200-day trend, RSI, delivery and volume are
           computed daily from each stock's own bars. Open the <Link to={`/screener?scan=${side === "high" ? "52w_high" : "52w_low"}`} className="text-primary hover:underline">screener scan</Link> to combine this with other filters. Not investment advice.
         </p>
       </main>
