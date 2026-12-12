@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Annotated browser-window frame for the README feature images. Data comes from window.__SHOT (see render-shots.mjs). -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../diagram.css">
+<style>
+  html, body { margin: 0; }
+  #d { position: relative; width: 1600px; overflow: hidden; background: var(--bg); }
+  #d::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px); background-size: 40px 40px; }
+  .win { position: absolute; left: 100px; width: 1400px; border-radius: 14px; overflow: hidden; background: var(--card);
+         box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 30px 60px -24px hsl(223 60% 4% / .45), 0 10px 22px -10px hsl(223 60% 4% / .3); }
+  .bar { height: 44px; background: var(--raised); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 18px; position: relative; }
+  .dots { display: flex; gap: 8px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 45%, var(--card)); }
+  .pill { position: absolute; left: 50%; transform: translateX(-50%); min-width: 380px; text-align: center; padding: 6px 18px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font: 500 15px "IBM Plex Mono", monospace; color: var(--muted); }
+  .win img { display: block; width: 1400px; }
+  svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: 5; }
+  .hl { position: absolute; z-index: 4; border: 3px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 3%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--card) 70%, transparent); }
+  .num { position: absolute; z-index: 6; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; display: grid; place-items: center; font: 600 20px "IBM Plex Mono", monospace; background: var(--accent); color: var(--card); box-shadow: 0 0 0 3px var(--card), 0 4px 10px -2px hsl(223 60% 4% / .4); }
+  .lab { position: absolute; z-index: 6; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px 0 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 24px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+  .lab .num { position: static; margin: 0; flex: none; box-shadow: none; }
+</style>
+</head>
+<body>
+<div id="d"></div>
+<script>
+  const S = window.__SHOT, d = document.getElementById("d");
+  document.documentElement.dataset.theme = S.theme;
+  const TOP_BAND = 150, BOT_BAND = 150, BAR = 44, WX = 100;
+  const tp = S.marks.filter(m => m.side === "top"), bot = S.marks.filter(m => m.side === "bottom");
+  const winTop = tp.length ? TOP_BAND : 56, imgH = S.h, winH = BAR + imgH;
+  const H = winTop + winH + (bot.length ? BOT_BAND : 56);
+  d.style.height = H + "px";
+  d.innerHTML = `<div class="win" style="top:${winTop}px"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="pill">sphpnp.com${S.path}</div></div><img src="${S.img}"></div>`;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"); d.appendChild(svg);
+  const add = (html) => d.insertAdjacentHTML("beforeend", html);
+  const place = (group, side) => {
+    const k = group.length; if (!k) return;
+    group.sort((a, b) => (a.box.x + a.box.w / 2) - (b.box.x + b.box.w / 2));
+    const slot = 1480 / k, lw = Math.min(460, slot - 24);
+    group.forEach((m, i) => {
+      const PAD = 7, bx = WX + m.box.x - PAD, by = winTop + BAR + m.box.y - PAD; m.box = { ...m.box, w: m.box.w + 2 * PAD, h: m.box.h + 2 * PAD };
+      add(`<div class="hl" style="left:${bx}px;top:${by}px;width:${m.box.w}px;height:${m.box.h}px"></div>`);
+      const px = bx + m.box.w / 2, py = side === "top" ? by : by + m.box.h;
+      const lx = Math.max(20, Math.min(1580 - lw, 60 + slot * (i + .5) - lw / 2)), lcx = lx + lw / 2;
+      const ly = side === "top" ? 36 : winTop + winH + 50;
+      const ey = side === "top" ? ly + 64 : ly;
+      const mid = side === "top" ? winTop - 18 - i * 12 : winTop + winH + 18 + (k - 1 - i) * 12;
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${px} ${py} V${mid} H${lcx} V${ey}`);
+      p.setAttribute("fill", "none"); p.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue("--accent")); p.setAttribute("stroke-width", "2.5"); p.setAttribute("stroke-linejoin", "round");
+      const h = p.cloneNode(); h.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue("--card")); h.setAttribute("stroke-width", "7"); h.setAttribute("opacity", ".75");
+      svg.appendChild(h); svg.appendChild(p);
+      add(`<div class="num" style="left:${Math.max(bx - 8, 100 + 14)}px;top:${Math.max(by - 8, winTop + BAR + 14)}px">${m.n}</div>`);
+      add(`<div class="lab" style="left:${lx}px;top:${ly}px;width:${lw}px"><span class="num">${m.n}</span><span>${m.label}</span></div>`);
+    });
+  };
+  place(tp, "top"); place(bot, "bottom");
+  Promise.all([document.fonts.load('600 24px "IBM Plex Sans"'), document.fonts.load('600 20px "IBM Plex Mono"'), document.fonts.ready, ...[...document.images].map(i => i.decode())])
+    .then(() => document.documentElement.setAttribute("data-ready", ""));
+</script>
+</body>
+</html>

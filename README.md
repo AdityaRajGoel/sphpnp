@@ -66,69 +66,186 @@ migrations, and the scripts and cron jobs that run the single server behind it.
 
 ## Features
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-stock-page.webp" alt="Stock page for Reliance Industries with price history and key numbers"><br>
-      <b>Stock pages</b><br>
-      Price history, 52-week position, peers, filings, news and key metrics for 2,000+ NSE stocks.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-screener.webp" alt="Stock screener with filters"><br>
-      <b>Screener</b><br>
-      Filter the full NSE universe on 60+ metrics, or type your own query. CSV download included.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-ipo-tracker.webp" alt="IPO tracker with GMP warning"><br>
-      <b>IPO Central</b><br>
-      Dates, price bands, subscription and issue details. Grey market premium is shown only with a
-      clear warning, never as a verdict.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-currency-derivatives.webp" alt="Currency futures and options page"><br>
-      <b>Derivatives and markets</b><br>
-      F&amp;O, currency derivatives, volatility, delivery data, 52-week tracker, commodities and global markets.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-bulk-block-investors.webp" alt="Bulk and block deals by investor"><br>
-      <b>Bulk and block deals</b><br>
-      Daily deals from NSE, plus a page per investor. FII/DII flows sit alongside.
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/readme/desktop-economy.webp" alt="Economy page with CPI, IIP and rates"><br>
-      <b>Economy</b><br>
-      CPI, IIP, WPI, policy rates and an economic calendar, from MoSPI, RBI and FBIL.
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <img src="docs/images/readme/desktop-ask-ai.webp" alt="Ask AI panel open on a stock page" width="100%"><br>
-      <b>Ask AI</b><br>
-      A research assistant on every page. It answers from the site's data, can add recent news
-      headlines, and falls back across several model providers. See <a href="#ai-assistant">AI assistant</a>.
-    </td>
-  </tr>
-</table>
+Each screenshot below is the live site, with numbered markers on the parts described under it. Every
+page shows data and plain-language notes only: no buy or sell calls, ratings or price targets.
 
-Also on the site: mutual funds and ETFs, results calendar, surveillance lists, sector and index pages,
-a glossary and learning centre, SIP, lumpsum, SWP, CAGR, XIRR and tax calculators, brokerage and
-margin calculators, watchlist and portfolio pages, a PWA install, and Hindi
-translations.
+### Stock pages
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-stock-page-dark.webp">
+    <img src="docs/images/readme/feature-stock-page-light.webp" alt="Stock page for Reliance Industries with four numbered markers: price, market cap and P/E, section tabs, and the price range bars" width="800">
+  </picture>
+</p>
+
+One page per NSE stock, built to be read top to bottom. Each figure has a short note on what it measures.
+
+**What you'll find**
+
+1. **Price and change.** The latest price and the move today, with the time it was taken.
+2. **Market cap and P/E.** Company size and price relative to earnings, each with a plain-words definition.
+3. **Section tabs.** Jump to price history, peer comparison, news and filings, key metrics, a research profile and a checklist.
+4. **Range bars.** Where today's price sits between the day's low and high and between the 52-week low and high.
+
+**Data from:** Yahoo Finance (quotes and history), NSE and BSE filings and announcements, screener.in company pages (statements and shareholding), Google News RSS (headlines).
+
+[Open it live: /stock/RELIANCE →](https://www.sphpnp.com/stock/RELIANCE)
+
+### Screener
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-screener-dark.webp">
+    <img src="docs/images/readme/feature-screener-light.webp" alt="Stock screener with four numbered markers: filters, more filters, the 52-week range column and the column view tabs" width="800">
+  </picture>
+</p>
+
+Scan the NSE universe on more than sixty metrics, or type your own query. Results download as CSV.
+
+**What you'll find**
+
+1. **Filters.** Narrow by sector, P/E, market cap, index and today's move.
+2. **More filters.** Baskets, ready-made scanners and custom rules.
+3. **52-week range bar.** Each stock's position between its 52-week low and high, next to volume and delivery %.
+4. **Column views.** Switch between list, fundamentals, technicals, risk, scores, custom columns, heatmap and chart.
+
+**Data from:** Yahoo Finance (prices, 52-week range), NSE bhavcopy (volume, delivery %), fundamentals derived from company filings and screener.in.
+
+[Open it live: /screener →](https://www.sphpnp.com/screener)
+
+### IPO Central
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-ipo-dark.webp">
+    <img src="docs/images/readme/feature-ipo-light.webp" alt="IPO page with four numbered markers: market summary cards, closing soon and subscription lists, calendar filters, and an issue card" width="800">
+  </picture>
+</p>
+
+Mainboard and SME issues in one calendar: dates, price bands, subscription and issue details. Grey market premium is shown only with a clear unofficial-figure warning and is never presented as a verdict.
+
+**What you'll find**
+
+1. **Market summary.** Issues open now, average subscription, average listing gain and money raised.
+2. **Closing soon and subscription.** Issues about to close, subscription multiples so far, and past listing gains.
+3. **Calendar filters.** Open, upcoming, closed and listed issues, by board, GMP and listing date.
+4. **Issue cards.** Price band, lot size, minimum investment and dates, with GMP labelled unofficial.
+
+**Data from:** IPO Watch, InvestorGain and Chittorgarh (catalogue, subscription, GMP), SEBI filings (DRHP and RHP pipeline), Google News RSS.
+
+[Open it live: /ipo →](https://www.sphpnp.com/ipo)
+
+### Derivatives
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-derivatives-dark.webp">
+    <img src="docs/images/readme/feature-derivatives-light.webp" alt="F&O dashboard with four numbered markers: index and expiry picker, put-call ratio and max pain, open interest totals, and the options chain" width="800">
+  </picture>
+</p>
+
+An options chain with the numbers traders usually look for, each defined in plain words. Currency futures and options, India VIX, delivery data and a 52-week tracker sit alongside.
+
+**What you'll find**
+
+1. **Index and expiry.** Choose the index and expiry date; the spot price sits beside them.
+2. **Put-call ratio and max pain.** Two summary figures, each with its definition.
+3. **Open interest totals.** Total call and total put open interest.
+4. **Options chain.** Calls and puts by strike: open interest, change, last price and implied volatility.
+
+**Data from:** NSE (option chain, currency derivatives bhavcopy, delivery data, 52-week highs and lows).
+
+[Open it live: /fno →](https://www.sphpnp.com/fno)
+
+### Bulk and block deals
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-bulk-block-deals-dark.webp">
+    <img src="docs/images/readme/feature-bulk-block-deals-light.webp" alt="Bulk and block deals by investor, with four numbered markers: period and search, investor names, deal and stock counts, and traded and net values" width="800">
+  </picture>
+</p>
+
+Large trades disclosed to NSE each day, and a page for each investor. FII and DII flows sit alongside.
+
+**What you'll find**
+
+1. **Period and search.** 30 days, 90 days or all time, or search an investor by name.
+2. **Investors.** Funds, firms and individuals ranked by value traded.
+3. **Deals and stocks.** How many deals, across how many stocks.
+4. **Traded and net value.** Rupees crore traded and the net bought or sold, with the date of the last deal.
+
+**Data from:** NSE daily bulk and block deal disclosures; FII/DII cash-market flows from NSE and FPI flows from NSDL.
+
+[Open it live: /bulk-block-deals/investors →](https://www.sphpnp.com/bulk-block-deals/investors)
+
+### Economy
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-economy-dark.webp">
+    <img src="docs/images/readme/feature-economy-light.webp" alt="Economy page with four numbered markers: retail inflation, wholesale inflation, industrial output, and a chart source line" width="800">
+  </picture>
+</p>
+
+India's published economic numbers in one place, with a plain note on how to read each chart.
+
+**What you'll find**
+
+1. **Retail inflation (CPI).** Year-on-year change over the last three years.
+2. **Wholesale inflation (WPI).** The same window for wholesale prices.
+3. **Industrial output (IIP).** Year-on-year growth in industrial production.
+4. **Source line.** Every chart names its source and the date it is current to.
+
+**Data from:** MoSPI (CPI, WPI, IIP), RBI (policy rates, regulatory updates), World Bank (annual GDP and inflation), NSDL (FPI flows), FBIL.
+
+[Open it live: /economy →](https://www.sphpnp.com/economy)
+
+### Ask AI
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-ask-ai-dark.webp">
+    <img src="docs/images/readme/feature-ask-ai-light.webp" alt="Ask AI panel open on a stock page, with four numbered markers: panel header, disclaimer, suggested questions, and the question box" width="800">
+  </picture>
+</p>
+
+A research assistant on every page. It answers from the site's own data, can add recent news headlines, and falls back across several model providers. See [AI assistant](#ai-assistant).
+
+**What you'll find**
+
+1. **Panel.** Opens over any page, with an English and Hindi switch.
+2. **Notice.** It answers from the site's data and general knowledge; it is information, not investment advice.
+3. **Suggested questions.** Starters that depend on the page you are on.
+4. **Question box.** Ask in your own words; the Web setting controls whether news headlines are added.
+
+**Data from:** The site's own database, Google News RSS headlines, and model providers (see [AI assistant](#ai-assistant)).
+
+[Open it live: a stock page, then the Ask AI button →](https://www.sphpnp.com/stock/RELIANCE)
+
+### Also on the site
+
+| Area | Pages |
+|---|---|
+| Markets | [Market pulse](https://www.sphpnp.com/market-pulse) · [FII and DII data](https://www.sphpnp.com/fii-dii-data) · [GIFT Nifty](https://www.sphpnp.com/markets/gift-nifty) · [Global markets](https://www.sphpnp.com/global-markets) · [Commodities](https://www.sphpnp.com/commodities) · [Currency derivatives](https://www.sphpnp.com/markets/currency) · [Delivery data](https://www.sphpnp.com/markets/delivery) · [52-week tracker](https://www.sphpnp.com/52-week-tracker) · [Holiday calendar](https://www.sphpnp.com/holidays) |
+| Research tools | [Compare stocks](https://www.sphpnp.com/compare) · [Results calendar](https://www.sphpnp.com/results-calendar) · [Surveillance lists](https://www.sphpnp.com/surveillance) · [Regulatory updates](https://www.sphpnp.com/regulatory-updates) · [IPO pipeline](https://www.sphpnp.com/ipo-pipeline) · [Economy rates](https://www.sphpnp.com/economy/rates) · [Economic calendar](https://www.sphpnp.com/economy/calendar) · sector and index pages |
+| Funds | [Mutual funds](https://www.sphpnp.com/mutual-funds) · [ETFs](https://www.sphpnp.com/etfs) |
+| Learn | [Learning centre](https://www.sphpnp.com/learn) · [Glossary](https://www.sphpnp.com/learn/glossary) · [Investor corner](https://www.sphpnp.com/investor-corner) |
+| Calculators | [All calculators](https://www.sphpnp.com/calculators) · [SIP](https://www.sphpnp.com/sip-calculator) · [Lumpsum](https://www.sphpnp.com/lumpsum-calculator) · [SWP](https://www.sphpnp.com/swp-calculator) · [CAGR](https://www.sphpnp.com/cagr-calculator) · [XIRR](https://www.sphpnp.com/xirr-calculator) · [Capital gains tax](https://www.sphpnp.com/capital-gains-tax-calculator) · [Income tax](https://www.sphpnp.com/income-tax-calculator) · [Brokerage](https://www.sphpnp.com/brokerage-calculator) · [Margin](https://www.sphpnp.com/margin-calculator) |
+| Your lists | [Watchlist](https://www.sphpnp.com/watchlist) · [Portfolio](https://www.sphpnp.com/portfolio) |
+
+The site also installs as a PWA and has Hindi translations.
 
 ### On a phone
 
-<table>
-  <tr>
-    <td><img src="docs/images/readme/phone-home.webp" alt="Home page on a phone" width="190"></td>
-    <td><img src="docs/images/readme/phone-stock-page.webp" alt="Stock page on a phone" width="190"></td>
-    <td><img src="docs/images/readme/phone-screener.webp" alt="Screener on a phone" width="190"></td>
-    <td><img src="docs/images/readme/phone-bulk-block-deals.webp" alt="Bulk and block deals on a phone" width="190"></td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/feature-phones-dark.webp">
+    <img src="docs/images/readme/feature-phones-light.webp" alt="Four phone screens: the home page, a stock page, the screener filters, and bulk and block deals" width="800">
+  </picture>
+</p>
+
+The same pages in a single-column layout, shown here at 390 by 844 pixels.
 
 ## Architecture
 
