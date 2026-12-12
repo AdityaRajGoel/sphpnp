@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { forPublication, gmpPublishable } from "../../supabase/functions/_shared/ipo-publication";
+import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
 import { detailSections } from "../../supabase/functions/_shared/ipo-detail";
 import { ipoInsights, issueSteps } from "@/lib/ipo-insights";
 import type { Ipo } from "@/lib/ipo";
 
 /*
- * SEBI PR 75/2026: no GMP for an issue that has not listed. Collection goes on;
- * publication waits for listing. Broker recommendation counts are never shown.
+ * GMP is published for every issue, before and after listing, and the site
+ * shows it beside a warning. Broker recommendation counts are never shown, and
+ * GMP lines and headlines in third-party text are dropped (no warning beside them).
  */
 
 const TODAY = "2026-11-28";
@@ -26,31 +27,29 @@ const row = (over: Record<string, unknown>) => ({
   ...over,
 });
 
-describe("gmpPublishable", () => {
-  it("allows GMP only for a listed issue, and not on listing day", () => {
-    expect(gmpPublishable({ status: "upcoming", listing_date: null }, TODAY)).toBe(false);
-    expect(gmpPublishable({ status: "open", listing_date: null }, TODAY)).toBe(false);
-    expect(gmpPublishable({ status: "closed", listing_date: "2026-12-02" }, TODAY)).toBe(false);
-    expect(gmpPublishable({ status: "listed", listing_date: TODAY }, TODAY)).toBe(false);
-    expect(gmpPublishable({ status: "listed", listing_date: "2026-11-20" }, TODAY)).toBe(true);
-  });
-});
-
 describe("forPublication", () => {
-  it("strips GMP, the GMP estimate, GMP lines and headlines before listing, and always the recommendations", () => {
-    const out = forPublication(row({}), TODAY);
-    expect(out).toMatchObject({ gmp: null, est_listing_price: null, gmp_history: [], gmp_withheld: true });
-    expect(out.details.sections.map((s) => s.title)).toEqual(["IPO Lot Size", "About Acme"]);
-    expect(out.details.sections[1].lines).toEqual(["Acme makes widgets."]);
-    expect(out.news.map((n) => n.title)).toEqual(["Acme IPO subscribed 4x"]);
+  it("keeps GMP, the GMP-implied listing price and the history before listing", () => {
+    for (const status of ["upcoming", "open", "closed"] as const) {
+      const out = forPublication(row({ status }));
+      expect(out).toMatchObject({ gmp: 18, est_listing_price: 118 });
+      expect(out.gmp_history).toHaveLength(1);
+      expect(out).not.toHaveProperty("gmp_withheld");
+    }
   });
 
-  it("keeps a listed issue's GMP as history but still drops the recommendations", () => {
-    const out = forPublication(row({ status: "listed", listing_date: "2026-11-20" }), TODAY);
-    expect(out).toMatchObject({ gmp: 18, est_listing_price: 118, gmp_withheld: false });
+  it("keeps a listed issue's GMP too", () => {
+    const out = forPublication(row({ status: "listed", listing_date: "2026-11-20" }));
+    expect(out).toMatchObject({ gmp: 18, est_listing_price: 118 });
     expect(out.gmp_history).toHaveLength(1);
-    expect(out.details.sections.map((s) => s.title)).toEqual(["IPO Lot Size", "About Acme"]);
-    expect(out.news).toHaveLength(2);
+  });
+
+  it("always drops the broker recommendation counts, and GMP lines and headlines from third-party text", () => {
+    for (const over of [{}, { status: "listed", listing_date: "2026-11-20" }]) {
+      const out = forPublication(row(over));
+      expect(out.details.sections.map((s) => s.title)).toEqual(["IPO Lot Size", "About Acme"]);
+      expect(out.details.sections[1].lines).toEqual(["Acme makes widgets."]);
+      expect(out.news.map((n) => n.title)).toEqual(["Acme IPO subscribed 4x"]);
+    }
   });
 });
 

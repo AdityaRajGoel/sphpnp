@@ -6,6 +6,7 @@ import { fetchStockRoutes, fetchLiteStockRoutes, assertStockPageCaptured } from 
 import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
+import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -45,12 +46,23 @@ const routes = [
   '/ipo-pipeline',
   '/fno',
   '/learn',
+  '/learn/glossary',
   ...learnArticleRoutes,
   '/52-week-tracker',
   ...MARKET_MOVER_ROUTES,
   '/market-pulse',
   '/commodities',
   '/fii-dii-data',
+  '/bulk-block-deals',
+  '/surveillance',
+  '/screens',
+  '/economy',
+  '/economy/rates',
+  '/economy/calendar',
+  '/regulatory-updates',
+  '/updates',
+  '/results-calendar',
+  '/etfs',
   '/global-markets',
   '/mutual-funds',
   '/compare',
@@ -349,6 +361,12 @@ async function prerender() {
       // becomes an indexable page at the next build (infra/vps/jobs/build-site.sh).
       const shell = RAW_SHELL.replace('<head>', '<head>\n    <meta name="robots" content="noindex, follow" />');
       fs.writeFileSync(path.join(DIST_DIR, 'ipo-shell.html'), shell);
+
+      // The long-tail stocks get a static page with a real, indexable head (string
+      // templating, no browser). Symbols captured by PRERENDER_INCLUDE_LITE=1 are
+      // skipped: the capture writes those after this and wins anyway.
+      const liteWritten = await writeLiteStockPages(RAW_SHELL, DIST_DIR, new Set(liteRoutes.map((r) => decodeURIComponent(r.slice('/stock/'.length)))));
+      console.log(`Wrote ${liteWritten} static lighter stock pages.`);
 
       // Serial capture ran out Vercel's 45-minute build limit once the universe
       // reached 246 stocks and 105 IPOs (~397 routes at ~7s each: killed at

@@ -110,7 +110,7 @@ const HolidayCalendarPage = () => {
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] mb-10">
           <section aria-labelledby="expiry-heading" className="min-w-0">
-            <h2 id="expiry-heading" className="text-xl font-heading font-bold mb-1">F&amp;O expiry calendar</h2>
+            <h2 id="expiry-heading" className="text-h3 font-heading font-bold mb-1">F&amp;O expiry calendar</h2>
             <p className="text-xs text-muted-foreground mb-3">NSE contracts expire on Tuesday, BSE's on Thursday (SEBI, from September 2025). An expiry on a holiday moves to the previous trading day.</p>
             <Card className="overflow-x-auto p-0">
               <table className="w-full text-sm">
@@ -144,7 +144,7 @@ const HolidayCalendarPage = () => {
 
           <div className="min-w-0 space-y-6">
             <section aria-labelledby="sessions-heading">
-              <h2 id="sessions-heading" className="text-xl font-heading font-bold mb-3">Market timings (IST)</h2>
+              <h2 id="sessions-heading" className="text-h3 font-heading font-bold mb-3">Market timings (IST)</h2>
               <Card className="divide-y p-0">
                 {SESSIONS.map((s) => (
                   <div key={s.name} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
@@ -156,7 +156,7 @@ const HolidayCalendarPage = () => {
             </section>
 
             <section aria-labelledby="events-heading">
-              <h2 id="events-heading" className="text-xl font-heading font-bold mb-1">Results &amp; board meetings</h2>
+              <h2 id="events-heading" className="text-h3 font-heading font-bold mb-1">Results &amp; board meetings</h2>
               <p className="text-xs text-muted-foreground mb-3">Next three weeks, from the NSE and BSE event calendars.</p>
               {events.isLoading ? <Skeleton className="h-64 w-full" /> : eventsByDate.length === 0 ? (
                 <Card className="p-4 text-sm text-muted-foreground">No company events announced for the next three weeks yet.</Card>
@@ -186,7 +186,7 @@ const HolidayCalendarPage = () => {
 
         <section aria-labelledby="holidays-heading">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h2 id="holidays-heading" className="text-xl font-heading font-bold">Trading holidays</h2>
+            <h2 id="holidays-heading" className="text-h3 font-heading font-bold">Trading holidays</h2>
             {(["NSE", "BSE", "MCX"] as Exchange[]).map((ex) => <Badge key={ex} className={EXCHANGE_BADGE[ex]}>{ex}</Badge>)}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

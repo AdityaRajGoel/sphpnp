@@ -26,7 +26,7 @@ export const OG_PAGES = [
   { slug: "site", file: `og-rajat-finance-${OG_VERSION}.jpg`, title: "The market, read plainly", sub: "IPOs, indices, a stock screener and research, from Palika Bazaar, Panipat." },
   { slug: "ipo", title: "Every IPO, in one place", sub: "Open, upcoming and listed issues with dates, price bands, subscription and financials." },
   { slug: "indices", title: "Every index, read in full", sub: "The Nifty, the Sensex and the sector indices, each with a year of closes." },
-  { slug: "screener", title: "Screen 500 NSE stocks", sub: "Filter by valuation, growth, returns and the numbers you choose." },
+  { slug: "screener", title: "Screen 2,000+ NSE stocks", sub: "Filter by valuation, growth, returns and the numbers you choose." },
   { slug: "calculators", title: "Work out the numbers first", sub: "SIP, lumpsum, margin, brokerage, capital gains and income tax calculators." },
   { slug: "open-account", title: "Open your demat account", sub: "Start the form online and finish it with us at Palika Bazaar, Panipat." },
   { slug: "contact", title: "Palika Bazaar, Panipat", sub: "Shakuntala Complex. Call +91 94164 00314 or write to rajat@sphpnp.com." },

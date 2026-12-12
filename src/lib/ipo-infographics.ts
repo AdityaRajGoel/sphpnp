@@ -311,7 +311,7 @@ export function deriveSectionInfographic(section: { title: string; tables: strin
  * against each other.
  */
 const COMPARE_MEASURES: { label: string; value: (ipo: Ipo) => number | null; display: (ipo: Ipo) => string | null }[] = [
-  { label: "GMP %", value: gmpPercent, display: (ipo) => formatGmpPercent(gmpPercent(ipo)) },
+  { label: "GMP % (unofficial)", value: gmpPercent, display: (ipo) => formatGmpPercent(gmpPercent(ipo)) },
   { label: "Subscribed", value: (ipo) => ipo.subscription_total, display: (ipo) => formatSubscription(ipo.subscription_total) },
   { label: "Min. investment", value: (ipo) => ipo.min_investment, display: (ipo) => (ipo.min_investment === null ? null : formatRupees(ipo.min_investment)) },
 ];

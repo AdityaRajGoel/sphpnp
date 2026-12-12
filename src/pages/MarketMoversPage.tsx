@@ -9,6 +9,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SymbolLink } from "@/components/markets/ActivitySection";
+import { SectorPerformance } from "@/components/markets/SectorStrip";
 import NotFound from "@/pages/NotFound";
 import { lakhs, marketSnapshots, trackedSymbols, type Mover } from "@/lib/market-data";
 import { MOVER_LISTS, istDateTime, moverList, type MoverColumn } from "@/lib/market-movers";
@@ -124,7 +125,9 @@ const MarketMoversPage = () => {
           <MoverTable movers={movers} columns={list.columns} caption={list.title} tracked={tracked.data} />
         )}
 
-        <p className="mt-4 text-xs text-muted-foreground">
+        <SectorPerformance />
+
+        <p className="mt-6 text-xs text-muted-foreground">
           Source: NSE. The list refreshes every 15 minutes while the market is open and once more after the close. Prices can move after the time shown.
           Linked symbols open their stock page. This is market data, not investment advice.
         </p>

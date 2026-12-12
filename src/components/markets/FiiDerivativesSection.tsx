@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { CHART, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { fiiDerivativesLatest, fiiDerivativesMonthly, shortDate } from "@/lib/market-data";
+import { Term } from "@/components/ui/term";
 
 const INSTRUMENTS = [
   { key: "INDEX FUTURES", label: "Index futures" },
@@ -55,7 +56,7 @@ export default function FiiDerivativesSection() {
                 <th scope="col" className="hidden px-4 py-2.5 text-right font-medium sm:table-cell">Bought</th>
                 <th scope="col" className="hidden px-4 py-2.5 text-right font-medium sm:table-cell">Sold</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-medium">Net</th>
-                <th scope="col" className="px-4 py-2.5 text-right font-medium">Open interest</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium"><Term id="oi">Open interest</Term></th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +103,7 @@ export default function FiiDerivativesSection() {
               </ResponsiveContainer>
             </div>
           </Card>
-          <Card className="max-h-[21rem] overflow-auto p-0">
+          <Card tabIndex={0} className="max-h-[21rem] overflow-auto p-0">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
                 <tr><th scope="col" className="px-4 py-2 text-left font-medium">Year</th><th scope="col" className="px-4 py-2 text-right font-medium">FII net</th></tr>

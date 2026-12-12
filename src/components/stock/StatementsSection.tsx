@@ -104,7 +104,7 @@ export default function StatementsSection({ statements, symbol }: { statements: 
   return (
     <motion.section {...revealSection} aria-labelledby="statements-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-        <h2 id="statements-heading" className="text-2xl font-bold">Financial statements</h2>
+        <h2 id="statements-heading" className="text-h3">Financial statements</h2>
         <div className="flex items-center gap-2">
           <Badge variant="outline">₹ Crore</Badge>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv} aria-label={`Download ${current.label} as CSV`}>

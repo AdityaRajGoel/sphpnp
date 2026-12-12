@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { SectionHeading, EmptyState } from "@/components/markets/chart-kit";
 import { isInBan, mwplUtilisation, MWPL_BAN_ENTRY, MWPL_BAN_EXIT, oiSpurts, shortDate, trackedSymbols, type MwplRow, type OiSpurtRow } from "@/lib/market-data";
+import { Term } from "@/components/ui/term";
 
 const SHOWN = 15;
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
@@ -74,15 +75,15 @@ function OiMoves({ rows, tracked }: { rows: OiSpurtRow[]; tracked: Set<string> }
           <button type="button" aria-pressed={side === "down"} className={segmentItem(side === "down")} onClick={() => setSide("down")}>OI shed</button>
         </div>
       </div>
-      <div className="mt-3 overflow-x-auto">
+      <div tabIndex={0} className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">F&amp;O underlyings with the largest {side === "up" ? "increase" : "fall"} in open interest since the previous session</caption>
           <thead>
             <tr className="border-b text-muted-foreground">
               <th scope="col" className="py-2 pr-2 text-left font-medium">Symbol</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">Price</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium">OI change</th>
-              <th scope="col" className="py-2 pl-2 text-right font-medium">Open interest</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium"><Term id="oi-change">OI change</Term></th>
+              <th scope="col" className="py-2 pl-2 text-right font-medium"><Term id="oi">Open interest</Term></th>
             </tr>
           </thead>
           <tbody>

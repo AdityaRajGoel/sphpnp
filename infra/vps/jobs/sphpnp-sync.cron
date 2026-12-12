@@ -18,6 +18,10 @@ J=/opt/sphpnp/jobs/sync.sh
 15 16 * * 1-5   deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"movers"}' 170
 # OI spurts are a live NSE report: every 15 minutes in market hours, plus the 19:00 market-data pass for the close.
 */15 9-15 * * 1-5 deploy flock -n /tmp/sync-oi-spurts.lock $J once sync-market-data '{"dataset":"oi_spurts"}' 120
+# NSE filings with a symbol: SAST Reg 29 acquisitions, credit ratings and announcements (two-day window,
+# so a missed run heals) after each filing wave; the ETF board with NAV once the session has closed.
+40 9,12,15,18,21 * * 1-6 deploy flock -n /tmp/sync-filings.lock bash -c '$J once sync-market-data "{\"dataset\":\"announcements\"}" 120; $J once sync-market-data "{\"dataset\":\"sast\"}" 90; $J once sync-market-data "{\"dataset\":\"credit_ratings\"}" 90'
+10 17 * * 1-5   deploy flock -n /tmp/sync-etfs.lock $J once sync-market-data '{"dataset":"etfs"}' 90
 30 19 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 30 21 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 45 18 * * 1-5   deploy flock -n /tmp/sync-market-feed.lock $J once sync-market-feed '{}' 120
@@ -66,6 +70,9 @@ J=/opt/sphpnp/jobs/sync.sh
 # MCX futures from MCX's own market watch in headless Chromium (MCX's CDN refuses plain
 # clients): every 5 minutes through MCX hours, which run to 23:30/23:55.
 */5 9-23 * * 1-5 deploy flock -n /tmp/host-mcx.lock /opt/sphpnp/jobs/host-mcx.sh
+# Nightly after MCX's end-of-day file: the last 4 weekdays' bhavcopy (futures + options, idempotent)
+# and the contract/delivery calendar. Tue-Sat 00:40 IST covers Mon-Fri sessions.
+40 0 * * 2-6 deploy MCX_MODE=eod flock -n /tmp/host-mcx.lock /opt/sphpnp/jobs/host-mcx.sh
 # The screener universe as one static file (speed plan step 2): every 10 minutes in
 # market hours, hourly otherwise; browsers fall back to the tables if it goes 2h stale.
 */10 9-15 * * 1-5 deploy flock -n /tmp/screener-universe.lock /opt/sphpnp/jobs/screener-universe.sh
@@ -102,6 +109,17 @@ J=/opt/sphpnp/jobs/sync.sh
 # NSDL publishes the day's FPI flows in the evening; the results calendar moves slowly.
 25 20 * * 1-5   deploy flock -n /tmp/host-fetch.lock /opt/sphpnp/jobs/host-fetch.sh
 25 7  * * *     deploy flock -n /tmp/host-fetch.lock /opt/sphpnp/jobs/host-fetch.sh
+
+# --- Economy feeds (RBI, SEBI, NSE circulars, FBIL reference rates): reference rates publish around 13:30 IST ---
+20 8-20/3 * * *  deploy flock -n /tmp/host-economy.lock /opt/sphpnp/jobs/host-economy.sh
+
+# --- Monthly datasets (jobs/host-monthly.sh): AMFI category flows and SIP data appear around the
+# 8th-10th, NSDL's FPI-by-asset-class page moves daily; one pass after NSDL's daily-flow fetch. ---
+40 20 * * *     deploy flock -n /tmp/host-monthly.lock /opt/sphpnp/jobs/host-monthly.sh
+
+# --- BSE company profiles (about, directors, registrar, auditors, website), 02:10 IST daily: the function
+# plans only stocks not checked in 7 days, so this is one full pass a week (~2 requests a stock, 1/s). ---
+10 2  * * *     deploy flock -n /tmp/host-company-profile.lock /opt/sphpnp/jobs/host-company-profile.sh
 
 # --- Container image vulnerability scan (Sunday 05:40 IST) ---
 40 5  * * 0     deploy flock -n /tmp/image-scan.lock /opt/sphpnp/jobs/image-scan.sh

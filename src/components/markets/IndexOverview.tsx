@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { segmentItem, segmentTrack } from "@/components/ui/segmented";
+import { Segment, segmentTrack } from "@/components/ui/segmented";
 import { loadIndexHistory } from "@/lib/market-lists";
 import { shortDate, valuationStats } from "@/lib/market-data";
 import { monthTicks, trailingReturns, yearRange } from "@/lib/index-performance";
@@ -108,31 +108,25 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
             <h3 className="font-semibold">{title} closing level</h3>
             <div role="group" aria-label="Chart range" className={segmentTrack}>
               {RANGES.map((r) => (
-                <button key={r.key} type="button" aria-pressed={range === r.key} className={segmentItem(range === r.key)} onClick={() => setRange(r.key)}>{r.key}</button>
+                <Segment key={r.key} group="index-range" selected={range === r.key} onClick={() => setRange(r.key)}>{r.key}</Segment>
               ))}
             </div>
           </div>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <defs>
-                  <linearGradient id="index-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={CHART.primary} stopOpacity={0.25} />
-                    <stop offset="100%" stopColor={CHART.primary} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                 <XAxis dataKey="trade_date" ticks={monthTicks(series.map((d) => d.trade_date))} tick={axisTick} tickFormatter={monthLabel} tickLine={false} axisLine={false} />
                 <YAxis domain={["auto", "auto"]} tick={axisTick} tickFormatter={(v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 })} width={56} tickLine={false} axisLine={false} />
                 <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [level(v), "Close"]} />
-                <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill="url(#index-fill)" connectNulls isAnimationActive={false} />
+                <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill={CHART.primary} fillOpacity={0.1} connectNulls isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Returns">
             {returns.map((r) => (
               <li key={r.key} className="rounded-md px-2 py-1.5 text-center bg-card">
-                <span className="block text-[0.6875rem] text-muted-foreground">{r.label}</span>
+                <span className="block text-xs text-muted-foreground">{r.label}</span>
                 <span className={`block text-sm font-semibold tabular-nums ${tone(r.pct)}`}>{pct(r.pct)}</span>
               </li>
             ))}

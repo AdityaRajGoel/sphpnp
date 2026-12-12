@@ -255,25 +255,51 @@ export type Deal = {
   client: string | null; side: "buy" | "sell" | null; quantity: number | null; price: number | null; remarks: string | null;
 };
 
+/** Names arrive padded or double-spaced from the API and the CSV alike; one spelling keeps the key stable. */
+const cleanName = (v: unknown): string | null => str(v)?.replace(/\s+/g, " ") ?? null;
+
 /** Deals carry no id of their own; the key is every field that tells two apart. */
+export function dealKey(d: Pick<Deal, "trade_date" | "kind" | "symbol" | "client" | "side" | "quantity" | "price">): string {
+  return [d.trade_date, d.kind, d.symbol, d.client ?? "", d.side ?? "", d.quantity ?? "", d.price ?? ""].join("|");
+}
+
+/**
+ * One deal from either source: the capped historical API (parseDeals) or NSE's
+ * complete daily bulk.csv / block.csv (sync-bhavcopy). Both go through here so
+ * the same deal gets the same deal_key.
+ */
+export function buildDeal(kind: DealKind, f: {
+  date: unknown; symbol: unknown; company: unknown; client: unknown; side: unknown; quantity: unknown; price: unknown; remarks?: unknown;
+}): Deal | null {
+  const trade_date = isoDate(f.date);
+  const symbol = str(f.symbol);
+  if (!trade_date || !symbol) return null;
+  const sideRaw = str(f.side)?.toUpperCase();
+  const side = sideRaw === "BUY" ? "buy" : sideRaw === "SELL" ? "sell" : null;
+  const deal: Omit<Deal, "deal_key"> = {
+    trade_date, kind, symbol, company: cleanName(f.company), client: cleanName(f.client), side,
+    quantity: num(f.quantity), price: num(f.price), remarks: str(f.remarks),
+  };
+  return { ...deal, deal_key: dealKey(deal) };
+}
+
+/**
+ * A row of NSE's daily bulk.csv / block.csv:
+ * Date, Symbol, Security Name, Client Name, Buy/Sell, Quantity Traded, Trade Price / Wght. Avg. Price[, Remarks].
+ */
+export function dealFromCsvCells(kind: "bulk" | "block", c: string[]): Deal | null {
+  return buildDeal(kind, { date: c[0], symbol: c[1], company: c[2], client: c[3], side: c[4], quantity: c[5], price: c[6], remarks: c[7] });
+}
+
 export function parseDeals(raw: unknown, kind: DealKind): Deal[] {
   const rows = isRecord(raw) && Array.isArray(raw.data) ? raw.data : [];
   const out = new Map<string, Deal>();
   for (const r of rows.filter(isRecord)) {
     const short = kind === "short";
-    const trade_date = isoDate(short ? r.SS_DATE : r.BD_DT_DATE);
-    const symbol = str(short ? r.SS_SYMBOL : r.BD_SYMBOL);
-    if (!trade_date || !symbol) continue;
-    const client = short ? null : str(r.BD_CLIENT_NAME);
-    const sideRaw = short ? "SELL" : str(r.BD_BUY_SELL)?.toUpperCase();
-    const side = sideRaw === "BUY" ? "buy" : sideRaw === "SELL" ? "sell" : null;
-    const quantity = num(short ? r.SS_QTY : r.BD_QTY_TRD);
-    const price = short ? null : num(r.BD_TP_WATP);
-    const deal_key = [trade_date, kind, symbol, client ?? "", side ?? "", quantity ?? "", price ?? ""].join("|");
-    out.set(deal_key, {
-      deal_key, trade_date, kind, symbol, company: str(short ? r.SS_NAME : r.BD_SCRIP_NAME),
-      client, side, quantity, price, remarks: short ? null : str(r.BD_REMARKS),
-    });
+    const deal = short
+      ? buildDeal(kind, { date: r.SS_DATE, symbol: r.SS_SYMBOL, company: r.SS_NAME, client: null, side: "SELL", quantity: r.SS_QTY, price: null })
+      : buildDeal(kind, { date: r.BD_DT_DATE, symbol: r.BD_SYMBOL, company: r.BD_SCRIP_NAME, client: r.BD_CLIENT_NAME, side: r.BD_BUY_SELL, quantity: r.BD_QTY_TRD, price: r.BD_TP_WATP, remarks: r.BD_REMARKS });
+    if (deal) out.set(deal.deal_key, deal);
   }
   return [...out.values()];
 }

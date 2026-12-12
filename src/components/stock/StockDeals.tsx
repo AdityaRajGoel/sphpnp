@@ -17,10 +17,10 @@ export default function StockDeals({ symbol }: { symbol: string }) {
   return (
     <motion.section {...revealSection} aria-labelledby="deals-heading">
       <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
-        <h2 id="deals-heading" className="text-2xl font-bold">Bulk &amp; block deals</h2>
+        <h2 id="deals-heading" className="text-h3">Bulk &amp; block deals</h2>
         {(bought > 0 || sold > 0) && <span className="text-sm text-muted-foreground">Bought <strong className="text-gain">{lakhs(bought)}</strong> · sold <strong className="text-destructive">{lakhs(sold)}</strong> shares</span>}
       </div>
-      <Card className="p-0 overflow-x-auto">
+      <Card tabIndex={0} className="p-0 overflow-x-auto">
         <table className="data-table w-full text-sm min-w-[560px]">
           <caption className="sr-only">Large deals reported to NSE in this stock</caption>
           <thead><tr className="border-b text-left text-muted-foreground">

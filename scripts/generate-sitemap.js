@@ -41,8 +41,8 @@ if (learnArticleSlugs.length === 0) {
 // search engines never find. fetchStockRoutes throws on an empty or failed
 // fetch, so a bad response fails the build rather than silently shrinking it.
 const stockRoutes = await fetchStockRoutes();
-// The lighter pages for long-tail NSE securities: only include in sitemap if opt-in prerendered.
-const liteRoutes = process.env.PRERENDER_INCLUDE_LITE === '1' ? await fetchLiteStockRoutes() : [];
+// The lighter pages for long-tail NSE securities: always listed, each has a static page (scripts/lib/lite-stock-page.mjs).
+const liteRoutes = await fetchLiteStockRoutes();
 // Every IPO page in the catalogue - they were all answering crawlers with the
 // 404 page before the prerender learned about them.
 const ipoRoutes = await fetchIpoRoutes();
@@ -75,6 +75,7 @@ const urls = [
   ...stockRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.6', lastmod: today })),
   ...liteRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.4', lastmod: today })),
   { loc: '/learn',               changefreq: 'weekly',  priority: '0.8',  lastmod: null },
+  { loc: '/learn/glossary',      changefreq: 'monthly', priority: '0.7',  lastmod: null },
   // Learning Center articles (original content)
   ...learnArticleSlugs.map(slug => ({ loc: `/learn/${slug}`, changefreq: 'monthly', priority: '0.7', lastmod: learnUpdated.get(slug) ?? null })),
   { loc: '/52-week-tracker',     changefreq: 'daily',   priority: '0.8',  lastmod: today },
@@ -82,6 +83,16 @@ const urls = [
   { loc: '/market-pulse',        changefreq: 'daily',   priority: '0.9',  lastmod: today },
   { loc: '/commodities',         changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/fii-dii-data',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/bulk-block-deals',    changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/surveillance', changefreq: 'daily', priority: '0.7', lastmod: today },
+  { loc: '/screens', changefreq: 'daily', priority: '0.8', lastmod: today },
+  { loc: '/economy',             changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/economy/rates',       changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/economy/calendar', changefreq: 'daily', priority: '0.7', lastmod: today },
+  { loc: '/regulatory-updates',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/updates',             changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/results-calendar',    changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/etfs',                changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/compare',             changefreq: 'weekly',  priority: '0.7',  lastmod: null },

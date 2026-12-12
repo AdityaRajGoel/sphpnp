@@ -6,9 +6,12 @@
 type Cell = string | number | null | undefined;
 
 function escapeCell(value: Cell): string {
-  const s = value == null ? "" : String(value);
-  // Quote any cell containing a comma, quote or newline; double embedded quotes.
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = value == null ? "" : String(value);
+  // Text that a spreadsheet would run as a formula (= + @, or - not followed by a digit) gets a leading apostrophe.
+  // Numbers (incl. negatives) are untouched.
+  if (typeof value === "string" && /^([=+@]|-(?![\d.]))/.test(s)) s = `'${s}`;
+  // Quote any cell containing a comma, quote or line break; double embedded quotes.
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCsv(headers: string[], rows: Cell[][]): string {

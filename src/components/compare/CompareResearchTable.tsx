@@ -49,7 +49,7 @@ export default function CompareResearchTable({ symbols }: { symbols: string[] })
 
   return (
     <section aria-labelledby="compare-research" className="mt-10">
-      <h2 id="compare-research" className="text-2xl font-heading font-bold">Research comparison</h2>
+      <h2 id="compare-research" className="text-h3 font-heading font-bold">Research comparison</h2>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">Valuation, quality, growth, balance sheet, momentum, trend and risk from filings and each stock's own bars. The leading figure in a row is marked; hover a metric for its definition.</p>
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">

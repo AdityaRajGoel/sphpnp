@@ -103,7 +103,7 @@ const UnlistedSpacePage = () => {
             <motion.div
               {...revealItemX("left")}
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
+              <h2 className="text-h3 text-foreground mb-4">
                 Interested in Unlisted Shares?
               </h2>
               <p className="text-muted-foreground mb-6">

@@ -149,16 +149,16 @@ const CookieConsent = () => {
           exit={hidden}
           transition={transition}
           // Only transform and opacity animate, so this stays on the compositor.
-          className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none"
+          className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none"
         >
           <div
             ref={card}
             className="
               pointer-events-auto w-full max-w-3xl
               rounded-2xl border border-border/80 bg-card
-              shadow-[0_8px_32px_-12px_hsl(var(--brand-navy)/0.28)]
-              p-5 sm:p-6
-              flex flex-col gap-5 md:flex-row md:items-center md:gap-8
+              shadow-elev-3
+              p-3 sm:p-6
+              flex flex-col gap-3 sm:gap-5 md:flex-row md:items-center md:gap-8
             "
           >
             {/* Tight group: the icon belongs to the text, so it sits close. */}
@@ -166,28 +166,31 @@ const CookieConsent = () => {
               <motion.span
                 aria-hidden="true"
                 {...(prefersReducedMotion ? {} : COOKIE_WOBBLE)}
-                className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary/10 text-secondary"
+                className="mt-0.5 hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary/10 text-secondary sm:grid"
               >
                 <Cookie className="h-[18px] w-[18px]" />
               </motion.span>
               <div className="min-w-0">
                 <p
                   id={titleId}
-                  className="text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em] text-foreground"
+                  className="hidden text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em] text-foreground sm:block"
                 >
                   {current ? "Your cookie settings" : "We value your privacy"}
                 </p>
                 <p
                   id={descriptionId}
-                  className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground"
+                  className="mt-0 text-xs leading-snug text-muted-foreground sm:mt-1 sm:text-[0.8125rem] sm:leading-relaxed"
                 >
                   {current && (
                     <span className="font-medium text-foreground">
                       Currently: {current === "all" ? "all cookies accepted" : "essential cookies only"}.{" "}
                     </span>
                   )}
-                  Essential cookies keep the site working. With your consent we also use
-                  non-essential cookies to understand how the site is used and improve it.
+                  <span className="sm:hidden">Cookies keep this site working; with your consent they also help us improve it. </span>
+                  <span className="hidden sm:inline">
+                    Essential cookies keep the site working. With your consent we also use
+                    non-essential cookies to understand how the site is used and improve it.{" "}
+                  </span>
                   Read our{" "}
                   <Link
                     to="/cookie-policy"
@@ -202,7 +205,7 @@ const CookieConsent = () => {
                   onClick={() => setShowDetails((v) => !v)}
                   aria-expanded={showDetails}
                   aria-controls={detailsId}
-                  className="mt-1.5 inline-flex min-h-6 items-center gap-1 rounded text-[0.8125rem] font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1.5 hidden min-h-6 items-center gap-1 sm:inline-flex rounded text-[0.8125rem] font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {/* Deliberately avoids "accept", "allow" or "reject": this only
                       expands details and must never read as a consent control. */}
@@ -234,19 +237,19 @@ const CookieConsent = () => {
               neither choice is easier to reach than the other. On a 320px screen
               they stack full-width rather than shrinking their labels.
             */}
-            <div className="flex flex-col gap-2.5 sm:flex-row md:ml-auto md:shrink-0">
+            <div className="flex flex-row gap-2 sm:gap-2.5 md:ml-auto md:shrink-0">
               <Button
                 variant="outline"
                 onClick={() => decide("essential")}
                 aria-pressed={current ? current === "essential" : undefined}
-                className="w-full sm:w-auto sm:min-w-[8.5rem] font-medium transition-colors pressable"
+                className="min-h-11 flex-1 sm:flex-none sm:w-auto sm:min-w-[8.5rem] font-medium transition-colors pressable"
               >
                 Essential Only
               </Button>
               <Button
                 onClick={() => decide("all")}
                 aria-pressed={current ? current === "all" : undefined}
-                className="w-full sm:w-auto sm:min-w-[8.5rem] bg-brand-navy font-medium text-white transition-colors hover:bg-brand-navy/90 pressable"
+                className="min-h-11 flex-1 sm:flex-none sm:w-auto sm:min-w-[8.5rem] bg-brand-navy font-medium text-white transition-colors hover:bg-brand-navy/90 pressable"
               >
                 Accept All
               </Button>

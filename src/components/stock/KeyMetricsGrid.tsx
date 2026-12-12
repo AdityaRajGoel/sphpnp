@@ -31,7 +31,7 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
 
   return (
     <motion.section {...revealSection} aria-labelledby="key-metrics-heading">
-      <h2 id="key-metrics-heading" className="text-2xl font-bold mb-4">Key metrics</h2>
+      <h2 id="key-metrics-heading" className="text-h3 mb-4">Key metrics</h2>
       <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {cards.map((card, i) => (
           // One wrapper, styled as the Card primitive: <dl> allows a single

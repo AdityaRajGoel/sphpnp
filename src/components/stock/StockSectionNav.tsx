@@ -1,4 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
+import { motion } from "motion/react";
+import { DURATION, EASE_IN_OUT } from "@/lib/motion";
 
 type Section = { id: string; label: string };
 
@@ -72,7 +74,7 @@ export default function StockSectionNav({ root }: { root: RefObject<HTMLElement 
     <nav
       aria-label="Sections on this page"
       style={{ top }}
-      className="sticky z-30 -mx-4 border-b border-border bg-background px-4"
+      className="sticky z-30 -mx-4 border-b border-border bg-background/95 px-4"
     >
       <ul className="flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sections.map((s) => (
@@ -89,11 +91,14 @@ export default function StockSectionNav({ root }: { root: RefObject<HTMLElement 
                 window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - top - 64, behavior: smooth ? "smooth" : "auto" });
                 history.replaceState(null, "", `#${s.id}`);
               }}
-              className={`inline-flex min-h-8 items-center whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors ${
-                active === s.id ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-pill px-3.5 text-[0.8125rem] font-medium transition-colors ${
+                active === s.id ? "text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              {s.label}
+              {active === s.id && (
+                <motion.span layoutId="stock-nav-pill" className="absolute inset-0 rounded-pill bg-secondary" transition={{ duration: DURATION.base, ease: EASE_IN_OUT }} />
+              )}
+              <span className="relative">{s.label}</span>
             </a>
           </li>
         ))}

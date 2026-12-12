@@ -66,6 +66,7 @@ const DisclaimerPage = lazy(() => import("./pages/DisclaimerPage"));
 const InvestorCornerPage = lazy(() => import("./pages/InvestorCornerPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const ArticlePage = lazy(() => import("./pages/ArticlePage"));
+const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const SIPCalculatorPage = lazy(() => import("./pages/SIPCalculatorPage"));
 const CalculatorsHubPage = lazy(() => import("./pages/calculators/CalculatorsHubPage"));
 const LumpsumCalculatorPage = lazy(() => import("./pages/calculators/LumpsumCalculatorPage"));
@@ -89,6 +90,16 @@ const MarketMoversPage = lazy(() => import("./pages/MarketMoversPage"));
 const GiftNiftyPage = lazy(() => import("./pages/GiftNiftyPage"));
 const CommoditiesPage = lazy(() => import("./pages/CommoditiesPage"));
 const FiiDiiPage = lazy(() => import("./pages/FiiDiiPage"));
+const BulkBlockDealsPage = lazy(() => import("./pages/BulkBlockDealsPage"));
+const EconomyPage = lazy(() => import("./pages/EconomyPage"));
+const EconomyRatesPage = lazy(() => import("./pages/EconomyRatesPage"));
+const RegulatoryUpdatesPage = lazy(() => import("./pages/RegulatoryUpdatesPage"));
+const UpdatesPage = lazy(() => import("./pages/UpdatesPage"));
+const SurveillancePage = lazy(() => import("./pages/SurveillancePage"));
+const EconomyCalendarPage = lazy(() => import("./pages/EconomyCalendarPage"));
+const ScreensPage = lazy(() => import("./pages/ScreensPage"));
+const ResultsCalendarPage = lazy(() => import("./pages/ResultsCalendarPage"));
+const EtfsPage = lazy(() => import("./pages/EtfsPage"));
 const GlobalMarketsPage = lazy(() => import("./pages/GlobalMarketsPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -205,6 +216,17 @@ const AnimatedRoutes = () => {
         {/* Merged into /commodities in Oct 2026; nginx 301s the URL, this covers in-app links. */}
         <Route path="/commodity-research" element={<Navigate to="/commodities#research" replace />} />
         <Route path="/fii-dii-data" element={<FiiDiiPage />} />
+        <Route path="/bulk-block-deals" element={<BulkBlockDealsPage />} />
+        <Route path="/surveillance" element={<SurveillancePage />} />
+        <Route path="/screens" element={<ScreensPage />} />
+        <Route path="/screens/:id" element={<ScreensPage />} />
+        <Route path="/economy" element={<EconomyPage />} />
+        <Route path="/economy/rates" element={<EconomyRatesPage />} />
+        <Route path="/economy/calendar" element={<EconomyCalendarPage />} />
+        <Route path="/regulatory-updates" element={<RegulatoryUpdatesPage />} />
+        <Route path="/updates" element={<UpdatesPage />} />
+        <Route path="/results-calendar" element={<ResultsCalendarPage />} />
+        <Route path="/etfs" element={<EtfsPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
         <Route path="/markets/:list" element={<MarketMoversPage />} />
@@ -228,6 +250,7 @@ const AnimatedRoutes = () => {
         <Route path="/investor-corner" element={<InvestorCornerPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/learn/recommendations" element={<Navigate to="/learn" replace />} />
+        <Route path="/learn/glossary" element={<GlossaryPage />} />
         <Route path="/learn/:slug" element={<ArticlePage />} />
         <Route path="/stock/:symbol" element={<StockPage />} />
         <Route path="/ipo" element={<IpoPage />} />

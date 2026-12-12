@@ -44,7 +44,7 @@ with a plain fetch. Findings that matter, each re-checked from the VPS:
 
 | Source | Endpoint | Plain fetch | Use |
 |---|---|---|---|
-| InvestorGain GMP table | `webnodejs.investorgain.com/cloud/v2/report/data-read/331/...` | yes | **In use** by `sync-ipos`; the headless browser stays as its fallback. Collected but not published before listing (see below) |
+| InvestorGain GMP table | `webnodejs.investorgain.com/cloud/v2/report/data-read/331/...` | yes | **In use** by `sync-ipos`; the headless browser stays as its fallback. Published with a warning (see below) |
 | Chittorgarh IPO lists | `webnodejs.chittorgarh.com/cloud/report/data-read/82/.../{mainboard,sme}/0` | yes | **In use** by `sync-ipos`; the whole calendar year, not the first 50 rows |
 | InvestorGain | `.../cloud/v2/ipo/ipo-url-lists` | yes | 2,175 IPOs since 2019 (name, slug, open/close dates): a backfill source |
 | Stockify unlisted | `production.stockifyfintech.co.in/api/v1/company/top-gainer/un-listed?page=N` | yes | ~100 companies with ISIN, PAN, 52-week high/low, sector, DRHP status; `sync-unlisted-quotes` still parses the page's RSC payload |
@@ -60,16 +60,89 @@ syncs already call are unaffected. Nifty Indices timed out.
 Re-run after a source breaks: `node --experimental-strip-types scripts/discover-endpoints.mts`
 (or the `discover-endpoints.yml` workflow); `DISCOVERY_TARGETS` takes a JSON list of pages.
 
-## GMP publication (SEBI press release 75/2026)
+## Monthly datasets (AMFI, NSDL, CDSL)
 
-SEBI's advisory of 23 Nov 2026 asks registered intermediaries and market participants not to
-publish, display or circulate grey market premium for upcoming IPOs. GMP is still collected
-(`ipo_gmp_snapshots` stays append-only) but is published only once an issue has listed, and not
-on listing day:
+`scripts/host-monthly-data.mts` (cron `jobs/host-monthly.sh`, daily 20:40 IST) fetches from the host and
+posts to `sync-monthly-data`; parsers are `_shared/monthly-datasets.ts` (tests: `src/test/monthly-datasets.test.ts`).
+`--backfill` loads 25 months of AMFI and three years of FPI. xls decoding uses the `@e965/xlsx` devDependency
+(patched SheetJS 0.20 build; the unmaintained `xlsx` on npm carries known CVEs).
 
-- RLS (`20261128120000_gmp_listed_only.sql`) hides snapshots of unlisted issues from `anon`, which
-  covers the public REST API, `fetch-ipos` and the AnythingMCP reader.
-- `_shared/ipo-publication.ts` strips GMP, the GMP-based listing estimate, GMP headlines and the
-  issue page's broker "IPO Recommendations" counts from `fetch-ipos`, and gates the ticker, which
-  reads with the service role.
+| Table | Source | Notes |
+|---|---|---|
+| `amfi_mf_monthly` | `portal.amfiindia.com/spages/am<mon><yyyy>repo.xls`, first sheet | folios, mobilised/redeemed/net flow, AUM per scheme category; read by header text; `grp` = Equity/Debt/Hybrid/Solution/Passive/Other (index funds and ETFs one bucket across the Oct 2025 recategorisation) |
+| `amfi_sip_monthly` | `www.amfiindia.com/mutual-fund` (server-rendered tables) | contribution per month back to Apr 2016; accounts, new/discontinued SIPs, SIP AUM for the current financial year only |
+| `fpi_monthly` | NSDL `Reports/Yearwise.aspx?RptType=6` (year via ASP.NET postback) | net investment INR crore by equity, debt (general/VRR/FAR), hybrid, MF schemes, AIF; `partial` marks the running month |
+| `depository_accounts` | `cdslindia.com/About/OurBusiness.aspx` | CDSL investor accounts as of its update date; the page shows only the latest figure, so history accrues from the first run. NSDL's depository site (`nsdl.co.in`) times out from here |
 
+## GMP publication
+
+GMP is published for every issue, upcoming to listed, with a warning beside each figure and a
+fuller notice on the IPO pages: unofficial and unregulated, collected from third-party sources,
+not published by NSE/BSE or the issuer, not advice, and SEBI has cautioned investors against
+relying on it (press release 75/2026, 23 Nov 2026). From 28 Nov to 11 Dec 2026 it was withheld
+before listing; `ipo_gmp_snapshots` stayed append-only and complete throughout.
+
+- RLS (`20261211120000_gmp_public_with_warning.sql`, replacing `20261128120000_gmp_listed_only.sql`)
+  lets `anon` read every snapshot again: the public REST API, `fetch-ipos` and the AnythingMCP reader.
+- `_shared/ipo-publication.ts` strips the issue page's broker "IPO Recommendations" counts, and GMP
+  lines and headlines from its free text, from `fetch-ipos`. Ticker lines carry "unofficial GMP …,
+  not advice".
+
+
+## NSE filings and ETFs (11 Dec 2026)
+
+Probed from a Mac with Node and a browser UA, no cookie. Fixtures: `src/test/fixtures/nse-filings/`.
+All four are `sync-market-data` datasets (cron `sphpnp-sync.cron`, also in the `market-data` pass),
+parsers in `_shared/nse-filings.ts` and `_shared/nse-etf.ts`, migration `20261211130000_nse_filings_etfs.sql`.
+
+| Table | Source | Units and traps | Schedule | Shown |
+|---|---|---|---|---|
+| `nse_sast_disclosures` | `/api/corporate-sast-reg29?index=equities&from_date=DD-MM-YYYY&to_date=...` | shares are shares, `tot*` are % of paid-up capital as strings (".01"); one row per acquirer; `symbol=` filters server-side | 09:40, 12:40, 15:40, 18:40, 21:40 IST, two-day window | stock page: "Substantial acquisitions and sales" |
+| `nse_credit_ratings` | `/api/corporate-credit-rating?index=equities` | latest ~400 rows, one per ISIN; `Symbol` is "NOTLISTED" for nearly all, so the stock is matched by equity ISIN or exact name; `symbol` filter ignored | same pass | stock page: "Credit ratings" (listed issuers only) |
+| `nse_announcements.symbol` | `/api/corporate-announcements?index=equities&from_date=...` | ~360 filings a day; attachment host is `nseindia.in` here and `.com` in the RSS feed, rewritten to `.com` so both feeds share one row; time is IST wall clock, stored with the RSS feed's convention (labelled UTC) so rows do not flip | same pass | stock page: "NSE announcements" |
+| `nse_etfs` | `/api/etf` | price/NAV in rupees a unit, `qty` units, `trdVal` rupees; NAV is the previous day's and is absent for some funds | 17:10 IST weekdays | `/etfs` |
+
+Already ingested before this pass (no work needed): MWPL (`fo_mwpl`), OI spurts (`fo_oi_spurts`),
+most active by value (`market_snapshots`), index constituents, the event calendar (`corporate_calendar`).
+Not built: BSE bulk/block and SAST (no public JSON found; guessed endpoints fail), NSE index weights
+(`/api/equity-stockIndices` answers 404 from here), board meetings (duplicates `corporate_calendar`).
+
+## Economy feeds (11 Dec 2026)
+
+Shown on `/economy`, `/economy/rates` and `/regulatory-updates`. All fetched by `scripts/host-economy.mts` (cron `jobs/host-economy.sh`, every 3 hours 08:20-20:20) and written by `sync-economy`.
+
+| Table | Source | Notes |
+|---|---|---|
+| `rbi_policy_rates` | RBI MPC resolutions and statements (rbi.org.in) | Seeded by migration, Feb 2023 to Dec 2026, a source link on each row. New rows are a reviewed manual insert after each MPC meeting; `sync-economy` logs the "Monetary Policy Statement" release (`monetaryPolicyStatements` in its response) and `freshness.sh` flags a table more than 75 days old. SLR is RBI's current 18.00 |
+| `rbi_reference_rates` | `rbi.org.in/Scripts/ReferenceRateArchive.aspx` (FBIL rates, published by RBI) | USD, EUR, GBP per 1; JPY per 100. An ASP.NET form post; a 12-month range answers in one page. Backfill once with `REF_DAYS=400` |
+| `fbil_tbill_curve`, `fbil_mibor` | FBIL JSON, `fbil.org.in/wasdm/tbill/fetch`, `ovnmibor/fetchgraphdata/3M`, `termmibor/fetchcommongraph/3M` | Plain HTTP with a Referer, no cookies. The same site's `refrates` graph ends a week before RBI's archive, so reference rates stay on RBI. Found with api-anything |
+| `regulatory_updates` | RBI `pressreleases_rss.xml` and `notifications_rss.xml` (10 items each), SEBI `sebirss.xml` (30, mostly orders and appeals), NSE `/api/circulars` (moved to nseindia.in, redirects) | Key (source, url); category from the title, the SEBI URL path or NSE's own field. NSE gives a date, not a time |
+
+## MCX (probed 11 Dec 2026)
+
+All via `scripts/host-mcx.mts` (full Chromium, then `fetch()` inside a loaded mcxindia.com page), posted to `sync-mcx`, parsed in `_shared/mcx-extras.ts`. Since Dec 2026 `GetDateWiseBhavCopy` 404s without `X-Requested-With: XMLHttpRequest`; the old backfill needed that fix.
+
+| Dataset | Endpoint | Table | Job |
+|---|---|---|---|
+| Futures live | `/market-data/market-watch/GetMarketWatch?culture=en` (5,194 rows incl. options; FUTCOM kept) | `mcx_futures_daily` | cron every 5 min |
+| Futures + options EOD with OI | `/market-data/bhavcopy/GetDateWiseBhavCopy?InstrumentName=FUTCOM\|OPTFUT&fromDate=DD/MM/YYYY` (OPTFUT ~17k rows/day; ~1,200 with OI or volume kept; OI/volume in lots, value in lakhs) | `mcx_futures_daily`, `mcx_options_daily` | `MCX_MODE=eod`, nightly, last 4 weekdays |
+| PCR, OI history | computed in SQL: views `mcx_pcr_latest`, `mcx_pcr_daily`, RPC `mcx_oi_series` | - | - |
+| Spot | `/GetSpotMarketPrice?culture=en` (30 rows; `change` read as percent) | `mcx_spot_daily` | with the live run |
+| iCOMDEX (12 indices) | `/market-data/mcx-icomdex-indices/GetMCXIComdexIndexDetailsFilter?instrument_Identifier=0` | `mcx_index_daily` | with the live run |
+| Expiry / tender calendar | `/market-data/contractavailablefortrading/StaggeredProductDetailsCurrent?InstrumentName=FUTCOM&...` | `mcx_contract_calendar` | eod |
+
+Not published as data: lot size, tick size and margin % (no endpoint; MCX shows lot size only on product pages, margins are SPAN files). MCX's own PCR endpoint (`GetExpirywisePutCallRatio`) returns only the top 5, so PCR is computed from stored open interest. The option chain page makes no request of its own; the chain is built from stored bhavcopy rows. Option and futures-OI history start when the nightly job first runs; `MCX_BACKFILL_FROM=... MCX_BACKFILL_KINDS=FUTCOM,OPTFUT` fills back.
+
+## Company profile, news and filings, /updates (11 Dec 2026)
+
+Migration `20261211170000_company_profile_news.sql`. Nothing here is a new paid or gated source.
+
+| Dataset | Source | Table / reader | Job |
+|---|---|---|---|
+| Company profile: website, registered office, IR email, registrar, CIN, auditors, board | BSE `CorpInfoNew/w?scripcode=` and `ComHeadernew/w?quotetype=EQ&scripcode=` (industry path). Node with BSE Referer/Origin works; Deno 403s | `company_profiles`, `company_directors` -> `CompanyProfileCard` | `scripts/host-company-profile.mts` via `jobs/host-company-profile.sh`, daily 02:10 IST; `sync-company-profile` plans only stocks not checked in 7 days (weekly pass, ~2 requests a stock at 1/s), skips an unchanged profile (content hash) |
+| Per-stock News and filings | `nse_announcements` (categorised by subject, `lib/announcement-category.ts`), `nse_result_filings` (XBRL; matched on company name, it has no symbol column), `corporate_calendar` (board meetings), `stock_news` (headline, publisher, link) | `NewsFilingsTimeline`; `useNextBoardMeeting` feeds the stock header chip | existing syncs |
+| /updates hub | `nse_announcements`, `bse_announcements`, `regulatory_updates` (RBI, SEBI, NSE circulars) | `lib/updates-hub.ts`, `UpdatesPage` | existing syncs |
+| Pledge trend | `nse_shareholding_filings.promoter_pledged_pct`, falling back to `pledge_snapshots` | `PledgeTrend` | existing |
+| Valuation sentence | `index_valuation_daily` (full history, paged) | `ValuationSentence` on /indices | existing |
+
+Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only plain http(s) hosts and the card re-checks at render. A BSE answer with empty tables never overwrites a stored profile (ingest returns 502). Announcement categories are matched on the subject only, so the same patterns run in the browser and as `ilike` filters on the hub; "Routine notices" (lost certificates, newspaper copies, trading-window) are hidden unless asked. No Economic Times, Mint or other publisher feed is used (their terms forbid it); Google News stays on the stock page only. The hub reads page n as the newest (n+1) x 40 rows of each stream, so it stops at page 25 (PostgREST's 1,000-row cap); older items are reached by narrowing the filters. Freshness checks: "Company profiles (BSE)" in `freshness.sh`.

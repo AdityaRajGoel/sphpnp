@@ -47,7 +47,7 @@ export default function MarketPulsePage() {
       <ScrollProgress />
       <Header />
       <StockTicker />
-      <main className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
+      <main id="main-content" className="container mx-auto max-w-7xl px-4 py-8 md:py-10">
         <VisibleBreadcrumbs items={breadcrumbs} />
         <PageHeader
           className="mt-4 mb-6"

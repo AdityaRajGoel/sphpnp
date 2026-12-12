@@ -68,7 +68,7 @@ export default function SebiActionsList({ symbol }: { symbol: string }) {
   return (
     <motion.section {...revealSection} aria-labelledby="sebi-heading" className="space-y-6">
       <div>
-        <h2 id="sebi-heading" className="text-2xl font-bold">SEBI filings &amp; orders</h2>
+        <h2 id="sebi-heading" className="text-h3">SEBI filings &amp; orders</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           From SEBI's website. An order may concern the company, its officers or trading in its shares, and may be
           under appeal - read the order itself. Personal identifiers are withheld.

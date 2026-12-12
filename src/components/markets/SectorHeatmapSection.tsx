@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useScreenerStocks } from "@/hooks/useScreenerStocks";
 import { heatStep, sectorTiles, type SectorTile } from "@/lib/sector-heatmap";
 import { EmptyState, SectionHeading, divergingFill, tooltipStyle } from "./chart-kit";
+import { SectorStrip } from "./SectorStrip";
 
 const fill = (changePct: number) => divergingFill(heatStep(changePct));
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
@@ -63,6 +64,7 @@ export default function SectorHeatmapSection() {
           <EmptyState text="Sector data is not available right now." />
         ) : (
           <>
+            <div className="mb-4 border-b pb-4"><SectorStrip tiles={tiles} /></div>
             <div className="h-[320px] md:h-[380px]" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <Treemap

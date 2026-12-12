@@ -23,15 +23,21 @@
 @layer base {
   :root {
     /* Paper and ledger ink (#14213D): 15.2:1. */
-    --background: 0 0% 100%;
+    /* Luxe: the page is a cool blue-grey (#EDF0F6) and cards are white layers lifted off it
+       by the elevation tokens below. Ink on the page: 13.4:1. */
+    --background: 220 33% 95%;
     --foreground: 222 50% 16%;
 
-    /* Surfaces are one silver step off the paper (#F1F2F4), never lifted by a shadow. */
-    --card: 216 14% 95%;
+    --card: 0 0% 100%;
     --card-foreground: 222 50% 16%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 222 50% 16%;
+
+    /* Surface layers: page (--background) < card < raised (a tile sitting on a card) < hero (navy). */
+    --surface-raised: 220 40% 97%;
+    --surface-hero: 222 50% 16%;
+    --surface-hero-end: 222 52% 12%;
 
     --primary: 222 50% 16%;
     --primary-foreground: 0 0% 100%;
@@ -47,10 +53,10 @@
     --silver: 213 8% 81%;
     --silver-light: 210 13% 94%;
 
-    --muted: 210 13% 94%;
+    --muted: 220 25% 95%;
     --muted-foreground: 222 16% 34%;
 
-    --accent: 210 13% 94%;
+    --accent: 220 25% 95%;
     --accent-foreground: 222 50% 16%;
 
     --destructive: 0 72% 42%;
@@ -58,12 +64,12 @@
 
     /* 87% (was 90%): 1.37:1 against cards, level with the dark theme's 1.36:1.
        At 90% (1.27:1) white cards on the near-white page had no edge. */
-    --border: 214 12% 86%;
-    --input: 214 12% 80%;
+    --border: 220 22% 89%;
+    --input: 220 16% 78%;
     --ring: 224 75% 48%; /* the action blue on every focus outline, so every control rings alike */
 
-    /* Square corners: 2px on controls, 4px on surfaces. */
-    --radius: 0.125rem;
+    /* Controls 10px, surfaces 18px, hero 28px. */
+    --radius: 0.625rem;
 
     /* ---- Chart palette -------------------------------------------------
        Four hues, in this order, for segments of a whole (issue reservation,
@@ -90,12 +96,28 @@
        Anything that reads as a token or chip goes fully round. Mixing
        these freely is what makes a page look assembled rather than
        designed, so new UI picks one of the three. */
-    --radius-surface: 0.25rem;
+    --radius-surface: 1.125rem;
+    --radius-hero: 1.75rem;
     --radius-pill: 9999px;
 
     /* Shadow colour for the whole elevation scale (tailwind.config boxShadow). */
-    --shadow-tint: 213 60% 20%;
+    --shadow-tint: 222 55% 14%;
 
+    /* ---- Elevation -----------------------------------------------------
+       Layered, navy-tinted, never a glow: a 1px edge ring, two contact
+       shadows and a long soft one. 1 = card at rest, 2 = card on hover or a
+       raised panel, 3 = hero and floating panels. */
+    --shadow-1: 0 1px 0 hsl(0 0% 100% / 0.9) inset, 0 0 0 1px hsl(var(--shadow-tint) / 0.05), 0 1px 2px hsl(var(--shadow-tint) / 0.05), 0 4px 8px hsl(var(--shadow-tint) / 0.04), 0 16px 32px -8px hsl(var(--shadow-tint) / 0.1);
+    --shadow-2: 0 1px 0 hsl(0 0% 100% / 0.9) inset, 0 0 0 1px hsl(var(--shadow-tint) / 0.07), 0 2px 4px hsl(var(--shadow-tint) / 0.06), 0 8px 16px hsl(var(--shadow-tint) / 0.06), 0 24px 40px -12px hsl(var(--shadow-tint) / 0.16);
+    --shadow-3: 0 1px 0 hsl(0 0% 100% / 0.08) inset, 0 30px 60px -20px hsl(var(--shadow-tint) / 0.45), 0 12px 24px -12px hsl(var(--shadow-tint) / 0.3);
+
+    /* ---- Type scale ----------------------------------------------------
+       Plex Sans 600 for display and headings, tight tracking; Plex Mono for
+       figures. Used through the .text-display / .text-h1.. utilities. */
+    --text-display: clamp(2.375rem, 1.4rem + 3.6vw, 3.875rem);
+    --text-h1: clamp(1.75rem, 1.3rem + 1.6vw, 2.375rem);
+    --text-h2: clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem);
+    --text-h3: 1.125rem;
     /* ---- Site chrome -------------------------------------------------
        Combined height of everything stacked above the hero in normal
        flow: the sticky header (index strip + top bar + nav) and the stock
@@ -131,7 +153,7 @@
     /* Custom brand colors */
     --brand-navy: 222 50% 16%;
     --brand-green: 151 64% 29%;
-    --brand-light-blue: 210 60% 96%;
+    --brand-light-blue: 220 60% 96%;
     /* Darkened for WCAG: gold/orange are used as accent text on light
        surfaces - these lightness values keep the hue but lift contrast
        above 3:1 (large/bold) and near 4.5:1 (small text). */
@@ -163,13 +185,17 @@
      they were. Checked 2026-09-24: body text 15.5:1 and muted text 7.3:1 on
      cards, borders 1.36:1 against cards (were 1.15:1 and all but invisible). */
   .dark {
-    --background: 216 28% 7%;
-    --foreground: 210 25% 94%;
+    --background: 223 55% 7%;
+    --foreground: 220 40% 94%;
 
-    --card: 216 24% 10%;
-    --card-foreground: 210 25% 94%;
+    --card: 222 48% 11%;
+    --card-foreground: 220 40% 94%;
 
-    --popover: 216 24% 10%;
+    --surface-raised: 222 46% 14%;
+    --surface-hero: 222 52% 15%;
+    --surface-hero-end: 222 54% 11%;
+
+    --popover: 222 48% 11%;
     --popover-foreground: 210 25% 94%;
 
     /* The ledger ink, lifted so it reads on the dark ground: white on it 8.3:1.
@@ -183,19 +209,22 @@
     --silver: 213 8% 40%;
     --silver-light: 216 14% 14%;
 
-    --muted: 216 20% 14%;
-    --muted-foreground: 214 14% 66%;
+    --muted: 222 38% 15%;
+    --muted-foreground: 220 22% 68%;
 
-    --accent: 216 20% 16%;
+    --accent: 222 36% 17%;
     --accent-foreground: 210 25% 94%;
 
     --destructive: 0 80% 66%; /* 5.6:1 as text on cards */
     --destructive-foreground: 220 50% 8%; /* dark ink: white on the lighter dark-mode red was 3.04:1 */
 
-    --border: 216 16% 20%;
-    --input: 216 16% 20%;
+    --border: 222 34% 20%;
+    --input: 222 30% 26%;
 
-    --shadow-tint: 220 40% 2%;
+    --shadow-tint: 225 60% 2%;
+    --shadow-1: 0 1px 0 hsl(0 0% 100% / 0.06) inset, 0 0 0 1px hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.4), 0 8px 16px hsl(0 0% 0% / 0.25), 0 24px 48px -12px hsl(0 0% 0% / 0.5);
+    --shadow-2: 0 1px 0 hsl(0 0% 100% / 0.08) inset, 0 0 0 1px hsl(0 0% 100% / 0.07), 0 2px 4px hsl(0 0% 0% / 0.45), 0 12px 24px hsl(0 0% 0% / 0.32), 0 32px 56px -12px hsl(0 0% 0% / 0.6);
+    --shadow-3: 0 1px 0 hsl(0 0% 100% / 0.07) inset, 0 0 0 1px hsl(0 0% 100% / 0.04), 0 30px 60px -20px hsl(0 0% 0% / 0.6);
     --ring: 222 90% 70%;
 
     /* Chart palette, dark. Chosen against the dark card surface, not derived
@@ -206,14 +235,14 @@
     --chart-4: 329 49% 58%;
 
     /* Brand overrides for dark */
-    --brand-navy: 216 30% 12%;
-    --brand-charcoal: 216 28% 8%;
+    --brand-navy: 222 40% 14%;
+    --brand-charcoal: 223 45% 8%;
     /* The dark silver of the light theme, lifted for dark grounds. */
     --brand-gold: 213 10% 72%;
     --brand-orange: 24 90% 60%;
     --brand-copper: 20 75% 60%;
 
-    --gradient-hero: linear-gradient(hsl(216 28% 10%), hsl(216 28% 10%));
+    --gradient-hero: linear-gradient(hsl(222 50% 10%), hsl(222 50% 10%));
 
     --sidebar-background: 216 26% 8%;
     --sidebar-foreground: 210 25% 94%;
@@ -252,7 +281,8 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.025em;
+    font-weight: 600;
   }
 
   /* Keyboard-only focus ring (mouse clicks don't trigger it). Accessibility. */
@@ -290,8 +320,39 @@
     background-color: hsl(222 50% 16%);
   }
   .dark .bg-hero {
-    background-color: hsl(216 28% 10%);
+    background-color: hsl(222 50% 10%);
   }
+  /* The one gradient on the site: the home and stock heroes. Two close navies, top to bottom,
+     so the surface has a tone and nothing else. Pair with .bg-hero for the on-ink text fixes. */
+  .surface-hero,
+  .dark .surface-hero {
+    background-color: hsl(var(--surface-hero));
+    background-image: linear-gradient(180deg, hsl(var(--surface-hero)), hsl(var(--surface-hero-end)));
+    border-radius: var(--radius-hero);
+    box-shadow: var(--shadow-3);
+    color: hsl(220 60% 95%);
+  }
+
+  /* Card layers. A white card on the page lifts by elevation, not by a border; hover changes the
+     shadow, never position or scale. Nested cards stay flat. */
+  .surface,
+  .rounded-surface.bg-card:not(.bg-card .bg-card),
+  .rounded-xl.bg-card:not(.bg-card .bg-card),
+  .rounded-2xl.bg-card:not(.bg-card .bg-card) {
+    box-shadow: var(--shadow-1);
+    border-color: transparent;
+  }
+  .surface-raised { background-color: hsl(var(--surface-raised)); border-radius: calc(var(--radius-surface) - 6px); }
+  a.surface:hover, a.rounded-surface.bg-card:hover, .surface-interactive:hover { box-shadow: var(--shadow-2); }
+
+  /* Type scale. */
+  .text-display { font-size: var(--text-display); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; }
+  .text-h1 { font-size: var(--text-h1); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+  .text-h2 { font-size: var(--text-h2); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+  .text-h3 { font-size: var(--text-h3); line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; }
+  .text-eyebrow { font-size: 0.8125rem; line-height: 1.2; font-weight: 600; letter-spacing: 0.01em; color: hsl(var(--secondary)); }
+  /* Headings are Plex Sans 600 whatever weight the call site asked for. */
+  :root .font-heading { font-weight: 600; letter-spacing: -0.025em; }
   .dark .text-ink {
     color: hsl(var(--foreground));
   }
@@ -651,4 +712,51 @@ input[type="range"]::-moz-range-thumb {
 }
 .data-table tbody tr:nth-child(even):not([aria-current]) > .sticky {
   background-color: color-mix(in srgb, hsl(var(--muted)) 45%, hsl(var(--card)));
+}
+
+/*
+ * Luxe additions to .data-table (terminal-style density, white-card surface):
+ * header row pinned inside its scroller, uppercase-free small muted labels, a row hover tint,
+ * and `.num` cells (right-aligned Plex Mono figures). `.spark` cells hold a <Sparkline>.
+ * Hover is a colour change only.
+ */
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: hsl(var(--card));
+  font-size: 0.8125rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.data-table tbody tr {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .data-table tbody tr:hover:not([aria-current]) {
+    background-color: hsl(var(--secondary) / 0.06);
+  }
+  .data-table tbody tr:hover:not([aria-current]) > .sticky {
+    background-color: color-mix(in srgb, hsl(var(--secondary)) 6%, hsl(var(--card)));
+  }
+}
+.data-table .num,
+.data-table th.num {
+  text-align: right;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.data-table td.spark {
+  width: 1%;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  text-align: right;
+}
+
+/* Loading skeletons: the existing animate-pulse blocks get a slow sweep instead of a blink. */
+.skeleton { position: relative; overflow: hidden; background-color: hsl(var(--muted)); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+  animation: shimmer 1.6s linear infinite;
 }

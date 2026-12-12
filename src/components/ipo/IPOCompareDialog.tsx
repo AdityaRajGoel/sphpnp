@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpLabel, gmpPercent, gmpWithheld, signTone, type Ipo } from "@/lib/ipo";
+import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
 import GmpNotice from "@/components/ipo/GmpNotice";
 import { compareInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
@@ -24,10 +24,10 @@ const ROWS: Row[] = [
   { label: "Closes", render: (ipo) => formatDate(ipo.close_date) },
   { label: "Listing date", render: (ipo) => formatDate(ipo.listing_date) },
   { label: "Listing gain", render: (ipo) => (ipo.listing_gain_pct === null ? "—" : <span className={signTone(ipo.listing_gain_pct)}>{`${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}</span>) },
-  // Listed issues only; "Not published" before listing (SEBI PR 75/2026).
+  // Neutral ink, labelled unofficial; the notice above the table carries the full warning.
   {
-    label: "Last GMP",
-    render: (ipo) => <span className={gmpWithheld(ipo) ? "text-muted-foreground" : `${signTone(ipo.gmp)} font-semibold`}>{gmpLabel(ipo)}{!gmpWithheld(ipo) && gmpPercent(ipo) !== null ? ` (${formatGmpPercent(gmpPercent(ipo))})` : ""}</span>,
+    label: "GMP (unofficial)",
+    render: (ipo) => <span className="font-semibold">{formatGmp(ipo.gmp)}{gmpPercent(ipo) !== null ? ` (${formatGmpPercent(gmpPercent(ipo))})` : ""}</span>,
   },
 ];
 

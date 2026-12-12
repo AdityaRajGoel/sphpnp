@@ -68,7 +68,7 @@ function MonthlyReturnsGrid() {
       ) : returns.length === 0 ? (
         <div className="mt-4"><EmptyState text="Index history is not available right now." /></div>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div tabIndex={0} className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] border-separate border-spacing-0.5 text-xs">
             <caption className="sr-only">Nifty 50 monthly change by year</caption>
             <thead className="text-muted-foreground">

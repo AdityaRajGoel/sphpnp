@@ -154,7 +154,7 @@ const MarginCalculatorPage = () => {
         </div>
 
         <section aria-labelledby="equity-margin" className="mt-12">
-          <h2 id="equity-margin" className="text-2xl font-heading font-bold">Equity delivery and intraday margin</h2>
+          <h2 id="equity-margin" className="text-h3 font-heading font-bold">Equity delivery and intraday margin</h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">Cash-market trades: delivery needs the full value; intraday needs a fraction set by the exchange&apos;s peak-margin rules.</p>
             <div className="grid md:grid-cols-2 gap-6">
               <Card className="p-6 space-y-4">
@@ -203,7 +203,7 @@ const MarginCalculatorPage = () => {
         </section>
 
         <section aria-labelledby="lot-sizes" className="mt-10">
-          <h2 id="lot-sizes" className="text-2xl font-heading font-bold">NSE F&amp;O margin list: lot sizes and margin per lot</h2>
+          <h2 id="lot-sizes" className="text-h3 font-heading font-bold">NSE F&amp;O margin list: lot sizes and margin per lot</h2>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
             Current lot size for every F&amp;O contract, with the last closing price, the value of one lot and the approximate margin to hold it (SPAN + exposure, at the rates this calculator uses). Click a row to find its contracts in the SPAN calculator above for the exact figure.
           </p>
@@ -246,7 +246,7 @@ const MarginCalculatorPage = () => {
         </section>
 
         <section aria-labelledby="margin-faq" className="mt-10">
-          <h2 id="margin-faq" className="text-2xl font-heading font-bold mb-3">SPAN, exposure and option margin: common questions</h2>
+          <h2 id="margin-faq" className="text-h3 font-heading font-bold mb-3">SPAN, exposure and option margin: common questions</h2>
           <div className="divide-y rounded-lg bg-card">
             {MARGIN_FAQ.map((f) => (
               <details key={f.question} className="group px-4 py-3">

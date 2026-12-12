@@ -98,6 +98,21 @@ describe("NSE insider filings since May 2026 (corporates-pit-gg + XBRL)", () => 
     ] };
     expect(parsePitFilings(raw, "HCLTECH")).toEqual([{ appId: "1", xbrlUrl: "https://nsearchives.nseindia.com/corporate/xbrl/a.xml", disclosedAt: "2026-09-18T14:11:31.000Z" }]);
   });
+
+  it("reads a PIT V2.0 filing fetched from the .in archive (11 Dec 2026)", () => {
+    const xml = readFileSync("src/test/fixtures/nse-api/pit-xbrl-2026-12.xml", "utf-8");
+    const trades = parseInsiderXbrl(xml, "X", { appId: "12987", xbrlUrl: "https://nsearchives.nseindia.in/corporate/xbrl/IT_12987.xml", disclosedAt: "2026-12-11T17:09:27.000Z" });
+    expect(trades.length).toBeGreaterThan(0);
+    expect(trades[0].disclosure_id).toMatch(/^gg:12987:Disclosure\d+$/);
+  });
+
+  it("accepts NSE's new .in archive host and still rejects other hosts (Dec 2026)", () => {
+    const raw = { data: [
+      { appId: "4", symbol: "STEL", xmlFileName: "https://nsearchives.nseindia.in/corporate/xbrl/c.xml" },
+      { appId: "5", symbol: "STEL", xmlFileName: "https://evil.example/nsearchives.nseindia.in/d.xml" },
+    ] };
+    expect(parsePitFilings(raw, "STEL").map((f) => f.xbrlUrl)).toEqual(["https://nsearchives.nseindia.in/corporate/xbrl/c.xml"]);
+  });
 });
 
 describe("parseShpPledge", () => {

@@ -12,8 +12,8 @@ has no HTML parser, so the scrapers stay where they are and this reads what they
 
 | Tool | Reads |
 |---|---|
-| `ipo_list` | `ipos` + latest `ipo_gmp_snapshots` (listed issues only, via RLS), by status and board |
-| `ipo_details` | one IPO, its last 30 GMP readings once listed and its `nse_ipos` record |
+| `ipo_list` | `ipos` + latest `ipo_gmp_snapshots`, by status and board |
+| `ipo_details` | one IPO, its last 30 GMP readings and its `nse_ipos` record |
 | `ipo_pipeline` | `ipo_pipeline` (DRHP / UDRHP / RHP filings) |
 | `stock_fundamentals` | profile, quote, summary ratios, latest derived ratios and scores |
 | `stock_financials` | `fundamentals_income` joined to balance sheet and derived ratios |

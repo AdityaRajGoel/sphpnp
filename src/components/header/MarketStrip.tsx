@@ -50,7 +50,7 @@ export default function MarketStrip() {
 
   return (
     <div className="border-b border-white/10 bg-hero text-primary-foreground">
-      <ul aria-label="Market indices" className="container mx-auto flex h-7 items-center gap-5 overflow-x-auto px-4 text-[12px] [scrollbar-width:none] md:justify-end [&::-webkit-scrollbar]:hidden">
+      <ul aria-label="Market indices" className="container mx-auto flex h-7 items-center gap-5 overflow-x-auto px-4 text-xs [scrollbar-width:none] md:justify-end [&::-webkit-scrollbar]:hidden">
         {quotes.map((q) => (
           <li key={q.title} className="shrink-0">
             <Link to={q.to} title={q.title} className="inline-flex min-h-6 items-center gap-1.5 whitespace-nowrap hover:text-secondary">

@@ -85,13 +85,13 @@ const FooterColumn = ({
   >
     {/* Phones collapse the column, so the heading is a real button there; md+
         always shows it open and a button would be a tab stop that does nothing. */}
-    <h4 className="font-heading font-semibold mb-4">
+    <h3 className="font-heading font-semibold mb-4">
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-11 w-full items-center justify-between text-left md:hidden">
         {title}
         <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       <span className="hidden md:inline">{title}</span>
-    </h4>
+    </h3>
     <div className={open ? "block" : "hidden md:block"}>{children}</div>
   </motion.div>
 );
@@ -185,7 +185,7 @@ const Footer = () => {
             <p className="mb-5 max-w-xs text-sm text-primary-foreground/70">
               {BRAND.tagline}.
             </p>
-            <h4 className="mb-2 font-heading text-sm font-semibold">{t("footer.col.branch")}</h4>
+            <h3 className="mb-2 font-heading text-sm font-semibold">{t("footer.col.branch")}</h3>
             <address className="text-sm not-italic text-primary-foreground/70">
               {BRAND.name}, {BRAND.address.street},<br />{BRAND.address.locality} - {BRAND.address.postalCode}
             </address>
@@ -237,7 +237,7 @@ const Footer = () => {
             <div className="bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="w-4 h-4 text-secondary" />
-                <h5 className="font-semibold text-sm">Who we act for</h5>
+                <h4 className="font-semibold text-sm">Who we act for</h4>
               </div>
               <ApDisclosure />
               <p className="mt-2 text-primary-foreground/60 text-sm leading-relaxed">
@@ -249,7 +249,7 @@ const Footer = () => {
             <div className="bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <AlertCircle className="w-4 h-4 text-brand-gold" />
-                <h5 className="font-semibold text-sm">Grievance Redressal</h5>
+                <h4 className="font-semibold text-sm">Grievance Redressal</h4>
               </div>
               <p className="text-primary-foreground/60 text-sm leading-relaxed">
                 If your grievance is not resolved within 30 days, escalate it on{" "}

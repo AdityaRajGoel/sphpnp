@@ -1,8 +1,10 @@
 import { ExternalLink, FileText, Landmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, gmpWithheld, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { GmpNote } from "@/components/ipo/GmpNotice";
+import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { Term } from "@/components/ui/term";
 
-const Detail = ({ label, value }: { label: string; value: string }) => (
+const Detail = ({ label, value }: { label: React.ReactNode; value: string }) => (
   <div className="flex items-start justify-between gap-4">
     <dt className="text-muted-foreground shrink-0">{label}</dt>
     <dd className="font-medium text-right min-w-0 break-words">
@@ -53,20 +55,22 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
       <CardContent className="p-4 md:p-5">
         <div className="flex items-center gap-2">
           <Landmark className="w-5 h-5 text-secondary" />
-          <h2 className="font-heading text-xl font-bold">Issue details</h2>
+          <h2 className="text-h3">Issue details</h2>
         </div>
 
         <dl className="mt-5 space-y-3 text-sm">
           <Detail label="Board" value={ipo.board === "sme" ? "SME" : "Mainboard"} />
-          <Detail label="Price band" value={ipo.price} />
+          <Detail label={<Term id="ipo-price-band">Price band</Term>} value={ipo.price} />
           <Detail label="Issue size" value={ipo.size} />
-          <Detail label="Lot size" value={formatLotSize(ipo.lot_size)} />
+          <Detail label={<Term id="ipo-lot">Lot size</Term>} value={formatLotSize(ipo.lot_size)} />
           <Detail label="Opens" value={formatDate(ipo.open_date)} />
           <Detail label="Closes" value={formatDate(ipo.close_date)} />
           <Detail label="Allotment" value={formatDate(ipo.allotment_date)} />
           <Detail label="Listing" value={formatDate(ipo.listing_date)} />
-          {/* GMP-derived, so held back before listing like the GMP itself (SEBI PR 75/2026). */}
-          {!gmpWithheld(ipo) && <Detail label="Est. listing price (GMP-based)" value={formatRupees(ipo.est_listing_price)} />}
+          <div>
+            <Detail label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(ipo.est_listing_price)} />
+            <GmpNote className="mt-1 block text-right" />
+          </div>
           <Detail label="Listing price" value={ipo.listing_price === null ? "Awaited" : formatRupees(ipo.listing_price)} />
           <Detail label="Listing gain" value={formatListingGain(ipo.listing_gain_pct) ?? "Awaited"} />
           <Detail label="Registrar" value={formatRegistrar(ipo.registrar)} />

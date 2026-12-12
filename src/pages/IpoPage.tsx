@@ -19,8 +19,8 @@ import IpoMarketStats from "@/components/ipo/IpoMarketStats";
 import StockTicker from "@/components/StockTicker";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
 import { istToday } from "@/lib/market-data";
-import { formatGmpPercent, formatMinInvestment, formatSubscription, getIpos, gmpLabel, gmpPercent, gmpWithheld, signTone, type Ipo } from "@/lib/ipo";
-import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
+import { formatGmp, formatGmpPercent, formatMinInvestment, formatSubscription, getIpos, gmpPercent, type Ipo } from "@/lib/ipo";
+import GmpNotice, { GmpAdvisoryDialog, GmpNote } from "@/components/ipo/GmpNotice";
 import IpoTimeline from "@/components/ipo/IpoTimeline";
 import {
   compareSlugsToParam,
@@ -122,7 +122,7 @@ export default function IpoPage() {
         {!loading && !error && <div className="mt-10"><IpoMarketStats ipos={ipos} today={istToday()} /></div>}
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-10 mb-4">
-          <div><h2 className="font-heading text-2xl font-bold">IPO calendar</h2><p className="text-sm text-muted-foreground mt-1">Mainboard and SME issues tracked by our scheduled data service. Select up to {MAX_COMPARE} to compare side by side.</p></div>
+          <div><h2 className="text-h3">IPO calendar</h2><p className="text-sm text-muted-foreground mt-1">Mainboard and SME issues tracked by our scheduled data service. Select up to {MAX_COMPARE} to compare side by side.</p></div>
           <div className="flex items-center gap-1 rounded-lg p-1 bg-card">
             <button onClick={() => setView("cards")} aria-pressed={view === "cards"} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${view === "cards" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}><LayoutGrid className="w-3.5 h-3.5" />Cards</button>
             <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${view === "table" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}><Table2 className="w-3.5 h-3.5" />Table</button>
@@ -184,16 +184,15 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
     <Link to={`/ipo/${ipo.slug}`} className="group block"><CardContent className="p-4 md:p-5">
       <div className="flex h-6 items-center gap-2 pr-24"><Badge variant="outline">{ipo.type}</Badge><span className="text-xs font-semibold text-muted-foreground truncate">{statusLabel[ipo.status]}</span></div>
       <div className="mt-3 flex items-start justify-between gap-3">
-        <h3 className="font-heading text-lg md:text-xl font-bold leading-snug group-hover:text-secondary transition-colors break-words min-w-0">{ipo.name}</h3>
+        <h3 className="font-heading text-lg md:text-h3 leading-snug group-hover:text-secondary transition-colors break-words min-w-0">{ipo.name}</h3>
         <ArrowRight className="w-5 h-5 mt-1 text-muted-foreground group-hover:text-secondary group-hover:translate-x-1 transition-[color,transform] shrink-0" aria-hidden="true" />
       </div>
       <dl className="grid grid-cols-3 gap-x-3 gap-y-4 mt-5 text-sm">
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Price band</dt><dd className="font-semibold mt-1 break-words">{ipo.price}</dd></div>
-        {/* Before listing the GMP slot shows the issue size instead (SEBI PR 75/2026). */}
-        {gmpWithheld(ipo)
-          ? <div className="min-w-0"><dt className="text-xs text-muted-foreground">Issue size</dt><dd className="font-semibold mt-1 break-words">{ipo.size}</dd></div>
-          : <div className="min-w-0"><dt className="text-xs text-muted-foreground">Last GMP</dt><dd className={`font-semibold mt-1 ${signTone(ipo.gmp)}`}>{gmpLabel(ipo)}{gmpPct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({formatGmpPercent(gmpPct)})</span>}</dd></div>}
+        {/* Neutral ink: GMP is an unofficial indication, not a verdict. The card is a link, so the note is plain text. */}
+        <div className="min-w-0"><dt className="text-xs text-muted-foreground">GMP (unofficial)</dt><dd className="font-semibold mt-1">{formatGmp(ipo.gmp)}{gmpPct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({formatGmpPercent(gmpPct)})</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Subscribed</dt><dd className="font-semibold mt-1">{subscribed ?? <span className="text-muted-foreground font-normal text-xs">{ipo.status === "upcoming" ? "Opens soon" : "Not yet reported"}</span>}</dd></div>
+        <div className="col-span-3 -mt-3"><GmpNote linked={false} /></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Min. investment</dt><dd className="font-semibold mt-1">{min ?? <span className="text-muted-foreground font-normal text-xs">Not yet published</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Lot size</dt><dd className="font-semibold mt-1">{ipo.lot_size === null ? <span className="text-muted-foreground font-normal text-xs">Not disclosed</span> : `${ipo.lot_size.toLocaleString("en-IN")} shares`}</dd></div>
         <div className="col-span-3 flex items-center gap-2 text-muted-foreground text-xs sm:text-sm"><CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />{ipo.date}</div>

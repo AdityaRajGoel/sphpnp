@@ -19,6 +19,7 @@ import { useScreenerStocks, type ScreenerStock } from "@/hooks/useScreenerStocks
 import { useBhavcopy, buildDeliveryMap } from "@/hooks/useBhavcopy";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { useFundamentalsSummaries } from "@/hooks/useFundamentalsSummaries";
+import DownloadCsv, { type CsvColumn } from "@/components/DownloadCsv";
 import { FUNDAMENTAL_COLUMNS, type FundamentalsSummary } from "@/lib/screener-fundamentals";
 import FundamentalsTable from "@/components/screener/FundamentalsTable";
 import RiskTable from "@/components/screener/RiskTable";
@@ -46,6 +47,7 @@ import { pressable } from "@/lib/pressable";
 import { formatCrore } from "@/lib/fundamentals";
 import { useQuery } from "@tanstack/react-query";
 import { loadIndexMembership, SCREENER_INDICES } from "@/lib/market-lists";
+import { Term, TermInfo } from "@/components/ui/term";
 const AIAnalysisModal = lazy(() => import("@/components/AIAnalysisModal"));
 const ChartCompare = lazy(() => import("@/components/ChartCompare"));
 
@@ -97,25 +99,16 @@ const formatMarketCap = (cr: number) => (cr > 0 ? formatCrore(cr) : "-");
 
 type SortKey = "symbol" | "price" | "change_pct" | "market_cap" | "pe";
 
-const csvNumber = (value: number | null) => (value === null ? "" : Number(value.toFixed(2)));
+const csvNumber = (value: number | null) => (value === null ? null : Number(value.toFixed(2)));
 
-// Download the current filtered view as CSV, fundamentals included where known
-const exportCsv = (rows: ScreenerStock[], summaries: Map<string, FundamentalsSummary>) => {
-  const header = ["Symbol", "Name", "Sector", "Price", "Change %", "Market Cap (Cr)", "P/E", "52W High", "52W Low", "Volume",
-    ...FUNDAMENTAL_COLUMNS.map(c => c.kind === "pct" ? `${c.label} %` : c.label), "Latest Quarter", "Fundamentals Source"].join(",");
-  const body = rows.map(s => {
-    const f = summaries.get(s.symbol);
-    return [s.symbol, `"${s.name.replace(/"/g, '""')}"`, s.sector, s.price, s.change_pct, s.market_cap, s.pe, s.high_52, s.low_52, s.volume,
-      ...FUNDAMENTAL_COLUMNS.map(c => csvNumber(f ? f[c.key] : null)), f?.latest_quarter ?? "", f?.source ?? ""].join(",");
-  });
-  const blob = new Blob([[header, ...body].join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `rajat-finance-screener-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-};
+// Columns of the CSV download: the filtered view, fundamentals included where known
+const csvColumns = (summaries: Map<string, FundamentalsSummary>): CsvColumn<ScreenerStock>[] => [
+  { header: "Symbol", value: (s) => s.symbol }, { header: "Name", value: (s) => s.name }, { header: "Sector", value: (s) => s.sector },
+  { header: "Price", value: (s) => s.price }, { header: "Change %", value: (s) => s.change_pct }, { header: "Market Cap (Cr)", value: (s) => s.market_cap },
+  { header: "P/E", value: (s) => s.pe }, { header: "52W High", value: (s) => s.high_52 }, { header: "52W Low", value: (s) => s.low_52 }, { header: "Volume", value: (s) => s.volume },
+  ...FUNDAMENTAL_COLUMNS.map((c): CsvColumn<ScreenerStock> => ({ header: c.kind === "pct" ? `${c.label} %` : c.label, value: (s) => csvNumber(summaries.get(s.symbol)?.[c.key] ?? null) })),
+  { header: "Latest Quarter", value: (s) => summaries.get(s.symbol)?.latest_quarter }, { header: "Fundamentals Source", value: (s) => summaries.get(s.symbol)?.source },
+];
 
 /** Animated candlestick loading skeleton */
 const StockLoadingAnimation = () => {
@@ -192,7 +185,7 @@ const MarketSnapshot = () => {
   const advPct = adv + dec > 0 ? (adv / (adv + dec)) * 100 : 50;
 
   return (
-    <div className="mb-6 rounded-2xl bg-card p-4">
+    <div className="mb-6 rounded-surface border bg-card p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className={`w-2 h-2 rounded-full ${marketOpen ? "bg-secondary animate-pulse" : "bg-muted-foreground"}`} />
@@ -210,9 +203,10 @@ const MarketSnapshot = () => {
           </div>
         )}
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1 -mb-1">
+      {/* Scrolls on a phone, shares the full width evenly from sm up. */}
+      <div tabIndex={0} role="region" aria-label="Index levels" className="flex gap-2 overflow-x-auto pb-1 -mb-1 sm:grid sm:grid-flow-col sm:auto-cols-fr sm:overflow-visible">
         {indices.map((idx) => (
-          <div key={idx.key ?? idx.name} className="shrink-0 rounded-xl bg-muted/40 px-3 py-2 min-w-[118px]">
+          <div key={idx.key ?? idx.name} className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 min-w-[118px]">
             <div className="text-xs text-muted-foreground font-medium truncate">{idx.name}</div>
             <div className="text-sm font-bold tabular-nums text-foreground">{idx.price}</div>
             <div className={`text-xs font-semibold ${idx.up ? "text-gain" : "text-destructive"}`}>{idx.change}</div>
@@ -393,6 +387,8 @@ const StockScreenerPage = () => {
   const rowLimit = isPrerender() ? PRERENDER_ROWS : visibleRows;
   const shown = filtered.slice(0, rowLimit);
 
+  const SORT_TERMS: Partial<Record<SortKey, string>> = { market_cap: "market-cap", pe: "pe" };
+
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
     else { setSortKey(key); setSortDir("desc"); }
@@ -447,9 +443,10 @@ const StockScreenerPage = () => {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Stock Screener" }]} />
-      <main className="container mx-auto px-4 py-8">
+      {/* pt-2: the breadcrumb row and PageHeader's own padding already space the title. */}
+      <main id="main-content" className="container mx-auto px-4 pb-8 pt-2">
         <PageHeader
-          className="mb-8"
+          className="mb-6"
           eyebrow="Research terminal"
           title={t("page.screener")}
           description={<>Live prices for {stocks.length}+ NSE stocks. Scan, filter and type your own queries across more than sixty metrics.</>}
@@ -462,10 +459,7 @@ const StockScreenerPage = () => {
               <X className="w-3.5 h-3.5 mr-1" /> Clear filters ({activeFilterCount})
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => exportCsv(filtered, summaries)} disabled={filtered.length === 0} className={BANNER_BUTTON}>
-            <Download className="w-4 h-4" />
-            <span className="ml-1.5">CSV</span>
-          </Button>
+          <DownloadCsv rows={filtered} columns={csvColumns(summaries)} filename="rajat-finance-screener" className={BANNER_BUTTON} />
           <Button variant="outline" size="sm" onClick={handleRefresh} disabled={refreshing} className={BANNER_BUTTON}>
             {refreshing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             <span className="ml-1.5">Refresh</span>
@@ -480,7 +474,7 @@ const StockScreenerPage = () => {
         <MarketSnapshot />
 
         {/* The screen: every filter, then the list it narrows. */}
-        <h2 id="screen" className="mb-3 mt-2 scroll-mt-24 font-heading text-xl font-bold">Screen {stocks.length > 0 ? stocks.length.toLocaleString("en-IN") : ""} stocks</h2>
+        <h2 id="screen" className="mb-3 mt-2 scroll-mt-24 text-h3">Screen {stocks.length > 0 ? stocks.length.toLocaleString("en-IN") : ""} stocks</h2>
         <Card className="p-4 mb-6">
           <div className="flex items-center gap-2 mb-3 text-sm font-medium text-muted-foreground">
             <Filter className="w-4 h-4" /> Filters
@@ -554,7 +548,7 @@ const StockScreenerPage = () => {
           <div className="border-t border-border px-4 pt-5">
             <div className="mb-8">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-heading font-bold flex items-center gap-2">
+                <h2 className="text-h3 font-heading font-bold flex items-center gap-2">
                   <LayoutGrid className="w-5 h-5 text-brand-orange" />
                   Thematic Baskets
                 </h2>
@@ -683,11 +677,12 @@ const StockScreenerPage = () => {
                           <button type="button" onClick={() => toggleSort(key)} className="inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground">
                             {label} <ArrowUpDown className="w-3 h-3" aria-hidden />
                           </button>
+                          {SORT_TERMS[key] && <> <TermInfo id={SORT_TERMS[key]} /></>}
                         </th>
                       ))}
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">52W Range</th>
-                      <th className="text-right px-4 py-3 font-medium text-muted-foreground">Volume</th>
-                      <th className="whitespace-nowrap text-right px-4 py-3 font-medium text-muted-foreground" title="Delivery % (EOD)">Deliv %</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground"><Term id="week-52">52W Range</Term></th>
+                      <th className="text-right px-4 py-3 font-medium text-muted-foreground"><Term id="volume">Volume</Term></th>
+                      <th className="whitespace-nowrap text-right px-4 py-3 font-medium text-muted-foreground"><Term id="delivery-pct">Deliv %</Term></th>
                       <th className="text-right px-4 py-3 font-medium text-muted-foreground">Action</th>
                     </tr>
                   </thead>

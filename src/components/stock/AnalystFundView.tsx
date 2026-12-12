@@ -51,7 +51,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
   let i = 0;
   return (
     <motion.section {...revealSection} aria-labelledby="analyst-heading" className="space-y-4">
-      <h2 id="analyst-heading" className="text-2xl font-bold">Analysts &amp; fund holdings</h2>
+      <h2 id="analyst-heading" className="text-h3">Analysts &amp; fund holdings</h2>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {(analysts || sector.pe !== null) && (
           <motion.div {...revealItem(i++)} className="min-w-0">
@@ -119,7 +119,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {funds.length > 0 && (
             <motion.div {...revealItem(i++)} className="min-w-0 lg:col-span-2">
-              <Card className="p-0 overflow-x-auto h-full">
+              <Card tabIndex={0} className="p-0 overflow-x-auto h-full">
                 <table className="data-table w-full text-sm min-w-[520px]">
                   <caption className="text-left p-3 font-semibold text-sm">Mutual funds holding the most</caption>
                   <thead>

@@ -40,7 +40,7 @@ export default function WovenYear() {
 
   return (
     <figure className="m-0">
-      <div className="bg-ink p-4 md:p-8" data-ui>
+      <div className="surface-hero rounded-surface p-4 md:p-8" data-ui>
         {days.length === 0 ? (
           <div className={`aspect-[5/2] w-full bg-white/5 md:aspect-[10/1] ${isPending ? "animate-pulse" : ""}`} />
         ) : (

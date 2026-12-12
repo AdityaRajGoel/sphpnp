@@ -88,7 +88,7 @@ function DealsTable({ deals, tracked }: { deals: Deal[]; tracked?: Set<string> }
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 pb-2">
         <div>
           <h3 className="font-semibold">Bulk, block &amp; short deals</h3>
-          <p className="text-xs text-muted-foreground">Large trades reported to NSE, newest first</p>
+          <p className="text-xs text-muted-foreground">Large trades reported to NSE, newest first · <Link to="/bulk-block-deals" className="font-medium text-secondary hover:underline">All deals, filters and CSV</Link></p>
         </div>
         <div className="flex bg-muted rounded-lg p-1" role="group" aria-label="Deal type">
           {(["all", "bulk", "block", "short"] as const).map((k) => (

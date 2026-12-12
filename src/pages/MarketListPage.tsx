@@ -153,7 +153,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
 
           {industries.length > 1 && (
             <section aria-labelledby="industries" className="mt-8">
-              <h2 id="industries" className="text-xl font-bold">Industry breakdown</h2>
+              <h2 id="industries" className="text-h3">Industry breakdown</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {industries.map((i) => (
                   <li key={i.name} className="rounded-md px-2.5 py-1 text-sm bg-card">{i.name} <span className="tabular-nums text-muted-foreground">{i.count}</span></li>
@@ -163,7 +163,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
           )}
 
           <section aria-labelledby="constituents" className="mt-8">
-            <h2 id="constituents" className="text-xl font-bold">{kind === "index" ? `${title} constituents` : `All ${sectorName} stocks`}, by market cap</h2>
+            <h2 id="constituents" className="text-h3">{kind === "index" ? `${title} constituents` : `All ${sectorName} stocks`}, by market cap</h2>
             <p className="mt-1 text-sm text-muted-foreground">Select a company to open its stock page: price history, financials, shareholding and research profile.</p>
             <Card className="mt-3 overflow-hidden p-0">
               {loading ? <Skeleton className="h-96 w-full" /> : (
@@ -207,7 +207,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
           </section>
 
           <nav aria-label="Other indices" className="mt-10">
-            <h2 className="text-xl font-bold">Other NSE indices</h2>
+            <h2 className="text-h3">Other NSE indices</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {INDEX_NAMES.filter((n) => n !== indexName).map((n) => (
                 <li key={n}><Link to={`/indices/${listSlug(n)}`} className="inline-block rounded-md border px-2.5 py-1 text-sm hover:border-secondary/50 hover:text-secondary">{indexTitle(n)}</Link></li>

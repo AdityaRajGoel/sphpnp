@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { EASE_OUT, revealItem } from "@/lib/motion";
+import SectionHeader from "@/components/ui/section-header";
+import DrawLine from "@/components/ui/DrawLine";
+import { StepArt } from "@/components/home/HomeArt";
 import WovenYear from "@/components/home/WovenYear";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -12,24 +15,9 @@ import { AP_DISCLOSURE, BRAND } from "@/config/brand";
 const fmt = (v: number | null | undefined, d = 2) =>
   v === null || v === undefined ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** One year of closes as a line, drawn to the panel's width. */
+/** One year of closes as a line that draws itself to the panel's width. */
 function YearLine({ closes }: { closes: number[] }) {
-  const reduced = usePrefersReducedMotion();
-  if (closes.length < 2) return <div className="h-24 bg-silver-light" />;
-  const min = Math.min(...closes), max = Math.max(...closes);
-  const pts = closes.map((c, i) => `${((i / (closes.length - 1)) * 100).toFixed(2)},${(100 - ((c - min) / (max - min || 1)) * 100).toFixed(2)}`).join(" ");
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-24 w-full text-foreground" aria-hidden>
-      <motion.polyline
-        points={pts} fill="none" stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke"
-        initial={reduced ? false : { pathLength: 0 }}
-        // motion-exempt: SVG pathLength draw, which has no preset equivalent.
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: 1.4, ease: EASE_OUT }}
-      />
-    </svg>
-  );
+  return <DrawLine values={closes} className="h-24" label="Nifty 50 closing level over the past year" />;
 }
 
 const NOTES_LEFT = [
@@ -56,15 +44,15 @@ export function IndexPanel() {
     </motion.li>
   );
   return (
-    <section aria-labelledby="index-panel-h" className="container mx-auto px-4 py-28 md:py-40">
+    <section aria-labelledby="index-panel-h" className="container mx-auto px-4 py-16 md:py-24">
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-4">
-          <motion.h2 id="index-panel-h" className="font-heading text-[2.25rem] leading-tight md:text-right md:text-[2.75rem]" {...revealItem(0)}>One index, read in full</motion.h2>
+          <motion.h2 id="index-panel-h" className="text-h2 md:text-right" {...revealItem(0)}>One index, read in full</motion.h2>
           <ul className="mt-10 space-y-10">{NOTES_LEFT.map((x, i) => <Note key={x.t} {...x} align="left" i={i + 1} />)}</ul>
         </div>
-        <Link to="/indices/nifty-50" data-ui className="block bg-card border border-border/60 p-6 transition-colors hover:bg-muted/80 md:col-span-4">
-          <p className="font-heading text-[1.75rem]">Nifty 50</p>
-          <p className="mt-2 font-sans text-[2.5rem] font-semibold leading-none tabular-nums">{fmt(n?.close)}</p>
+        <Link to="/indices/nifty-50" data-ui className="surface surface-interactive block rounded-surface border bg-card p-6 md:col-span-4">
+          <p className="text-h3">Nifty 50</p>
+          <p className="mt-2 font-mono text-[2.5rem] font-medium leading-none tracking-[-0.04em] tabular-nums">{fmt(n?.close)}</p>
           <p className={`mt-2 font-sans text-base tabular-nums ${n?.change_pct == null ? "" : n.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
             {n?.change_pct == null ? "–" : `${n.change_pct >= 0 ? "+" : ""}${fmt(n.change_pct)}% on ${shortDate(n.trade_date)}`}
           </p>
@@ -124,8 +112,8 @@ function MarketClock() {
         : "NSE is closed now. It next opens at 09:15 on the next trading day.";
   return (
     <div className="mb-12 md:col-span-4 md:mb-0">
-      <p className={`inline-block px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white" : "bg-muted text-muted-foreground border border-border/40"}`}>{open ? "Open" : "Closed"}</p>
-      <p className="mt-4 max-w-[28ch] font-heading text-[1.75rem] leading-tight">{line}</p>
+      <p className={`inline-block rounded-pill px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white" : "bg-muted text-muted-foreground border border-border/40"}`}>{open ? "Open" : "Closed"}</p>
+      <p className="mt-4 max-w-[28ch] text-h3 !text-[1.5rem]">{line}</p>
     </div>
   );
 }
@@ -133,11 +121,9 @@ function MarketClock() {
 /** List: the hours a visitor plans around, the exchange's and the office's, in one table. */
 export function HoursTable() {
   return (
-    <section aria-labelledby="hours-h" className="container mx-auto px-4 pb-28 md:pb-40">
-      <motion.h2 id="hours-h" className="font-heading text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[0.98] md:indent-[3vw]" {...revealItem(0)}>
-        When the market is open, and when we are
-      </motion.h2>
-      <div className="mt-16 grid md:grid-cols-12">
+    <section aria-labelledby="hours-h" className="container mx-auto px-4 pb-16 md:pb-24">
+      <SectionHeader id="hours-h" eyebrow="Timings" title="When the market is open, and when we are" description="All times are Indian Standard Time (IST). The exchange closes on weekends and listed holidays." />
+      <div className="surface mt-8 grid rounded-surface border bg-card p-6 md:grid-cols-12 md:p-10">
         <MarketClock />
         <p className="hidden pt-1 font-sans text-sm text-muted-foreground md:col-span-1 md:col-start-6 md:block">Hours, IST</p>
         <table className="w-full font-sans text-base tabular-nums md:col-span-6 md:col-start-7">
@@ -153,7 +139,7 @@ export function HoursTable() {
           </tbody>
         </table>
       </div>
-      <p className="mt-10 font-sans text-base md:ml-[50%]">
+      <p className="mt-6 font-sans text-base">
         <Link to="/holidays" className="font-semibold text-secondary underline-offset-4 hover:underline">Trading holidays and expiry dates</Link>
       </p>
     </section>
@@ -163,24 +149,24 @@ export function HoursTable() {
 /** How it works: what you send, and what comes back. */
 export function AccountSteps() {
   return (
-    <section aria-labelledby="steps-h" className="bg-silver-light dark:bg-card/40 py-28 md:py-40">
+    <section aria-labelledby="steps-h" className="py-16 md:py-24">
       <div className="container mx-auto px-4">
-        <div className="max-w-[560px] md:ml-[25%]">
-          <h2 id="steps-h" className="font-heading text-[2.25rem] leading-tight">Opening an account</h2>
-          <div className="mt-14 space-y-20">
+        <div className="mx-auto max-w-[640px]">
+          <SectionHeader id="steps-h" eyebrow="How it works" title="Opening an account" description="Three steps, usually finished in a day. We call you back and help at every stage." />
+          <div className="mt-10 space-y-12">
             <div>
-              <p className="font-sans text-xl font-medium">First, send your name and number.</p>
-              <div className="mt-4 bg-card border border-border/60 p-5 font-sans text-base" data-ui>
+              <p className="flex items-center gap-3 font-sans text-xl font-medium"><StepArt step={1} />First, send your name and number.</p>
+              <div className="mt-4 surface rounded-surface border bg-card p-5 font-sans text-base" data-ui>
                 <p className="text-sm text-muted-foreground">Name</p>
-                <p className="mt-1 bg-muted px-3 py-2">Your full name, as on your PAN</p>
+                <p className="mt-1 rounded-lg bg-muted px-3 py-2">Your full name, as on your PAN</p>
                 <p className="mt-4 text-sm text-muted-foreground">Mobile</p>
-                <p className="mt-1 bg-muted px-3 py-2 tabular-nums">98xxx xxxxx</p>
+                <p className="mt-1 rounded-lg bg-muted px-3 py-2 tabular-nums">98xxx xxxxx</p>
               </div>
               <p className="mt-6 pl-14 font-sans text-base">We call you back, usually within a working day, and tell you what to keep ready.</p>
             </div>
             <div>
-              <p className="font-sans text-xl font-medium">Then finish KYC, online or at the office.</p>
-              <ul className="mt-4 space-y-2 bg-card border border-border/60 p-5 font-sans text-base" data-ui>
+              <p className="flex items-center gap-3 font-sans text-xl font-medium"><StepArt step={2} />Then finish KYC, online or at the office.</p>
+              <ul className="mt-4 space-y-2 surface rounded-surface border bg-card p-5 font-sans text-base" data-ui>
                 <li>PAN card</li>
                 <li>Aadhaar linked to your mobile</li>
                 <li>A cancelled cheque or a bank statement</li>
@@ -189,14 +175,14 @@ export function AccountSteps() {
               <p className="mt-6 pl-14 font-sans text-base">Most accounts finish with Aadhaar e-KYC in one sitting. Bring the papers to Palika Bazaar if you would rather do it in person.</p>
             </div>
             <div>
-              <p className="font-sans text-xl font-medium">Then you trade.</p>
-              <p className="mt-4 bg-card border border-border/60 p-5 font-sans text-base md:w-[760px] md:max-w-[calc(100vw-25vw-2rem)]" data-ui>
+              <p className="flex items-center gap-3 font-sans text-xl font-medium"><StepArt step={3} />Then you trade.</p>
+              <p className="mt-4 surface rounded-surface border bg-card p-5 font-sans text-base " data-ui>
                 Your trading and demat account is opened with, and held by, {AP_DISCLOSURE.brokerName} You log in to its apps; we help with the
                 first login, the forms that come later, and any request you would rather make by phone.
               </p>
             </div>
           </div>
-          <Link to="/open-account" className="mt-14 inline-flex min-h-[52px] items-center bg-secondary px-6 font-sans text-base font-semibold text-secondary-foreground hover:bg-secondary/90">
+          <Link to="/open-account" className="mt-10 inline-flex min-h-[52px] items-center rounded-lg bg-secondary px-6 font-sans text-base font-semibold text-secondary-foreground hover:bg-secondary/90">
             Send your details
           </Link>
         </div>
@@ -210,23 +196,23 @@ export function ReviewBlock() {
   const r = [...GOOGLE_REVIEWS_SNAPSHOT.reviews].sort((a, b) => b.content.length - a.content.length)[0];
   if (!r) return null;
   return (
-    <section aria-label="A client review" className="grid md:min-h-[52svh] md:grid-cols-12">
-      <div className="order-2 flex items-end bg-ink p-8 text-white md:order-1 md:col-span-5">
+    <section aria-label="A client review" className="container mx-auto px-4 pb-16 md:pb-24"><div className="surface-hero bg-hero on-dark grid overflow-hidden md:min-h-[44svh] md:grid-cols-12">
+      <div className="order-2 flex items-end p-8 text-white md:order-1 md:col-span-4">
         <p className="font-sans">
           <span className="block text-xl font-medium">{r.name}</span>
           <span className="block text-base text-white/75">Google review, {r.time}</span>
         </p>
       </div>
-      <figure className="order-1 bg-silver dark:bg-card border border-transparent dark:border-border/60 p-8 md:order-2 md:col-span-7 md:p-12">
-        <motion.blockquote {...revealItem(0)} className="max-w-[30ch] font-heading text-[1.5rem] leading-[1.2] text-ink dark:text-foreground md:text-[2rem]" style={{ textIndent: "-0.4em" }}>
+      <figure className="order-1 p-8 text-white md:order-2 md:col-span-8 md:p-12">
+        <motion.blockquote {...revealItem(0)} className="max-w-[30ch] text-[1.375rem] font-semibold leading-[1.25] tracking-[-0.02em] text-white md:text-[1.75rem]" style={{ textIndent: "-0.4em" }}>
           “{r.content}”
         </motion.blockquote>
-        <figcaption className="mt-8 font-sans text-base text-ink dark:text-foreground/90">
+        <figcaption className="mt-8 font-sans text-base text-white/80">
           Rated {GOOGLE_REVIEWS_SNAPSHOT.rating.toFixed(1)} from {GOOGLE_REVIEWS_SNAPSHOT.totalReviews} reviews on Google, as of {shortDate(GOOGLE_REVIEWS_SNAPSHOT.capturedOn)}.{" "}
           <a href={GOOGLE_REVIEWS_SNAPSHOT.mapsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Read them</a>
         </figcaption>
       </figure>
-    </section>
+    </div></section>
   );
 }
 
@@ -241,13 +227,13 @@ const FAQS = [
 /** FAQ: questions large, answers beside them, all open. */
 export function HomeFaq() {
   return (
-    <section aria-labelledby="faq-h" className="container mx-auto px-4 py-28 md:py-40">
-      <div className="grid gap-y-20">
-        <h2 id="faq-h" className="font-heading text-[clamp(1.625rem,2.6vw,2.5rem)] leading-[1.1] text-muted-foreground md:w-1/2">Questions</h2>
+    <section aria-labelledby="faq-h" className="container mx-auto px-4 pb-16 md:pb-24">
+      <SectionHeader id="faq-h" eyebrow="Good to know" title="Questions" description="Straight answers about who we are and how this site works." />
+      <div className="mt-8 grid gap-5">
         {FAQS.map((f) => (
-          <motion.div key={f.q} className="grid gap-4 md:grid-cols-12" {...revealItem(0)}>
-            <h3 className="font-heading text-[clamp(1.625rem,2.6vw,2.5rem)] font-medium leading-[1.1] md:col-span-6">{f.q}</h3>
-            <p className="max-w-[40ch] font-sans text-lg leading-relaxed md:col-span-5 md:col-start-8">{f.a}</p>
+          <motion.div key={f.q} className="surface grid gap-3 rounded-surface border bg-card p-6 md:grid-cols-12 md:p-8" {...revealItem(0)}>
+            <h3 className="text-h3 !text-[1.25rem] md:col-span-5 md:!text-[1.375rem]">{f.q}</h3>
+            <p className="max-w-[60ch] font-sans text-base leading-relaxed text-muted-foreground md:col-span-7">{f.a}</p>
           </motion.div>
         ))}
       </div>
@@ -258,8 +244,8 @@ export function HomeFaq() {
 /** CTA: the hero's line answered, on an inverted field. */
 export function ClosingCall() {
   return (
-    <section aria-labelledby="close-h" className="flex min-h-[70svh] flex-col justify-between bg-ink px-4 py-16 text-white md:px-8">
-      <h2 id="close-h" className="font-heading text-[clamp(3rem,10vw,9rem)] leading-[0.92]">
+    <section aria-labelledby="close-h" className="container mx-auto px-4 pb-16"><div className="surface-hero bg-hero on-dark flex min-h-[46svh] flex-col justify-between p-8 text-white md:p-14">
+      <h2 id="close-h" className="text-display !text-[clamp(2.5rem,7vw,5.5rem)]">
         {["Read it here.", "Open it with us."].map((l, i) => (
           <span key={l} className="block overflow-hidden pb-[0.08em]">
             <motion.span
@@ -275,22 +261,22 @@ export function ClosingCall() {
           </span>
         ))}
       </h2>
-      <div className="mt-16 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="mt-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <p className="max-w-[40ch] font-sans text-xl">Every page on this site stays free. When you want an account, our Panipat office opens it with you.</p>
-        <Link to="/open-account" className="inline-flex min-h-[56px] items-center justify-center bg-secondary px-8 font-sans text-lg font-semibold text-white hover:bg-secondary/90">
+        <Link to="/open-account" className="inline-flex min-h-[56px] items-center justify-center rounded-lg bg-white px-8 text-[#14213D] font-sans text-lg font-semibold hover:bg-white/90">
           Open an account
         </Link>
       </div>
-    </section>
+    </div></section>
   );
 }
 
 /** A year of the Nifty on a loom: Panipat's trade, used to read the market's rhythm. */
 export function WovenYearSection() {
   return (
-    <section aria-labelledby="woven-h" className="container mx-auto px-4 pb-28 md:pb-40">
+    <section aria-labelledby="woven-h" className="container mx-auto px-4 pb-16 md:pb-24">
       <div className="grid gap-8 md:grid-cols-12">
-        <motion.h2 id="woven-h" className="font-heading text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.02] md:col-span-4" {...revealItem(0)}>
+        <motion.h2 id="woven-h" className="text-h2 md:col-span-4" {...revealItem(0)}>
           A year of the Nifty, woven
         </motion.h2>
         <motion.p className="max-w-[46ch] font-sans text-lg leading-relaxed md:col-span-6 md:col-start-6" {...revealItem(1)}>

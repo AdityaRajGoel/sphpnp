@@ -71,7 +71,8 @@ export function nseTimestamp(value: unknown): string | null {
 
 const xbrl = (v: unknown) => {
   const s = str(v);
-  return s && /^https:\/\/nsearchives\.nseindia\.com\//.test(s) ? s : null;
+  // NSE moved its archives to nseindia.in in Nov 2026; filings stopped silently while only .com was allowed.
+  return s && /^https:\/\/nsearchives\.nseindia\.(com|in)\//.test(s) ? s : null;
 };
 
 /** One row per quarterly shareholding filing, newest first. A revision replaces the original for its quarter. */

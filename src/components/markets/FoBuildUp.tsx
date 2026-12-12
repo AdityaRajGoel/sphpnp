@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { BUILD_UP_LABEL, BUILD_UP_TONE, buildUpCounts, oiChangePct, pctChange, shortDate, type BuildUp, type FoSnapshot } from "@/lib/market-data";
 import { pressable } from "@/lib/pressable";
+import { Term, TermInfo } from "@/components/ui/term";
 
 const FILTERS: BuildUp[] = ["long_buildup", "short_covering", "short_buildup", "long_unwinding"];
 const TONE_CLASS = { up: "text-gain", down: "text-destructive", flat: "text-muted-foreground" } as const;
@@ -47,9 +48,9 @@ export default function FoBuildUp({ snapshots, tracked, selected, onSelect }: Pr
   const visible = showAll ? rows : rows.slice(0, 25);
   const date = snapshots[0]?.trade_date ?? null;
 
-  const header = (key: SortKey, label: string, align = "text-right") => (
+  const header = (key: SortKey, label: string, align = "text-right", term?: string) => (
     <th scope="col" className={`py-2 px-2 font-medium ${align}`} aria-sort={sort === key ? (key === "symbol" ? "ascending" : "descending") : undefined}>
-      <button type="button" onClick={() => setSort(key)} className={`hover:text-foreground ${sort === key ? "text-foreground font-semibold" : ""}`}>{label}</button>
+      <button type="button" onClick={() => setSort(key)} className={`hover:text-foreground ${sort === key ? "text-foreground font-semibold" : ""}`}>{label}</button>{term && <> <TermInfo id={term} /></>}
     </th>
   );
 
@@ -84,11 +85,11 @@ export default function FoBuildUp({ snapshots, tracked, selected, onSelect }: Pr
               {header("symbol", "Symbol", "text-left")}
               <th scope="col" className="py-2 px-2 text-right font-medium">Future</th>
               {header("price", "Price")}
-              {header("oi", "OI change")}
-              <th scope="col" className="py-2 px-2 text-left font-medium">Build-up</th>
-              {header("pcr", "PCR")}
-              <th scope="col" className="py-2 px-2 text-right font-medium">Max pain</th>
-              <th scope="col" className="py-2 px-2 text-right font-medium">Lot</th>
+              {header("oi", "OI change", "text-right", "oi-change")}
+              <th scope="col" className="py-2 px-2 text-left font-medium"><Term id="buildup">Build-up</Term></th>
+              {header("pcr", "PCR", "text-right", "pcr")}
+              <th scope="col" className="py-2 px-2 text-right font-medium"><Term id="max-pain">Max pain</Term></th>
+              <th scope="col" className="py-2 px-2 text-right font-medium"><Term id="lot-size">Lot</Term></th>
             </tr>
           </thead>
           <tbody>

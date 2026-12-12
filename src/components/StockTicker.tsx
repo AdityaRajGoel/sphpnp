@@ -193,7 +193,7 @@ const CountdownTimer = ({ fetchedAt, marketOpen }: { fetchedAt: string | null, m
   if (!isMounted || !marketOpen) return null;
 
   return (
-    <span className="text-xs text-primary-foreground/40 font-medium">
+    <span className="text-xs text-primary-foreground/70 font-medium">
       {countdown > 0 ? `↻ ${countdown}s` : "Updating..."}
     </span>
   );
@@ -303,7 +303,7 @@ const StockTicker = () => {
           </span>
         )}
         {!marketOpen && lastTradingDate && !nextOpenCountdown && (
-          <span className="text-[11px] text-primary-foreground/40 font-medium hidden md:inline">
+          <span className="text-[11px] text-primary-foreground/70 font-medium hidden md:inline">
             Closing: {formatTradingDate(lastTradingDate)}
           </span>
         )}

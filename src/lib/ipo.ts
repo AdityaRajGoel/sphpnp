@@ -54,8 +54,6 @@ export type Ipo = {
   gmp: number | null;
   est_listing_price: number | null;
   gmp_history: GmpSnapshot[];
-  /** Set by fetch-ipos: GMP is not published before listing (SEBI PR 75/2026). */
-  gmp_withheld?: boolean;
   field_sources: IpoFieldSources | null;
   // From the issue's own Chittorgarh page (sync-ipo-details); null until read.
   detail_url: string | null;
@@ -107,16 +105,6 @@ export async function getIpos(slug?: string): Promise<Ipo[]> {
   if (error || !data?.success) throw new Error(data?.error || error?.message || "Could not load IPO data");
   return data.ipos ?? [];
 }
-
-/**
- * Whether this issue's GMP is held back: it has not listed (SEBI PR 75/2026).
- * fetch-ipos decides; a response cached from before it said so falls back to the status.
- */
-export const gmpWithheld = (ipo: Pick<Ipo, "status" | "gmp_withheld">): boolean => ipo.gmp_withheld ?? ipo.status !== "listed";
-
-/** What a GMP cell reads: the figure for a listed issue, "Not published" before listing. */
-export const gmpLabel = (ipo: Pick<Ipo, "status" | "gmp_withheld" | "gmp">): string =>
-  gmpWithheld(ipo) ? "Not published" : ipo.gmp === null ? "Not recorded" : formatGmp(ipo.gmp);
 
 /** Colour for a signed figure; zero and unknown stay neutral (a ₹0 GMP is not "up"). */
 export const signTone = (value: number | null): string =>

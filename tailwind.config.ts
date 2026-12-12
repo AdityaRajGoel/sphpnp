@@ -28,7 +28,7 @@ export default {
       // single instrument rather than a landing page stitched to a terminal.
       fontFamily: {
         sans: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
-        heading: ["EB Garamond", "Georgia", "Times New Roman", "serif"],
+        heading: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       // Plex's heaviest weight is 700. `bold` is its SemiBold, as in IBM's own
@@ -104,16 +104,18 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
-      // Square system: 2px on controls, 4px on every surface, whatever size a component
+      // Luxe: 10px controls, 18px surfaces, 28px hero.
+  //, whatever size a component
       // asks for. `full` stays round for dots, avatars and chips.
       borderRadius: {
-        sm: "var(--radius)",
-        DEFAULT: "var(--radius)",
-        md: "var(--radius)",
+        sm: "calc(var(--radius) - 4px)",
+        DEFAULT: "calc(var(--radius) - 2px)",
+        md: "calc(var(--radius) - 2px)",
         lg: "var(--radius)",
-        xl: "var(--radius-surface)",
+        xl: "calc(var(--radius-surface) - 4px)",
         "2xl": "var(--radius-surface)",
-        "3xl": "var(--radius-surface)",
+        "3xl": "var(--radius-hero)",
+        hero: "var(--radius-hero)",
         // Semantic roles: controls use lg/md/sm, surfaces use `surface`,
         // chips and tokens use `pill`. See the shape scale in index.css.
         surface: "var(--radius-surface)",
@@ -131,6 +133,9 @@ export default {
         lg: "none",
         xl: "none",
         "2xl": "none",
+        "elev-1": "var(--shadow-1)",
+        "elev-2": "var(--shadow-2)",
+        "elev-3": "var(--shadow-3)",
         float: "0 12px 32px -8px hsl(var(--shadow-tint) / 0.22), 0 2px 6px hsl(var(--shadow-tint) / 0.08)",
       },
       transitionTimingFunction: {
@@ -148,6 +153,8 @@ export default {
         ambient: "var(--duration-ambient)",
       },
       keyframes: {
+        "ring-pulse": { "0%": { transform: "scale(1)", opacity: "0.7" }, "100%": { transform: "scale(3.2)", opacity: "0" } },
+        shimmer: { "100%": { transform: "translateX(100%)" } },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -166,6 +173,7 @@ export default {
         },
       },
       animation: {
+        "ring-pulse": "ring-pulse 2.4s var(--ease-out) infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.6s ease-out forwards",

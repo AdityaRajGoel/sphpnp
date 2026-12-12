@@ -116,7 +116,7 @@ export default function WatchlistPage() {
           <motion.div {...revealSection}>
             <Card className="mt-8 p-8 text-center">
               <IllustrationTile slug="art-candles" className="mx-auto h-36 w-36" sizes="144px" />
-              <h2 className="mt-3 text-xl font-semibold">Your watchlist is empty</h2>
+              <h2 className="mt-3 text-h3">Your watchlist is empty</h2>
               <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
                 Tap the star beside any stock in the screener, or Watch on a stock page. Or start with some of the largest companies:
               </p>

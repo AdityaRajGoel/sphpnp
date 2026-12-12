@@ -30,6 +30,8 @@ IPO GMP snapshots|select max(captured_at) from ipo_gmp_snapshots|3
 IPO catalogue sync|select max(updated_at) from ipos|3
 NSE announcements|select max(published_at) from nse_announcements|4
 BSE announcements|select max(published_at) from bse_announcements|4
+Company profiles (BSE) - last checked|select max(checked_at) from company_profiles|3
+Company profiles (BSE) - oldest check|select min(checked_at) from company_profiles|10
 Insider trades - newest disclosure|select max(disclosed_at) from nse_insider_trades|21
 Insider trades - sync|select max(fetched_at) from nse_insider_trades|3
 Shareholding filings - sync|select max(fetched_at) from nse_shareholding_filings|3
@@ -39,6 +41,10 @@ Quarterly results - newest filing|select max(filing_date) from fundamentals_fili
 Income statements - sync ran|select updated_at from sync_cursors where job = 'fundamentals'|3
 Fundamental scores|select max(computed_at) from stock_fundamental_scores|3
 Price analytics|select max(computed_at) from stock_price_analytics|4
+SAST Reg 29 disclosures|select max(disclosed_at) from nse_sast_disclosures|7
+Credit ratings|select max(broadcast_at) from nse_credit_ratings|5
+NSE announcements - symbol filled|select max(published_at) from nse_announcements where symbol is not null|4
+ETF board (NSE)|select max(updated_at) from nse_etfs|4
 Surveillance flags (ASM/GSM)|select max(as_of) from surveillance_flags|5
 Corporate actions|select max(fetched_at) from fundamentals_corporate_actions|3
 SEBI actions|select max(fetched_at) from sebi_actions|3
@@ -47,8 +53,25 @@ FX rates|select max(rate_date) from fx_rates|5
 CPI (MoSPI)|select max(period) from macro_monthly where series like 'CPI%'|75
 IIP (MoSPI)|select max(period) from macro_monthly where series like 'IIP%'|100
 WPI (MoSPI)|select max(period) from macro_monthly where series like 'WPI%'|80
+AMFI category flows (monthly report)|select max(month) from amfi_mf_monthly|75
+AMFI SIP contribution|select max(month) from amfi_sip_monthly where contribution_cr is not null|75
+FPI by asset class (NSDL monthly) - sync|select max(fetched_at) from fpi_monthly|3
+Demat accounts (CDSL) - sync|select max(fetched_at) from depository_accounts|3
+Demat accounts (CDSL) - month|select max(as_of) from depository_accounts|75
+RBI reference rates|select max(rate_date) from rbi_reference_rates|6
+FBIL T-bill curve|select max(as_of) from fbil_tbill_curve|6
+FBIL MIBOR|select max(rate_date) from fbil_mibor|6
+Regulatory updates - RBI|select max(published_at) from regulatory_updates where source = 'rbi'|6
+Regulatory updates - SEBI|select max(published_at) from regulatory_updates where source = 'sebi'|6
+Regulatory updates - NSE|select max(published_at) from regulatory_updates where source = 'nse'|6
+RBI policy rates - latest MPC row|select max(effective_date) from rbi_policy_rates where event = 'mpc'|75
 Stock profiles (screener.in)|select max(screener_fetched_at) from stock_profiles|3
 Stock profiles (Tickertape)|select max(tickertape_fetched_at) from stock_profiles|3
+MCX futures (market watch + bhavcopy)|select max(trade_date) from mcx_futures_daily|4
+MCX options EOD|select max(trade_date) from mcx_options_daily|4
+MCX spot prices|select max(trade_date) from mcx_spot_daily|4
+MCX iCOMDEX indices|select max(trade_date) from mcx_index_daily|4
+MCX contract calendar - sync|select max(updated_at) from mcx_contract_calendar|5
 EOF
 )
 

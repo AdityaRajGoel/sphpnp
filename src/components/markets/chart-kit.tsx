@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import SectionHeader from "@/components/ui/section-header";
 
 /**
  * One colour language for every chart on the site. Gains and buying are the
@@ -32,22 +33,14 @@ export const divergingFill = (step: number) =>
     : `color-mix(in oklab, ${step > 0 ? CHART.up : CHART.down} ${DIVERGING_MIX[Math.min(3, Math.abs(step))]}%, hsl(var(--muted)))`;
 
 export const tooltipStyle = {
-  contentStyle: { background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12, color: "hsl(var(--popover-foreground))" },
+  contentStyle: { background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 12, boxShadow: "var(--shadow-2)", fontSize: 12, color: "hsl(var(--popover-foreground))" },
   labelStyle: { color: "hsl(var(--popover-foreground))", fontWeight: 600 },
   itemStyle: { color: "hsl(var(--popover-foreground))" },
   cursor: { fill: "hsl(var(--muted) / 0.5)" },
 };
 
 export function SectionHeading({ id, title, subtitle, children }: { id: string; title: string; subtitle?: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 id={id} className="text-2xl font-bold tracking-tight">{title}</h2>
-        {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
-      </div>
-      {children}
-    </div>
-  );
+  return <SectionHeader compact as="h2" id={id} title={title} description={subtitle} action={children} />;
 }
 
 export function EmptyState({ text }: { text: string }) {

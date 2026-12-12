@@ -73,11 +73,11 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
 
           {relatedGuides.length > 0 && (
             <section aria-labelledby="related-guides" className="mt-8">
-              <h2 id="related-guides" className="text-base font-semibold text-foreground">Related guides</h2>
+              <h2 id="related-guides" className="text-h3 text-foreground">Related guides</h2>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {relatedGuides.map((g) => (
                   <li key={g.slug}>
-                    <Link to={`/learn/${g.slug}`} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-sm text-foreground transition-colors hover:border-secondary">
+                    <Link to={`/learn/${g.slug}`} className="flex items-center gap-2 surface rounded-xl border bg-card px-3.5 py-3 text-sm text-foreground transition-colors hover:border-secondary">
                       <BookOpen className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
                       {g.title}
                     </Link>
@@ -88,11 +88,11 @@ export default function CalculatorShell({ path, name, seoTitle, description, int
           )}
 
           <nav aria-labelledby="more-calculators" className="mt-8">
-            <h2 id="more-calculators" className="text-base font-semibold text-foreground">More calculators</h2>
+            <h2 id="more-calculators" className="text-h3 text-foreground">More calculators</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {others.map((c) => (
                 <li key={c.href}>
-                  <Link to={c.href} className="inline-flex items-center rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:text-secondary">
+                  <Link to={c.href} className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:text-secondary">
                     {c.name}
                   </Link>
                 </li>

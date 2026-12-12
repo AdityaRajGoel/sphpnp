@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import { motion } from "motion/react";
+import RangeBar from "@/components/stock/RangeBar";
 import type { StockHeader } from "@/hooks/useStockFundamentals";
 import { revealItem } from "@/lib/motion";
+import { Term } from "@/components/ui/term";
 
 /**
  * The quote figures the screener already syncs, shown on the stock page.
@@ -16,7 +19,7 @@ import { revealItem } from "@/lib/motion";
  * number would be a statement about a listed company that nobody actually made.
  */
 
-const inr = (value: number, digits = 2) =>
+export const inr = (value: number, digits = 2) =>
   `₹${value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 /** Indian convention: 12,34,567 becomes 12.35 L, 1,23,45,678 becomes 1.23 Cr. */
@@ -26,12 +29,14 @@ const compactVolume = (value: number): string => {
   return value.toLocaleString("en-IN");
 };
 
-const Metric = ({ label, value }: { label: string; value: string | null }) => (
-  <div className="min-w-0">
-    <dt className="text-xs text-muted-foreground">{label}</dt>
+const TERMS: Record<string, string> = { "52-week range": "week-52", Volume: "volume", "Prev close": "previous-close", Open: "ohlc" };
+
+const Metric = ({ label, value, className = "" }: { label: string; value: ReactNode | null; className?: string }) => (
+  <div className={`min-w-0 ${className}`}>
+    <dt className="text-sm font-medium text-muted-foreground">{TERMS[label] ? <Term id={TERMS[label]}>{label}</Term> : label}</dt>
     <dd
-      className={`mt-0.5 text-sm font-semibold tabular-nums ${
-        value === null ? "text-muted-foreground/60" : "text-foreground"
+      className={`mt-2 text-sm font-semibold tabular-nums ${
+        value === null ? "text-muted-foreground" : "text-foreground"
       }`}
     >
       {/* An em dash, not "0" and not an empty cell: the reader can tell the
@@ -41,14 +46,25 @@ const Metric = ({ label, value }: { label: string; value: string | null }) => (
   </div>
 );
 
-const range = (low: number | null, high: number | null): string | null =>
-  low !== null && high !== null ? `${inr(low)} – ${inr(high)}` : null;
+/** Low and high under a wide bar, the price marked on it. */
+const range = (low: number | null, high: number | null, price: number | null, label: string): ReactNode | null =>
+  low !== null && high !== null ? (
+    <span className="block">
+      <RangeBar low={low} high={high} value={price} label={label} thick />
+      <span className="mt-2 flex justify-between font-mono text-[0.8125rem] tabular-nums">
+        <span>{inr(low)}</span>
+        <span>{inr(high)}</span>
+      </span>
+    </span>
+  ) : null;
 
+/** Day and 52-week ranges as bars, then volume, open and previous close. P/E and market cap sit beside the price in StockHeader. */
 const QuoteMetrics = ({ header }: { header: StockHeader }) => {
-  const metrics: { label: string; value: string | null }[] = [
-    { label: "P/E", value: header.pe !== null ? header.pe.toFixed(2) : null },
-    { label: "Day range", value: range(header.day_low, header.day_high) },
-    { label: "52-week range", value: range(header.low_52, header.high_52) },
+  const ranges: { label: string; value: ReactNode | null }[] = [
+    { label: "Today's range", value: range(header.day_low, header.day_high, header.price, "Day range") },
+    { label: "52-week range", value: range(header.low_52, header.high_52, header.price, "52-week range") },
+  ];
+  const figures: { label: string; value: ReactNode | null }[] = [
     { label: "Volume", value: header.volume !== null ? compactVolume(header.volume) : null },
     { label: "Open", value: header.open_price !== null ? inr(header.open_price) : null },
     { label: "Prev close", value: header.prev_close !== null ? inr(header.prev_close) : null },
@@ -56,18 +72,22 @@ const QuoteMetrics = ({ header }: { header: StockHeader }) => {
 
   // Nothing to show is not the same as a row of dashes: if the sync has given us
   // none of these, the section stays away rather than implying a broken page.
-  if (metrics.every((m) => m.value === null)) return null;
+  if ([...ranges, ...figures].every((m) => m.value === null)) return null;
 
   return (
-    <motion.dl
-      {...revealItem()}
-      aria-label="Quote metrics"
-      className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/60 pt-4 sm:grid-cols-3 lg:grid-cols-6"
-    >
-      {metrics.map((metric) => (
-        <Metric key={metric.label} label={metric.label} value={metric.value} />
-      ))}
-    </motion.dl>
+    <motion.section {...revealItem()} aria-labelledby="quote-h" className="surface h-full rounded-surface border bg-card p-5 sm:p-6">
+      <h2 id="quote-h" className="text-h3">Where the price sits</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">Each bar runs from the lowest to the highest price in that period. The dark marker is today&apos;s price.</p>
+      <dl aria-label="Quote metrics" className="mt-5 grid grid-cols-3 gap-2">
+        {ranges.map((m) => <Metric key={m.label} label={m.label} value={m.value} className="col-span-3 mb-3" />)}
+        {figures.map((m) => (
+          <div key={m.label} className="min-w-0 rounded-xl bg-muted/60 px-3 py-2.5">
+            <dt className="text-xs text-muted-foreground">{TERMS[m.label] ? <Term id={TERMS[m.label]}>{m.label}</Term> : m.label}</dt>
+            <dd className={`mt-0.5 truncate font-mono text-sm font-medium tabular-nums ${m.value === null ? "text-muted-foreground" : "text-foreground"}`}>{m.value ?? "—"}</dd>
+          </div>
+        ))}
+      </dl>
+    </motion.section>
   );
 };
 

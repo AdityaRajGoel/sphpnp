@@ -28,8 +28,12 @@ async function loadMembership(symbol: string): Promise<Membership> {
  * calculator (~600 search impressions a quarter, ranked ~27) gain an internal
  * link from every stock page that has one.
  */
+/** Index membership and F&O lot size; shared with the stock header's F&O chip (one request between them). */
+export const useStockMembership = (symbol: string | undefined) =>
+  useQuery({ queryKey: ["stock-membership", symbol], queryFn: () => loadMembership(symbol!), staleTime: 60 * 60_000, enabled: !!symbol });
+
 export default function StockIndexLinks({ symbol }: { symbol: string }) {
-  const { data } = useQuery({ queryKey: ["stock-membership", symbol], queryFn: () => loadMembership(symbol), staleTime: 60 * 60_000 });
+  const { data } = useStockMembership(symbol);
   if (!data || (data.indices.length === 0 && data.lotSize === null)) return null;
 
   return (

@@ -17,6 +17,8 @@ import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { globalMarkets, shortDate, type GlobalBar } from "@/lib/market-data";
 import { alignRupees, monthTicks, trailingReturns, yearRange, GOLD_10G_PER_OZ, SILVER_KG_PER_OZ, type Close } from "@/lib/index-performance";
 import McxBoard from "@/components/markets/McxBoard";
+import McxOptionsSection from "@/components/markets/McxOptionsSection";
+import McxSpotIndices from "@/components/markets/McxSpotIndices";
 import CommodityResearchSection from "@/components/markets/CommodityResearchSection";
 
 /** "₹1,47,724.00" -> 147724; "+1.10%" -> 1.1. The live feed sends display strings. */
@@ -152,6 +154,8 @@ export default function CommoditiesPage() {
         </section>
 
         <McxBoard />
+        <McxSpotIndices />
+        <McxOptionsSection />
 
         <section aria-labelledby="history-heading" className="mt-10">
           <SectionHeading id="history-heading" title="International prices, one year" subtitle="End-of-day closes, collected each weekday morning." />
@@ -176,17 +180,11 @@ export default function CommoditiesPage() {
               <div className="mt-4 h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chosen.data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                    <defs>
-                      <linearGradient id="commodity-fill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={CHART.primary} stopOpacity={0.25} />
-                        <stop offset="100%" stopColor={CHART.primary} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
                     <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                     <XAxis dataKey="trade_date" ticks={monthTicks(chosen.data.map((d) => d.trade_date))} tick={axisTick} tickFormatter={monthLabel} tickLine={false} axisLine={false} />
                     <YAxis domain={["auto", "auto"]} tick={axisTick} tickFormatter={(v: number) => chosen.format(v)} width={84} tickLine={false} axisLine={false} />
                     <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [chosen.format(v), chosen.label]} />
-                    <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill="url(#commodity-fill)" isAnimationActive={false} />
+                    <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill={CHART.primary} fillOpacity={0.1} isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -207,7 +205,7 @@ export default function CommoditiesPage() {
             <h2 id="read-heading" className="sr-only">Reading the numbers</h2>
             {premium !== null && goldParity && mcxGold && (
               <Card className="p-5">
-                <h3 className="font-semibold">MCX gold against international parity</h3>
+                <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">MCX gold against international parity</h3>
                 <p className="mt-2 text-3xl font-bold tabular-nums">{premium >= 0 ? "+" : ""}{premium.toFixed(1)}%</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   MCX gold at {rupees(mcxGold)} per 10 g against {rupees(goldParity.close)} for spot gold converted at USD/INR on {shortDate(goldParity.trade_date)}.
@@ -217,7 +215,7 @@ export default function CommoditiesPage() {
             )}
             {ratioRange && (
               <Card className="p-5">
-                <h3 className="font-semibold">Gold to silver ratio</h3>
+                <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Gold to silver ratio</h3>
                 <p className="mt-2 text-3xl font-bold tabular-nums">{ratioRange.last.toFixed(1)}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Ounces of silver one ounce of gold buys. 52-week range {ratioRange.low.toFixed(1)} ({shortDate(ratioRange.lowDate)}) to {ratioRange.high.toFixed(1)} ({shortDate(ratioRange.highDate)}).

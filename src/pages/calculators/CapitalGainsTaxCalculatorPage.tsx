@@ -56,7 +56,7 @@ function WorkedExamples() {
   const yearTwo = ltcgTax(640000 - 520000);
   return (
     <section aria-labelledby="cg-examples" className="mt-8 space-y-4">
-      <h2 id="cg-examples" className="text-xl font-bold tracking-tight text-foreground">Two worked illustrations</h2>
+      <h2 id="cg-examples" className="text-h3 text-foreground">Two worked illustrations</h2>
       <p className="max-w-prose text-sm text-muted-foreground">
         Numbers only, at the {TAX_YEAR_LABEL} rates above, for someone with no other long-term equity gains that year. Brokerage, STT and other costs of selling and buying back are left out; they reduce both results.
       </p>

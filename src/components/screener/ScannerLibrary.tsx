@@ -23,7 +23,7 @@ export default function ScannerLibrary({ active, counts, onToggle, onClear }: Pr
   return (
     <section aria-labelledby="scanner-library" className="mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 id="scanner-library" className="text-xl font-heading font-bold flex items-center gap-2">
+        <h2 id="scanner-library" className="text-h3 font-heading font-bold flex items-center gap-2">
           <Radar className="w-5 h-5 text-secondary" aria-hidden="true" />
           Scanners
           <span className="text-sm font-normal text-muted-foreground">{SCANS.length} ready-made · combine any</span>

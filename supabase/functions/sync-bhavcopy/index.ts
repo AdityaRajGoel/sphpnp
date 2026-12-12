@@ -14,6 +14,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { errorText } from "../_shared/errors.ts";
 import { parse52Week } from "../_shared/nse-52wk.ts";
+import { dealFromCsvCells, type Deal } from "../_shared/market-files.ts";
 
 const BROWSER_HEADERS = {
   "User-Agent":
@@ -199,6 +200,17 @@ function parseDeals(csv: string, dealType: "bulk" | "block"): DealRow[] {
   return rows;
 }
 
+/** The file's rows as deal_history deals (same shape and deal_key as the API parser). */
+function parseHistoryDeals(csv: string, kind: "bulk" | "block"): Deal[] {
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim().length > 0).slice(1);
+  const out = new Map<string, Deal>();
+  for (const line of lines) {
+    const d = dealFromCsvCells(kind, splitCsvLine(line));
+    if (d) out.set(d.deal_key, d);
+  }
+  return [...out.values()];
+}
+
 async function fetchDealsCsv(file: "bulk" | "block", cookie: string): Promise<string | null> {
   const headers = cookie ? { ...BROWSER_HEADERS, Cookie: cookie } : BROWSER_HEADERS;
   for (const host of ARCHIVE_HOSTS) {
@@ -214,7 +226,9 @@ async function fetchDealsCsv(file: "bulk" | "block", cookie: string): Promise<st
 
 // Replace-all sync of bulk+block deals. Fails soft: a deals hiccup must never
 // break the bhavcopy sync this function primarily exists for.
-async function syncDeals(supabase: ReturnType<typeof createClient>): Promise<{ bulk: number; block: number } | { error: string }> {
+type DealCounts = { bulk: number; block: number; history: number; history_error?: string };
+
+async function syncDeals(supabase: ReturnType<typeof createClient>): Promise<DealCounts | { error: string }> {
   try {
     const cookie = await warmupCookie();
     const [bulkCsv, blockCsv] = await Promise.all([
@@ -232,9 +246,25 @@ async function syncDeals(supabase: ReturnType<typeof createClient>): Promise<{ b
       const { error } = await supabase.from("bulk_block_deals").insert(rows.slice(i, i + 500));
       if (error) return { error: `insert: ${error.message}` };
     }
+    // deal_history is the long record. NSE's historical API caps each response at
+    // 70 rows, so these complete daily files are its only full source for bulk/block.
+    // Fail-soft: a history hiccup is reported, never thrown.
+    let history = 0;
+    let history_error: string | undefined;
+    const deals = [
+      ...(bulkCsv ? parseHistoryDeals(bulkCsv, "bulk") : []),
+      ...(blockCsv ? parseHistoryDeals(blockCsv, "block") : []),
+    ];
+    for (let i = 0; i < deals.length; i += 500) {
+      const { error } = await supabase.from("deal_history").upsert(deals.slice(i, i + 500), { onConflict: "deal_key" });
+      if (error) { history_error = `deal_history upsert: ${error.message}`; console.error(history_error); break; }
+      history += Math.min(500, deals.length - i);
+    }
     return {
       bulk: rows.filter((r) => r.deal_type === "bulk").length,
       block: rows.filter((r) => r.deal_type === "block").length,
+      history,
+      ...(history_error ? { history_error } : {}),
     };
   } catch (e) {
     return { error: errorText(e) };

@@ -7,7 +7,6 @@
 
 import { deriveIpoStatus, istDate } from "./ipo-status.ts";
 import { ipoMatchKey, type IpoStatus } from "./ipo-parse.ts";
-import { gmpPublishable } from "./ipo-publication.ts";
 import type { NewsItem } from "./google-news.ts";
 
 export type TickerKind = "ipo" | "gainer" | "loser" | "news" | "ex_date" | "announcement" | "global" | "results";
@@ -64,7 +63,8 @@ const cleanName = (name: string) => name.replace(/\s+(IPO|Limited|Ltd\.?)\s*$/i,
 function gmpText(gmp: number | undefined, ipo: TickerIpo): string | null {
   if (gmp === undefined) return null;
   const pct = ipo.price_band_max && ipo.price_band_max > 0 ? ` (${signedPct((gmp / ipo.price_band_max) * 100)})` : "";
-  return `GMP ${rupees(gmp)}${pct}`;
+  // The warning travels with the figure: the line can be read without the IPO page's notice.
+  return `unofficial GMP ${rupees(gmp)}${pct}, not advice`;
 }
 
 /**
@@ -79,8 +79,7 @@ export function ipoItems(ipos: TickerIpo[], gmpByIpo: Map<string, number>, today
     const status = deriveIpoStatus(ipo, ipo.status, today);
     const name = cleanName(ipo.name);
     const href = `/ipo/${ipo.slug}`;
-    // Every GMP line below is for an issue that has not listed, so none is shown (SEBI PR 75/2026).
-    const gmp = gmpPublishable({ status, listing_date: ipo.listing_date }, today) ? gmpText(gmpByIpo.get(ipo.slug), ipo) : null;
+    const gmp = gmpText(gmpByIpo.get(ipo.slug), ipo);
     if (status === "open") {
       const closes = ipo.close_date ? (ipo.close_date === today ? "closes today" : `closes ${shortDate(ipo.close_date)}`) : null;
       const parts = [`${name} IPO open`, closes, band(ipo), gmp,

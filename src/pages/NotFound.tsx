@@ -12,7 +12,7 @@ import { revealItem } from "@/lib/motion";
 const PAGES = [
   { to: "/ipo", name: "IPOs", note: "Every issue open, upcoming and listed, with dates, price bands and subscription." },
   { to: "/indices", name: "Indices", note: "The Nifty, the Sensex and the sector indices, each with its year of closes." },
-  { to: "/screener", name: "Stock screener", note: "500 NSE stocks, filtered by the numbers you choose." },
+  { to: "/screener", name: "Stock screener", note: "Over 2,000 NSE stocks, filtered by the numbers you choose." },
   { to: "/calculators", name: "Calculators", note: "SIP, lumpsum, margin, brokerage, tax and more." },
   { to: "/open-account", name: "Open an account", note: "Start the form here and finish it with us in Palika Bazaar, Panipat." },
   { to: "/contact", name: "Contact the office", note: "Phones, email, hours and directions." },

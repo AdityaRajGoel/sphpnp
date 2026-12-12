@@ -110,14 +110,14 @@ const SectionCard = ({ id, icon: Icon, title, children }: { id: string; icon: ty
   <motion.section
     id={id}
     aria-labelledby={`${id}-h`}
-    className="bg-card p-6 md:p-8 rounded-2xl scroll-mt-24"
+    className="surface rounded-surface border bg-card p-6 md:p-8 scroll-mt-24"
     {...revealSection}
   >
     <div className="flex items-center gap-3 mb-5">
       <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary shrink-0">
         <Icon className="w-5 h-5" />
       </div>
-      <h2 id={`${id}-h`} className="text-xl md:text-2xl font-heading font-bold text-foreground">{title}</h2>
+      <h2 id={`${id}-h`} className="text-h3 text-foreground">{title}</h2>
     </div>
     {children}
   </motion.section>
@@ -188,7 +188,7 @@ const InvestorCornerPage = () => {
                 <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary shrink-0">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h1 className="text-3xl md:text-5xl font-heading font-bold text-foreground">Investor Corner</h1>
+                <h1 className="text-h1 text-foreground">Investor Corner</h1>
               </div>
               <button
                 onClick={() => window.print()}
@@ -227,7 +227,7 @@ const InvestorCornerPage = () => {
               <SectionCard id="advisory" icon={ShieldCheck} title="Advisory for Investors">
                 <div className="grid md:grid-cols-2 gap-4">
                   {ADVISORIES.map((a) => (
-                    <div key={a.title} className="rounded-xl bg-muted/20 p-4">
+                    <div key={a.title} className="rounded-xl border bg-muted/30 p-4">
                       <h3 className="text-sm font-bold text-foreground mb-1.5">{a.title}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{a.text}</p>
                     </div>
@@ -278,7 +278,7 @@ const InvestorCornerPage = () => {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Send the request from your registered email ID or mobile number to the stockbroker's helpdesk, or use
                   the freeze option in your trading app. Call us on{" "}
-                  <a href={`tel:${BRAND.phone.href}`} className="text-secondary hover:underline">{BRAND.phone.display}</a>{" "}
+                  <a href={`tel:${BRAND.phone.href}`} className="text-secondary underline underline-offset-2">{BRAND.phone.display}</a>{" "}
                   and we will raise it with you straight away. The account is frozen within the time SEBI sets, and
                   reactivated only on your own request after fresh verification.
                 </p>
@@ -294,7 +294,7 @@ const InvestorCornerPage = () => {
                     { step: "4. SEBI SCORES", detail: "File on scores.sebi.gov.in - complaints are tracked and time-bound" },
                     { step: "5. SMART ODR", detail: "Online conciliation & arbitration at smartodr.in when other channels are exhausted" },
                   ].map((s) => (
-                    <li key={s.step} className="rounded-xl bg-muted/20 p-4">
+                    <li key={s.step} className="rounded-xl border bg-muted/30 p-4">
                       <div className="text-sm font-bold text-foreground">{s.step}</div>
                       <div className="text-xs text-muted-foreground mt-0.5">{s.detail}</div>
                     </li>
@@ -311,7 +311,7 @@ const InvestorCornerPage = () => {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-start gap-3 rounded-xl bg-muted/20 p-4 hover:bg-muted/40 transition-colors"
+                      className="group flex items-start gap-3 rounded-xl border bg-muted/30 p-4 transition-colors hover:bg-secondary/5 hover:border-secondary/40"
                     >
                       <Icon className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
                       <div className="min-w-0">

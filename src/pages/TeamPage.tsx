@@ -115,7 +115,7 @@ const TeamMemberCard = ({ member, index }: { member: typeof teamMembers[0]; inde
             <member.icon className="w-8 h-8" />
           </motion.div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-heading text-2xl font-bold text-foreground group-hover:text-secondary transition-colors">
+            <h3 className="text-h3 text-foreground group-hover:text-secondary transition-colors">
               {member.name}
             </h3>
             <p className="text-secondary font-semibold text-base">{member.role}</p>
@@ -313,7 +313,7 @@ const TeamPage = () => {
           <motion.div
             {...revealSection}
           >
-            <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">
+            <h2 className="text-h3 text-foreground mb-3">
               Ready to Start Your Investment Journey?
             </h2>
             <p className="text-muted-foreground mb-8 max-w-lg mx-auto">

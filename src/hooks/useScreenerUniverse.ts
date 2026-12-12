@@ -16,7 +16,7 @@ import { fetchUniverseFile } from "@/lib/universe-file";
  * A failing source leaves its part of each row null instead of failing the
  * whole universe, the same rule every per-stock panel follows.
  */
-const toQuotes = (rows: unknown[]): ScreenerStock[] =>
+export const toQuotes = (rows: unknown[]): ScreenerStock[] =>
   currentStocks((rows as ScreenerStock[]).map((s) => ({
     ...s,
     sector: s.sector || "General",

@@ -117,7 +117,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
       <div className="flex items-center gap-2 min-w-0">
         <FileText className="w-5 h-5 text-secondary shrink-0" />
         <div className="min-w-0">
-          <h2 id="issue-page-heading" className="font-heading text-xl font-bold">Full issue details</h2>
+          <h2 id="issue-page-heading" className="text-h3">Full issue details</h2>
           <p className="text-xs text-muted-foreground">
             Details as published for this issue{fetchedAt ? `, read ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(fetchedAt))}` : ""}.
             Verify against the RHP before applying.

@@ -14,7 +14,7 @@ const STEPS = [
 export default function IpoTimeline() {
   return (
     <section aria-labelledby="ipo-timeline" className="mt-14">
-      <h2 id="ipo-timeline" className="font-heading text-2xl font-bold">How an IPO runs, day by day</h2>
+      <h2 id="ipo-timeline" className="text-h3">How an IPO runs, day by day</h2>
       <p className="mt-1 text-sm text-muted-foreground">SEBI's T+3 timetable, where T is the day the issue closes and each step is a working day.</p>
       <ol className="mt-6 grid gap-4 md:grid-cols-5 md:gap-0">
         {STEPS.map((s, i) => (

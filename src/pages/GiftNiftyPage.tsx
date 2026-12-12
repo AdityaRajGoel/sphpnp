@@ -84,7 +84,7 @@ const GiftNiftyPage = () => {
         )}
 
         <section aria-labelledby="pre-open-heading" className="mt-10">
-          <h2 id="pre-open-heading" className="text-xl font-semibold">F&amp;O stocks in the pre-open session</h2>
+          <h2 id="pre-open-heading" className="text-h3">F&amp;O stocks in the pre-open session</h2>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">
             {pre?.as_of ? `Session of ${istDateTime(pre.as_of)}. ` : ""}
             {pre?.payload.advances != null && pre.payload.declines != null
@@ -111,7 +111,7 @@ const GiftNiftyPage = () => {
         </section>
 
         <section aria-labelledby="about-heading" className="mt-10 max-w-prose space-y-3 text-sm text-muted-foreground">
-          <h2 id="about-heading" className="text-xl font-semibold text-foreground">About these numbers</h2>
+          <h2 id="about-heading" className="text-h3 text-foreground">About these numbers</h2>
           <p>
             GIFT Nifty is a Nifty 50 futures contract traded on NSE International Exchange in GIFT City, Gandhinagar. It trades for most of the day and
             night, so it moves while the Indian market is shut, which is why people look at it before 9:15 am.

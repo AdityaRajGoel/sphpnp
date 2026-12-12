@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldMessage, fieldStateClass } from "@/components/ui/form-field";
-import { segmentItem, segmentTrack } from "@/components/ui/segmented";
+import { Segment, segmentTrack } from "@/components/ui/segmented";
 
 /** ₹ with Indian grouping, whole rupees. A negative sign is a real minus. */
 export const inr = (n: number, digits = 0) =>
@@ -134,12 +134,13 @@ export function NumberField({ id, label, value, onChange, error, hint, type = "n
 export const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  const group = useId();
   return (
     <div role="group" aria-label={label} className={`${segmentTrack} max-w-full overflow-x-auto`}>
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={segmentItem(value === o.value)}>
+        <Segment key={o.value} group={group} selected={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
-        </button>
+        </Segment>
       ))}
     </div>
   );
@@ -150,7 +151,7 @@ export function Figure({ label, value, hint }: { label: string; value: ReactNode
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words text-lg font-semibold tabular-nums text-foreground">{value}</dd>
+      <dd className="mt-0.5 break-words font-mono text-lg font-medium tracking-[-0.02em] tabular-nums text-foreground">{value}</dd>
       {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
     </div>
   );
@@ -161,7 +162,7 @@ export function Rows({ rows }: { rows: { label: ReactNode; value: ReactNode; str
   return (
     <dl>
       {rows.map((r, i) => (
-        <div key={i} className="flex items-baseline justify-between gap-4 border-b border-border/40 py-2.5 last:border-0">
+        <div key={i} className="flex items-baseline justify-between gap-4 border-b py-2.5 last:border-0">
           <dt className={`text-sm ${r.strong ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{r.label}</dt>
           <dd className={`text-right text-sm tabular-nums ${r.strong ? "font-semibold text-foreground" : "text-foreground"}`}>{r.value}</dd>
         </div>
@@ -175,7 +176,7 @@ export function Headline({ label, value, children }: { label: ReactNode; value: 
   return (
     <Card className="p-5 md:p-6">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 break-words text-3xl font-bold tabular-nums tracking-tight text-foreground md:text-4xl">{value}</p>
+      <p className="mt-1 break-words font-mono text-3xl font-medium tabular-nums tracking-[-0.03em] text-foreground md:text-4xl">{value}</p>
       {children && <div className="mt-4">{children}</div>}
     </Card>
   );

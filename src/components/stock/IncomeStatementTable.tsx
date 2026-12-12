@@ -1,6 +1,9 @@
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import Sparkline from "@/components/ui/sparkline";
+import SectionHeader from "@/components/ui/section-header";
+import { Term } from "@/components/ui/term";
 import { revealItem, revealSection } from "@/lib/motion";
 import {
   formatINR, formatRatio, toCell, type Basis, type IncomeRow,
@@ -8,6 +11,8 @@ import {
 
 type Line = {
   label: string;
+  /** Glossary id for the label's jargon. */
+  term?: string;
   pick: (r: IncomeRow) => number | null;
   format: (n: number) => string;
 };
@@ -16,15 +21,15 @@ type Line = {
 // ROE/ROCE/current ratio are deliberately absent - nothing ingests them yet,
 // so a permanent "Not available" on every stock would be noise, not honesty.
 const LINES: Line[] = [
-  { label: "Revenue", pick: (r) => r.revenue, format: formatINR },
+  { label: "Revenue", term: "revenue", pick: (r) => r.revenue, format: formatINR },
   { label: "Other income", pick: (r) => r.other_income, format: formatINR },
   { label: "Total income", pick: (r) => r.total_income, format: formatINR },
   { label: "Total expenses", pick: (r) => r.total_expenses, format: formatINR },
   { label: "Profit before tax", pick: (r) => r.profit_before_tax, format: formatINR },
-  { label: "Profit after tax", pick: (r) => r.profit_after_tax, format: formatINR },
-  { label: "Basic EPS", pick: (r) => r.basic_eps, format: (n) => `₹${n.toFixed(2)}` },
-  { label: "Diluted EPS", pick: (r) => r.diluted_eps, format: (n) => `₹${n.toFixed(2)}` },
-  { label: "Debt to equity", pick: (r) => r.debt_equity_ratio, format: formatRatio },
+  { label: "Profit after tax", term: "net-profit", pick: (r) => r.profit_after_tax, format: formatINR },
+  { label: "Basic EPS", term: "eps", pick: (r) => r.basic_eps, format: (n) => `₹${n.toFixed(2)}` },
+  { label: "Diluted EPS", term: "eps", pick: (r) => r.diluted_eps, format: (n) => `₹${n.toFixed(2)}` },
+  { label: "Debt to equity", term: "de", pick: (r) => r.debt_equity_ratio, format: formatRatio },
   {
     label: "Debt service coverage",
     pick: (r) => r.debt_service_coverage_ratio,
@@ -43,16 +48,13 @@ export default function IncomeStatementTable({
 }: { rows: IncomeRow[]; basis: Basis }) {
   return (
     <motion.section {...revealSection} aria-labelledby="income-heading">
-      <div className="flex items-baseline justify-between gap-4 mb-4">
-        <h2 id="income-heading" className="text-2xl font-bold">
-          Quarterly results
-        </h2>
-        <Badge variant="secondary">
-          {basis === "consolidated" ? "Consolidated" : "Standalone"}
-        </Badge>
-      </div>
+      <SectionHeader
+        compact as="h2" id="income-heading" eyebrow="Financials" title="Quarterly results" className="mb-5"
+        description="Sales, costs and profit for each quarter. Read across a row to see the direction."
+        action={<Badge variant="secondary">{basis === "consolidated" ? "Consolidated" : "Standalone"}</Badge>}
+      />
 
-      <Card className="p-0 overflow-x-auto">
+      <Card tabIndex={0} className="p-0 overflow-x-auto">
         <table className="data-table w-full text-sm min-w-[640px]">
           <caption className="sr-only">
             Quarterly income statement on a {basis} basis, most recent first
@@ -69,6 +71,7 @@ export default function IncomeStatementTable({
                   {quarterLabel(r.period_end)}
                 </th>
               ))}
+              <th scope="col" className="p-3 text-right font-medium">Trend</th>
             </tr>
           </thead>
           <tbody>
@@ -79,7 +82,7 @@ export default function IncomeStatementTable({
                 className="border-b last:border-0 hover:bg-muted/30 transition-colors"
               >
                 <th scope="row" className="text-left p-3 font-normal text-muted-foreground">
-                  {line.label}
+                  {line.term ? <Term id={line.term}>{line.label}</Term> : line.label}
                 </th>
                 {rows.map((r) => {
                   const cell = toCell(line.pick(r), line.format);
@@ -99,6 +102,9 @@ export default function IncomeStatementTable({
                     </td>
                   );
                 })}
+                <td className="spark">
+                  <Sparkline values={[...rows].reverse().map((r) => line.pick(r)).filter((v): v is number => v !== null)} width={72} height={24} dot={false} label={`${line.label} across the quarters shown`} />
+                </td>
               </motion.tr>
             ))}
           </tbody>

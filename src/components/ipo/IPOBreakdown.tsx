@@ -10,7 +10,7 @@ const Heading = ({ icon: Icon, title, subtitle }: { icon: typeof PieChart; title
   <div className="flex items-start gap-2">
     <Icon className="mt-1 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
     <div>
-      <h2 className="font-heading text-xl font-bold">{title}</h2>
+      <h2 className="text-h3">{title}</h2>
       {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
     </div>
   </div>

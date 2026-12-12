@@ -41,7 +41,7 @@ function Block({ title, rows }: { title: string; rows: Row[] }) {
   if (rows.every((row) => row.value === "—")) return null;
   return (
     <div className="min-w-0">
-      <h4 className="text-[0.6875rem] font-semibold text-muted-foreground">{title}</h4>
+      <h3 className="font-sans text-xs font-semibold text-muted-foreground">{title}</h3>
       <dl className="mt-2 divide-y divide-border/70">
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3 py-1.5">

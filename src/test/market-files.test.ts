@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   num, isoDate, csvRows, parseIndexCloseAll, parseParticipantOi, parseNseBhavdataFull, parseBseBhavcopy, parsePledges,
-  parseDeals, parseNseIpos, priceRange, parseWeek52, parseMovers, parseConstituents, parseLotSizes, parseFoBan, parseAsm,
+  parseDeals, dealFromCsvCells, dealKey, parseNseIpos, priceRange, parseWeek52, parseMovers, parseConstituents, parseLotSizes, parseFoBan, parseAsm,
   parseGsm, weekdaysBack, ddmmyyyy, yyyymmdd, parseVariations, parseWeek52Live, parseBandHitters, parseBreadth,
   parseMarketStatus, parsePreOpen,
 } from "../../supabase/functions/_shared/market-files";
@@ -91,6 +91,21 @@ describe("parseDeals", () => {
     expect(bulk[0]).toMatchObject({ trade_date: "2026-09-04", kind: "bulk", symbol: "AARADHYA", client: "NARESH KUMAR BANSAL", side: "sell", quantity: 350400, price: 105.05 });
     expect(new Set(bulk.map((d) => d.deal_key)).size).toBe(bulk.length);
     expect(parseDeals(json("deals_short.json"), "short")[0]).toMatchObject({ kind: "short", symbol: "ADANIENT", quantity: 311, side: "sell" });
+  });
+});
+
+describe("deals from the daily CSV", () => {
+  it("maps a bulk.csv row to the same deal, and the same deal_key, as the API row", () => {
+    const api = parseDeals(json("deals_bulk.json"), "bulk")[0];
+    const csv = dealFromCsvCells("bulk", ["04-Sep-2026", "AARADHYA", "Aaradhya Disposal Indus L", "NARESH  KUMAR BANSAL ", "SELL", "3,50,400", "105.05", "-"]);
+    expect(csv).toMatchObject({ trade_date: "2026-09-04", kind: "bulk", symbol: "AARADHYA", side: "sell", quantity: 350400, price: 105.05, remarks: null });
+    expect(csv!.deal_key).toBe(api.deal_key);
+    expect(api.deal_key).toBe("2026-09-04|bulk|AARADHYA|NARESH KUMAR BANSAL|sell|350400|105.05");
+    expect(dealKey(csv!)).toBe(csv!.deal_key);
+  });
+
+  it("skips the NO RECORDS placeholder row", () => {
+    expect(dealFromCsvCells("block", ["NO RECORDS"])).toBeNull();
   });
 });
 

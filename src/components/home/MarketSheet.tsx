@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { latestIndexValuations, shortDate, type IndexValuation } from "@/lib/market-data";
+import { useStagger } from "@/components/ui/stagger";
+import Sparkline from "@/components/ui/sparkline";
+import { ChangeChip, fmt, useIndexSparks } from "@/components/home/HomeHero";
 
 const ROWS = ["NIFTY 50", "NIFTY BANK", "NIFTY NEXT 50", "NIFTY MIDCAP 100", "NIFTY SMALLCAP 100", "NIFTY IT", "NIFTY FMCG", "NIFTY PHARMA", "NIFTY AUTO"];
 const LABEL: Record<string, string> = {
@@ -8,68 +12,67 @@ const LABEL: Record<string, string> = {
   "NIFTY SMALLCAP 100": "Nifty Smallcap 100", "NIFTY IT": "Nifty IT", "NIFTY FMCG": "Nifty FMCG", "NIFTY PHARMA": "Nifty Pharma", "NIFTY AUTO": "Nifty Auto",
 };
 
-const fmt = (v: number | null, d = 2) => (v === null ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }));
-
 /**
- * The masthead's picture: the evening close as a printed sheet. Real rows from
- * index_valuation_daily (close, change, P/E, P/B, yield), set like the market page of a
- * paper. It is the product's own interface, so it carries data-ui.
+ * The evening close as a dense table (terminal pattern): close, day change, a 6-week sparkline
+ * and valuation, from index_valuation_daily. It is the product's own interface, so it carries data-ui.
  */
 export default function MarketSheet() {
   const { data, isLoading } = useQuery({ queryKey: ["home-market-sheet"], queryFn: latestIndexValuations, staleTime: 5 * 60_000 });
+  const sparks = useIndexSparks();
   const rows: IndexValuation[] = (data ?? [])
     .filter((r) => ROWS.includes(r.index_name.toUpperCase()))
     .sort((a, b) => ROWS.indexOf(a.index_name.toUpperCase()) - ROWS.indexOf(b.index_name.toUpperCase()));
   const asOf = rows[0]?.trade_date ?? null;
+  const stagger = useStagger();
 
   return (
-    <div data-ui className="flex h-full flex-col bg-card border border-border/60 text-card-foreground">
-      <div className="flex items-baseline justify-between gap-4 px-6 pb-3 pt-6 md:px-8">
-        <h2 className="font-heading text-[1.75rem] leading-tight">The close{asOf ? `, ${shortDate(asOf)}` : ""}</h2>
-        <Link to="/indices" className="text-sm font-medium text-secondary underline-offset-4 hover:underline">All 22 indices</Link>
+    <div data-ui className="surface flex h-full flex-col overflow-hidden rounded-surface border bg-card text-card-foreground">
+      <div className="flex flex-wrap items-end justify-between gap-2 px-5 pb-3 pt-5 md:px-7 md:pt-6">
+        <div>
+          <h3 className="text-h3">Indices at the close{asOf ? `, ${shortDate(asOf)}` : ""}</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">Each index is a basket of stocks. P/E is price ÷ earnings: how many years of profit the price pays for.</p>
+        </div>
+        <Link to="/indices" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary underline-offset-4 hover:underline md:min-h-0">All 22 indices</Link>
       </div>
-      <table className="w-full font-sans text-[0.9375rem] tabular-nums">
-        <caption className="sr-only">Index closing levels, daily change and valuation</caption>
-        <thead>
-          <tr className="text-left text-[0.8125rem] text-muted-foreground">
-            <th scope="col" className="px-6 py-2 font-normal md:px-8">Index</th>
-            <th scope="col" className="px-3 py-2 text-right font-normal">Close</th>
-            <th scope="col" className="px-3 py-2 text-right font-normal">Change</th>
-            <th scope="col" className="hidden px-3 py-2 text-right font-normal sm:table-cell">P/E</th>
-            <th scope="col" className="hidden px-6 py-2 text-right font-normal sm:table-cell md:px-8">Yield</th>
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading &&
-            ROWS.slice(0, 7).map((r) => (
-              <tr key={r} className="odd:bg-muted/40">
-                <td className="px-6 py-3 md:px-8" colSpan={5}>
-                  <span className="block h-4 w-40 animate-pulse bg-muted" />
-                </td>
-              </tr>
-            ))}
-          {rows.map((r) => (
-            <tr key={r.index_name} className="odd:bg-muted/40">
-              <th scope="row" className="px-6 py-3 text-left font-medium md:px-8">
-                <Link to={`/indices/${r.index_name.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-secondary">
-                  {LABEL[r.index_name.toUpperCase()] ?? r.index_name}
-                </Link>
-              </th>
-              <td className="px-3 py-3 text-right">{fmt(r.close)}</td>
-              <td className={`px-3 py-3 text-right ${r.change_pct === null ? "" : r.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                {r.change_pct === null ? "–" : `${r.change_pct >= 0 ? "+" : ""}${fmt(r.change_pct)}%`}
-              </td>
-              <td className="hidden px-3 py-3 text-right sm:table-cell">{fmt(r.pe, 1)}</td>
-              <td className="hidden px-6 py-3 text-right sm:table-cell md:px-8">{r.div_yield === null ? "–" : `${fmt(r.div_yield)}%`}</td>
+      <div className="overflow-x-auto">
+        <table className="data-table w-full font-sans text-[0.9375rem] tabular-nums">
+          <caption className="sr-only">Index closing levels, daily change, recent trend and valuation</caption>
+          <thead>
+            <tr className="text-left">
+              <th scope="col" className="px-5 font-medium md:px-7">Index</th>
+              <th scope="col" className="num px-3 font-medium">Close</th>
+              <th scope="col" className="num px-3 font-medium">Today</th>
+              <th scope="col" className="hidden px-3 text-right font-medium sm:table-cell">Last 6 weeks</th>
+              <th scope="col" className="num hidden px-3 font-medium md:table-cell">P/E</th>
+              <th scope="col" className="num hidden px-5 font-medium md:table-cell md:px-7">Yield</th>
             </tr>
-          ))}
-          {!isLoading && rows.length === 0 && (
-            <tr>
-              <td colSpan={5} className="px-6 py-6 text-muted-foreground md:px-8">The closing sheet is published after the market shuts at 15:30.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <motion.tbody {...stagger.parent}>
+            {isLoading &&
+              ROWS.slice(0, 7).map((r) => (
+                <tr key={r}><td className="px-5 py-3 md:px-7" colSpan={6}><span className="skeleton block h-4 w-40 rounded" /></td></tr>
+              ))}
+            {rows.map((r) => {
+              const label = LABEL[r.index_name.toUpperCase()] ?? r.index_name;
+              return (
+                <motion.tr key={r.index_name} {...stagger.child}>
+                  <th scope="row" className="px-5 text-left font-medium md:px-7">
+                    <Link to={`/indices/${r.index_name.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-secondary">{label}</Link>
+                  </th>
+                  <td className="num px-3">{fmt(r.close)}</td>
+                  <td className="num px-3"><ChangeChip value={r.change_pct} /></td>
+                  <td className="spark hidden sm:table-cell"><Sparkline values={sparks.data?.[r.index_name.toUpperCase()] ?? []} label={`${label}, last six weeks`} /></td>
+                  <td className="num hidden px-3 md:table-cell">{fmt(r.pe, 1)}</td>
+                  <td className="num hidden px-5 md:table-cell md:px-7">{r.div_yield === null ? "–" : `${fmt(r.div_yield)}%`}</td>
+                </motion.tr>
+              );
+            })}
+            {!isLoading && rows.length === 0 && (
+              <tr><td colSpan={6} className="px-5 py-6 text-muted-foreground md:px-7">The closing table is published after the market shuts at 15:30.</td></tr>
+            )}
+          </motion.tbody>
+        </table>
+      </div>
     </div>
   );
 }

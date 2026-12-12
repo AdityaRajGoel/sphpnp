@@ -211,7 +211,7 @@ const BrokerageCalculatorPage = () => {
         <div className="grid lg:grid-cols-5 gap-6 [&>*]:min-w-0">
           {/* Inputs */}
           <div className="lg:col-span-2">
-            <Card className="p-6 space-y-5 border-border/60 bg-card ">
+            <Card className="p-6 space-y-5 ">
               <div className="flex items-center gap-2 mb-1">
                 <BarChart3 className="w-5 h-5 text-primary" aria-hidden />
                 <h2 className="font-heading font-semibold text-lg text-foreground">Trade details</h2>
@@ -341,7 +341,7 @@ const BrokerageCalculatorPage = () => {
               </div>
             </Card>
 
-            <Card className="p-6 border-border/60 bg-card ">
+            <Card className="p-6 ">
               <h2 className="font-heading font-semibold text-lg text-foreground mb-4 flex items-center gap-2">
                 <IndianRupee className="w-5 h-5 text-primary" aria-hidden />
                 Charge breakdown

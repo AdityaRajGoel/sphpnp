@@ -79,7 +79,7 @@ export default function TaxSavingInvestmentsPage() {
       </div>
 
       <section aria-labelledby="compare" className="mt-10">
-        <h2 id="compare" className="text-xl font-bold tracking-tight">The options side by side</h2>
+        <h2 id="compare" className="text-h3">The options side by side</h2>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">Rates for {RATES_QUARTER}. {ALSO_COUNTS}</p>
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full min-w-[760px] text-sm">

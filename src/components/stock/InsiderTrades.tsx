@@ -20,7 +20,7 @@ export default function InsiderTrades({ trades }: { trades: InsiderTrade[] }) {
 
   return (
     <motion.section {...revealSection} aria-labelledby="insider-heading">
-      <h2 id="insider-heading" className="text-2xl font-bold mb-4">Insider trades</h2>
+      <h2 id="insider-heading" className="text-h3 mb-4">Insider trades</h2>
       <Card className="p-4 mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div>
@@ -40,7 +40,7 @@ export default function InsiderTrades({ trades }: { trades: InsiderTrade[] }) {
           </div>
         )}
       </Card>
-      <Card className="p-0 overflow-x-auto">
+      <Card tabIndex={0} className="p-0 overflow-x-auto">
         <table className="data-table w-full text-sm min-w-[640px]">
           <caption className="sr-only">Latest insider trades disclosed to NSE</caption>
           <thead>

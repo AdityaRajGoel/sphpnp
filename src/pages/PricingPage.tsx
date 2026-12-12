@@ -182,7 +182,7 @@ const PricingPage = () => {
               className="text-center mb-8"
               {...revealSection}
             >
-              <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">
+              <h2 className="text-h3 text-foreground mb-2">
                 What Sets Us Apart
               </h2>
               <p className="text-muted-foreground text-sm max-w-xl mx-auto">
@@ -261,7 +261,7 @@ const PricingPage = () => {
 
           {/* FAQs */}
           <section className="mt-14">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-6 text-center">Pricing FAQs</h2>
+            <h2 className="text-h3 text-foreground mb-6 text-center">Pricing FAQs</h2>
             <div className="space-y-3">
               {faqs.map((f, i) => (
                 <motion.details
@@ -296,7 +296,7 @@ const PricingPage = () => {
             className="mt-12 bg-brand-navy text-white rounded-2xl p-6 md:p-8 text-center"
             {...revealSection}
           >
-            <h2 className="font-heading text-xl md:text-2xl font-bold mb-2">Ready to invest at these rates?</h2>
+            <h2 className="text-h3 mb-2">Ready to invest at these rates?</h2>
             <p className="text-white/80 text-sm mb-5 max-w-md mx-auto">
               Open your free Demat account today, or call us to discuss a plan that fits your trading style.
             </p>

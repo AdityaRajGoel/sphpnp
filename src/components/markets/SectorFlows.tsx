@@ -69,7 +69,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
       <Card className="min-w-0 p-4 lg:col-span-2">
         <h3 className="font-semibold">Holdings by sector</h3>
         <p className="text-xs text-muted-foreground mb-2">Equity held on {shortDate(fortnight)}{heldTotal !== null ? `, ₹${crore(heldTotal)} in all` : ""}</p>
-        <div className="max-h-[420px] overflow-y-auto">
+        <div tabIndex={0} className="max-h-[420px] overflow-y-auto">
           <table className="w-full text-xs">
             <caption className="sr-only">Foreign-held equity and net flow by sector</caption>
             <thead className="sticky top-0 bg-card">

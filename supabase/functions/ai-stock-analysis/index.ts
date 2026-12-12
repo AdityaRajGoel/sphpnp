@@ -7,6 +7,7 @@ import { reportChanges } from "../_shared/report-diff.ts";
 import { researchOnly } from "../_shared/research-only.ts";
 import { ROLES, buildRolePrompt, buildSynthesisPrompt, hasQuorum, type RoleOutput } from "../_shared/analysis-roles.ts";
 import { shouldServeCachedReport } from "../_shared/report-cache.ts";
+import { parseLanguage, withLanguage, type ResponseLanguage } from "../_shared/response-language.ts";
 import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
 
 // Cached AI reports: one report per symbol per Indian (Asia/Kolkata) trading
@@ -373,10 +374,10 @@ function validateAndFixStructuredData(data: any): any {
 // ─────────────────────────────────────────────────────────────
 // Provider 1: OpenRouter (Primary)
 // ─────────────────────────────────────────────────────────────
-async function askOpenRouter(prompt: string, isChat: boolean = false, modelOverride?: string) {
+async function askOpenRouter(prompt: string, isChat: boolean = false, modelOverride?: string, language: ResponseLanguage = "en") {
   if (!OPENROUTER_API_KEY) throw new Error("OpenRouter API key not configured");
 
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
   const model = modelOverride ?? (isChat
     ? "google/gemini-2.0-flash-lite-001"
     : REPORT_MODEL);
@@ -450,8 +451,8 @@ async function askOpenRouter(prompt: string, isChat: boolean = false, modelOverr
 // ─────────────────────────────────────────────────────────────
 // Provider 2: Groq (Fallback 1)
 // ─────────────────────────────────────────────────────────────
-async function askGroq(prompt: string, isChat: boolean = false, model = GROQ_MODELS[0]) {
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+async function askGroq(prompt: string, isChat: boolean = false, model = GROQ_MODELS[0], language: ResponseLanguage = "en") {
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
 
   // Groq's free tier is tokens-per-minute limited, so prompts are capped. The
   // cap keeps the closing question: a head cut at 2,000 chars used to drop it,
@@ -513,10 +514,10 @@ async function askGroq(prompt: string, isChat: boolean = false, model = GROQ_MOD
 // Provider: Cerebras (free tier, fastest inference). OpenAI-compatible.
 // Optional - skipped unless CEREBRAS_API_KEY is configured.
 // ─────────────────────────────────────────────────────────────
-async function askCerebras(prompt: string, isChat: boolean = false) {
+async function askCerebras(prompt: string, isChat: boolean = false, language: ResponseLanguage = "en") {
   if (!CEREBRAS_API_KEY) throw new Error("Cerebras API key not configured");
 
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
   const response = await fetch("https://api.cerebras.ai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -567,8 +568,8 @@ async function askCerebras(prompt: string, isChat: boolean = false) {
 // straight clone of the Groq/Cerebras shape rather than a separate code path.
 // Optional - skipped unless NVIDIA_API_KEY is configured.
 // ─────────────────────────────────────────────────────────────
-async function askNvidia(prompt: string, isChat: boolean = false, model = NVIDIA_MODEL) {
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+async function askNvidia(prompt: string, isChat: boolean = false, model = NVIDIA_MODEL, language: ResponseLanguage = "en") {
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
 
   const response = await withKeyRotation("NVIDIA", NVIDIA_API_KEYS, async (apiKey) => {
     const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
@@ -640,8 +641,8 @@ async function askNvidia(prompt: string, isChat: boolean = false, model = NVIDIA
 // generation settings under `params`, reply as { error, output }.
 // Optional - skipped unless BYTEZ_API_KEY is configured.
 // ─────────────────────────────────────────────────────────────
-async function askBytez(prompt: string, isChat: boolean = false, model = BYTEZ_MODEL) {
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+async function askBytez(prompt: string, isChat: boolean = false, model = BYTEZ_MODEL, language: ResponseLanguage = "en") {
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
   // Model ids are namespaced ("Qwen/Qwen3-4B") and Bytez puts the whole id in the
   // path, so encode segment by segment - encoding the id as one unit would escape
   // the separator and 404.
@@ -722,8 +723,8 @@ async function askBytez(prompt: string, isChat: boolean = false, model = BYTEZ_M
 // ─────────────────────────────────────────────────────────────
 // Provider 3: Gemini Direct (Fallback 2)
 // ─────────────────────────────────────────────────────────────
-async function askGemini(prompt: string, isChat: boolean = false, useWebSearch: boolean = false) {
-  const systemMsg = isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT;
+async function askGemini(prompt: string, isChat: boolean = false, useWebSearch: boolean = false, language: ResponseLanguage = "en") {
+  const systemMsg = withLanguage(isChat ? CHAT_SYSTEM_PROMPT : REPORT_SYSTEM_PROMPT, language);
   const geminiModel = isChat ? GEMINI_CHAT_MODEL : GEMINI_REPORT_MODEL;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 
@@ -1467,7 +1468,7 @@ ${chatHistory.map((m: any) => `**${m.role === 'user' ? 'CLIENT' : 'ANALYST'}:** 
   prompt += `## Client's Question
 ${chatMessage}
 
-Provide a direct, actionable answer. Reference specific price levels and data from the context above.`;
+Answer directly from the data above, citing the specific figures and price levels it holds.`;
   return prompt;
 }
 
@@ -1498,7 +1499,8 @@ serve(async (req) => {
   const requestStartedAt = Date.now();
   try {
     const payload = await req.json();
-    const { is_chat, chat_message, chat_history, context, use_web_search, debate, ...stockData } = payload;
+    const { is_chat, chat_message, chat_history, context, use_web_search, debate, language: rawLanguage, ...stockData } = payload;
+    const language = parseLanguage(rawLanguage);
     const debateMode = !!debate && !is_chat;
 
     // Supabase client (service role) for the report cache
@@ -1539,7 +1541,10 @@ serve(async (req) => {
     //    cache (shouldServeCachedReport enforces both rules). ──
     // Kept past the cache check: a fresh report is compared against it (report-diff.ts).
     let previousReport: { report: any; price: number | null; created_at: string } | null = null;
-    if (!is_chat && stockData.symbol) {
+    // ponytail: ai_stock_reports holds one row per symbol with no language column, so Hindi
+    // reports skip the cache read and write (every Hindi report costs a provider call).
+    // Add a language column to the key if Hindi usage grows.
+    if (!is_chat && stockData.symbol && language === "en") {
       try {
         const { data: cached } = await sb
           .from("ai_stock_reports")
@@ -1547,7 +1552,8 @@ serve(async (req) => {
           .eq("symbol", cacheKey)
           .maybeSingle();
         previousReport = cached ?? null;
-        if (shouldServeCachedReport({ isChat: !!is_chat, cachedCreatedAt: cached?.created_at })) {
+        // Debate mode asked for a different report; today's cached single pass is not it.
+        if (!debateMode && shouldServeCachedReport({ isChat: !!is_chat, cachedCreatedAt: cached?.created_at })) {
           console.log(`✓ Cache hit ${stockData.symbol} (today's report, generated ${cached!.created_at})`);
           return new Response(
             // researchOnly: reports cached before 6 Nov 2026 still carry calls and targets.
@@ -1641,7 +1647,7 @@ serve(async (req) => {
       console.log(`→ Web Search Requested. Routing natively to Gemini with Google Grounding...`);
       if (!GEMINI_API_KEY) throw new Error("Web search requested but Gemini API key is missing.");
       try {
-        result = await withTimeout(askGemini(finalPrompt, !!is_chat, true), 35000, "GeminiWeb");
+        result = await withTimeout(askGemini(finalPrompt, !!is_chat, true, language), 35000, "GeminiWeb");
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         console.error("✗ GeminiWeb:", msg);
@@ -1658,16 +1664,16 @@ serve(async (req) => {
       if (!result) {
         const steps: CascadeStep<any>[] = [];
         for (const groqModel of GROQ_API_KEY ? GROQ_MODELS : []) {
-          steps.push({ name: `Groq:${groqModel}`, maxMs: 20_000, run: () => askGroq(finalPrompt, !!is_chat, groqModel) });
+          steps.push({ name: `Groq:${groqModel}`, maxMs: 20_000, run: () => askGroq(finalPrompt, !!is_chat, groqModel, language) });
         }
-        if (CEREBRAS_API_KEY) steps.push({ name: `Cerebras:${CEREBRAS_MODEL}`, maxMs: 20_000, run: () => askCerebras(finalPrompt, !!is_chat) });
-        if (GEMINI_API_KEY) steps.push({ name: "Gemini", maxMs: 30_000, run: () => askGemini(finalPrompt, !!is_chat, false) });
-        if (OPENROUTER_API_KEY && OPENROUTER_PAID) steps.push({ name: `OpenRouter:${REPORT_MODEL}`, maxMs: 30_000, run: () => askOpenRouter(finalPrompt, !!is_chat) });
+        if (CEREBRAS_API_KEY) steps.push({ name: `Cerebras:${CEREBRAS_MODEL}`, maxMs: 20_000, run: () => askCerebras(finalPrompt, !!is_chat, language) });
+        if (GEMINI_API_KEY) steps.push({ name: "Gemini", maxMs: 30_000, run: () => askGemini(finalPrompt, !!is_chat, false, language) });
+        if (OPENROUTER_API_KEY && OPENROUTER_PAID) steps.push({ name: `OpenRouter:${REPORT_MODEL}`, maxMs: 30_000, run: () => askOpenRouter(finalPrompt, !!is_chat, undefined, language) });
         for (const freeModel of OPENROUTER_API_KEY ? (is_chat ? [FREE_CHAT_MODEL] : FREE_REPORT_MODELS) : []) {
-          steps.push({ name: freeModel, maxMs: FREE_MODEL_TIMEOUT_MS, run: () => askOpenRouter(finalPrompt, !!is_chat, freeModel) });
+          steps.push({ name: freeModel, maxMs: FREE_MODEL_TIMEOUT_MS, run: () => askOpenRouter(finalPrompt, !!is_chat, freeModel, language) });
         }
-        if (NVIDIA_API_KEY) steps.push({ name: `NVIDIA:${NVIDIA_MODEL}`, maxMs: 18_000, run: () => askNvidia(finalPrompt, !!is_chat) });
-        if (BYTEZ_API_KEY) steps.push({ name: `Bytez:${BYTEZ_MODEL}`, maxMs: 15_000, run: () => askBytez(finalPrompt, !!is_chat) });
+        if (NVIDIA_API_KEY) steps.push({ name: `NVIDIA:${NVIDIA_MODEL}`, maxMs: 18_000, run: () => askNvidia(finalPrompt, !!is_chat, undefined, language) });
+        if (BYTEZ_API_KEY) steps.push({ name: `Bytez:${BYTEZ_MODEL}`, maxMs: 15_000, run: () => askBytez(finalPrompt, !!is_chat, undefined, language) });
 
         const run = await runCascade(steps, {
           startedAt: cascadeStart, deadlineMs: AI_DEADLINE_MS, minStepMs: AI_MIN_STEP_MS,
@@ -1730,7 +1736,7 @@ serve(async (req) => {
     console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''} | Score ${enriched.quant?.composite}/100`);
 
     // Persist to cache so subsequent viewers of this symbol are served instantly
-    if (!is_chat && stockData.symbol && result.result && typeof result.result === "object") {
+    if (!is_chat && language === "en" && stockData.symbol && result.result && typeof result.result === "object") {
       try {
         await sb.from("ai_stock_reports").upsert({
           symbol: cacheKey,

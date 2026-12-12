@@ -1,7 +1,7 @@
 [
   {
     "name": "ipo_list",
-    "description": "IPOs in the sphpnp catalogue (merged from IPO Watch, InvestorGain, Chittorgarh and NSE), newest first, with the last grey-market premium for listed issues only (SEBI advisory of 23 Nov 2026: GMP is not published before listing; the database returns none). Price band, issue size (crore) and subscription multiples are as published; GMP is unofficial grey-market chatter, not an exchange figure.",
+    "description": "IPOs in the sphpnp catalogue (merged from IPO Watch, InvestorGain, Chittorgarh and NSE), newest first, each with its latest grey-market premium. Price band, issue size (crore) and subscription multiples are as published; GMP is unofficial grey-market chatter, not an exchange figure, and not advice; SEBI (press release 75/2026, 23 Nov 2026) has cautioned investors against relying on it.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -43,7 +43,7 @@
   },
   {
     "name": "ipo_details",
-    "description": "One IPO by slug or by part of its name: every catalogue field (price band, lots, subscription by category, documents, news), the last 30 grey-market premium readings for a listed issue (none before listing, per SEBI's advisory of 23 Nov 2026), and NSE's own bid/subscription record when the issue is on NSE.",
+    "description": "One IPO by slug or by part of its name: every catalogue field (price band, lots, subscription by category, documents, news), the last 30 grey-market premium readings (unofficial, not advice), and NSE's own bid/subscription record when the issue is on NSE.",
     "parameters": {
       "type": "object",
       "properties": {

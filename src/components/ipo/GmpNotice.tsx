@@ -1,51 +1,78 @@
 import { useEffect, useState } from "react";
 import { Info } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BRAND } from "@/config/brand";
 import { isPrerender } from "@/lib/prerender";
 
-/** SEBI's press releases; the advisory is PR 75/2026 of 23 Nov 2026. */
+/** SEBI's press releases; the caution on grey-market premium is PR 75/2026 of 23 Nov 2026. */
 const SEBI_PRESS_RELEASES = "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23";
 
+/** The anchor every inline GMP note points at: the notice near the top of each IPO page. */
+const GMP_NOTICE_ID = "gmp-notice";
+
+const POINTS = [
+  "GMP (grey market premium) is an unofficial, unregulated grey-market indication collected from third-party sources. It is not published by NSE, BSE or the issuer.",
+  "It can change quickly, and it can be wrong. It is not a guide to the listing price or to returns.",
+  "SEBI has cautioned investors against relying on grey-market premiums (press release 75/2026, 23 Nov 2026).",
+  "It is shown for information only and is not a recommendation to apply, buy or sell.",
+  `${BRAND.name} is an Authorised Person of Shri Parasram Holdings and is not registered with SEBI as a Research Analyst or Investment Adviser.`,
+];
+
 /**
- * Why no GMP appears for an issue that has not listed, and SEBI's guidance to
- * investors - shown wherever the IPO catalogue is. `compact` is the one-line
- * form for tight spots (the compare dialog, the home board).
+ * The fuller GMP notice: persistent near the top of the IPO pages, and the
+ * target of every inline note beside a GMP figure. `compact` is the smaller
+ * form for the compare dialog, where the page's notice sits behind the modal.
  */
 export default function GmpNotice({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
-  if (compact) {
-    return (
-      <p className={`text-xs text-muted-foreground ${className}`}>
-        GMP is not published for issues that have not listed, following SEBI's advisory of 23 Nov 2026. It is unofficial and unregulated, and no guide to listing price or returns.
-      </p>
-    );
-  }
   return (
-    <aside aria-label="SEBI advisory on grey market premium" className={`rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground ${className}`}>
+    <aside
+      id={compact ? undefined : GMP_NOTICE_ID}
+      aria-label="About grey market premium"
+      className={`scroll-mt-24 rounded-xl border border-border bg-card text-foreground ${compact ? "p-3 text-xs" : "p-4 text-sm"} ${className}`}
+    >
       <p className="flex items-start gap-2 font-semibold">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        We do not publish grey market premium (GMP) for upcoming IPOs.
-      </p>
-      <p className="mt-2 leading-relaxed">
-        SEBI's advisory of 23 Nov 2026 (<a href={SEBI_PRESS_RELEASES} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">press release 75/2026</a>) asks registered intermediaries and market participants not to publish or circulate GMP for issues that have not listed. As an Authorised Person of a SEBI-registered stockbroker, we follow it: GMP is withheld until an issue lists, and kept after that only as a historical record beside the actual listing price.
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        About the GMP figures on this page
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
-        <li>GMP is an unofficial, unverified and unregulated figure. It is not an indicator of the listing price or of returns.</li>
-        <li>GMP-linked deals happen outside the regulated market, with no investor protection, exchange grievance redressal or SEBI recourse.</li>
-        <li>Apply only through SEBI-registered intermediaries (ASBA or UPI), and read the RHP before you decide.</li>
+        {POINTS.map((point) => <li key={point}>{point}</li>)}
       </ul>
+      {!compact && (
+        <p className="mt-2 text-muted-foreground">
+          Read the RHP before you decide, and apply only through a SEBI-registered intermediary (ASBA or UPI). See{" "}
+          <a href={SEBI_PRESS_RELEASES} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">SEBI's press releases</a>.
+        </p>
+      )}
     </aside>
   );
 }
 
-/** Bump to show the popup again to everyone, e.g. if SEBI follows the advisory with a circular. */
-const SEEN_KEY = "sebi-gmp-advisory-2026-11";
+/**
+ * The short warning that sits beside every GMP figure, visible without hovering.
+ * On an IPO page it jumps to the notice above; elsewhere pass `to="/ipo"`.
+ * `linked={false}` inside something that is already a link (an IPO card).
+ */
+export function GmpNote({ to, linked = true, className = "" }: { to?: string; linked?: boolean; className?: string }) {
+  const href = `${to ?? ""}#${GMP_NOTICE_ID}`;
+  const linkClass = "underline underline-offset-2 hover:text-foreground";
+  return (
+    <span className={`text-xs font-normal text-muted-foreground ${className}`}>
+      Unofficial grey-market figure, not advice.
+      {linked && <>{" "}{to ? <Link to={href} className={linkClass}>Read more</Link> : <a href={href} className={linkClass}>Read more</a>}</>}
+    </span>
+  );
+}
+
+/** Bump to show the popup again to everyone. */
+const SEEN_KEY = "gmp-warning-2026-12";
 
 /**
- * A one-time popup on the IPO pages about SEBI's GMP advisory. Shown once per
- * browser and remembered; never in the prerender, so it is not baked into the
- * static HTML. Storage can throw (Safari private mode, blocked site data): the
- * popup then simply shows, and closing it still works for the visit.
+ * A one-time popup on the IPO pages about what GMP is and is not. Shown once
+ * per browser and remembered; never in the prerender, so it is not baked into
+ * the static HTML. Storage can throw (Safari private mode, blocked site data):
+ * the popup then simply shows, and closing it still works for the visit.
  */
 export function GmpAdvisoryDialog() {
   const [open, setOpen] = useState(false);
@@ -74,19 +101,16 @@ export function GmpAdvisoryDialog() {
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>No grey market premium for upcoming IPOs</DialogTitle>
+          <DialogTitle>Before you read the GMP figures</DialogTitle>
           <DialogDescription>
-            SEBI's advisory of 23 Nov 2026 (press release 75/2026) asks registered intermediaries and market participants not to publish or circulate GMP for IPOs that have not listed.
+            These pages show grey market premium (GMP) for upcoming, open and closed issues, each with a short warning beside it.
           </DialogDescription>
         </DialogHeader>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-          <li>We no longer show GMP, or listing estimates based on it, for upcoming, open or closed issues. A listed issue keeps its recorded GMP only as history beside its actual listing price.</li>
-          <li>GMP is unofficial, unverified and unregulated: no guide to the listing price or to returns.</li>
-          <li>GMP-linked deals sit outside the regulated market, with no investor protection or grievance redressal.</li>
-          <li>In its place: subscription, the issue breakdown, the company's financials and points to check against the RHP.</li>
+          {POINTS.map((point) => <li key={point}>{point}</li>)}
         </ul>
         <p className="text-xs text-muted-foreground">
-          See <a href={SEBI_PRESS_RELEASES} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">SEBI's press releases</a>. Information only, not investment advice.
+          See <a href={SEBI_PRESS_RELEASES} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">SEBI's press releases</a>. Read the RHP before you decide.
         </p>
         <DialogFooter>
           <Button type="button" onClick={() => close(false)} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">I understand</Button>

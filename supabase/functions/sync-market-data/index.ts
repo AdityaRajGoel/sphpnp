@@ -3,6 +3,7 @@
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
+//          | "sast" | "credit_ratings" | "announcements" | "etfs"
 //          | "macro_ingest", backfill?: true, rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
@@ -24,9 +25,12 @@ import {
   ddmmyyyy, isoDate, parseAsm, parseBseBhavcopy, parseConstituents, parseDeals, parseFoBan, parseGsm, parseIndexCloseAll,
   parseCombineOi, parseLotSizes, parseMovers, parseOiSpurts, parseNseBhavdataFull, parseNseIpos, parseParticipantOi, parsePledges, parseWeek52,
   parseBandHitters, parseBreadth, parseMarketStatus, parseVix, parsePreOpen, parseVariations, parseWeek52Live,
-  weekdaysBack, yyyymmdd, type DealKind,
+  weekdaysBack, yyyymmdd,
 } from "../_shared/market-files.ts";
 import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFpiSectorFortnightly, parseNseEventCalendar, type MacroMonthly } from "../_shared/market-extra.ts";
+import { parseAnnouncementsJson, parseCreditRatings, parseSast, ratingSymbolLookup } from "../_shared/nse-filings.ts";
+import { parseEtfs } from "../_shared/nse-etf.ts";
+import { allPages } from "../_shared/paging.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
 import { aroundSpot, contractInfoUrl, INDEX_UNDERLYINGS, isAfterClose, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain } from "../_shared/option-chain.ts";
 
@@ -148,6 +152,8 @@ async function universeResolver(sb: SupabaseClient) {
 }
 
 const nseDay = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`;
+/** "2026-12-11" -> "11-12-2026", the date form NSE's filing APIs take. */
+const ddmmyyyyDash = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`;
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 
 const CONSTITUENT_FILES: Record<string, string> = {
@@ -261,12 +267,13 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
     case "deals": {
       const from = nseDay(body.backfill ? daysAgo(364) : daysAgo(10));
       const counts: Record<string, number> = {};
-      for (const [kind, option] of [["bulk", "bulk_deals"], ["block", "block_deals"], ["short", "short_selling"]] as [DealKind, string][]) {
-        const deals = parseDeals(await fetchJson(`https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType=${option}&from=${from}&to=${nseDay(today)}`), kind);
-        counts[kind] = await upsert(sb, "deal_history", deals, "deal_key");
-        await sleep(1200);
-      }
-      return counts;
+      // Bulk and block come from sync-bhavcopy (NSE's complete daily bulk.csv/block.csv).
+      // This API caps every response at 70 rows, the OLDEST in the window, so it
+      // silently dropped most of a busy day and everything after the first 70 rows.
+      // Short selling has no archive source wired, so it still comes from here.
+      const deals = parseDeals(await fetchJson(`https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType=short_selling&from=${from}&to=${nseDay(today)}`), "short");
+      counts.short = await upsert(sb, "deal_history", deals, "deal_key");
+      return { ...counts, note: "bulk/block are written by sync-bhavcopy (this API caps at 70 rows)" };
     }
     case "nse_ipos": {
       const [current, upcoming, past] = [
@@ -424,6 +431,36 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       const written = await upsert(sb, "fo_oi_spurts", rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })), "symbol");
       await sb.from("fo_oi_spurts").delete().lt("trade_date", rows[0].trade_date);
       return { date: rows[0].trade_date, rows: written };
+    }
+    case "sast":
+    case "announcements": {
+      // Both take a date window (default two days; `days` widens it for a backfill).
+      // The announcements window is 700+ rows a day, so it is not asked for more than a week.
+      const days = Math.min(Math.max(Number(body.days) || 2, 1), 7);  // NSE serves its bot page to the edge function for SAST windows past ~7 days (12 Dec 2026).
+      const range = `from_date=${ddmmyyyyDash(daysAgo(days - 1))}&to_date=${ddmmyyyyDash(today)}`;
+      if (dataset === "sast") {
+        const rows = parseSast(await fetchJson(`https://www.nseindia.com/api/corporate-sast-reg29?index=equities&${range}`))
+          .map((r) => ({ ...r, fetched_at: new Date().toISOString() }));
+        return { rows: await upsert(sb, "nse_sast_disclosures", rows, "application_no,acquirer_name"), days };
+      }
+      const rows = parseAnnouncementsJson(await fetchJson(`https://www.nseindia.com/api/corporate-announcements?index=equities&${range}`));
+      // Sets symbol on rows the RSS sync wrote without one, and adds filings the feed has not carried yet.
+      return { rows: await upsert(sb, "nse_announcements", rows, "attachment_url"), days };
+    }
+    case "credit_ratings": {
+      const securities = await allPages<{ symbol: string; name: string; isin: string | null }>((from, to) =>
+        sb.from("nse_securities").select("symbol,name,isin").order("symbol").range(from, to));
+      const rows = parseCreditRatings(await fetchJson("https://www.nseindia.com/api/corporate-credit-rating?index=equities"), ratingSymbolLookup(securities))
+        .map((r) => ({ ...r, fetched_at: new Date().toISOString() }));
+      return { rows: await upsert(sb, "nse_credit_ratings", rows, "app_id,isin"), matched: rows.filter((r) => r.symbol).length };
+    }
+    case "etfs": {
+      const rows = parseEtfs(await fetchJson("https://www.nseindia.com/api/etf")).map((r) => ({ ...r, updated_at: new Date().toISOString() }));
+      if (rows.length < 50) return { rows: 0, note: `only ${rows.length} ETFs parsed - kept the previous board` };
+      const written = await upsert(sb, "nse_etfs", rows, "symbol");
+      // A fund delisted or merged away drops off instead of showing a stale price.
+      await sb.from("nse_etfs").delete().lt("updated_at", new Date(Date.now() - 3 * 86_400_000).toISOString());
+      return { rows: written, with_nav: rows.filter((r) => r.nav !== null).length };
     }
     case "lot_sizes": {
       const rows = parseLotSizes(await fetchText(`${ARCHIVE}/content/fo/fo_mktlots.csv`)).map((r) => ({ ...r, as_of: today }));

@@ -64,7 +64,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
 
   return (
     <section aria-labelledby="ipo-market" className="mb-10">
-      <h2 id="ipo-market" className="font-heading text-2xl font-bold mb-4">IPO market this year</h2>
+      <h2 id="ipo-market" className="text-h3 mb-4">IPO market this year</h2>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Open now</div>

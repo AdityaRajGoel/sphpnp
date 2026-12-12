@@ -4,7 +4,6 @@ import { useT } from "@/i18n/LanguageContext";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import SEOHead from "@/components/SEOHead";
 import PageTransition from "@/components/PageTransition";
-import ImageBanner from "@/components/ImageBanner";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollProgress from "@/components/ScrollProgress";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -499,14 +498,12 @@ const LearningCenterPage = () => {
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Learning Center" }]} />
       <main className="container mx-auto px-4 py-8">
-        <ImageBanner
-          slug="lens-glow"
-          className="mb-8"
-          focus={{ mobile: "58% 55%", desktop: "55% 52%" }}
-          eyebrow={<><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Learning Center</>}
-          title={t("page.learn")}
-          description="Guides that explain the market in plain language, live business news and market TV - in one place."
-        />
+        <section className="surface-hero mb-8 rounded-[1.75rem] px-6 py-10 text-white md:px-10 md:py-14">
+          <p className="mb-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[hsl(222_90%_78%)]"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Learning Center</p>
+          <h1 className="text-h1 max-w-2xl [text-wrap:balance]">{t("page.learn")}</h1>
+          <p className="mt-3 max-w-xl text-base text-white/75">Guides that explain the market in plain language, live business news and market TV, in one place. Stuck on a word? Hover any dotted term for a one-line meaning.</p>
+        </section>
+
 
         {/* Section tabs */}
         <div className="flex gap-2 mb-8 overflow-x-auto scrollbar-hide pb-1">
@@ -533,6 +530,7 @@ const LearningCenterPage = () => {
             <motion.div key="articles" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               {/* The tab buttons are the visible titles; this keeps H1 > H2 > H3 card titles. */}
               <h2 className="sr-only">Articles &amp; Guides</h2>
+              <p className="mb-4 text-sm text-muted-foreground">New to the jargon? <Link to="/learn/glossary" className="font-medium text-primary underline underline-offset-2">Browse the glossary</Link> of market terms in plain English.</p>
               {/* Filters row */}
               <div className="flex flex-col sm:flex-row gap-3 mb-6 flex-wrap">
                 <div className="relative w-full flex-1 min-w-0 max-w-md">
@@ -542,7 +540,7 @@ const LearningCenterPage = () => {
                 <Tabs value={category} onValueChange={setCategory} className="max-w-full">
                   <TabsList className="max-w-full justify-start overflow-x-auto">
                     {CATEGORIES.map(c => (
-                      <TabsTrigger key={c.key} value={c.key} className="text-xs sm:text-sm">{c.label}</TabsTrigger>
+                      <TabsTrigger key={c.key} value={c.key} aria-controls={undefined} className="text-xs sm:text-sm">{c.label}</TabsTrigger>
                     ))}
                   </TabsList>
                 </Tabs>
@@ -599,7 +597,7 @@ const LearningCenterPage = () => {
                                 basics: "border-t-primary", trading: "border-t-brand-orange",
                                 analysis: "border-t-secondary", investing: "border-t-brand-gold",
                               }[article.category] || "border-t-border"} ${isRead ? "bg-muted/40" : ""}`}
-                                onClick={() => openArticle(article)} {...pressable(() => openArticle(article))}>
+                                onClick={() => openArticle(article)} {...(LEARN_ARTICLES[article.slug] ? {} : pressable(() => openArticle(article)))}>
                                 <div className="flex items-center justify-between mb-3">
                                   <div className="flex items-center gap-2">
                                     <Badge className={`text-xs ${CATEGORY_COLORS[article.category] || ""}`} variant="outline">
@@ -653,7 +651,7 @@ const LearningCenterPage = () => {
                             <motion.div key={article.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: i * 0.04 }}>
                               <Card className={`p-5 h-full flex flex-col cursor-pointer group overflow-hidden ${isRead ? "bg-muted/40" : ""} transition-[opacity,box-shadow]`}
-                                onClick={() => openArticle(article)} {...pressable(() => openArticle(article))}>
+                                onClick={() => openArticle(article)} {...(LEARN_ARTICLES[article.slug] ? {} : pressable(() => openArticle(article)))}>
                                 <div className="flex items-center justify-between mb-2.5">
                                   <div className="flex items-center gap-1.5">
                                     <Badge className={`text-xs ${CATEGORY_COLORS[article.category] || ""}`} variant="outline">

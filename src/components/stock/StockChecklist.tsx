@@ -67,7 +67,7 @@ export default function StockChecklist({ symbol }: { symbol: string }) {
             if (inArea.length === 0) return null;
             return (
               <div key={area}>
-                <h3 className="text-[0.6875rem] font-semibold text-muted-foreground">{area}</h3>
+                <h3 className="font-sans text-xs font-semibold text-muted-foreground">{area}</h3>
                 <ul className="mt-2 space-y-2">
                   {inArea.map((item, i) => {
                     const { Icon, chip } = TONE[item.verdict];

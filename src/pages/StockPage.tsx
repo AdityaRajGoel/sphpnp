@@ -3,7 +3,7 @@ import { priceEvents } from "@/lib/chart-data";
 import { stockPageTitle } from "@/lib/seo-title";
 import { stockDataset, stockFaqItems } from "@/lib/stock-structured-data";
 import FAQ from "@/components/FAQ";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { Bot } from "lucide-react";
 import Header from "@/components/Header";
@@ -18,26 +18,29 @@ import LiteStockPage from "@/pages/LiteStockPage";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import type { StockForAnalysis } from "@/components/AIAnalysisModal";
 import { revealSection } from "@/lib/motion";
-import { formatCrore } from "@/lib/fundamentals";
 import { useStockFundamentals } from "@/hooks/useStockFundamentals";
 import { useStockStatements } from "@/hooks/useStockStatements";
 import { analyticsAverages, fallbackStats, googleRoe, statementSourceLabel } from "@/lib/statements";
 import QuoteMetrics from "@/components/stock/QuoteMetrics";
+import StockHeader from "@/components/stock/StockHeader";
 import StockPriceChart from "@/components/stock/StockPriceChart";
 import IncomeStatementTable from "@/components/stock/IncomeStatementTable";
 import RatiosPanel from "@/components/stock/RatiosPanel";
 import CorporateActionsList from "@/components/stock/CorporateActionsList";
 import SebiActionsList from "@/components/stock/SebiActionsList";
-import StockNews from "@/components/stock/StockNews";
+import CompanyProfileCard from "@/components/stock/CompanyProfileCard";
+import NewsFilingsTimeline from "@/components/stock/NewsFilingsTimeline";
+import PledgeTrend from "@/components/stock/PledgeTrend";
 import StockSignals from "@/components/stock/StockSignals";
 import StockSectionNav from "@/components/stock/StockSectionNav";
 import StockDeals from "@/components/stock/StockDeals";
+import WhatHappened from "@/components/stock/WhatHappened";
 import CompanyInsights from "@/components/stock/CompanyInsights";
 import CompanyDocuments from "@/components/stock/CompanyDocuments";
 import InsiderTrades from "@/components/stock/InsiderTrades";
+import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
 import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import AnalystFundView from "@/components/stock/AnalystFundView";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
@@ -57,7 +60,7 @@ import EfficiencyDays from "@/components/stock/EfficiencyDays";
 import LegalWatch from "@/components/stock/LegalWatch";
 import RedFlagsCard from "@/components/stock/RedFlagsCard";
 import LatestResults from "@/components/stock/LatestResults";
-import StockIndexLinks from "@/components/stock/StockIndexLinks";
+import StockIndexLinks, { useStockMembership } from "@/components/stock/StockIndexLinks";
 import WatchlistButton from "@/components/WatchlistButton";
 import { isPrerender, prerenderedHeight } from "@/lib/prerender";
 
@@ -76,11 +79,15 @@ export default function StockPage() {
   const st = useStockStatements(symbol);
   const disclosures = useStockDisclosures(symbol);
   const analytics = useStockAnalytics(symbol);
+  // Same query StockIndexLinks runs further down, so the F&O chip costs no request.
+  const membership = useStockMembership(symbol?.toUpperCase());
   // Charts, signals, checklist, F&O, deals and legal watch render for visitors
   // only; the text panels (results, red flags, profile, peers, news) are baked
   // into the static HTML for search engines (see lib/prerender).
   const interactive = !isPrerender();
-  const [askingAI, setAskingAI] = useState(false);
+  // ?ai=1 (the home page's AI research links) opens the report on arrival.
+  const [searchParams] = useSearchParams();
+  const [askingAI, setAskingAI] = useState(() => interactive && searchParams.get("ai") === "1");
   const contentRef = useRef<HTMLDivElement>(null);
   const chartEvents = useMemo(() => priceEvents(s.actions, s.resultDates), [s.actions, s.resultDates]);
 
@@ -99,12 +106,14 @@ export default function StockPage() {
   // prerender could capture "not yet synced" moments before statements land.
   const loading = s.loading || st.loading;
 
-  // The modal wants a live quote; this page holds a filings-first subset of one,
-  // so only the fields that genuinely exist here are handed over. Price is
-  // required by StockForAnalysis and anchors everything the report derives from
-  // it, so a header without one has nothing to be asked about. P/E, the 52-week
-  // and day ranges, volume and debt/equity are screener columns this page never
-  // loads, and they are left absent rather than approximated.
+  // The modal wants a live quote; only the fields this page genuinely holds are
+  // handed over. Price is required by StockForAnalysis and anchors everything
+  // the report derives from it, so a header without one has nothing to be asked
+  // about. The header carries the screener's quote columns (P/E, 52-week and day
+  // ranges, volume); they were once missing here, and while they were the chat
+  // told readers a stock's 52-week range "was not retrieved". 0 is the ingest's
+  // "unknown" sentinel for every one of them. Debt/equity is not on this page and
+  // stays absent rather than approximated.
   //
   // That absence is only safe because the modal and the edge function now
   // PROPAGATE it. They used to substitute: 52-week bounds at spot ±15%, ROE at
@@ -137,6 +146,12 @@ export default function StockPage() {
           // 0 is the ingest's "unknown" sentinel, same as the display below.
           market_cap: s.header.market_cap || null,
           sector: s.header.sector,
+          pe: s.header.pe || null,
+          high_52: s.header.high_52 || null,
+          low_52: s.header.low_52 || null,
+          day_high: s.header.day_high || null,
+          day_low: s.header.day_low || null,
+          volume: s.header.volume || null,
         }
       : null;
 
@@ -173,7 +188,7 @@ export default function StockPage() {
         }
       />
       <Header />
-      <main className="container mx-auto px-4 py-8 max-w-7xl">
+      <main id="main-content" className="container mx-auto px-4 py-8 max-w-7xl">
         <VisibleBreadcrumbs
           items={[
             { name: "Home", url: "/" },
@@ -204,58 +219,32 @@ export default function StockPage() {
             data-stock-state={hasFinancials ? "ready" : "unsynced"}
           >
             <motion.header {...revealSection}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-                    {s.header?.name}
-                  </h1>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge variant="outline">{s.header?.symbol}</Badge>
-                    {s.header?.sector && (
-                      <span className="text-sm text-muted-foreground">{s.header.sector}</span>
-                    )}
-                  </div>
-                </div>
-                <div className="text-right">
-                  {s.header?.price !== null && s.header?.price !== undefined && (
-                    <div className="text-2xl font-bold tabular-nums">
-                      ₹{s.header.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </div>
-                  )}
-                  {s.header?.updated_at && (
-                    <div className="text-xs text-muted-foreground">
-                      Price as of{" "}
-                      {new Date(s.header.updated_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST
-                    </div>
-                  )}
-                  <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
-                    {s.header && <WatchlistButton symbol={s.header.symbol} name={s.header.name} withLabel />}
-                    <SymbolSwitcher />
-                    {/* Offered on every stock, as the screener does: fields this
-                        page lacks go to the model as absent and are withheld in the
-                        report rather than estimated (see ai-analysis-absence.test). */}
-                    {aiStock && (
-                      <Button
-                        size="sm"
-                        aria-label={`AI analysis of ${aiStock.name}`}
-                        className="h-11 gap-1.5 bg-brand-orange px-3 text-xs font-semibold text-white hover:bg-brand-orange/90 dark:text-brand-charcoal md:h-8"
-                        onClick={() => setAskingAI(true)}
-                      >
-                        <Bot aria-hidden="true" /> AI analysis
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-              {/* market_cap arrives in crore, and 0 is the ingest's "unknown"
-                  sentinel rather than a real zero - so the truthy guard stays. */}
-              {s.header?.market_cap ? (
-                <p className="text-sm text-muted-foreground mt-3">
-                  Market cap {formatCrore(s.header.market_cap)}
-                </p>
-              ) : null}
-              {s.header && <QuoteMetrics header={s.header} />}
-              {s.header && interactive && <div className="mt-4"><StockSignals symbol={s.header.symbol} price={s.header.price} /></div>}
+              {s.header && (
+                <StockHeader
+                  header={s.header}
+                  isFno={(membership.data?.lotSize ?? null) !== null}
+                  actions={
+                    <>
+                      <WatchlistButton symbol={s.header.symbol} name={s.header.name} withLabel />
+                      <SymbolSwitcher />
+                      {/* Offered on every stock, as the screener does: fields this
+                          page lacks go to the model as absent and are withheld in the
+                          report rather than estimated (see ai-analysis-absence.test). */}
+                      {aiStock && (
+                        <Button
+                          size="sm"
+                          aria-label={`AI analysis of ${aiStock.name}`}
+                          className="h-11 gap-1.5 bg-brand-orange px-3 text-xs font-semibold text-white hover:bg-brand-orange/90 dark:text-brand-charcoal md:h-8"
+                          onClick={() => setAskingAI(true)}
+                        >
+                          <Bot aria-hidden="true" /> AI analysis
+                        </Button>
+                      )}
+                    </>
+                  }
+                />
+              )}
+              {s.header && interactive && <div className="mt-4"><StockSignals symbol={s.header.symbol} price={s.header.price} showRange={s.header.low_52 === null || s.header.high_52 === null} /></div>}
             </motion.header>
 
             {interactive && <StockSectionNav root={contentRef} />}
@@ -265,9 +254,17 @@ export default function StockPage() {
                 cursor has not reached yet still has a price history worth
                 showing. Gating it would have hidden the chart on exactly the
                 stocks whose page is otherwise emptiest. */}
-            {s.header && interactive && (
-              <StockPriceChart symbol={s.header.symbol} name={s.header.name} events={chartEvents} />
+            {s.header && (
+              <div className="grid gap-5 lg:grid-cols-12 [&>*]:min-w-0">
+                {interactive && (
+                  <div className="lg:col-span-8">
+                    <StockPriceChart symbol={s.header.symbol} name={s.header.name} events={chartEvents} />
+                  </div>
+                )}
+                <div className={interactive ? "lg:col-span-4" : "lg:col-span-12"}><QuoteMetrics header={s.header} /></div>
+              </div>
             )}
+            {s.header && interactive && <WhatHappened symbol={s.header.symbol} disclosures={disclosures} />}
 
             {/* One group, evenly spaced: each strip had its own mt-6. */}
             {s.header && (
@@ -288,7 +285,8 @@ export default function StockPage() {
               </Suspense>
             )}
 
-            {s.header && <StockNews symbol={s.header.symbol} name={s.header.name} />}
+            {s.header && <NewsFilingsTimeline symbol={s.header.symbol} name={s.header.name} />}
+            {s.header && <CompanyProfileCard symbol={s.header.symbol} />}
 
             {/* Tracked but unreached by the sync cursor. Ordinary, not broken -
                 the backfill covers ~2 symbols an hour. */}
@@ -319,6 +317,7 @@ export default function StockPage() {
                 <EfficiencyDays ratios={st.statements.ratios} />
                 {st.profile?.screener && <CompanyInsights screener={st.profile.screener} />}
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}
+                {s.header && <PledgeTrend symbol={s.header.symbol} />}
                 {st.profile?.tickertape && (
                   <AnalystFundView tickertape={st.profile.tickertape} pe={s.header?.pe ?? st.profile.screener?.top_ratios.pe ?? null} />
                 )}
@@ -357,6 +356,7 @@ export default function StockPage() {
             <ForecastPanel forecast={analytics?.forecast ?? null} />
 
             {disclosures && <InsiderTrades trades={disclosures.trades} />}
+            {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}
             {/* Short lists, two to a row on wide screens: one per row left half
                 of a desktop blank and made the page's tail a long scroll. Each
                 renders nothing when empty, so the grid closes up. */}

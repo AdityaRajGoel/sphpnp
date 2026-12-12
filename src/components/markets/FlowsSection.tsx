@@ -55,7 +55,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
           </ResponsiveContainer>
         )}
         {derivatives.length > 0 && (
-          <div className="overflow-x-auto mt-3">
+          <div tabIndex={0} className="overflow-x-auto mt-3">
             <table className="w-full text-xs min-w-[520px]">
               <caption className="text-left text-xs font-semibold pb-1">FPI derivatives, {shortDate(latestDate ?? null)}</caption>
               <thead><tr className="border-b text-muted-foreground"><th className="py-1.5 text-left font-medium">Product</th><th className="py-1.5 text-right font-medium">Bought</th><th className="py-1.5 text-right font-medium">Sold</th><th className="py-1.5 text-right font-medium">Net</th><th className="py-1.5 text-right font-medium">Open interest</th></tr></thead>

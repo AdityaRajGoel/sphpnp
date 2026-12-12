@@ -14,7 +14,7 @@
 //
 // Both are pure so the rules are unit tested; sync-ipos does the I/O.
 
-import { canonicalIpoKey, ipoAliases, ipoMatchKey } from "./ipo-parse.ts";
+import { canonicalIpoKey, cleanIpoName, ipoAbbreviationKey, ipoAliases, ipoMatchKey } from "./ipo-parse.ts";
 import { advanceStatus } from "./ipo-status.ts";
 
 import type { IpoStatus } from "./ipo-parse.ts";
@@ -158,8 +158,12 @@ export function adoptStoredIdentity<T extends Omit<Parameters<typeof resolveSlug
  * every run that lacks the fuller source.
  */
 export function preferFullName(incoming: string, stored: string | null | undefined): string {
-  if (!stored) return incoming;
+  if (!stored) return cleanIpoName(incoming);
   const inKey = ipoMatchKey(incoming);
   const storedKey = ipoMatchKey(stored);
-  return inKey && storedKey.length > inKey.length && storedKey.startsWith(inKey) ? stored : incoming;
+  // A stored full name also outranks the abbreviation it spells out ("OYO" for "Oravel Stays (OYO)").
+  const keepStored = Boolean(inKey) &&
+    ((storedKey.length > inKey.length && storedKey.startsWith(inKey)) || ipoAbbreviationKey(stored) === inKey);
+  // Cleaned on the way out: a source's doubled "Oravel Stays (Oravel Stays (OYO))" was stored as-is (11 Dec 2026).
+  return cleanIpoName(keepStored ? stored : incoming);
 }

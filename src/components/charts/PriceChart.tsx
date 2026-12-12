@@ -17,6 +17,9 @@ import {
 } from "lightweight-charts";
 import { toCandles, toVolume, sma, type ApiChartPoint, type PriceEvent } from "@/lib/chart-data";
 
+/** Area under the line: one flat low-opacity wash, never a gradient. */
+const FLAT_FILL = 0.1;
+
 /**
  * Financial price chart: candlesticks (or an area line) over a volume pane.
  *
@@ -144,7 +147,7 @@ const withAlpha = (hsl: string, alpha: number) => hsl.replace("hsl(", "hsla(").r
 function colourArea(series: ISeriesApi<"Area", UTCTimestamp>, closes: number[]) {
   const c = palette();
   const colour = closes.length < 2 || closes[closes.length - 1] >= closes[0] ? c.up : c.down;
-  series.applyOptions({ lineColor: colour, topColor: withAlpha(colour, 0.28), bottomColor: withAlpha(colour, 0) });
+  series.applyOptions({ lineColor: colour, topColor: withAlpha(colour, FLAT_FILL), bottomColor: withAlpha(colour, FLAT_FILL) });
 }
 
 const PriceChart = ({
@@ -158,6 +161,7 @@ const PriceChart = ({
   unit = "rupees",
 }: PriceChartProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const priceRef = useRef<ISeriesApi<"Candlestick" | "Area", UTCTimestamp> | null>(null);
   const volumeRef = useRef<ISeriesApi<"Histogram", UTCTimestamp> | null>(null);
@@ -209,7 +213,11 @@ const PriceChart = ({
       localization: {
         timeFormatter: (t: UTCTimestamp) => istDateTime.format(new Date(t * 1000)),
       },
-      crosshair: { mode: 1 },
+      crosshair: {
+        mode: 1,
+        vertLine: { color: c.text, width: 1, style: LineStyle.Dashed, labelBackgroundColor: c.text },
+        horzLine: { color: c.text, width: 1, style: LineStyle.Dashed, labelBackgroundColor: c.text },
+      },
     });
 
     const price =
@@ -225,8 +233,8 @@ const PriceChart = ({
           })
         : chart.addSeries(AreaSeries, {
             lineColor: c.up,
-            topColor: withAlpha(c.up, 0.28),
-            bottomColor: withAlpha(c.up, 0),
+            topColor: withAlpha(c.up, FLAT_FILL),
+            bottomColor: withAlpha(c.up, FLAT_FILL),
             lineWidth: 2,
             priceFormat: unit === "points" ? POINTS : RUPEES,
           });
@@ -258,6 +266,31 @@ const PriceChart = ({
       chart.panes()[1]?.setHeight(Math.round(height * 0.22));
       volumeRef.current = volume as ISeriesApi<"Histogram", UTCTimestamp>;
     }
+
+    // Tidy tooltip: date and figures for the bar under the crosshair, written
+    // straight to the DOM so hovering never re-renders React.
+    const tip = tipRef.current;
+    const fmt = unit === "points" ? POINTS.formatter : RUPEES.formatter;
+    chart.subscribeCrosshairMove((param) => {
+      if (!tip) return;
+      const d = param.seriesData.get(price) as { open?: number; high?: number; low?: number; close?: number; value?: number } | undefined;
+      if (!param.point || !param.time || !d || param.point.x < 0 || param.point.y < 0) { tip.style.opacity = "0"; return; }
+      const row = (k: string, v: number | undefined) => (v === undefined ? "" : `<span>${k}</span><b>${fmt(v)}</b>`);
+      const body = d.close !== undefined
+        ? row("O", d.open) + row("H", d.high) + row("L", d.low) + row("C", d.close)
+        : row("Close", d.value);
+      tip.replaceChildren();
+      const head = document.createElement("div");
+      head.className = "mb-1 text-[0.6875rem] text-muted-foreground";
+      head.textContent = istDateTime.format(new Date((param.time as number) * 1000));
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-[auto_auto] gap-x-3 font-mono text-xs tabular-nums [&_b]:text-right [&_b]:font-medium [&_span]:text-muted-foreground";
+      grid.innerHTML = body;
+      tip.append(head, grid);
+      const w = container.clientWidth;
+      tip.style.transform = `translate(${param.point.x > w / 2 ? 12 : w - tip.offsetWidth - 72}px, 8px)`;
+      tip.style.opacity = "1";
+    });
 
     chartRef.current = chart;
     priceRef.current = price as ISeriesApi<"Candlestick" | "Area", UTCTimestamp>;
@@ -361,7 +394,12 @@ const PriceChart = ({
     });
   }, [watermark]);
 
-  return <div ref={containerRef} style={{ height }} className="w-full" role="img" aria-label="Price chart" />;
+  return (
+    <div className="relative w-full">
+      <div ref={containerRef} style={{ height }} className="w-full" role="img" aria-label="Price chart" />
+      <div ref={tipRef} aria-hidden className="pointer-events-none absolute left-0 top-0 z-10 rounded-lg border bg-popover px-2.5 py-2 text-popover-foreground opacity-0 shadow-elev-2 transition-opacity duration-fast" />
+    </div>
+  );
 };
 
 export default PriceChart;

@@ -437,3 +437,9 @@ export async function fiiDerivativesMonthly(): Promise<FiiDerivativeMonth[]> {
   if (error) throw new Error(error.message);
   return ((data ?? []) as [string, string, number, number, number][]).map(([month, instrument, net, sessions, oi]) => ({ month, instrument, net_cr: Number(net), sessions: Number(sessions), oi_end: Number(oi) }));
 }
+
+/** Symbols with stock futures and options on NSE (fo_lot_sizes also holds the index underlyings, NIFTY and the like). */
+export async function foSymbols(): Promise<Set<string>> {
+  const data = await rows<{ symbol: string }>(table("fo_lot_sizes").select("symbol"));
+  return new Set(data.map((d) => d.symbol));
+}

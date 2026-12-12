@@ -223,7 +223,7 @@ describe("compareInfographic", () => {
       makeIpo({ slug: "b", name: "Beta", gmp: -5, price_band_max: 100, subscription_total: 1.2, min_investment: 28000 }),
     ]);
 
-    expect(chart?.groups.map((group) => group.label)).toEqual(["GMP %", "Subscribed", "Min. investment"]);
+    expect(chart?.groups.map((group) => group.label)).toEqual(["GMP % (unofficial)", "Subscribed", "Min. investment"]);
     // A negative GMP keeps its sign so the bar can be drawn the other colour.
     expect(chart?.groups[0].bars[1].value).toBeCloseTo(-5);
   });

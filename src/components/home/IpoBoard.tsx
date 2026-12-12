@@ -4,13 +4,14 @@ import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { EASE_OUT } from "@/lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getIpos, formatSubscription, type Ipo } from "@/lib/ipo";
+import SectionHeader from "@/components/ui/section-header";
+import { getIpos, formatGmp, formatGmpPercent, formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
 
 const STATUS: Record<Ipo["status"], { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-gain text-white" },
-  upcoming: { label: "Soon", cls: "bg-silver text-ink" },
+  open: { label: "Open", cls: "bg-gain text-white dark:text-[hsl(222_50%_8%)]" },
+  upcoming: { label: "Soon", cls: "bg-[hsl(222_90%_78%)] text-[hsl(222_50%_12%)]" },
   closed: { label: "Closed", cls: "bg-white/15 text-white" },
-  listed: { label: "Listed", cls: "bg-white text-ink" },
+  listed: { label: "Listed", cls: "bg-white text-[hsl(222_50%_12%)]" },
 };
 const ORDER: Record<Ipo["status"], number> = { open: 0, upcoming: 1, closed: 2, listed: 3 };
 
@@ -22,7 +23,8 @@ const band = (ipo: Ipo) =>
 /**
  * The page's live thing: this week's issues set as a departure board. Each row is a
  * button; the open row (the first issue taking bids, else the fourth) shows its lot,
- * size and subscription, and any other row opens on click. No GMP: SEBI PR 75/2026.
+ * size and subscription, and any other row opens on click. GMP sits in neutral ink,
+ * marked unofficial, with the warning below the board linking to the IPO page's notice.
  */
 export default function IpoBoard() {
   const { data, isLoading } = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
@@ -39,16 +41,23 @@ export default function IpoBoard() {
   const openSlug = picked ?? rows[firstOpen >= 0 ? firstOpen : Math.min(3, rows.length - 1)]?.slug ?? null;
 
   return (
-    <section aria-labelledby="ipo-board-h" className="bg-ink py-3 text-white">
-      <h2 id="ipo-board-h" className="sr-only">IPOs this week</h2>
-      <div data-ui className="flex flex-col gap-1 px-3" style={{ perspective: 900 }}>
-        {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="h-[72px] animate-pulse bg-white/5" />)}
+    <section aria-labelledby="ipo-board-h" className="container mx-auto px-4 py-16 md:py-24">
+      <SectionHeader
+        id="ipo-board-h"
+        eyebrow="New listings"
+        title="IPOs this week"
+        description="An IPO is a company selling shares to the public for the first time. Tap a row for the dates, size and demand."
+        className="mb-8"
+      />
+      <div className="bg-hero surface-hero on-dark p-3 text-white md:p-5">
+      <div data-ui className="flex flex-col gap-2" style={{ perspective: 900 }}>
+        {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-[72px] rounded-xl bg-white/5" />)}
         {rows.map((ipo, idx) => {
           const open = ipo.slug === openSlug;
           return (
             <motion.div
               key={ipo.slug}
-              className={`transition-colors duration-base ${open ? "bg-secondary" : "bg-[#1C2B4A] hover:bg-[#233456]"}`}
+              className={`overflow-hidden rounded-xl transition-colors duration-base ${open ? "bg-[hsl(222_75%_48%)]" : "bg-white/[0.07] hover:bg-white/[0.12]"}`}
               // Like a departure board: each row flips down into place, top to bottom.
               initial={reduced ? false : { rotateX: -80, opacity: 0 }}
               // motion-exempt: departure-board flip on rotateX, which the presets do not cover.
@@ -63,23 +72,26 @@ export default function IpoBoard() {
                 onClick={() => setPicked(ipo.slug)}
                 className="grid w-full grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 text-left transition-transform duration-fast active:scale-[0.995] md:grid-cols-12 md:px-6"
               >
-                <span className="truncate font-heading text-[1.375rem] leading-tight md:col-span-5 md:text-[1.75rem]">{ipo.name}</span>
+                <span className="truncate text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] md:col-span-5 md:text-[1.5rem]">{ipo.name}</span>
                 <span className="hidden font-sans text-base tabular-nums text-white/80 md:col-span-2 md:block">
                   {day(ipo.open_date)} to {day(ipo.close_date)}
                 </span>
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">{band(ipo)}</span>
-                {/* Issue size, or the listing gain once listed: no GMP column (SEBI PR 75/2026). */}
+                {/* The listing gain once listed, else the GMP, marked unofficial beside the figure. */}
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">
                   {ipo.status === "listed" && ipo.listing_gain_pct !== null
                     ? `Listed ${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`
-                    : ipo.size}
+                    : ipo.gmp === null ? "GMP –" : <>
+                      {`GMP ${formatGmp(ipo.gmp)}${gmpPercent(ipo) === null ? "" : ` (${formatGmpPercent(gmpPercent(ipo))})`}`}
+                      <span className="block text-xs">unofficial, not advice</span>
+                    </>}
                 </span>
                 <motion.span
                   key={ipo.status}
                   initial={reduced ? false : { rotateX: 90 }}
                   animate={{ rotateX: 0 }}
                   transition={{ duration: 0.3, delay: reduced ? 0 : idx * 0.06 + 0.25, ease: EASE_OUT }}
-                  className={`justify-self-end px-3 py-1.5 font-sans text-sm font-semibold md:col-span-1 ${STATUS[ipo.status].cls}`}
+                  className={`justify-self-end rounded-pill px-3 py-1 font-sans text-sm font-semibold md:col-span-1 ${STATUS[ipo.status].cls}`}
                 >
                   {STATUS[ipo.status].label}
                 </motion.span>
@@ -115,10 +127,13 @@ export default function IpoBoard() {
           );
         })}
       </div>
-      <p className="px-6 pt-4 font-sans text-sm text-white/75">
-        GMP is not published before listing, following SEBI's advisory of 23 Nov 2026. Not a recommendation to apply.{" "}
+      <p className="px-3 pt-4 font-sans text-sm text-white/75 md:px-4">
+        GMP is an unofficial grey-market figure from third-party sources, not from NSE, BSE or the issuer. Not advice or a recommendation to apply.{" "}
+        <Link to="/ipo#gmp-notice" className="font-semibold text-white underline underline-offset-4">Read the GMP note</Link>
+        {" · "}
         <Link to="/ipo" className="font-semibold text-white underline underline-offset-4">Every IPO</Link>
       </p>
+      </div>
     </section>
   );
 }

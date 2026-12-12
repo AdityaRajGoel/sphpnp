@@ -1,5 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "motion/react";
+import { useStagger } from "@/components/ui/stagger";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import LiveIndicator from "@/components/ui/live-indicator";
@@ -32,6 +34,7 @@ function Spark({ values }: { values: number[] }) {
 
 /** Heat strip: the day's move per market, strongest first - a world map without the map. */
 export function HeatStrip({ rows }: { rows: BoardRow[] }) {
+  const stagger = useStagger();
   const sorted = [...rows].filter((r) => r.day !== null).sort((a, b) => b.day! - a.day!);
   const scale = Math.max(1, ...sorted.map((r) => Math.abs(r.day!)));
   // A bare country code is ambiguous once a country has two indices ("IN +0.6", "IN +0.2").
@@ -40,24 +43,25 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
   const label = (r: BoardRow) =>
     r.country && perCountry.get(r.country) === 1 ? r.country : r.name.replace(/^BSE /, "").split(" ")[0];
   return (
-    <div className="flex flex-wrap gap-1" role="list" aria-label="Day's change by market">
+    <motion.div className="flex flex-wrap gap-1" role="list" aria-label="Day's change by market" {...stagger.parent}>
       {sorted.map((r) => {
         // Capped at 0.5: stronger fills failed contrast with the text in both
         // themes (dark text on the light theme, light text on the dark one).
         const alpha = 0.12 + 0.38 * Math.min(1, Math.abs(r.day!) / scale);
         return (
-          <span
+          <motion.span
             key={r.symbol}
+            {...stagger.child}
             role="listitem"
             title={`${r.name}: ${pct(r.day)}`}
             className="rounded px-1.5 py-1 text-xs font-semibold tabular-nums text-foreground"
             style={{ background: `hsl(var(${r.day! >= 0 ? "--secondary" : "--destructive"}) / ${alpha})` }}
           >
             {label(r)} {r.day! >= 0 ? "+" : ""}{r.day!.toFixed(1)}
-          </span>
+          </motion.span>
         );
       })}
-    </div>
+    </motion.div>
   );
 }
 

@@ -12,7 +12,7 @@ export default function BseAnnouncements({ items, bseCode }: { items: BseAnnounc
   if (items.length === 0) return null;
   return (
     <motion.section {...revealSection} aria-labelledby="announcements-heading">
-      <h2 id="announcements-heading" className="text-2xl font-bold mb-4">Company announcements</h2>
+      <h2 id="announcements-heading" className="text-h3 mb-4">Company announcements</h2>
       <Card className="divide-y">
         {items.map((a) => {
           const href = webHref(a.attachment_url);

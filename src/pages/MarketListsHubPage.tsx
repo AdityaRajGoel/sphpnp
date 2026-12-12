@@ -10,6 +10,7 @@ import PageTransition from "@/components/PageTransition";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { Card } from "@/components/ui/card";
+import ValuationSentence from "@/components/markets/ValuationSentence";
 import { INDEX_NAMES, indexTitle, listSlug, loadIndexBoard, tally } from "@/lib/market-lists";
 import { shortDate } from "@/lib/market-data";
 
@@ -44,9 +45,10 @@ export default function MarketListsHubPage() {
             Where 22 NSE indices closed, how far they moved on the day and over a year, and what they trade at. Open an index for its chart,
             returns from a week to two years, 52-week range, P/E history and every stock in it. Sector lists group the stocks we track by business.
           </p>
+          <ValuationSentence indexName="Nifty 50" />
 
           <section aria-labelledby="indices" className="mt-8">
-            <h2 id="indices" className="text-xl font-bold">NSE indices{asOf ? <span className="ml-2 text-sm font-normal text-muted-foreground">close of {shortDate(asOf)}</span> : null}</h2>
+            <h2 id="indices" className="text-h3">NSE indices{asOf ? <span className="ml-2 text-sm font-normal text-muted-foreground">close of {shortDate(asOf)}</span> : null}</h2>
             <Card className="mt-3 overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -88,7 +90,7 @@ export default function MarketListsHubPage() {
           </section>
 
           <section aria-labelledby="sectors" className="mt-10">
-            <h2 id="sectors" className="text-xl font-bold">Sectors</h2>
+            <h2 id="sectors" className="text-h3">Sectors</h2>
             {universe.isLoading ? <Skeleton className="mt-3 h-40 w-full" /> : (
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {sectors.map((s) => (

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { LineChart as LineChartIcon, AlertCircle, CandlestickChart } from "lucide-react";
 import PriceChart from "@/components/charts/PriceChart";
@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { revealItem } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { segmentItem, segmentTrack } from "@/components/ui/segmented";
+import { Segment, segmentTrack } from "@/components/ui/segmented";
 
 /**
  * Price history and indicators for one scrip.
@@ -45,6 +45,7 @@ const NO_EVENTS: readonly PriceEvent[] = [];
 
 /** `events` must keep its identity between renders (useMemo it): a new array redraws the chart. */
 const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string; name: string; events?: readonly PriceEvent[] }) => {
+  const segGroup = useId();
   const [range, setRange] = useState<Range>(RANGES[1]);
   const [advanced, setAdvanced] = useState(false);
   const [points, setPoints] = useState<Point[] | null>(null);
@@ -96,14 +97,15 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
   const changePct = useMemo(() => periodReturnPct(closes), [closes]);
 
   return (
-    <motion.section {...revealItem()} aria-labelledby={`chart-${symbol}`} className="mt-6">
-      <Card className="p-4 sm:p-5">
+    <motion.section {...revealItem()} aria-labelledby={`chart-${symbol}`} className="h-full">
+      <Card className="h-full p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <LineChartIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
-            <h2 id={`chart-${symbol}`} className="font-heading text-lg font-bold">
-              Price history
-            </h2>
+            <div>
+              <h2 id={`chart-${symbol}`} className="text-h3">Price history</h2>
+              <p className="text-xs text-muted-foreground">How the share price moved. Dashed lines are 20 and 50-day averages.</p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 min-w-0">
@@ -124,9 +126,9 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
               fifth range must push sideways, not reflow the header. */}
           <div role="group" aria-label="Chart range" className={`${segmentTrack} max-w-full overflow-x-auto`}>
             {RANGES.map((r) => (
-              <button key={r.label} type="button" aria-pressed={r.label === range.label} onClick={() => setRange(r)} className={segmentItem(r.label === range.label)}>
+              <Segment key={r.label} group={segGroup} selected={r.label === range.label} onClick={() => setRange(r)}>
                 {r.label}
-              </button>
+              </Segment>
             ))}
           </div>
           </div>

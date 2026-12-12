@@ -175,7 +175,7 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
     <motion.section {...revealSection} aria-labelledby="charts-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="charts-heading" className="text-2xl font-bold">Charts &amp; trends</h2>
+          <h2 id="charts-heading" className="text-h3">Charts &amp; trends</h2>
           <p className="text-xs text-muted-foreground">From {source}. Amounts in ₹ crore.</p>
         </div>
         {quarterly.length > 0 && annual.length > 0 && (

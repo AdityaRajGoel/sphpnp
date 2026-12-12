@@ -24,7 +24,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
   return (
     <motion.section {...revealSection} aria-labelledby="peers-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="peers-heading" className="flex items-center gap-2 text-2xl font-bold">
+        <h2 id="peers-heading" className="flex items-center gap-2 text-h3">
           <Users className="h-5 w-5 text-secondary" aria-hidden="true" /> Peer comparison
         </h2>
         <Link to={`/screener?sector=${encodeURIComponent(peers.sector)}`} className="link-arrow text-sm font-medium text-secondary">
@@ -54,7 +54,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
                       ) : (
                         <Link to={`/stock/${r.symbol}`} className="hover:text-secondary hover:underline underline-offset-4">{r.quote?.name ?? r.symbol}</Link>
                       )}
-                      <span className="ml-2 tabular-nums text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
+                      <span className="ml-2 tabular-nums text-xs text-muted-foreground">{r.symbol}</span>
                     </th>
                     {columns.map((m) => {
                       const v = m.get(r);

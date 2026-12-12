@@ -81,7 +81,7 @@ const AdvancedChartDialog = ({
           its own footer behind the visible toolbar. flex-col + a scrolling body
           keeps the header pinned and makes the rest reachable. */}
       <DialogContent className="max-w-[min(1200px,96vw)] w-[96vw] max-h-[92dvh] flex flex-col p-0 gap-0 overflow-hidden">
-        <DialogHeader className="shrink-0 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-b border-border/60 text-left space-y-0">
+        <DialogHeader className="shrink-0 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-b border-border text-left space-y-0">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pr-8">
             <div className="min-w-0">
               <DialogTitle className="font-heading text-xl md:text-2xl font-bold text-foreground truncate">

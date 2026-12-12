@@ -90,7 +90,7 @@ function DocSection({ id, title, lead, children }: { id: string; title: string; 
           <Icon className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0">
-          <h2 id={`${id}-title`} className="text-2xl font-bold tracking-tight [text-wrap:balance]">{title}</h2>
+          <h2 id={`${id}-title`} className="text-h3 [text-wrap:balance]">{title}</h2>
           <p className="mt-1 max-w-[65ch] text-muted-foreground">{lead}</p>
         </div>
       </div>

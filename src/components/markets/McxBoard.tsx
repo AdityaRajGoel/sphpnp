@@ -84,7 +84,7 @@ function ContractsPanel({ quote, contracts, loading }: { quote: McxQuote; contra
   const maxOi = Math.max(1, ...(contracts ?? []).map((c) => c.oi));
   return (
     <Card className="self-start p-5 lg:sticky lg:top-24">
-      <h3 className="font-semibold">{mcxName(quote.symbol)}: every contract</h3>
+      <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{mcxName(quote.symbol)}: every contract</h3>
       <p className="mt-1 text-xs text-muted-foreground">{shortDate(quote.trade_date)}, {mcxUnit(quote.unit) || "per MCX unit"}. Bars show open interest.</p>
       {loading ? <Skeleton className="mt-4 h-40 w-full" /> : (
         <ol className="mt-4 space-y-3">

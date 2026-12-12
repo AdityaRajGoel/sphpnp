@@ -142,8 +142,8 @@ Deno.serve(async (req) => {
       };
     })
       .filter((ipo) => single || !isOrphanIpo(ipo))
-      // After the status is derived: whether GMP may be shown depends on it (SEBI PR 75/2026).
-      .map((ipo) => forListing(forPublication(ipo, today), single));
+      // Drops broker recommendation counts and GMP free text; the GMP fields stay (shown with a warning).
+      .map((ipo) => forListing(forPublication(ipo), single));
 
     return new Response(JSON.stringify({ success: true, ipos: payload, fetchedAt: new Date().toISOString() }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   } catch (error) {

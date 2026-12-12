@@ -157,7 +157,7 @@ const OpenAccountPage = () => {
             <motion.div className="w-20 h-20 mx-auto mb-6 bg-secondary/10 rounded-full flex items-center justify-center" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring" }}>
               <CheckCircle2 className="w-10 h-10 text-secondary" />
             </motion.div>
-            <h2 className="font-heading text-3xl font-bold text-foreground mb-3">Thank You!</h2>
+            <h2 className="text-h2 text-foreground mb-3">Thank You!</h2>
             <p className="text-muted-foreground mb-2">Your account opening request has been submitted successfully.</p>
             <p className="text-sm text-muted-foreground mb-8">Our team will call you within 24 hours. You can also visit our office at <b>Shakuntala Complex, Palika Bazaar, Panipat</b>.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -241,13 +241,13 @@ const OpenAccountPage = () => {
 
       {/* The form sits in the hero: at the old spot, under the illustration and
           four benefit cards, it started ~1,050px down on desktop, 1,300px on a phone. */}
-      <section className="relative py-10 md:py-16 overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
+      <section className="surface-hero relative overflow-hidden py-10 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 relative z-10 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
           <div className="text-center lg:pt-6 lg:text-left">
             <motion.span className="inline-flex items-center gap-1.5 bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full mb-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
               <TrendingUp className="w-3.5 h-3.5 text-secondary" /> Free Demat Account
             </motion.span>
-            <motion.h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 [text-wrap:balance]" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <motion.h1 className="text-display text-primary-foreground mb-4 [text-wrap:balance]" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
               {t("openAccount.title1")} {t("openAccount.title2")}
             </motion.h1>
             <motion.p className="text-lg text-primary-foreground/80 max-w-xl mx-auto lg:mx-0" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
@@ -255,8 +255,8 @@ const OpenAccountPage = () => {
             </motion.p>
           </div>
 
-          <div className="rounded-surface bg-card p-5 text-card-foreground sm:p-6">
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-1">Fill in your details</h2>
+          <div className="surface rounded-surface border bg-card p-5 text-card-foreground sm:p-6">
+            <h2 className="text-h3 text-foreground mb-1">Fill in your details</h2>
             <p className="text-sm text-muted-foreground mb-5">Our team will get in touch with you to complete the account opening process.</p>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-3">
@@ -322,8 +322,8 @@ const OpenAccountPage = () => {
         <div className="container mx-auto px-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {benefits.map((b, i) => (
-              <motion.div key={b.title} className="flex items-start gap-3 bg-card rounded-xl p-4" {...revealItem(i)}>
-                <div className="w-10 h-10 rounded-lg bg-brand-orange/10 flex items-center justify-center shrink-0"><b.icon className="w-5 h-5 text-brand-orange" /></div>
+              <motion.div key={b.title} className="surface flex items-start gap-3 rounded-surface border bg-card p-4" {...revealItem(i)}>
+                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0"><b.icon className="w-5 h-5 text-secondary" /></div>
                 <div><p className="text-sm font-bold text-foreground">{b.title}</p><p className="text-xs text-muted-foreground mt-0.5">{b.desc}</p></div>
               </motion.div>
             ))}
@@ -344,8 +344,8 @@ const OpenAccountPage = () => {
             />
 
             <motion.div className="lg:col-span-2" {...revealItemX("right")}>
-              <div className="rounded-surface bg-brand-navy p-6 text-primary-foreground sticky top-24">
-                <h3 className="font-heading text-xl font-bold mb-6">Visit Our Office</h3>
+              <div className="surface-hero rounded-surface p-6 text-primary-foreground sticky top-24">
+                <h3 className="text-h3 mb-6">Visit Our Office</h3>
                 <div className="space-y-5">
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><MapPin className="w-4 h-4 text-secondary" /></div>

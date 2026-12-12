@@ -42,7 +42,7 @@ export default function CalculatorsHubPage() {
             {GROUPS.map((g) => (
               <section key={g.key} aria-labelledby={`calc-${g.key}`}>
                 <div className="mb-3 border-b pb-2">
-                  <h2 id={`calc-${g.key}`} className="text-xl font-bold tracking-tight text-foreground">{g.title}</h2>
+                  <h2 id={`calc-${g.key}`} className="text-h3 text-foreground">{g.title}</h2>
                   <p className="text-sm text-muted-foreground">{g.blurb}</p>
                 </div>
                 <ul className="grid gap-3 sm:grid-cols-2">

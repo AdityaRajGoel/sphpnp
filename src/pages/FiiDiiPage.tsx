@@ -11,12 +11,15 @@ import SEOHead from "@/components/SEOHead";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
 import { Card } from "@/components/ui/card";
+import MiniBars from "@/components/ui/mini-bars";
+import { Term } from "@/components/ui/term";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CHART, EmptyState, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { fiiIndexFutures, flowHistory, shortDate } from "@/lib/market-data";
 import { fiiIndexLongShare, monthlyTotals, netOver, streak, toSessions, type Side } from "@/lib/fii-dii";
 import { monthTicks } from "@/lib/index-performance";
 import FiiDerivativesSection from "@/components/markets/FiiDerivativesSection";
+import FpiAssetClassSection from "@/components/markets/FpiAssetClassSection";
 
 const DAY_MS = 86_400_000;
 const isoDaysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
@@ -36,19 +39,23 @@ function streakText(n: number, who: string) {
   return `${who} have been ${n > 0 ? "net buyers" : "net sellers"} ${sessions === 1 ? "in the latest session" : `for ${sessions} sessions in a row`}.`;
 }
 
-function SideCard({ title, sub, side, streakLine }: { title: string; sub: string; side: Side | null; streakLine: string | null }) {
+function SideCard({ title, sub, side, streakLine, history }: { title: React.ReactNode; sub: string; side: Side | null; streakLine: string | null; history: number[] }) {
   return (
     <Card className="p-5">
       <p className="text-sm font-medium">{title}</p>
       <p className="text-xs text-muted-foreground">{sub}</p>
       {side ? (
         <>
-          <p className={`mt-3 text-3xl font-bold tabular-nums tracking-tight ${tone(side.net)}`}>{signed(side.net)}</p>
+          <p className={`mt-3 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.03em] ${tone(side.net)}`}>{signed(side.net)}</p>
           <p className="text-xs text-muted-foreground">Net, {role(side.net)}</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 border-t pt-3 text-sm">
             <div><dt className="text-xs text-muted-foreground">Bought</dt><dd className="font-semibold tabular-nums">{crore(side.buy)}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Sold</dt><dd className="font-semibold tabular-nums">{crore(side.sell)}</dd></div>
           </dl>
+          <div className="mt-4">
+            <MiniBars values={history} label={`Net buying or selling over the last ${history.length} sessions`} />
+            <p className="mt-1 text-xs text-muted-foreground">Last {history.length} sessions, net</p>
+          </div>
           {streakLine && <p className="mt-3 text-xs text-muted-foreground">{streakLine}</p>}
         </>
       ) : (
@@ -75,6 +82,7 @@ export default function FiiDiiPage() {
   const longShare = useMemo(() => fiiIndexLongShare(oi.data ?? []), [oi.data]);
   const lastLong = longShare.at(-1);
   const twenty = netOver(sessions, 20);
+  const recent = (k: "fii" | "dii") => sessions.slice(0, 15).reverse().flatMap((x) => (x[k] ? [x[k]!.net] : []));
 
   const crumbs = [{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "FII & DII data" }];
   const faq = [
@@ -132,8 +140,8 @@ export default function FiiDiiPage() {
             <section aria-labelledby="latest" className="mt-6">
               <h2 id="latest" className="sr-only">Latest session</h2>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <SideCard title="Foreign institutions (FII / FPI)" sub={`Cash market, ${shortDate(latest.date)}`} side={latest.fii} streakLine={streakText(streak(sessions, "fii"), "FIIs")} />
-                <SideCard title="Domestic institutions (DII)" sub={`Cash market, ${shortDate(latest.date)}`} side={latest.dii} streakLine={streakText(streak(sessions, "dii"), "DIIs")} />
+                <SideCard title={<><Term id="fii-dii">Foreign institutions</Term> (FII / <Term id="fpi">FPI</Term>)</>} sub={`Cash market, ${shortDate(latest.date)}`} side={latest.fii} streakLine={streakText(streak(sessions, "fii"), "FIIs")} history={recent("fii")} />
+                <SideCard title={<>Domestic institutions (<Term id="fii-dii">DII</Term>)</>} sub={`Cash market, ${shortDate(latest.date)}`} side={latest.dii} streakLine={streakText(streak(sessions, "dii"), "DIIs")} history={recent("dii")} />
                 {windows.length > 0 && (
                   <Card className="p-5 md:col-span-2 lg:col-span-1">
                     <p className="text-sm font-medium">Net over recent sessions</p>
@@ -207,7 +215,7 @@ export default function FiiDiiPage() {
 
               <section aria-labelledby="daily" className="min-w-0">
                 <SectionHeading id="daily" title="Every session" subtitle="Gross buying and selling, and the net, ₹ crore." />
-                <Card className="mt-4 max-h-[34rem] overflow-auto p-0 [contain:paint]">
+                <Card tabIndex={0} className="mt-4 max-h-[34rem] overflow-auto p-0 [contain:paint]">
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
                       <tr>
@@ -241,6 +249,7 @@ export default function FiiDiiPage() {
         )}
 
         <FiiDerivativesSection />
+        <FpiAssetClassSection />
 
         {longShare.length > 1 && lastLong && (
           <section aria-labelledby="futures" className="mt-10">

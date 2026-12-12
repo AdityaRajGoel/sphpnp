@@ -14,7 +14,7 @@ export default function CompanyInsights({ screener }: { screener: ScreenerProfil
 
   return (
     <motion.section {...revealSection} aria-labelledby="insights-heading" className="space-y-4">
-      <h2 id="insights-heading" className="text-2xl font-bold">Strengths, risks &amp; growth</h2>
+      <h2 id="insights-heading" className="text-h3">Strengths, risks &amp; growth</h2>
       {screener.about && <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed">{screener.about}</p>}
 
       {hasChecklist && (

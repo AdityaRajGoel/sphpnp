@@ -75,17 +75,11 @@ function LongRunChart() {
           <div className="mt-3 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={shown} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <defs>
-                  <linearGradient id="global-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={CHART.primary} stopOpacity={0.25} />
-                    <stop offset="100%" stopColor={CHART.primary} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                 <XAxis dataKey="trade_date" ticks={monthTicks(shown.map((d) => d.trade_date))} tick={axisTick} tickFormatter={yearLabel} tickLine={false} axisLine={false} />
                 <YAxis domain={["auto", "auto"]} tick={axisTick} tickFormatter={(v: number) => level(v, pick.unit)} width={72} tickLine={false} axisLine={false} />
                 <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [level(v, pick.unit), pick.name]} />
-                <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill="url(#global-fill)" isAnimationActive={false} />
+                <Area dataKey="close" type="monotone" stroke={CHART.primary} strokeWidth={2} fill={CHART.primary} fillOpacity={0.1} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

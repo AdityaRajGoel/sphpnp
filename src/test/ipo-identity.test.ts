@@ -230,6 +230,27 @@ describe("cleanIpoName", () => {
   it("tidies the stray space inside a bracket", () => {
     expect(cleanIpoName("National Stock Exchange of India (NSE )")).toBe("National Stock Exchange of India (NSE)");
   });
+
+  // A source repeated the base name inside its own bracket (11 Dec 2026), which
+  // hid the abbreviation and listed OYO twice.
+  it("collapses a base name repeated inside its bracket", () => {
+    expect(cleanIpoName("Oravel Stays (Oravel Stays (OYO))")).toBe("Oravel Stays (OYO)");
+    expect(cleanIpoName("Oravel Stays (Oravel Stays)")).toBe("Oravel Stays");
+  });
+
+  it("keeps a descriptive bracket", () => {
+    expect(cleanIpoName("Monomark Engineering (India)")).toBe("Monomark Engineering (India)");
+  });
+});
+
+describe("OYO listed twice (11 Dec 2026)", () => {
+  it("folds the abbreviation row into the doubled-name row", () => {
+    const plan = planIpoMerges([
+      stored({ id: "a", slug: "oravel-stays-oravel-stays-oyo", name: "Oravel Stays (Oravel Stays (OYO))", created_at: "2026-12-07T03:15:07Z", open_date: "2026-12-11" }),
+      stored({ id: "b", slug: "oyo", name: "OYO", created_at: "2026-12-07T08:15:11Z", open_date: "2026-12-11" }),
+    ]);
+    expect(plan.merges).toEqual([expect.objectContaining({ fromSlug: "oyo", intoSlug: "oravel-stays-oravel-stays-oyo" })]);
+  });
 });
 
 /*
@@ -316,6 +337,11 @@ describe("preferFullName", () => {
     expect(preferFullName("Manipal Payment and Identity Solutions", "Manipal Payment")).toBe("Manipal Payment and Identity Solutions");
     expect(preferFullName("Rentomojo", null)).toBe("Rentomojo");
     expect(preferFullName("Hero Motors", "Hero MotoCorp")).toBe("Hero Motors");
+  });
+
+  it("writes a doubled name back cleaned, whichever side it came from", () => {
+    expect(preferFullName("Oravel Stays (Oravel Stays (OYO))", "Oravel Stays (Oravel Stays (OYO))")).toBe("Oravel Stays (OYO)");
+    expect(preferFullName("OYO", "Oravel Stays (Oravel Stays (OYO))")).toBe("Oravel Stays (OYO)");
   });
 });
 

@@ -14,7 +14,10 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
+import MutualFundFlows from "@/components/mutual-funds/MutualFundFlows";
+import MarketParticipation from "@/components/mutual-funds/MarketParticipation";
 import { MF_GROUPS, cleanFundName, loadSchemes, median, normalizeCategory, type MfGroup, type MfScheme } from "@/lib/mutual-funds";
+import { Term } from "@/components/ui/term";
 
 type SortKey = "ret_1m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -163,7 +166,7 @@ export default function MutualFundsPage() {
                   <thead className="bg-muted/40 text-xs text-muted-foreground">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 text-left font-medium">Fund</th>
-                      <th scope="col" className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">NAV (₹)</th>
+                      <th scope="col" className="hidden px-3 py-2.5 text-right font-medium sm:table-cell"><Term id="nav">NAV</Term> (₹)</th>
                       {SORTS.map((s) => (
                         <th key={s.key} scope="col" aria-sort={sort === s.key ? "descending" : undefined} className={`px-3 py-2.5 text-right font-medium ${sort === s.key ? "" : "hidden sm:table-cell"}`}>
                           <button type="button" onClick={() => setSort(s.key)} className={`-my-1 inline-flex min-h-8 items-center gap-0.5 hover:text-foreground ${sort === s.key ? "text-foreground" : ""}`}>
@@ -198,9 +201,12 @@ export default function MutualFundsPage() {
           )}
         </section>
 
+        <MutualFundFlows />
+        <MarketParticipation />
+
         <section aria-labelledby="invest-mf" className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-6">
-            <h2 id="invest-mf" className="text-xl font-bold">Comparing, not selling</h2>
+            <h2 id="invest-mf" className="text-h3">Comparing, not selling</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               This page is research: every open-ended scheme, its returns and its category median, from AMFI's own files.
               Rajat Finance is not an AMFI-registered mutual fund distributor and does not sell funds. Invest in a direct

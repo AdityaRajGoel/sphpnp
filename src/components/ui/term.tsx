@@ -1,0 +1,100 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Info } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { getTerm } from "@/lib/glossary";
+
+const HOVER_CLOSE_MS = 120;
+
+type TermProps = { id: string; children: ReactNode };
+
+/**
+ * Jargon with a plain-English definition on hover, focus or tap.
+ * An id that is not in the glossary renders the children unchanged.
+ */
+export function Term({ id, children }: TermProps) {
+  const entry = getTerm(id);
+  const descId = useId();
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const content = useRef<HTMLDivElement>(null);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  if (!entry) return <>{children}</>;
+
+  const show = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const hideSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_MS);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={(next) => { if (!next) setOpen(false); }}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-describedby={descId}
+          onClick={show}
+          onFocus={show}
+          onKeyDown={(e) => {
+            // Enter/Space move focus into the popover so keyboard users can reach "Learn more".
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            show();
+            requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a")?.focus());
+          }}
+          onBlur={(e) => { if (!content.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") show(); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") hideSoon(); }}
+          className="cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {children}
+        </button>
+      </PopoverTrigger>
+      <span id={descId} className="sr-only">{entry.short}</span>
+      <PopoverContent
+        ref={content}
+        role="note"
+        side="top"
+        className="w-64 p-3 text-sm"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onPointerEnter={show}
+        onPointerLeave={hideSoon}
+        onBlur={(e) => {
+          const next = e.relatedTarget as Node | null;
+          if (!content.current?.contains(next) && !(next instanceof HTMLElement && next.getAttribute("aria-describedby") === descId)) setOpen(false);
+        }}
+      >
+        <p className="font-semibold">{entry.term}</p>
+        <p className="mt-1 text-muted-foreground">{entry.short}</p>
+        <Link to={`/learn/glossary#${entry.id}`} className="mt-2 inline-block text-xs font-medium text-primary underline underline-offset-2">
+          Learn more
+        </Link>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** A one-line muted caption for a section header: "What this shows: ...". */
+export function SectionExplainer({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`text-sm text-muted-foreground ${className}`}>
+      <span className="font-medium text-foreground/80">What this shows:</span> {children}
+    </p>
+  );
+}
+
+/** An (i) icon that opens the same definition: for sortable column headers, where the label itself is already a button. */
+export function TermInfo({ id }: { id: string }) {
+  const entry = getTerm(id);
+  if (!entry) return null;
+  return (
+    <Term id={id}>
+      <Info aria-hidden className="inline size-3.5 align-[-2px] text-muted-foreground" />
+      <span className="sr-only">What is {entry.term}</span>
+    </Term>
+  );
+}

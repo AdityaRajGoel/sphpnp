@@ -41,7 +41,7 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
   return (
     <motion.section {...revealSection} aria-labelledby="legal-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="legal-heading" className="flex items-center gap-2 text-2xl font-bold">
+        <h2 id="legal-heading" className="flex items-center gap-2 text-h3">
           <Scale className="h-5 w-5 text-secondary" aria-hidden="true" /> Legal &amp; regulatory watch
         </h2>
         <p className="text-sm text-muted-foreground tabular-nums">
@@ -69,7 +69,7 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
           <motion.li key={f.id} {...revealItem(Math.min(i, 5))}>
             <Card className={`flex flex-wrap items-start justify-between gap-3 p-4 ${f.adverse ? "border-destructive/30" : ""}`}>
               <div className="min-w-0 flex-1">
-                <div className="mb-1 flex flex-wrap items-center gap-2 text-[0.6875rem] font-semibold text-muted-foreground">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
                   {f.topic}
                   {f.adverse && <span className="inline-flex items-center gap-1 text-destructive"><AlertTriangle className="h-3 w-3" aria-hidden="true" /> Adverse</span>}
                 </div>

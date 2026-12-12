@@ -142,7 +142,24 @@ export const slugify = (value: string): string => value
   .slice(0, 96);
 
 export const cleanIpoName = (value: string): string =>
-  value.replace(/\s*(IPO|Limited|Ltd\.?)\s*/gi, " ").replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").trim();
+  collapseRepeatedBase(
+    value.replace(/\s*(IPO|Limited|Ltd\.?)\s*/gi, " ").replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").trim(),
+  );
+
+/**
+ * "Oravel Stays (Oravel Stays (OYO))" -> "Oravel Stays (OYO)". A source
+ * repeated the base name inside its own bracket (11 Dec 2026); the nested
+ * bracket hid the abbreviation from ipoAbbreviationKey and OYO was listed twice.
+ */
+function collapseRepeatedBase(name: string): string {
+  const match = /^(.+?)\s*\((.+)\)$/.exec(name);
+  if (!match) return name;
+  const [, base, inner] = match;
+  const baseWords = base.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const innerWords = inner.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (!baseWords || !innerWords.startsWith(baseWords)) return name;
+  return inner.includes("(") ? collapseRepeatedBase(inner.trim()) : base.trim();
+}
 
 /**
  * Status markers the list sites glue to the end of a name with no separator:
@@ -179,7 +196,8 @@ export const STATUS_WORD = /\s*(?:Upcoming|Open|Closed|Listed)$/;
  * counts: "(India)" describes, it does not abbreviate.
  */
 export function ipoAbbreviationKey(name: string): string | null {
-  const inner = /\(\s*([^)]*?)\s*\)/.exec(name)?.[1] ?? "";
+  // Cleaned first: a stored "Oravel Stays (Oravel Stays (OYO))" nests the abbreviation.
+  const inner = /\(\s*([^)]*?)\s*\)/.exec(cleanIpoName(name))?.[1] ?? "";
   return /^[A-Z][A-Z0-9&]{1,9}$/.test(inner) ? ipoMatchKey(inner) || null : null;
 }
 

@@ -20,6 +20,7 @@ import PageHeader from "@/components/PageHeader";
 import { EASE_IN_OUT } from "@/lib/motion";
 import DerivativesSection from "@/components/markets/DerivativesSection";
 import PositionLimitsSection from "@/components/markets/PositionLimitsSection";
+import { Term } from "@/components/ui/term";
 
 /** Contracts in Indian units, one system across the page: 85,432 · 2.4 L · 1.2 Cr. */
 const fmtOI = (n: number) => (n >= 1e7 ? `${(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `${(n / 1e5).toFixed(1)} L` : Math.round(n).toLocaleString("en-IN"));
@@ -284,7 +285,7 @@ const FnODashboardPage = () => {
         {/* Controls */}
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <Select value={symbol} onValueChange={(v) => { setSymbol(v); setExpiry(""); }}>
-            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-40" aria-label="Index"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="NIFTY">NIFTY 50</SelectItem>
               <SelectItem value="BANKNIFTY">BANK NIFTY</SelectItem>
@@ -345,32 +346,32 @@ const FnODashboardPage = () => {
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0 }}>
                   <Card className="p-4 text-center">
                     <Activity className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground">Put-Call Ratio</p>
+                    <p className="text-xs text-muted-foreground"><Term id="pcr">Put-Call Ratio</Term></p>
                     {/* A number, not a mood: traders read a high PCR as bearish or, contrarian, as bullish. */}
-                    <p className="text-2xl font-bold tabular-nums text-foreground">{pcr === null ? "—" : pcr.toFixed(2)}</p>
+                    <p className="font-mono text-2xl font-medium tracking-[-0.03em] tabular-nums text-foreground">{pcr === null ? "—" : pcr.toFixed(2)}</p>
                     <p className="text-xs text-muted-foreground">Put OI ÷ call OI</p>
                   </Card>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                   <Card className="p-4 text-center">
                     <Target className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
-                    <p className="text-xs text-muted-foreground">Max Pain</p>
-                    <p className="text-2xl font-bold tabular-nums text-foreground">₹{maxPain.toLocaleString("en-IN")}</p>
+                    <p className="text-xs text-muted-foreground"><Term id="max-pain">Max Pain</Term></p>
+                    <p className="font-mono text-2xl font-medium tracking-[-0.03em] tabular-nums text-foreground">₹{maxPain.toLocaleString("en-IN")}</p>
                     <p className="text-xs text-muted-foreground">{maxPain > spot ? "Above Spot" : "Below Spot"}</p>
                   </Card>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                   <Card className="p-4 text-center">
                     <TrendingDown className="w-5 h-5 mx-auto mb-1 text-destructive" aria-hidden="true" />
-                    <p className="text-xs text-muted-foreground">Total Call OI</p>
-                    <p className="text-xl font-bold tabular-nums text-foreground">{fmtOI(totalCallOI)}</p>
+                    <p className="text-xs text-muted-foreground">Total Call <Term id="oi">OI</Term></p>
+                    <p className="font-mono text-xl font-medium tracking-[-0.03em] tabular-nums text-foreground">{fmtOI(totalCallOI)}</p>
                   </Card>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                   <Card className="p-4 text-center">
                     <TrendingUp className="w-5 h-5 mx-auto mb-1 text-secondary" aria-hidden="true" />
-                    <p className="text-xs text-muted-foreground">Total Put OI</p>
-                    <p className="text-xl font-bold tabular-nums text-foreground">{fmtOI(totalPutOI)}</p>
+                    <p className="text-xs text-muted-foreground">Total Put <Term id="oi">OI</Term></p>
+                    <p className="font-mono text-xl font-medium tracking-[-0.03em] tabular-nums text-foreground">{fmtOI(totalPutOI)}</p>
                   </Card>
                 </motion.div>
               </>
@@ -402,19 +403,19 @@ const FnODashboardPage = () => {
                         <thead>
                           <tr className="border-b border-border bg-muted/50">
                             <th colSpan={4} className="text-center px-2 py-2 font-semibold text-destructive border-r border-border">CALLS</th>
-                            <th className="px-3 py-2 font-semibold text-foreground">STRIKE</th>
+                            <th className="px-3 py-2 font-semibold text-foreground"><Term id="strike">STRIKE</Term></th>
                             <th colSpan={4} className="text-center px-2 py-2 font-semibold text-secondary border-l border-border">PUTS</th>
                           </tr>
                           <tr className="border-b border-border bg-muted/30 text-muted-foreground">
-                            <th className="px-2 py-1.5 text-right">OI</th>
+                            <th className="px-2 py-1.5 text-right"><Term id="oi">OI</Term></th>
                             <th className="px-2 py-1.5 text-right">Chg</th>
                             <th className="px-2 py-1.5 text-right">LTP</th>
-                            <th className="px-2 py-1.5 text-right border-r border-border">IV%</th>
+                            <th className="px-2 py-1.5 text-right border-r border-border"><Term id="iv">IV%</Term></th>
                             <th className="px-3 py-1.5 text-center"></th>
-                            <th className="px-2 py-1.5 text-left border-l border-border">OI</th>
+                            <th className="px-2 py-1.5 text-left border-l border-border"><Term id="oi">OI</Term></th>
                             <th className="px-2 py-1.5 text-left">Chg</th>
                             <th className="px-2 py-1.5 text-left">LTP</th>
-                            <th className="px-2 py-1.5 text-left">IV%</th>
+                            <th className="px-2 py-1.5 text-left"><Term id="iv">IV%</Term></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -445,7 +446,7 @@ const FnODashboardPage = () => {
                                 </td>
                                 <td className={`px-3 py-2 text-center font-bold tabular-nums ${isATM ? "text-brand-gold" : "text-foreground"}`}>
                                   {row.strike.toLocaleString("en-IN")}
-                                  {isATM && <span className="block text-xs text-brand-gold">ATM</span>}
+                                  {isATM && <span className="block text-xs text-brand-gold"><Term id="atm-itm-otm">ATM</Term></span>}
                                 </td>
                                 <td className={`px-2 py-2 text-left tabular-nums border-l border-border ${isITMPut ? "bg-muted/60" : ""}`}>
                                   {row.putOI > 0 ? fmtOI(row.putOI) : "-"}

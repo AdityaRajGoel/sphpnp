@@ -207,7 +207,7 @@ const ReportsPage = () => {
                 <div className="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
                   <section.icon className="w-5 h-5" />
                 </div>
-                <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground">{section.title}</h2>
+                <h2 className="text-h3 text-foreground">{section.title}</h2>
               </div>
               <p className="text-sm text-muted-foreground mb-5 md:pl-12">{section.subtitle}</p>
 
@@ -230,7 +230,7 @@ const ReportsPage = () => {
                       </div>
                     </>
                   );
-                  const cls = "group flex items-start gap-3 p-4 min-h-[44px] rounded-2xl bg-card border border-border/60 hover:border-secondary/50  transition-[color,background-color,border-color,box-shadow]";
+                  const cls = "group flex items-start gap-3 p-4 min-h-[44px] surface rounded-surface bg-card border hover:border-secondary/50  transition-[color,background-color,border-color,box-shadow]";
                   return item.external ? (
                     <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
                       {inner}

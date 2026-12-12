@@ -1,22 +1,23 @@
 import { AlertTriangle, CalendarClock, Lock, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import RangeBar from "@/components/stock/RangeBar";
 import { useStockMarketData } from "@/hooks/useStockMarketData";
 import { SURVEILLANCE_LABEL, shortDate } from "@/lib/market-data";
 
-type Props = { symbol: string; price: number | null };
+// showRange: the header already draws the 52-week bar when the quote carries one; this adjusted card is the fallback.
+type Props = { symbol: string; price: number | null; showRange: boolean };
 
 /**
  * What a trader should know before anything else: exchange surveillance, F&O
  * ban, promoter pledges, index membership, lot size, the 52-week range
  * adjusted for corporate actions, and board meetings coming up.
  */
-export default function StockSignals({ symbol, price }: Props) {
+export default function StockSignals({ symbol, price, showRange }: Props) {
   const { data } = useStockMarketData(symbol);
   if (!data) return null;
-  const { flags, pledge, week52, events } = data;
+  const { flags, pledge, events } = data;
+  const week52 = showRange ? data.week52 : null;
   const pledged = pledge?.pledged_pct_of_promoter ?? 0;
-  const range = week52?.adj_high && week52.adj_low ? week52.adj_high - week52.adj_low : null;
-  const position = range && price !== null ? Math.min(100, Math.max(0, ((price - week52!.adj_low!) / range) * 100)) : null;
   // Index membership and the F&O lot are StockIndexLinks' job, as links, further down the page.
   const hasAnything = flags.length > 0 || pledged > 0 || week52 || events.length > 0;
   if (!hasAnything) return null;
@@ -47,11 +48,8 @@ export default function StockSignals({ symbol, price }: Props) {
           <Card className="min-w-0 p-3">
             <div className="text-xs text-muted-foreground mb-2">52-week range, adjusted for splits and bonuses</div>
             <div className="flex items-center gap-2 text-xs tabular-nums">
-              {/* Neutral: a low is not bad and a high is not good. */}
               <span className="font-semibold">₹{week52.adj_low.toLocaleString("en-IN")}</span>
-              <div className="relative h-2 flex-1 rounded-full bg-muted" role="img" aria-label={position === null ? "52-week range" : `Price at ${position.toFixed(0)}% of its 52-week range`}>
-                {position !== null && <span className="absolute top-1/2 h-4 w-1.5 -translate-y-1/2 rounded-full bg-foreground" style={{ left: `calc(${position}% - 3px)` }} />}
-              </div>
+              <RangeBar low={week52.adj_low} high={week52.adj_high} value={price} label="52-week range, adjusted" />
               <span className="font-semibold">₹{week52.adj_high.toLocaleString("en-IN")}</span>
             </div>
             <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{shortDate(week52.low_date)}</span><span>{shortDate(week52.high_date)}</span></div>

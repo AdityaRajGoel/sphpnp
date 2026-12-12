@@ -15,17 +15,15 @@ type Props = {
  * Compact, left-aligned header for the tool pages (calculators, screener, IPO,
  * trackers): eyebrow, title, a short intro, then any actions or live stats.
  * It stays small on purpose - the data under it is the point, and a tall
- * centred banner pushed that data below the fold on a phone. The heading face
- * (IBM Plex Sans) as every other heading; no rule, tint or illustration.
+ * centred banner pushed that data below the fold on a phone. Luxe type: accent eyebrow, Plex Sans h1.
  */
-export default function PageHeader({ title, description, children, headingLevel = 1, className = "" }: Props) {
+export default function PageHeader({ eyebrow, title, description, children, headingLevel = 1, className = "" }: Props) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <header className={`py-5 ${className}`}>
-      {/* The eyebrow prop is accepted for compatibility but no longer drawn: a label above
-          a heading is a template habit, and the title already says what the page is. */}
-      <Heading className="font-heading text-3xl font-bold leading-tight tracking-tight text-foreground [text-wrap:balance] md:text-4xl">{title}</Heading>
-      {description && <p className="mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-muted-foreground">{description}</p>}
+      {eyebrow && <p className="text-eyebrow mb-2 flex items-center gap-1.5">{eyebrow}</p>}
+      <Heading className="text-h1 text-foreground [text-wrap:balance]">{title}</Heading>
+      {description && <p className="mt-2 max-w-prose text-base leading-relaxed text-muted-foreground">{description}</p>}
       {children && <div className="mt-4 flex flex-wrap items-center gap-2.5">{children}</div>}
     </header>
   );
@@ -34,8 +32,8 @@ export default function PageHeader({ title, description, children, headingLevel 
 /** A compact stat for the header's action row: a label over a figure. */
 export function HeaderStat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg bg-card px-3.5 py-2 text-left">
-      <div className="text-[0.625rem] font-semibold text-muted-foreground">{label}</div>
+    <div className="surface rounded-xl border bg-card px-3.5 py-2 text-left">
+      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
       <div className="text-sm font-semibold tabular-nums text-foreground">{value}</div>
     </div>
   );

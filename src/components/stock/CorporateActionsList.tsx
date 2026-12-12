@@ -18,7 +18,7 @@ const formatDate = (iso: string): string => {
 export default function CorporateActionsList({ actions }: { actions: CorporateAction[] }) {
   return (
     <motion.section {...revealSection} aria-labelledby="actions-heading">
-      <h2 id="actions-heading" className="text-2xl font-bold mb-4">
+      <h2 id="actions-heading" className="text-h3 mb-4">
         Corporate actions
       </h2>
 

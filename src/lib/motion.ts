@@ -129,3 +129,23 @@ export const revealSpin = (index = 0) =>
     viewport: { once: true, amount: 0.5 },
     transition: { duration: DURATION.reveal, delay: index * STAGGER, ease: EASE_OUT },
   }) as const;
+
+/**
+ * Staggered group entrance: spread `staggerParent` on the container and
+ * `staggerChild` on each child (`motion.li`, `motion.tr`, ...). Children rise
+ * 14px over 400ms, 40ms apart, once, when the group first scrolls into view.
+ * Use through `useStagger()` so reduced motion and the prerender get no motion.
+ */
+export const STAGGER_STEP = 0.04;
+export const staggerParent = {
+  initial: "hidden",
+  whileInView: "show",
+  viewport: { once: true, amount: 0.15 },
+  variants: { hidden: {}, show: { transition: { staggerChildren: STAGGER_STEP } } },
+} as const;
+export const staggerChild = {
+  variants: {
+    hidden: { opacity: 0, y: 14 },
+    show: { opacity: 1, y: 0, transition: { duration: DURATION.reveal, ease: EASE_OUT } },
+  },
+} as const;
