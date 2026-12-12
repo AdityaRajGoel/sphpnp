@@ -4,7 +4,7 @@ Documentation in this repository (`README.md`, `CONTRIBUTING.md`, the files unde
 `docs/`, and the prose of the glossary and learning articles in `src/lib/glossary.ts` and
 `src/data/learnContent.ts`) is licensed under the
 [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/)
-([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
+(full text in [`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt)).
 
 You may share and adapt it for any purpose, including commercially, as long as you give
 appropriate credit ("Rajat Finance, www.sphpnp.com"), link to the licence, and indicate if

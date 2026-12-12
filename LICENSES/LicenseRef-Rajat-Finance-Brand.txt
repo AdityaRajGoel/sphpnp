@@ -1,0 +1,12 @@
+Rajat Finance brand assets: all rights reserved
+
+Copyright (c) 2026 Rajat Finance. All rights reserved.
+
+This applies to the files that REUSE.toml marks LicenseRef-Rajat-Finance-Brand: logos, wordmarks
+and marks, photographs, illustrations, videos, social images and screenshots.
+
+No licence is granted to copy, modify or distribute these files, or to use the names Rajat
+Finance, Shri Parasram Holdings, Parasram India or sphpnp, except to show this repository and
+the live site as they are. The MIT licence of the source code does not extend to them.
+
+If you deploy this code, replace them with your own. See NOTICE.md.

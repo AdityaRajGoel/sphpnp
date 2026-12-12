@@ -1,0 +1,49 @@
+# Licensing of every file in this repository, in the REUSE format (https://reuse.software).
+# Full licence texts are in LICENSES/. Later annotations override earlier ones.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Rajat Finance and contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "NOTICE.md", "LICENSE-docs.md", "docs/**/*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Rajat Finance and contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Brand marks, photographs, illustrations, video and screenshots: not licensed for reuse.
+[[annotations]]
+path = [
+  "src/assets/**",
+  "brand-kit/**",
+  "docs/images/**",
+  "public/brand/**",
+  "public/og/**",
+  "public/illustrations/**",
+  "public/videos/**",
+  "public/*.png",
+  "public/*.jpg",
+  "public/*.webp",
+  "public/*.ico",
+  "public/*.mp4",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Rajat Finance"
+SPDX-License-Identifier = "LicenseRef-Rajat-Finance-Brand"
+
+# README diagrams are documentation.
+[[annotations]]
+path = ["docs/images/readme/diagram-*.webp", "docs/diagrams/*.html", "docs/diagrams/*.css"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Rajat Finance and contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Icons from Lucide (https://lucide.dev), used in the README diagrams.
+[[annotations]]
+path = ["docs/images/readme/icon-*.svg", "docs/diagrams/diagram.js"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Lucide Contributors", "2026 Rajat Finance and contributors"]
+SPDX-License-Identifier = "ISC AND MIT"

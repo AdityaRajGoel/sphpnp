@@ -305,7 +305,10 @@ const Footer = () => {
                 Investments in securities market are subject to market risks. Read all related documents carefully before investing.
               </p>
               <p className="mt-2">
-                © {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.
+                © {new Date().getFullYear()} {BRAND.legalName}. Site content all rights reserved.{" "}
+                <a href="https://github.com/AdityaRajGoel/sphpnp" target="_blank" rel="noopener noreferrer" className="tap-area underline-offset-2 hover:underline">Source code (MIT)</a>
+                {" · "}
+                <a href="/third-party-licenses.txt" className="tap-area underline-offset-2 hover:underline">Open-source licences</a>
               </p>
             </div>
             <button

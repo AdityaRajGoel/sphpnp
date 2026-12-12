@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "prepare": "git config core.hooksPath .githooks || true",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "licenses": "node scripts/third-party-licenses.mjs",
     "brand:logo": "node scripts/build-logo.mjs && node scripts/generate-brand-assets.mjs",
     "brand:og": "node scripts/generate-og.mjs",
     "brand:kit": "node scripts/generate-brand-kit.mjs"
