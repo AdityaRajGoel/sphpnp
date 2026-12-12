@@ -14,7 +14,7 @@ import { DURATION, EASE_IN_OUT } from "@/lib/motion";
  * The track's 4px padding is also what keeps the focus outline (2px, 2px
  * offset) from being clipped when the track scrolls sideways.
  */
-export const segmentTrack = "inline-flex shrink-0 gap-0.5 rounded-md bg-muted p-1";
+export const segmentTrack = "inline-flex max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-md bg-muted p-1";
 
 export const segmentItem = (selected: boolean): string =>
   [

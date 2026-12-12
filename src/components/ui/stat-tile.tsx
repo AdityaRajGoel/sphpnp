@@ -14,9 +14,9 @@ type StatTileProps = {
 /** A small raised card: muted label, large Plex Mono value, optional badge and sparkline. */
 export default function StatTile({ label, value, badge, trailing, className }: StatTileProps) {
   return (
-    <div className={cn("surface rounded-surface border bg-card px-5 py-4", className)}>
-      <div className="flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-muted-foreground">
-        <span className="min-w-0 truncate">{label}</span>
+    <div className={cn("surface rounded-surface border bg-card px-4 py-4 sm:px-5", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[0.8125rem] font-medium text-muted-foreground">
+        <span className="min-w-0">{label}</span>
         {badge}
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">

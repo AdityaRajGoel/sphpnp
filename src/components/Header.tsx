@@ -169,7 +169,7 @@ const Header = () => {
       <UtilityBar />
 
       <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
-        <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-1">
+        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-1 sm:gap-4">
           {/* Fixed-height logo box so the header never changes size; the shrink on
               scroll is a transform, which costs no layout. */}
           <Link to="/" className="flex h-12 shrink-0 items-center md:h-16" aria-label="Rajat Finance - home">
@@ -238,7 +238,7 @@ const Header = () => {
             {/* Display preferences as one quiet group, apart from the actions. */}
             <div className="flex items-center gap-0.5">
               <LanguageSwitcher labelClassName="hidden 2xl:inline" />
-              <MotionToggle />
+              <span className="contents max-sm:hidden"><MotionToggle /></span>
               <ThemeToggle />
             </div>
             {watchlist.length > 0 && (

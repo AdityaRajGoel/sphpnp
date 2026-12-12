@@ -85,7 +85,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Raised by this year's listings</div>
-          <div className="mt-1 text-3xl font-bold tabular-nums">{s.raisedCr <= 0 ? "—" : formatCrore(s.raisedCr)}</div>
+          <div className="mt-1 whitespace-nowrap text-2xl font-bold tabular-nums sm:text-3xl">{s.raisedCr <= 0 ? "—" : formatCrore(s.raisedCr)}</div>
           <div className="text-xs text-muted-foreground">where issue size is known</div>
         </Card>
       </div>

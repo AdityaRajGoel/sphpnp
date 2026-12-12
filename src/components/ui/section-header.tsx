@@ -24,7 +24,7 @@ export default function SectionHeader({ eyebrow, title, description, as: Tag = "
         <Tag id={id} className={cn(compact ? "text-h3" : "text-h2", "text-foreground")}>{title}</Tag>
         {description && <p className={cn("mt-1.5 text-muted-foreground", compact ? "text-sm sm:text-[0.9375rem]" : "text-base sm:text-[1.0625rem]")}>{description}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="min-w-0 max-w-full sm:shrink-0">{action}</div>}
     </div>
   );
 }

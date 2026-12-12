@@ -195,17 +195,17 @@ export default function FiiDiiPage() {
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs text-muted-foreground">
                       <tr>
-                        <th scope="col" className="px-4 py-2.5 text-left font-medium">Month</th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-medium">FII net</th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-medium">DII net</th>
+                        <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">Month</th>
+                        <th scope="col" className="px-3 py-2.5 text-right font-medium sm:px-4">FII net</th>
+                        <th scope="col" className="px-3 py-2.5 text-right font-medium sm:px-4">DII net</th>
                       </tr>
                     </thead>
                     <tbody>
                       {months.map((m) => (
                         <tr key={m.month} className="border-t">
-                          <th scope="row" className="px-4 py-2.5 text-left font-normal">{monthLabel(m.month)}<span className="block text-xs text-muted-foreground">{m.sessions} session{m.sessions === 1 ? "" : "s"}</span></th>
-                          <td className={`px-4 py-2.5 text-right font-semibold tabular-nums ${tone(m.fii)}`}>{signed(m.fii)}</td>
-                          <td className={`px-4 py-2.5 text-right font-semibold tabular-nums ${tone(m.dii)}`}>{signed(m.dii)}</td>
+                          <th scope="row" className="px-3 py-2.5 text-left font-normal sm:px-4">{monthLabel(m.month)}<span className="block text-xs text-muted-foreground">{m.sessions} session{m.sessions === 1 ? "" : "s"}</span></th>
+                          <td className={`px-3 py-2.5 text-right font-semibold tabular-nums sm:px-4 ${tone(m.fii)}`}>{signed(m.fii)}</td>
+                          <td className={`px-3 py-2.5 text-right font-semibold tabular-nums sm:px-4 ${tone(m.dii)}`}>{signed(m.dii)}</td>
                         </tr>
                       ))}
                     </tbody>

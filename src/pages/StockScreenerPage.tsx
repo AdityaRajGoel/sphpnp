@@ -727,7 +727,7 @@ const StockScreenerPage = () => {
                           <td className="px-4 py-3 text-right">
                             {s.pe > 0 ? s.pe.toFixed(1) : <span className="text-muted-foreground text-xs">-</span>}
                           </td>
-                          <td className="px-4 py-3 min-w-[180px]">
+                          <td className="px-4 py-3 min-w-[148px] sm:min-w-[180px]">
                             {s.high_52 > 0 ? (
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                 <span>₹{s.low_52.toLocaleString("en-IN")}</span>

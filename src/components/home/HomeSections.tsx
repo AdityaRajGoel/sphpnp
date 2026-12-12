@@ -133,7 +133,7 @@ export function HoursTable() {
               <tr key={`${s.kind}${s.what}`} className={s.kind && i > 0 ? "border-t-[28px] border-transparent" : ""}>
                 <th scope="row" className="w-[30%] py-2 pr-4 text-left font-normal text-muted-foreground">{s.kind}</th>
                 <td className="py-2 pr-4">{s.what}</td>
-                <td className="py-2 text-right">{s.when}</td>
+                <td className="py-2 text-right whitespace-normal">{s.when}</td>
               </tr>
             ))}
           </tbody>

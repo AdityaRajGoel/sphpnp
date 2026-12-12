@@ -78,8 +78,8 @@ const QuoteMetrics = ({ header }: { header: StockHeader }) => {
     <motion.section {...revealItem()} aria-labelledby="quote-h" className="surface h-full rounded-surface border bg-card p-5 sm:p-6">
       <h2 id="quote-h" className="text-h3">Where the price sits</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">Each bar runs from the lowest to the highest price in that period. The dark marker is today&apos;s price.</p>
-      <dl aria-label="Quote metrics" className="mt-5 grid grid-cols-3 gap-2">
-        {ranges.map((m) => <Metric key={m.label} label={m.label} value={m.value} className="col-span-3 mb-3" />)}
+      <dl aria-label="Quote metrics" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {ranges.map((m) => <Metric key={m.label} label={m.label} value={m.value} className="col-span-full mb-3" />)}
         {figures.map((m) => (
           <div key={m.label} className="min-w-0 rounded-xl bg-muted/60 px-3 py-2.5">
             <dt className="text-xs text-muted-foreground">{TERMS[m.label] ? <Term id={TERMS[m.label]}>{m.label}</Term> : m.label}</dt>

@@ -671,6 +671,23 @@ input[type="range"]::-moz-range-thumb {
   :root :is(.overflow-auto, .overflow-x-auto) table :is(th, td):first-child { padding-left: 0.75rem; }
 }
 
+/* Touch: table links are 18px tall in 36px rows. Grow the hit area (not the layout)
+   to ~36px with a pseudo-element, as .tap-area does for nav links. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(table a:not(.tap-area)) { position: relative; }
+    :where(table a:not(.tap-area))::before { content: ""; position: absolute; inset: -9px -4px; }
+  }
+}
+
+/* Right-aligned table cells hold figures ("+₹25,678 Cr"): never break them across
+   lines. Tables that cannot fit scroll sideways inside their wrapper. */
+@layer base {
+  /* :where() keeps specificity at zero so a cell can still opt out with whitespace-normal. */
+  :where(table td, table th):where(.text-right),
+  :where(table td):where(.tabular-nums) { white-space: nowrap; }
+}
+
 /*
  * Scroll cue for every horizontally scrolling table: a soft shadow shows at
  * whichever edge still has columns hidden, and disappears once that edge is
@@ -680,6 +697,9 @@ input[type="range"]::-moz-range-thumb {
  */
 /* Outside @layer: Tailwind would otherwise treat .overflow-x-auto here as a component class. */
 :is(.overflow-x-auto, .overflow-auto):has(> table) {
+  /* A containing block for the table's sr-only caption/labels: absolutely positioned,
+     they otherwise anchor to the page and widen it past a phone's viewport. */
+  position: relative;
   background-image:
       linear-gradient(to right, hsl(var(--card)) 30%, hsl(var(--card) / 0)),
       linear-gradient(to left, hsl(var(--card)) 30%, hsl(var(--card) / 0)),
