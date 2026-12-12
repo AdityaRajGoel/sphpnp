@@ -19,7 +19,7 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Stars](https://img.shields.io/github/stars/AdityaRajGoel/sphpnp?style=flat&logo=github)](https://github.com/AdityaRajGoel/sphpnp/stargazers)
 
-<img src="docs/images/readme/desktop-home.webp" alt="Rajat Finance home page: Nifty 50 hero, index cards and IPO summary" width="900">
+<img src="docs/images/readme/demo.webp" alt="A short tour of www.sphpnp.com: home page, a stock page and the screener" width="900">
 
 </div>
 
