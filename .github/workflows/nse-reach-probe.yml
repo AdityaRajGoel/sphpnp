@@ -1,0 +1,34 @@
+# Manual check: can a GitHub runner reach the NSE endpoints that refuse the VPS?
+# On 12 Dec 2026 NSE's per-symbol insider-trading (PIT) calls answered the VPS
+# (Contabo, France) with "This site is not accessible in your region". Run this from
+# the Actions tab; it only reads, a handful of requests, and stores nothing.
+name: NSE reach probe
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe NSE
+        run: |
+          ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Safari/537.36"
+          jar=$(mktemp)
+          curl -s -m 20 -c "$jar" -A "$ua" -o /dev/null -w "home %{http_code}\n" https://www.nseindia.in/ || true
+          today=$(TZ=Asia/Kolkata date +%d-%m-%Y); from=$(TZ=Asia/Kolkata date -d '30 days ago' +%d-%m-%Y)
+          probe() {
+            body=$(curl -s -m 25 -b "$jar" -A "$ua" -H "Accept: application/json" -H "Referer: https://www.nseindia.in/" -w "\n%{http_code}" "$2" || echo "000")
+            code=$(echo "$body" | tail -n1)
+            kind=$(echo "$body" | sed '$d' | head -c 300 | tr -d '\n' | grep -q "not accessible in your region" && echo REGION-BLOCK || echo "$body" | sed '$d' | head -c 1 | sed 's/[{[]/json/')
+            echo "$1 -> HTTP $code, $(echo "$body" | sed '$d' | wc -c) bytes, $kind"
+          }
+          probe "pit RELIANCE"   "https://www.nseindia.in/api/corporates-pit?index=equities&symbol=RELIANCE&from_date=$from&to_date=$today"
+          probe "pit TCS"        "https://www.nseindia.in/api/corporates-pit?index=equities&symbol=TCS&from_date=$from&to_date=$today"
+          probe "pit all 30d"    "https://www.nseindia.in/api/corporates-pit?index=equities&from_date=$from&to_date=$today"
+          probe "sast all 7d"    "https://www.nseindia.in/api/corporate-sast-reg29?index=equities&from_date=$(TZ=Asia/Kolkata date -d '7 days ago' +%d-%m-%Y)&to_date=$today"
+          probe "sast all 30d"   "https://www.nseindia.in/api/corporate-sast-reg29?index=equities&from_date=$from&to_date=$today"
