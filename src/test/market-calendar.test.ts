@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { expiryCalendar, isTradingDay, previousTradingDay, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
+import { HOLIDAYS, HOLIDAY_YEAR, expiryCalendar, isTradingDay, previousTradingDay, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
 import { classifyRegime, rateOfChange, ratioSeries, simpleAverage } from "@/lib/macro-regime";
 
 describe("trading days", () => {
@@ -9,6 +9,29 @@ describe("trading days", () => {
     expect(isTradingDay("2026-09-14", "MCX")).toBe(true);
     expect(previousTradingDay("2026-09-14")).toBe("2026-09-11");
     expect(tradingDaysBetween("2026-09-11", "2026-09-18")).toBe(4);
+  });
+});
+
+describe("2027 holidays", () => {
+  it("lists the 2027 weekday holidays and names 2027 the holiday year", () => {
+    expect(HOLIDAY_YEAR).toBe(2027);
+    const y2027 = HOLIDAYS.filter((h) => h.date.startsWith("2027-"));
+    expect(y2027.map((h) => h.date)).toEqual([
+      "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14",
+      "2027-04-15", "2027-04-19", "2027-05-17", "2027-06-16", "2027-10-29",
+    ]);
+    expect(isTradingDay("2027-01-26", "NSE")).toBe(false); // Republic Day, Tuesday
+    expect(previousTradingDay("2027-01-26")).toBe("2027-01-25");
+    expect(isTradingDay("2027-03-22", "NSE")).toBe(false); // Holi, Monday
+    expect(isTradingDay("2027-03-26", "MCX")).toBe(false); // Good Friday
+    expect(isTradingDay("2027-10-29", "NSE")).toBe(false); // Diwali Laxmi Pujan, Friday
+  });
+
+  it("shifts a 2027 BSE expiry past two straight holidays to the previous trading day", () => {
+    // Ram Navami Thu 15 Apr 2027 and Ambedkar Jayanti Wed 14 Apr are both BSE holidays.
+    const shifted = expiryCalendar("2027-04-01", 30).find((e) => e.exchange === "BSE" && e.scheduled === "2027-04-15")!;
+    expect(shifted.date).toBe("2027-04-13");
+    expect(shifted.shifted).toBe(true);
   });
 });
 
