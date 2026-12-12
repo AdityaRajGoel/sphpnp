@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
+import { markUpdatePending } from "@/lib/sw-update";
 import { MotionGlobalConfig } from "motion/react";
 import App, { queryClient } from "./App.tsx";
 // Self-hosted: no fonts.googleapis.com/gstatic.com lookups, and the files get hashed
@@ -28,7 +29,9 @@ installDomMutationGuard();
 installAnalyticsConsent();
 
 // Register Service Worker for PWA
-registerSW({ immediate: true });
+// A new release no longer reloads open tabs mid-read: it is applied on the
+// visitor's next link click (lib/sw-update, hooks/useScrollToHash).
+registerSW({ immediate: true, onNeedReload: markUpdatePending });
 
 // Stamp the saved motion preference onto <html> before the first paint, so the
 // page never renders one motion policy and then swaps to another. This belongs

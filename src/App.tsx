@@ -15,9 +15,9 @@ import { MotionPreferenceProvider, useMotionPreference } from "@/contexts/Motion
 import { toMotionConfigValue } from "@/lib/motion-preference";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 
-import useScrollToHash from "@/hooks/useScrollToHash";
+import useScrollToHash, { applyNavigationScroll, scrollMemoryKey } from "@/hooks/useScrollToHash";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 import SmartPopup from "@/components/SmartPopup";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import CookieConsent from "@/components/CookieConsent";
@@ -192,11 +192,12 @@ const AnimatedRoutes = () => {
    * old page is still on screen for its exit animation - measured on the live
    * site, a phone-width About -> Contact tap once showed Contact at the old
    * page's bottom offset 200ms after the click. Resetting here runs after the
-   * exit and before the new page paints. Hash links keep their target.
+   * exit and before the new page paints. Hash links keep their target; Back,
+   * Forward and reload return to the remembered offset (lib/scroll-memory).
    */
+  const navType = useNavigationType();
   const resetScroll = () => {
-    if (location.hash) return;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    applyNavigationScroll(scrollMemoryKey(location.key, location.pathname), navType, location.hash);
   };
 
   return (
