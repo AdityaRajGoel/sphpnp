@@ -27,8 +27,8 @@ export function gsmStage(detail: string | null): string {
 }
 
 /** Numeric rank of a stage label ("Stage II", "IV", "0") for sorting; unknown ranks last. */
-export function stageRank(stage: string): number {
-  const key = stage.replace(/^stage\s+/i, "").trim().toUpperCase();
+export function stageRank(stage: string | null | undefined): number {
+  const key = (stage ?? "").replace(/^stage\s+/i, "").trim().toUpperCase();
   return key in ROMAN ? ROMAN[key] : 99;
 }
 

@@ -13,6 +13,7 @@ describe("surveillance", () => {
   it("ranks stages numerically and unknown last", () => {
     expect(["IV", "I", "0", "x"].sort((a, b) => stageRank(a) - stageRank(b))).toEqual(["0", "I", "IV", "x"]);
     expect(stageRank("Stage III")).toBe(3);
+    expect(stageRank(null)).toBe(99);
   });
   it("drops F&O ban rows and filters by measure, stage and symbol, highest stage first", () => {
     const rows = toRows([flag("AAA", "asm_long", "Stage I"), flag("BBB", "asm_long", "Stage IV"), flag("CCC", "gsm", "LXII", "x GSM Stage II"), flag("DDD", "fo_ban", null)]);
