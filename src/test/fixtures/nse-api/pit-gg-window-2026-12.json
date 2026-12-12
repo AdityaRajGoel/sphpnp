@@ -1,0 +1,68 @@
+{
+ "data": [
+  {
+   "appId": "5174",
+   "broadcastDateTime": "12-Dec-2026 17:35:52",
+   "companyName": "SURAKSHA DIAGNOSTIC LIMITED",
+   "diff": "00:00:00",
+   "exchdisstime": "12-Dec-2026 17:35:52",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_24149_20261212_173552345_WEB.html",
+   "ixbrlFileSize": "70.62 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "SURAKSHA",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "26.34 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_24149_WebXMLFile_20261212_173552305.xml"
+  },
+  {
+   "appId": "5193",
+   "broadcastDateTime": "12-Dec-2026 16:38:46",
+   "companyName": "SS RETAIL LIMITED",
+   "diff": "00:00:00",
+   "exchdisstime": "12-Dec-2026 16:38:46",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_27588_20261212_163846124_WEB.html",
+   "ixbrlFileSize": "101.87 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "SSRETAIL",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "41.32 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_27588_WebXMLFile_20261212_163846067.xml"
+  },
+  {
+   "appId": "5018",
+   "broadcastDateTime": "07-Dec-2026 16:43:42",
+   "companyName": "KEI INDUSTRIES LIMITED",
+   "diff": "00:00:02",
+   "exchdisstime": "07-Dec-2026 16:43:44",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_2379_20261207_164342886_WEB.html",
+   "ixbrlFileSize": "23.18 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "KEI",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "5.43 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_2379_WebXMLFile_20261207_164342851.xml"
+  },
+  {
+   "appId": "4318",
+   "broadcastDateTime": "13-Nov-2026 11:39:42",
+   "companyName": "eClerx Services Ltd",
+   "diff": "00:00:00",
+   "exchdisstime": "13-Nov-2026 11:39:43",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_2698_20261113_113942398_WEB.html",
+   "ixbrlFileSize": "27.91 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "ECLERX",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "7.81 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_2698_WebXMLFile_20261113_113942361.xml"
+  }
+ ]
+}

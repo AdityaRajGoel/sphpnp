@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseShareholdingMaster, parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parseShpPledge, nseDate, nseTimestamp } from "../../supabase/functions/_shared/nse-disclosures";
+import { parseShareholdingMaster, parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShpPledge, nseDate, nseTimestamp } from "../../supabase/functions/_shared/nse-disclosures";
 
 /*
  * NSE's shareholding-pattern filings and insider-trade (PIT) disclosures for
@@ -104,6 +104,13 @@ describe("NSE insider filings since May 2026 (corporates-pit-gg + XBRL)", () => 
     const trades = parseInsiderXbrl(xml, "X", { appId: "12987", xbrlUrl: "https://nsearchives.nseindia.in/corporate/xbrl/IT_12987.xml", disclosedAt: "2026-12-11T17:09:27.000Z" });
     expect(trades.length).toBeGreaterThan(0);
     expect(trades[0].disclosure_id).toMatch(/^gg:12987:Disclosure\d+$/);
+  });
+
+  it("lists every company's filings from one symbol-less corporates-pit-gg call (Dec 2026)", () => {
+    const rows = parsePitWindow(fixture("pit-gg-window-2026-12"));
+    expect(rows.map((r) => r.symbol)).toEqual(["SURAKSHA", "SSRETAIL", "KEI", "ECLERX"]);
+    expect(rows[0]).toMatchObject({ appId: "5174", disclosedAt: "2026-12-12T12:05:52.000Z" });
+    expect(rows[2].xbrlUrl).toMatch(/^https:\/\/nsearchives\.nseindia\.in\/corporate\/xbrl\//);
   });
 
   it("accepts NSE's new .in archive host and still rejects other hosts (Dec 2026)", () => {

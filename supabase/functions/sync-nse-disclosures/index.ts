@@ -8,8 +8,9 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, sleep } from "../_shared/nse.ts";
-import { parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parseShareholdingMaster, parseShpPledge } from "../_shared/nse-disclosures.ts";
+import { parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShareholdingMaster, parseShpPledge } from "../_shared/nse-disclosures.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
+import { allPages } from "../_shared/paging.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -44,12 +45,62 @@ async function nseJson(url: string): Promise<unknown> {
   return await res.json();
 }
 
+/**
+ * Insider trades for the whole market from one call: corporates-pit-gg without a
+ * symbol lists every company's filings in a date window (NSE's own page does the
+ * same). Filings not stored yet are read from their XBRL, newest first, until the
+ * budget runs out; run again to drain a backlog. The per-stock walk below cannot
+ * keep up: a pass takes days, and it was still on the Nov 2026 backlog.
+ */
+const WINDOW_BUDGET_MS = 120_000;
+const ARCHIVE_DELAY_MS = 300;
+const MAX_WINDOW_DAYS = 90;
+
+async function syncInsiderWindow(supabase: ReturnType<typeof createClient>, days: number) {
+  const from = new Date(Date.now() - days * 86_400_000);
+  const filings = parsePitWindow(await nseJson(`https://www.nseindia.in/api/corporates-pit-gg?index=equities&from_date=${nseDay(from)}&to_date=${nseDay(new Date())}`));
+  const stored = await allPages((a, b) => supabase.from("nse_insider_trades").select("disclosure_id").like("disclosure_id", "gg:%").gte("disclosed_at", from.toISOString()).order("disclosure_id").range(a, b));
+  const seen = new Set(stored.map((r) => String(r.disclosure_id).split(":")[1]));
+  const todo = filings.filter((f) => f.symbol && !seen.has(f.appId));
+  const started = Date.now();
+  const failures: string[] = [];
+  let read = 0, trades = 0;
+  for (const filing of todo) {
+    if (Date.now() - started > WINDOW_BUDGET_MS) break;
+    read++;
+    const res = await fetch(filing.xbrlUrl, { headers: NSE_HEADERS, signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) {
+      failures.push(`HTTP ${res.status} ${filing.symbol} ${filing.appId}`);
+    } else {
+      const rows = parseInsiderXbrl(await res.text(), filing.symbol!, filing).map((t) => ({ ...t, fetched_at: new Date().toISOString() }));
+      if (rows.length > 0) {
+        const { error } = await supabase.from("nse_insider_trades").upsert(rows, { onConflict: "disclosure_id" });
+        if (error) throw new Error(error.message);
+        trades += rows.length;
+      }
+    }
+    await sleep(ARCHIVE_DELAY_MS);
+  }
+  // ponytail: a filing whose XBRL 404s (newest ones often do for a while) or has no trade lines is retried every run; add a seen table if it piles up.
+  return { filings: filings.length, unread: todo.length - read, read, trades, failed: failures.length, failures: failures.slice(0, 10) };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const secret = Deno.env.get("SYNC_SECRET");
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const started = Date.now();
+
+  const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number };
+  if (body.dataset === "insider") {
+    const days = Math.min(Math.max(Math.floor(Number(body.days) || 3), 1), MAX_WINDOW_DAYS);
+    try {
+      return json({ ok: true, days, ...(await syncInsiderWindow(supabase, days)) });
+    } catch (e) {
+      return json({ ok: false, error: (e as Error).message }, 502);
+    }
+  }
 
   const { data: universe, error: uErr } = await supabase.from("screener_stocks").select("symbol").order("symbol");
   if (uErr) return json({ error: `universe: ${uErr.message}` }, 500);

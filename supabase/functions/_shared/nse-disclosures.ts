@@ -153,12 +153,22 @@ function sanedDates(t: InsiderTrade): InsiderTrade {
 export type PitFiling = { appId: string; xbrlUrl: string; disclosedAt: string | null };
 
 export function parsePitFilings(raw: unknown, symbol: string): PitFiling[] {
+  return parsePitWindow(raw).filter((f) => f.symbol === symbol || f.symbol === null).map(({ symbol: _s, ...f }) => f);
+}
+
+/**
+ * Every company's filings from one corporates-pit-gg call without a symbol
+ * (index=equities, optional from_date/to_date): the whole market's insider
+ * filings in a date window, one request. The list is not paged - 710 filings
+ * for 13 Nov - 12 Dec 2026.
+ */
+export function parsePitWindow(raw: unknown): (PitFiling & { symbol: string | null })[] {
   const rows = isRecord(raw) && Array.isArray(raw.data) ? raw.data : [];
   return rows.filter(isRecord).flatMap((r) => {
     const appId = str(r.appId);
     const xbrlUrl = xbrl(r.xmlFileName);
-    if (!appId || !xbrlUrl || (str(r.symbol) && str(r.symbol) !== symbol)) return [];
-    return [{ appId, xbrlUrl, disclosedAt: nseTimestamp(r.broadcastDateTime ?? r.exchdisstime) }];
+    if (!appId || !xbrlUrl) return [];
+    return [{ appId, xbrlUrl, symbol: str(r.symbol), disclosedAt: nseTimestamp(r.broadcastDateTime ?? r.exchdisstime) }];
   });
 }
 
