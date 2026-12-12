@@ -44,7 +44,9 @@ sudo chown -R "$(id -u):$(id -g)" "$OUT"
 (cd "$OUT" && sha256sum -- * > SHA256SUMS)
 size=$(du -sh "$OUT" | cut -f1)
 
-find "$DIR" -mindepth 1 -maxdepth 1 -type d -mtime +"$KEEP_DAYS" -exec rm -rf {} +
+# Only this job's dated runs: a root-owned manual copy left here (28 Nov) made find fail under set -e,
+# which skipped the off-site copy from 7 to 12 Dec 2026.
+find "$DIR" -mindepth 1 -maxdepth 1 -type d -name '20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9]' -mtime +"$KEEP_DAYS" -exec rm -rf {} +
 
 # R2's API token is IP-filtered to this server's IPv4 address; without this rclone
 # reaches R2 over IPv6 and is refused (403, 3 Oct 2026).
