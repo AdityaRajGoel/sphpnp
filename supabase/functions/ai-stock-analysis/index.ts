@@ -9,6 +9,12 @@ import { ROLES, buildRolePrompt, buildSynthesisPrompt, hasQuorum, type RoleOutpu
 import { shouldServeCachedReport } from "../_shared/report-cache.ts";
 import { parseLanguage, withLanguage, type ResponseLanguage } from "../_shared/response-language.ts";
 import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
+import {
+  CHAT_SYSTEM_PROMPT, buildAssistantPrompt, cleanRoute, fetchNewsSources, groundingSources, headlinesBlock,
+  insertBeforeQuestion, newsQuery, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
+  type Source,
+} from "../_shared/chat-assist.ts";
+import { buildAssistantContext } from "../_shared/assistant-context.ts";
 
 // Cached AI reports: one report per symbol per Indian (Asia/Kolkata) trading
 // day. No TTL, no price-drift recompute - see supabase/functions/_shared/
@@ -248,24 +254,6 @@ function stripPreamble(raw: string): string {
 // ─────────────────────────────────────────────────────────────
 // System prompts
 // ─────────────────────────────────────────────────────────────
-const CHAT_SYSTEM_PROMPT =`You are the research assistant on the website of Rajat Finance, Panipat, an Authorised Person of Shri Parasram Holdings Pvt. Ltd. Rajat Finance is not registered with SEBI as a Research Analyst or Investment Adviser, so you explain data; you never recommend.
-You answer questions about one listed Indian company, for an investor reading its stock page.
-
-GROUNDING (most important):
-- Use only the figures in the CONTEXT and REPORT SUMMARY you are given, plus web results when they are supplied. Quote them exactly, in rupees, with Indian grouping (lakh, crore).
-- A field marked N/A was not retrieved. Say it is unavailable; never estimate, round into existence or invent a number, date, event or news item.
-- If the question needs data you do not have (peer figures, quarterly results, management commentary), say what is missing and answer the part you can.
-
-ANSWER SHAPE:
-- First line: a direct one-sentence answer to the question.
-- Then 2 to 4 bullets with the specific numbers behind it (price against the day range and 52-week range, P/E, change, volume, the detected patterns).
-- End with one line on what to watch next.
-- 120 to 250 words. Markdown bullets and **bold** for key figures; a table only when comparing three or more items.
-
-TONE: clear, plain English, professional; no hype, no 'As an AI', no exclamation marks. Never use em dashes (the long dash character); use hyphens, commas or colons.
-
-When asked whether to buy, sell or hold, or for a price target: do not give a call, a rating or a target. Lay out what the data shows for and against and the support and resistance levels in the data, then say in one short line that Rajat Finance is not a SEBI-registered Research Analyst or Investment Adviser and this is information, not advice.`;
-
 const REPORT_SYSTEM_PROMPT = `You write data-led research summaries of Indian listed stocks for the website of Rajat Finance, Panipat, an Authorised Person of Shri Parasram Holdings Pvt. Ltd. Rajat Finance is not registered with SEBI as a Research Analyst or Investment Adviser: describe what the data shows, and never give a buy, sell, hold, accumulate or reduce call, a rating, an entry or exit price, a stop-loss or a price target.
 
 CRITICAL INSTRUCTION: Return your entire response as a single valid JSON object with exactly two keys: "markdown_report" and "structured_data".
@@ -763,7 +751,10 @@ async function askGemini(prompt: string, isChat: boolean = false, useWebSearch: 
   });
 
   const data = await response.json();
-  let text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  // Grounded answers can arrive in several parts; the first alone cut them short.
+  let text = isChat
+    ? (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("")
+    : data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error("Empty response from Gemini");
   assertStringContent("Gemini", text);
 
@@ -780,7 +771,7 @@ async function askGemini(prompt: string, isChat: boolean = false, useWebSearch: 
     }
   }
 
-  return { result: text, model: geminiModel };
+  return { result: text, model: geminiModel, sources: useWebSearch ? groundingSources(data) : [] };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1499,7 +1490,18 @@ serve(async (req) => {
   const requestStartedAt = Date.now();
   try {
     const payload = await req.json();
-    const { is_chat, chat_message, chat_history, context, use_web_search, debate, language: rawLanguage, ...stockData } = payload;
+    const { is_chat: rawIsChat, mode, route: rawRoute, chat_message: rawMessage, chat_history: rawHistory, context, use_web_search, web, debate, language: rawLanguage, ...stockData } = payload;
+    const isAssistant = mode === "assistant";
+    const is_chat = !!rawIsChat || isAssistant;
+    // Typed text is capped and the history trimmed before anything reads them.
+    const chat_message = is_chat ? trimMessage(rawMessage) : "";
+    const chat_history = trimHistory(rawHistory);
+    if (is_chat && !chat_message) {
+      return new Response(JSON.stringify({ success: false, error: "Please type a question." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const route = cleanRoute(rawRoute);
     const language = parseLanguage(rawLanguage);
     const debateMode = !!debate && !is_chat;
 
@@ -1567,7 +1569,7 @@ serve(async (req) => {
     }
 
     // Enrich stock data with REAL historical indicators from Yahoo Finance
-    const [enrichedBase, companyRecord] = await Promise.all([
+    const [enrichedBase, companyRecord] = isAssistant ? [stockData, ""] : await Promise.all([
       enrichStockData(stockData, { withFundamentals: !is_chat, withNews: !is_chat }),
       stockData.symbol
         ? fetchCompanyRecord(sb, String(stockData.symbol).toUpperCase()).then(formatCompanyRecord)
@@ -1576,7 +1578,10 @@ serve(async (req) => {
     const enriched = { ...enrichedBase, companyRecord };
     let finalPrompt = "";
 
-    if (is_chat) {
+    if (isAssistant) {
+      console.log(`[AI Assistant] ${route}: "${chat_message.slice(0, 50)}..."`);
+      finalPrompt = buildAssistantPrompt({ context: await buildAssistantContext(sb, route), history: chat_history, message: chat_message });
+    } else if (is_chat) {
       console.log(`[AI Chat] ${stockData.symbol || 'unknown'}: "${chat_message?.slice(0, 50)}..."`);
       finalPrompt = buildChatPrompt(enriched, context || "", chat_history, chat_message);
     } else {
@@ -1640,20 +1645,42 @@ serve(async (req) => {
 
     let result;
     const errors: string[] = [];
-    const webSearchEnabled = !!use_web_search;
+    // Web access (chat only): the reader's Auto/On/Off choice, or news-type wording, decides.
+    // 1) Gemini with Google Search grounding (both keys rotate inside askGemini);
+    // 2) failing that, Google News RSS headlines handed to the ordinary cascade;
+    // 3) failing that, the cascade alone, with `web: "unavailable"` so the UI can say so.
+    const wantWeb = !!is_chat && shouldUseWeb(parseWebPreference(web, use_web_search), chat_message);
+    let webSources: Source[] = [];
+    let webState: "off" | "grounded" | "headlines" | "unavailable" = "off";
+    const webSearchEnabled = wantWeb;
 
-    if (webSearchEnabled) {
-      // If Web Search is explicitly requested, skip to Gemini directly, as it supports Google Grounding
-      console.log(`→ Web Search Requested. Routing natively to Gemini with Google Grounding...`);
-      if (!GEMINI_API_KEY) throw new Error("Web search requested but Gemini API key is missing.");
+    if (wantWeb && GEMINI_API_KEY) {
       try {
-        result = await withTimeout(askGemini(finalPrompt, !!is_chat, true, language), 35000, "GeminiWeb");
+        result = await withTimeout(askGemini(finalPrompt, true, true, language), 25_000, "GeminiWeb");
+        webSources = result.sources ?? [];
+        webState = "grounded";
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        console.error("✗ GeminiWeb:", msg);
+        console.warn("✗ GeminiWeb:", msg);
         errors.push(`Gemini Web Search Error: ${msg}`);
       }
-    } else {
+    }
+    if (wantWeb && !result) {
+      try {
+        const symbol = isAssistant ? symbolFromRoute(route) : (stockData.symbol ? String(stockData.symbol) : null);
+        const headlines = await fetchNewsSources(newsQuery(chat_message, symbol));
+        if (headlines.length > 0) {
+          finalPrompt = insertBeforeQuestion(finalPrompt, headlinesBlock(headlines));
+          webSources = headlines.map(({ title, url, date }) => ({ title, url, date }));
+          webState = "headlines";
+        } else webState = "unavailable";
+      } catch (e) {
+        console.warn("✗ Google News RSS:", e instanceof Error ? e.message : e);
+        webState = "unavailable";
+      }
+    }
+
+    {
       // Standard cascade: Groq → Cerebras → Gemini → (paid OpenRouter) → free OpenRouter → NVIDIA NIM → Bytez
       const cascadeStart = requestStartedAt;
 
@@ -1755,6 +1782,7 @@ serve(async (req) => {
         success: true,
         verdict: result.result,
         model: result.model,
+        ...(is_chat ? { sources: webSources, web: webState } : {}),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
