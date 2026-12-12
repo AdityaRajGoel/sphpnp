@@ -36,7 +36,19 @@ access_control:
   default_policy: deny
   rules:
     - domain: admin.sphpnp.com
-      policy: one_factor
+      # Password plus an authenticator-app code (or a passkey) since 12 Dec 2026.
+      policy: two_factor
+
+# Authenticator app (Google Authenticator, Microsoft Authenticator, etc.). Registering
+# a device asks for a one-time code that the filesystem notifier writes to
+# /opt/sphpnp-tools/data/authelia/notification.txt on the server (no email is set up).
+totp:
+  issuer: admin.sphpnp.com
+  period: 30
+  skew: 1
+
+webauthn:
+  display_name: Rajat Finance admin
 
 session:
   cookies:
