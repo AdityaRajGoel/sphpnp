@@ -15,9 +15,10 @@ const GROW_X = {
 } as const;
 
 const TONE: Record<Verdict, { label: string; bar: string; chip: string; Icon: typeof Check }> = {
-  pass: { label: "Strengths", bar: "bg-secondary", chip: "border-secondary/30 bg-secondary/10 text-secondary", Icon: Check },
+  // Neutral wording and no red/green: a coloured verdict on one stock reads as a rating.
+  pass: { label: "Above the line", bar: "bg-secondary", chip: "border-secondary/30 bg-secondary/10 text-secondary", Icon: Check },
   neutral: { label: "Neutral", bar: "bg-muted-foreground/40", chip: "border-border bg-muted/50 text-muted-foreground", Icon: Minus },
-  fail: { label: "Weaknesses", bar: "bg-destructive", chip: "border-destructive/30 bg-destructive/10 text-destructive", Icon: X },
+  fail: { label: "Below the line", bar: "bg-muted-foreground", chip: "border-border bg-muted text-foreground", Icon: X },
 };
 
 const AREAS: ChecklistItem["area"][] = ["Profitability", "Growth", "Balance sheet", "Valuation", "Price action"];

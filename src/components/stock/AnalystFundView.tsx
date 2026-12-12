@@ -20,24 +20,12 @@ const quarter = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 const pp = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)} pp`;
 
-function BuyRing({ pct }: { pct: number }) {
-  const r = 30;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 72 72" className="w-20 h-20 shrink-0" role="img" aria-label={`${pct}% of analysts recommend buy`}>
-      <circle cx="36" cy="36" r={r} fill="none" stroke="hsl(var(--muted))" strokeWidth="8" />
-      <circle cx="36" cy="36" r={r} fill="none" stroke="hsl(var(--secondary))" strokeWidth="8" strokeLinecap="round"
-        strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 36 36)" />
-      <text x="36" y="40" textAnchor="middle" className="fill-foreground" style={{ fontSize: 15, fontWeight: 700 }}>{Math.round(pct)}%</text>
-    </svg>
-  );
-}
-
 /**
- * What the market's professionals do with the stock, from Tickertape: analyst
- * recommendations, how institutions' holdings have moved quarter to quarter
- * (mutual funds and insurers split out of "domestic institutions"), and the
- * funds holding the most of it.
+ * Who holds the stock, from Tickertape: how institutions' holdings have moved
+ * quarter to quarter (mutual funds and insurers split out of "domestic
+ * institutions"), and the funds holding the most of it. Analyst buy/sell
+ * ratings and the scorecard are deliberately not shown: as an Authorised Person
+ * we must not publish recommendations, ours or anyone else's.
  */
 export default function AnalystFundView({ tickertape, pe }: { tickertape: TickertapeProfile; pe: number | null }) {
   const holdings = tickertape.holdings.slice(-6);
@@ -45,26 +33,17 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
   const prior = holdings[holdings.length - 2];
   const mfChange = latest?.mutual_funds != null && prior?.mutual_funds != null ? latest.mutual_funds - prior.mutual_funds : null;
   const funds = tickertape.top_funds.slice(0, 6);
-  const { analysts, sector, scorecard } = tickertape;
-  if (!analysts && holdings.length === 0 && funds.length === 0 && scorecard.length === 0) return null;
+  const { sector } = tickertape;
+  if (holdings.length === 0 && funds.length === 0) return null;
 
   let i = 0;
   return (
     <motion.section {...revealSection} aria-labelledby="analyst-heading" className="space-y-4">
-      <h2 id="analyst-heading" className="text-h3">Analysts &amp; fund holdings</h2>
+      <h2 id="analyst-heading" className="text-h3">Fund holdings</h2>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {(analysts || sector.pe !== null) && (
+        {sector.pe !== null && (
           <motion.div {...revealItem(i++)} className="min-w-0">
             <Card className="p-4 h-full space-y-4">
-              {analysts && (
-                <div className="flex items-center gap-4">
-                  <BuyRing pct={analysts.buy_pct} />
-                  <div>
-                    <div className="font-semibold">{Math.round(analysts.buy_pct)}% recommend buy</div>
-                    <div className="text-sm text-muted-foreground">{analysts.total} analysts cover the stock</div>
-                  </div>
-                </div>
-              )}
               {sector.pe !== null && (
                 <div className="text-sm">
                   <div className="text-xs text-muted-foreground mb-1">Valuation vs {sector.name ?? "sector"}</div>
@@ -115,7 +94,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
         )}
       </div>
 
-      {(funds.length > 0 || scorecard.length > 0) && (
+      {funds.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {funds.length > 0 && (
             <motion.div {...revealItem(i++)} className="min-w-0 lg:col-span-2">
@@ -148,26 +127,10 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
               </Card>
             </motion.div>
           )}
-          {scorecard.length > 0 && (
-            <motion.div {...revealItem(i++)} className="min-w-0">
-              <Card className="p-4 h-full">
-                <h3 className="font-semibold text-sm mb-3">Scorecard</h3>
-                <dl className="grid grid-cols-2 gap-2">
-                  {scorecard.map((s) => (
-                    <div key={s.name} className="rounded-md bg-muted/50 p-2" title={s.description ?? undefined}>
-                      <dt className="text-xs text-muted-foreground">{s.name}</dt>
-                      {/* No good/bad colour: a green "Entry point: Good" on a broker's page reads as a buy call. */}
-                      <dd className="text-sm font-semibold">{s.tag}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Card>
-            </motion.div>
-          )}
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Analyst coverage, holdings and scorecard from market data; not a recommendation by Rajat Finance.
+        Holdings from market data; not a recommendation by Rajat Finance.
       </p>
     </motion.section>
   );
