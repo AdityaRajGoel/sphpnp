@@ -1,0 +1,35 @@
+name: Bug or layout problem
+description: A page that breaks, looks wrong on your device, or a link that does not work.
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      placeholder: https://www.sphpnp.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Phone, Tablet, Laptop or desktop]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and screen
+      placeholder: e.g. Chrome on Android, 390 px wide
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image here if you can.

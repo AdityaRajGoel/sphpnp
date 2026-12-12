@@ -1,0 +1,23 @@
+name: Feature or data idea
+description: Data, a tool or a page you would like the site to have.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site shows data and education only. It cannot add buy/sell calls, ratings, target prices or
+        anything that would amount to investment advice.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Who it helps and how
+  - type: input
+    id: source
+    attributes:
+      label: Public data source, if you know one

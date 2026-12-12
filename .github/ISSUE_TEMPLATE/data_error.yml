@@ -1,0 +1,25 @@
+name: Wrong or stale data
+description: A number, date or name on the site that is incorrect or out of date.
+labels: [data-error]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      placeholder: https://www.sphpnp.com/stock/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: The figure as shown, and where on the page it is.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Correct value and its source
+      description: A link to the exchange, regulator or company filing that shows the right figure.
+    validations:
+      required: true

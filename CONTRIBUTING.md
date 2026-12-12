@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest — but please read this before opening anything.
+Thanks for your interest. Issues (bugs, data errors, ideas) are welcome; code is not. Please read on.
 
 **This repository is publicly viewable, not open source.** It is the production source of
 [www.sphpnp.com](https://www.sphpnp.com), operated by Shri Parasram Holdings Pvt. Ltd., a
@@ -24,7 +24,9 @@ software, so a fork carrying your changes is not something we can accept or adop
 |---|---|
 | A security vulnerability | Follow [`SECURITY.md`](SECURITY.md) — report privately to [contact@adityarajgoel.com](mailto:contact@adityarajgoel.com). Never open a public issue. |
 | An incorrect regulatory detail — SEBI or DP number, compliance contact, disclosure | Email [contact@adityarajgoel.com](mailto:contact@adityarajgoel.com). We take accuracy here seriously and will correct it quickly. |
-| A broken page, bad link, or factual error on the site | Email [contact@adityarajgoel.com](mailto:contact@adityarajgoel.com) with the URL. |
+| A broken page, bad link, or layout problem on your phone or tablet | [Open a bug report](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=bug_report.yml) with the URL and your device. |
+| A wrong or out-of-date number, date or name | [Report a data error](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=data_error.yml) with a link to the correct source. |
+| An idea for data, a tool or a page | [Suggest a feature](https://github.com/AdityaRajGoel/sphpnp/issues/new?template=feature_request.yml). Ideas that need buy/sell calls, ratings or targets can't be built (we are not a SEBI Research Analyst). |
 | A question about licensing, reuse, or permission | Email [contact@adityarajgoel.com](mailto:contact@adityarajgoel.com). |
 
 Please do not report security issues through public issues, discussions, or social media.
