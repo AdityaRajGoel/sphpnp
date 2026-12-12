@@ -1,18 +1,19 @@
-# AMFI's SIP page and CDSL's account count, fetched from a GitHub runner.
+# AMFI's SIP page, fetched from a GitHub runner.
 #
 # The VPS (Contabo, France) can't reach either: www.amfiindia.com times out at the
 # TCP level and www.cdslindia.com answers 403 to every page, even its home page
 # (12 Dec 2026). The rest of the monthly datasets still come from the VPS
-# (jobs/host-monthly.sh). This job only fetches the two pages and POSTs the raw HTML
-# to sync-monthly-data, which parses and stores it exactly as it does for the host
-# script.
+# (jobs/host-monthly.sh). This job fetches AMFI's page and POSTs the raw HTML to
+# sync-monthly-data, which parses and stores it exactly as it does for the host script.
+# CDSL answers 403 to GitHub runners too (first run, 12 Dec 2026), so it is not tried
+# here: it blocks data-centre networks, not just the VPS.
 #
-# Daily is plenty: AMFI updates the SIP grid monthly, CDSL its count about monthly.
-# Two page loads a day.
+# Daily is plenty: AMFI updates the SIP grid monthly. One page load a day.
 #
-# Secrets: SUPABASE_ANON_KEY (passes the gateway) and MARKET_SYNC_SECRET (must
-# match SYNC_SECRET in /opt/supabase/functions.env on the VPS).
-name: Blocked sources sync (AMFI SIP, CDSL)
+# Secrets: VPS_ANON_KEY (the VPS stack's anon key, passes the gateway) and
+# VPS_SYNC_SECRET (SYNC_SECRET from /opt/supabase/functions.env). The older
+# SUPABASE_ANON_KEY / MARKET_SYNC_SECRET belong to the retired hosted project.
+name: Blocked sources sync (AMFI SIP)
 
 on:
   schedule:
@@ -27,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch the AMFI and CDSL pages
+      - name: Fetch the AMFI SIP page
         run: |
           ua="Mozilla/5.0 (compatible; RajatFinanceBot/1.0; +https://www.sphpnp.com)"
           fetch() {
@@ -36,19 +37,17 @@ jobs:
             [ "$code" = 200 ] || : > "$2"
           }
           fetch "https://www.amfiindia.com/mutual-fund" sip.html
-          fetch "https://www.cdslindia.com/About/OurBusiness.aspx" cdsl.html
-          if [ ! -s sip.html ] && [ ! -s cdsl.html ]; then
-            echo "::warning::Neither page was reachable from the runner either."
+          if [ ! -s sip.html ]; then
+            echo "::warning::AMFI was not reachable from the runner either."
             exit 1
           fi
 
       - name: Send to sync-monthly-data
         env:
-          ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SYNC_SECRET: ${{ secrets.MARKET_SYNC_SECRET }}
+          ANON_KEY: ${{ secrets.VPS_ANON_KEY }}
+          SYNC_SECRET: ${{ secrets.VPS_SYNC_SECRET }}
         run: |
-          jq -n --rawfile sip sip.html --rawfile cdsl cdsl.html \
-            '{sip_html: $sip, cdsl_html: $cdsl}' > body.json
+          jq -n --rawfile sip sip.html '{sip_html: $sip}' > body.json
           resp=$(curl -sS -w "\n%{http_code}" --max-time 120 \
             -X POST "https://api.sphpnp.com/functions/v1/sync-monthly-data" \
             -H "Content-Type: application/json" \
