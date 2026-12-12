@@ -25,6 +25,7 @@ const corsHeaders = {
 const BASE = "https://webtrade.parasramindia.com/marketdata";
 const SEARCH_CACHE_MS = 30 * 60_000;
 const MAX_CACHED = 200;
+const UPSTREAM_ATTEMPTS = 3;  // webtrade's search answered 404 intermittently (19 times in 72h to 12 Dec 2026); the URL itself is unchanged and works.
 const searchCache = new Map<string, { at: number; contracts: Contract[] }>();
 
 /**
@@ -37,12 +38,12 @@ async function fetchUpstream(url: string, init: RequestInit, timeoutMs: number):
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
-      if ((res.status < 500 && res.status !== 404) || attempt === 2) return res;
+      if ((res.status < 500 && res.status !== 404) || attempt === UPSTREAM_ATTEMPTS) return res;
       await res.body?.cancel();
     } catch (e) {
-      if (attempt === 2) throw e;
+      if (attempt === UPSTREAM_ATTEMPTS) throw e;
     }
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 700 * attempt));
   }
 }
 
@@ -60,9 +61,15 @@ const json = (body: unknown, status = 200) =>
 async function upstreamContracts(word: string): Promise<Contract[]> {
   const hit = searchCache.get(word);
   if (hit && Date.now() - hit.at < SEARCH_CACHE_MS) return hit.contracts;
-  const res = await fetchUpstream(`${BASE}/search/spansearch?source=WEB&searchString=${encodeURIComponent(word)}`, {}, 10_000);
-  if (!res.ok) throw new Error(`webtrade search answered HTTP ${res.status}`);
-  const upstream = (await res.json()) as { result?: Contract[] };
+  let upstream: { result?: Contract[] };
+  try {
+    const res = await fetchUpstream(`${BASE}/search/spansearch?source=WEB&searchString=${encodeURIComponent(word)}`, {}, 10_000);
+    if (!res.ok) throw new Error(`webtrade search answered HTTP ${res.status}`);
+    upstream = (await res.json()) as { result?: Contract[] };
+  } catch (e) {
+    if (hit) return hit.contracts;  // an expired answer beats an error
+    throw e;
+  }
   const contracts = (upstream.result ?? []).filter(tradeable);
   if (searchCache.size >= MAX_CACHED) searchCache.delete(searchCache.keys().next().value!);
   searchCache.set(word, { at: Date.now(), contracts });
@@ -151,6 +158,7 @@ Deno.serve(async (req) => {
     const message = e instanceof Error ? e.message : String(e);
     if (e instanceof Refused) return json({ success: false, error: message }, 422);
     console.error(`span-margin ${body.action ?? "?"} failed: ${message}`);
-    return json({ success: false, error: message }, 502);
+    // A handled answer, not a 502: the calculator shows the message and the user retries.
+    return json({ success: false, error: "The margin data source is briefly unavailable. Try again in a minute.", unavailable: true });
   }
 });

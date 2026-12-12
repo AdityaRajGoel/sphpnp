@@ -7,7 +7,7 @@
 // calls again until the response says `wrapped`. Protected by SYNC_SECRET.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, sleep } from "../_shared/nse.ts";
+import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, fetchNseJsonText, sleep } from "../_shared/nse.ts";
 import { parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShareholdingMaster, parseShpPledge } from "../_shared/nse-disclosures.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { allPages } from "../_shared/paging.ts";
@@ -40,9 +40,7 @@ const MAX_NEW_FILINGS = 4;
 const nseDay = (d: Date) => `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
 
 async function nseJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: NSE_HEADERS, signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.json();
+  return JSON.parse(await fetchNseJsonText(url));
 }
 
 /**

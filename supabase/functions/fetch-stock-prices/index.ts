@@ -185,9 +185,15 @@ async function fetchETCommodity(symbol: string) {
 async function fetchYahooQuote(symbol: string): Promise<QuoteResult | null> {
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`;
-    const res = await fetch(url, {
+    const get = () => fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
     });
+    let res = await get();
+    if (res.status >= 500) {  // Yahoo answers the odd 500/502 for a single symbol; one retry after a short pause
+      await res.body?.cancel();
+      await new Promise((r) => setTimeout(r, 600));
+      res = await get();
+    }
     if (!res.ok) {
       console.error(`Yahoo quote fetch non-OK for ${symbol}: HTTP ${res.status}`);
       return null;

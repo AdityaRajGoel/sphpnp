@@ -17,6 +17,9 @@ STATE=/var/lib/sphpnp/freshness.stale
 mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 
 # name | SQL returning the newest date | allowed age in days
+# CDSL's site answers every host with a 403 (VPS and GitHub alike) and no other open source gives
+# the count, so the table is empty: coalesce() keeps those two rows from showing NO DATA forever.
+# Once the first row lands they go stale like any other dataset.
 CHECKS=$(cat <<'EOF'
 Equity EOD bars (NSE/BSE)|select max(trade_date) from eq_eod|4
 Currency derivatives (NSE)|select max(trade_date) from cd_futures_daily|4
@@ -58,8 +61,8 @@ WPI (MoSPI)|select max(period) from macro_monthly where series like 'WPI%'|80
 AMFI category flows (monthly report)|select max(month) from amfi_mf_monthly|75
 AMFI SIP contribution|select max(month) from amfi_sip_monthly where contribution_cr is not null|75
 FPI by asset class (NSDL monthly) - sync|select max(fetched_at) from fpi_monthly|3
-Demat accounts (CDSL) - sync|select max(fetched_at) from depository_accounts|3
-Demat accounts (CDSL) - month|select max(as_of) from depository_accounts|75
+Demat accounts (CDSL) - sync|select coalesce(max(fetched_at), now()) from depository_accounts|3
+Demat accounts (CDSL) - month|select coalesce(max(as_of), current_date) from depository_accounts|75
 RBI reference rates|select max(rate_date) from rbi_reference_rates|6
 FBIL T-bill curve|select max(as_of) from fbil_tbill_curve|6
 FBIL MIBOR|select max(rate_date) from fbil_mibor|6
@@ -74,6 +77,28 @@ MCX options EOD|select max(trade_date) from mcx_options_daily|4
 MCX spot prices|select max(trade_date) from mcx_spot_daily|4
 MCX iCOMDEX indices|select max(trade_date) from mcx_index_daily|4
 MCX contract calendar - sync|select max(updated_at) from mcx_contract_calendar|5
+FII/DII flows (NSE)|select max(activity_date) from market_flows|4
+FII derivatives stats|select max(trade_date) from fii_derivatives_daily|4
+Participant OI|select max(trade_date) from participant_oi_daily|4
+Market breadth|select max(trade_date) from market_breadth_daily|4
+Currency options (NSE)|select max(trade_date) from cd_options_daily|4
+Legacy bhavcopy (sync-bhavcopy)|select max(trade_date) from bhavcopy_eod|4
+52-week levels|select max(as_of) from week52_levels|4
+52-week high/low (NSE archive)|select max(effective_date) from nse_52wk|4
+F&O combined OI (MWPL)|select max(as_of) from fo_mwpl|4
+F&O OI spurts|select max(trade_date) from fo_oi_spurts|4
+F&O lot sizes|select max(as_of) from fo_lot_sizes|10
+Index constituents|select max(as_of) from index_constituents|10
+Securities master (weekly)|select max(updated_at) from nse_securities|10
+FPI sector flows (fortnightly)|select max(fortnight_end) from fpi_sector_fortnightly|30
+NSE IPO board|select max(fetched_at) from nse_ipos|4
+SEBI IPO pipeline|select max(updated_at) from ipo_pipeline|4
+NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
+Mutual fund NAVs|select max(updated_at) from mf_schemes|3
+World Bank macro|select max(fetched_at) from macro_indicators|3
+Stock statements (IndianAPI) - sync|select max(fetched_at) from stock_statements|3
+Stock news|select max(fetched_at) from stock_news|3
+Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3
 EOF
 )
 

@@ -11,6 +11,7 @@ import {
   fetchCorporateActions,
   classifyActions,
   extractActionValue,
+  fetchNseJsonText,
 } from "../../supabase/functions/_shared/nse";
 
 describe("NSE_HEADERS", () => {
@@ -518,5 +519,26 @@ describe("fetchFilingRegistry across both regimes", () => {
 
     expect(rows.map((r) => r.toDate).sort()).toEqual(["2024-12-31", "2026-06-30"]);
     expect(rows.find((r) => r.toDate === "2024-12-31")!.xbrlUrl).toContain("INTEGRATED_new");
+  });
+});
+
+describe("fetchNseJsonText", () => {
+  const html = () => new Response("\n<!DOCTYPE html><html>bot</html>", { status: 200 });
+  const ok = () => new Response('{"data":[1]}', { status: 200 });
+  const home = () => new Response("", { status: 200, headers: { "set-cookie": "nsit=abc; Path=/" } });
+
+  it("retries once after a cookie warm-up when NSE answers HTML", async () => {
+    const calls: string[] = [];
+    const replies = [html, home, ok];
+    const doFetch = (async (u: string) => { calls.push(String(u)); return replies[calls.length - 1](); }) as unknown as typeof fetch;
+    expect(await fetchNseJsonText("https://www.nseindia.in/api/x?a=1", NSE_HEADERS, doFetch)).toBe('{"data":[1]}');
+    expect(calls).toHaveLength(3);
+  });
+
+  it("fails with a clear message when the retry is HTML too", async () => {
+    const replies = [html, home, html];
+    let n = 0;
+    const doFetch = (async () => replies[n++]()) as unknown as typeof fetch;
+    await expect(fetchNseJsonText("https://www.nseindia.in/api/x", NSE_HEADERS, doFetch)).rejects.toThrow(/HTML page instead of JSON for \/api\/x/);
   });
 });

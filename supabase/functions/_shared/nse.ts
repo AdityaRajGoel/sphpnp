@@ -369,3 +369,32 @@ export async function fetchCorporateActions(symbol: string): Promise<CorporateAc
     }));
   });
 }
+
+/** True when NSE answered a JSON route with an HTML page (its bot/interstitial page, or "Resource not found"). */
+export const isHtmlBody = (text: string): boolean => /^\s*<(!doctype|html)/i.test(text);
+
+/**
+ * Text of an NSE JSON route. When the body is HTML instead (seen 12 Dec 2026: the
+ * bot page, a 200 that broke JSON.parse), visit the homepage for its cookies and
+ * ask once more; a second HTML answer fails with a message that names the cause.
+ * `doFetch` is injectable so the retry can be tested without the network.
+ */
+export async function fetchNseJsonText(
+  url: string,
+  headers: Record<string, string> = NSE_HEADERS,
+  doFetch: typeof fetch = fetch,
+): Promise<string> {
+  const get = async (cookie?: string) => {
+    const res = await doFetch(url, { headers: { ...headers, ...(cookie ? { Cookie: cookie } : {}) }, signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) { await res.body?.cancel(); throw new Error(`HTTP ${res.status} for ${new URL(url).pathname}`); }
+    return await res.text();
+  };
+  const first = await get();
+  if (!isHtmlBody(first)) return first;
+  const home = await doFetch("https://www.nseindia.in/", { headers: { ...headers, Accept: "text/html" }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  await home?.body?.cancel();
+  const cookie = home?.headers.getSetCookie?.().map((c) => c.split(";")[0]).join("; ");
+  const second = await get(cookie);
+  if (isHtmlBody(second)) throw new Error(`NSE served an HTML page instead of JSON for ${new URL(url).pathname}, even after a cookie warm-up (bot page)`);
+  return second;
+}

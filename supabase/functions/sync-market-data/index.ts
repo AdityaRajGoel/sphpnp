@@ -15,7 +15,7 @@
 // Trigger: .github/workflows/market-data-sync.yml. Protected by SYNC_SECRET.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { NSE_HEADERS } from "../_shared/nse.ts";
+import { fetchNseJsonText, NSE_HEADERS } from "../_shared/nse.ts";
 import { EQUITY_LIST_URL, SME_LIST_URL, parseSecurities } from "../_shared/nse-securities.ts";
 import { BSE_HEADERS } from "../_shared/bse.ts";
 import { istDate } from "../_shared/ipo-status.ts";
@@ -57,7 +57,14 @@ async function fetchText(url: string, headers: Record<string, string> = NSE_HEAD
   if (/^\s*<!DOCTYPE html/i.test(text) && /not found/i.test(text)) throw new NotFound(url);
   return text;
 }
-const fetchJson = async (url: string, headers: Record<string, string> = NSE_HEADERS) => JSON.parse(await fetchText(url, headers));
+async function fetchJson(url: string, headers: Record<string, string> = NSE_HEADERS) {
+  try {
+    return JSON.parse(await fetchNseJsonText(url, { ...headers, Accept: "*/*" }));
+  } catch (e) {
+    if (/^HTTP 404 /.test((e as Error).message)) throw new NotFound(url);
+    throw e;
+  }
+}
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
   const res = await fetch(url, { headers: { ...NSE_HEADERS, Accept: "*/*" }, signal: AbortSignal.timeout(40_000) });
