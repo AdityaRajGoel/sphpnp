@@ -1,0 +1,60 @@
+# AMFI's SIP page and CDSL's account count, fetched from a GitHub runner.
+#
+# The VPS (Contabo, France) can't reach either: www.amfiindia.com times out at the
+# TCP level and www.cdslindia.com answers 403 to every page, even its home page
+# (12 Dec 2026). The rest of the monthly datasets still come from the VPS
+# (jobs/host-monthly.sh). This job only fetches the two pages and POSTs the raw HTML
+# to sync-monthly-data, which parses and stores it exactly as it does for the host
+# script.
+#
+# Daily is plenty: AMFI updates the SIP grid monthly, CDSL its count about monthly.
+# Two page loads a day.
+#
+# Secrets: SUPABASE_ANON_KEY (passes the gateway) and MARKET_SYNC_SECRET (must
+# match SYNC_SECRET in /opt/supabase/functions.env on the VPS).
+name: Blocked sources sync (AMFI SIP, CDSL)
+
+on:
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the AMFI and CDSL pages
+        run: |
+          ua="Mozilla/5.0 (compatible; RajatFinanceBot/1.0; +https://www.sphpnp.com)"
+          fetch() {
+            code=$(curl -sS -L -m 40 -A "$ua" -o "$2" -w "%{http_code}" "$1" || echo 000)
+            echo "$1 -> HTTP $code, $(wc -c < "$2" 2>/dev/null || echo 0) bytes"
+            [ "$code" = 200 ] || : > "$2"
+          }
+          fetch "https://www.amfiindia.com/mutual-fund" sip.html
+          fetch "https://www.cdslindia.com/About/OurBusiness.aspx" cdsl.html
+          if [ ! -s sip.html ] && [ ! -s cdsl.html ]; then
+            echo "::warning::Neither page was reachable from the runner either."
+            exit 1
+          fi
+
+      - name: Send to sync-monthly-data
+        env:
+          ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SYNC_SECRET: ${{ secrets.MARKET_SYNC_SECRET }}
+        run: |
+          jq -n --rawfile sip sip.html --rawfile cdsl cdsl.html \
+            '{sip_html: $sip, cdsl_html: $cdsl}' > body.json
+          resp=$(curl -sS -w "\n%{http_code}" --max-time 120 \
+            -X POST "https://api.sphpnp.com/functions/v1/sync-monthly-data" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $ANON_KEY" \
+            -H "x-sync-secret: $SYNC_SECRET" \
+            --data-binary @body.json)
+          code=$(echo "$resp" | tail -n1)
+          echo "HTTP $code: $(echo "$resp" | sed '$d' | head -c 400)"
+          [ "$code" = 200 ]
