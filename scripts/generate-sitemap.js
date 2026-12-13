@@ -102,6 +102,7 @@ const urls = [
   { loc: '/markets/delivery',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/nps',                 changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/compare',             changefreq: 'weekly',  priority: '0.7',  lastmod: null },
   { loc: '/products',            changefreq: 'monthly', priority: '0.7',  lastmod: null },
   { loc: '/brokerage-calculator', changefreq: 'monthly', priority: '0.7', lastmod: null },

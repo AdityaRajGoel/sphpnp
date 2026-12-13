@@ -90,6 +90,7 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Updates", href: "/updates", icon: FileText, description: "Exchange filings and regulator notices" },
           { label: "Regulatory Updates", href: "/regulatory-updates", icon: FileText, description: "RBI, SEBI and NSE notices" },
           { label: "ETFs", href: "/etfs", icon: Briefcase, description: "Price against NAV, premium and discount" },
+          { label: "NPS", href: "/nps", icon: Landmark, description: "Pension fund NAVs by tier and asset class" },
           { label: "Most Active & Delivery", href: "/markets/delivery", icon: BarChart3, description: "Top traded stocks and delivery %" },
           { label: "F&O Volatility", href: "/markets/volatility", icon: Activity, description: "How much each F&O stock swings" },
           { label: "Currency Futures", href: "/markets/currency", icon: Landmark, description: "USDINR, EURINR, GBPINR, JPYINR" },

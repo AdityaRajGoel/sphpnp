@@ -69,6 +69,7 @@ const routes = [
   '/markets/delivery',
   '/global-markets',
   '/mutual-funds',
+  '/nps',
   '/compare',
   '/products',
   '/depository-services',
@@ -215,7 +216,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Panels below the page's own data (results, red flags, peers, news) load

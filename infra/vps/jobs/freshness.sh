@@ -95,6 +95,7 @@ NSE IPO board|select max(fetched_at) from nse_ipos|4
 SEBI IPO pipeline|select max(updated_at) from ipo_pipeline|4
 NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
 Mutual fund NAVs|select max(updated_at) from mf_schemes|3
+NPS NAVs (NPS Trust)|select max(nav_date) from nps_navs|5
 World Bank macro|select max(fetched_at) from macro_indicators|3
 Stock statements (IndianAPI) - sync|select max(fetched_at) from stock_statements|3
 Stock news|select max(fetched_at) from stock_news|3
