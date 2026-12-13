@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import MobileSection from "@/components/mobile/MobileSection";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import PageTransition from "@/components/PageTransition";
@@ -55,7 +56,7 @@ export default function MarketPulsePage() {
           title="Market Pulse"
           description="How expensive the indices are against their own history, how institutions are positioned in F&O, where foreign money is flowing, and what traded today. Collected daily from NSE, BSE, NSDL and MoSPI."
         />
-        <nav aria-label="Sections" className="sticky top-[var(--sticky-top,4rem)] z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
+        <nav aria-label="Sections" className="max-md:hidden sticky top-[var(--sticky-top,4rem)] z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (
               <li key={s.id}>
@@ -64,20 +65,33 @@ export default function MarketPulsePage() {
             ))}
           </ul>
         </nav>
-        <div className="space-y-14">
+        {/* Phones: the regime stays open and the rest fold into MobileSection rows. */}
+        <div className="space-y-14 max-md:space-y-4">
           <MacroRegimeSection />
-          <GlobalCuesSection />
-          <WorldMarketsSection />
-          <BreadthSection />
-          <SectorHeatmapSection />
-          <MarketHistorySection />
-          <ValuationSection />
-          <DerivativesSection />
-          <div className="space-y-4">
-            <FiiDiiCashCard />
-            <FlowsSection />
-          </div>
-          <ActivitySection />
+          <MobileSection id="global" title="Global cues and world markets" summary="Global cues, world indices, Indian sectors and ETFs from their latest closes">
+            <GlobalCuesSection />
+            <WorldMarketsSection />
+          </MobileSection>
+          <MobileSection id="breadth" title="Breadth, sectors and history" summary="How widely trends spread across stocks, sectors today, and breadth over time">
+            <BreadthSection />
+            <SectorHeatmapSection />
+            <MarketHistorySection />
+          </MobileSection>
+          <MobileSection id="valuation" title="Valuation" summary="Index P/E, P/B and dividend yield against each index's own history">
+            <ValuationSection />
+          </MobileSection>
+          <MobileSection id="derivatives" title="F&O positioning" summary="How institutions, prop desks and retail are positioned, and the option chain">
+            <DerivativesSection />
+          </MobileSection>
+          <MobileSection id="flows" title="FII, DII and the economy" summary="FII and DII cash activity, FPI flows from NSDL, inflation and industrial output">
+            <div className="space-y-4">
+              <FiiDiiCashCard />
+              <FlowsSection />
+            </div>
+          </MobileSection>
+          <MobileSection id="activity" title="Market activity" summary="Most traded stocks, bulk and block deals, insider trades and surveillance">
+            <ActivitySection />
+          </MobileSection>
         </div>
         <p className="mt-12 text-xs text-muted-foreground">
           Sources: NSE (index file, participant-wise open interest, option chain, bulk/block/short deals, ASM/GSM, F&amp;O ban, event
