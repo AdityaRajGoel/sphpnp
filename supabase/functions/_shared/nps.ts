@@ -70,3 +70,36 @@ export function pfmShortName(pfm: string): string {
   if (ACRONYMS.has(cut.toUpperCase())) return cut.toUpperCase();
   return cut.replace(/\w+/g, (w) => (w === w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w));
 }
+
+/**
+ * History for backfill: the series behind NPS Trust's NAV comparison chart
+ * (weekly-snapshot-nps-schemes). One request per scheme returns up to `months`
+ * of daily points, or the scheme's whole life if shorter. The values are each
+ * day's cumulative % change from the first point, rounded to 0.01%, not NAVs.
+ */
+export const npsHistoryUrl = (schemeId: string, months = 120) =>
+  `https://npstrust.org.in/nav-comparison-graphs-details?lnavdata=${pfmCodeOf(schemeId)}&yearval=${months}&subcat=${schemeId}&vaname=NPS`;
+
+/** "SM008010" -> "PFM008": a scheme id starts with its fund manager's number. */
+export const pfmCodeOf = (schemeId: string) => `PFM${schemeId.slice(2, 5)}`;
+
+/**
+ * NAVs rebuilt from the cumulative % series, anchored on a NAV we hold for
+ * `anchorDate` (from the daily file): nav_t = anchorNav × (1 + r_t) / (1 + r_anchor).
+ * The 0.01% rounding keeps each rebuilt NAV within about 0.005% of the published
+ * one. The anchor day itself is left out (its real NAV is already stored).
+ * Anything malformed, or a series without the anchor date, yields nothing.
+ */
+export function navsFromChart(payload: unknown, anchorDate: string, anchorNav: number): { nav_date: string; nav: number }[] {
+  if (!Array.isArray(payload) || !(anchorNav > 0)) return [];
+  const points: [string, number][] = [];
+  for (const p of payload) {
+    if (!Array.isArray(p) || typeof p[0] !== "number" || typeof p[1] !== "number" || !Number.isFinite(p[1]) || p[1] <= -100) return [];
+    points.push([new Date(p[0]).toISOString().slice(0, 10), p[1]]);
+  }
+  const anchor = points.find(([d]) => d === anchorDate);
+  if (!anchor) return [];
+  const base = anchorNav / (1 + anchor[1] / 100);
+  const byDate = new Map(points.filter(([d]) => d < anchorDate));
+  return [...byDate].map(([nav_date, r]) => ({ nav_date, nav: Math.round(base * (1 + r / 100) * 10_000) / 10_000 }));
+}

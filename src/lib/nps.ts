@@ -20,6 +20,7 @@ export type NpsScheme = {
   ret_6m: number | null;
   ret_1y: number | null;
   ret_3y: number | null;
+  ret_5y: number | null;
 };
 
 /** In the order the page offers them: the subscriber's own choices first. */
@@ -72,6 +73,6 @@ export async function loadNpsSchemes(): Promise<NpsScheme[]> {
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
   return ((data ?? []) as NpsScheme[]).map((r) => ({
     ...r, nav: Number(r.nav), ret_1d: num(r.ret_1d), ret_1m: num(r.ret_1m), ret_3m: num(r.ret_3m),
-    ret_6m: num(r.ret_6m), ret_1y: num(r.ret_1y), ret_3y: num(r.ret_3y),
+    ret_6m: num(r.ret_6m), ret_1y: num(r.ret_1y), ret_3y: num(r.ret_3y), ret_5y: num(r.ret_5y),
   }));
 }

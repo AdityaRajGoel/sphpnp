@@ -15,10 +15,10 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
 import { ASSET_CLASS, NPS_GROUPS, PLAN_LABEL, loadNpsSchemes, npsDisplayName, type AssetClass, type NpsGroup, type NpsPlan, type NpsScheme } from "@/lib/nps";
 
-type SortKey = "ret_1d" | "ret_1m" | "ret_3m" | "ret_6m" | "ret_1y" | "ret_3y";
+type SortKey = "ret_1d" | "ret_1m" | "ret_3m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "ret_1d", label: "1D" }, { key: "ret_1m", label: "1M" }, { key: "ret_3m", label: "3M" },
-  { key: "ret_6m", label: "6M" }, { key: "ret_1y", label: "1Y" }, { key: "ret_3y", label: "3Y" },
+  { key: "ret_6m", label: "6M" }, { key: "ret_1y", label: "1Y" }, { key: "ret_3y", label: "3Y" }, { key: "ret_5y", label: "5Y" },
 ];
 const GROUP_LABEL: Partial<Record<NpsGroup, string>> = {
   "Tier II tax saver": "Tax saver", "Multiple scheme framework": "Fund-house schemes", "NPS Vatsalya": "Vatsalya", "Tier II composite": "Composite",
@@ -30,9 +30,9 @@ const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 
 
 /**
  * /nps: every National Pension System scheme from NPS Trust's daily NAV file,
- * by tier, asset class and plan. Returns come from the NAVs stored each day, so
- * a period's column fills in once that much history is held. Research only:
- * nothing here opens or changes an NPS account.
+ * by tier, asset class and plan, with returns from the stored NAV history (daily
+ * file from 11 Dec 2026, rebuilt from NPS Trust's chart series before that).
+ * Research only: nothing here opens or changes an NPS account.
  */
 export default function NpsPage() {
   const [group, setGroup] = useState<NpsGroup>("Tier I");
@@ -59,14 +59,12 @@ export default function NpsPage() {
     for (const s of all) counts.set(s.nav_date, (counts.get(s.nav_date) ?? 0) + 1);
     return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
   }, [all]);
-  const historyFrom = useMemo(() => all.map((s) => s.history_from).sort()[0] ?? "", [all]);
-  const longest = SORTS.filter((s) => all.some((r) => r[s.key] !== null)).at(-1)?.label ?? null;
   const phoneSort: SortKey = sort === "pfm" ? "ret_1d" : sort;
 
   const crumbs = [{ name: "Home", url: "/" }, { name: "NPS" }];
   const faq = [
-    { q: "Where does this data come from?", a: "NPS Trust's daily NAV file, published for every scheme of every pension fund manager. The site stores each day's NAVs and works out returns from them." },
-    { q: "Why are some return columns empty?", a: `NPS Trust publishes only the latest NAV each day, so history on this site builds up from ${historyFrom ? shortDate(historyFrom) : "the first day it was collected"}. A return over a period appears once that much history is held, and is never estimated before then.` },
+    { q: "Where does this data come from?", a: "NPS Trust. Its daily NAV file gives every scheme's NAV from 11 December 2026. Earlier NAVs, back to 2016, are rebuilt from the series behind NPS Trust's NAV comparison chart, which gives each day's change to 0.01%, so they can differ from the published NAV by a fraction of a paisa." },
+    { q: "Why are some return columns empty?", a: "A scheme younger than the period has no return for it. Many schemes, such as NPS Vatsalya and the fund houses' own schemes, launched in 2025 or 2026." },
     { q: "What are schemes E, C, G and A?", a: "The asset classes an NPS subscriber can choose under active choice: E invests in equity, C in corporate debt, G in government securities and A in alternative assets such as REITs and InvITs. NPS Trust discontinued Scheme A from 16 January 2026." },
     { q: "What is the difference between Tier I and Tier II?", a: "Tier I is the retirement account, with tax benefits and limits on withdrawal before 60. Tier II is a voluntary savings account with no lock-in, except the Tier II tax saver scheme, which has a three-year lock-in." },
     { q: "What are PoP, direct and government-subscriber plans?", a: "NPS Trust publishes a separate NAV for subscribers who joined through a Point of Presence (PoP), for those who joined directly, and, in Tier I, for government-sector subscribers who chose their own scheme (GS). Pick the one that matches how your account was opened." },
@@ -82,7 +80,7 @@ export default function NpsPage() {
         jsonLd={{
           "@type": "Dataset",
           name: "National Pension System scheme NAVs",
-          description: "Daily net asset values for every National Pension System scheme of every pension fund manager, from NPS Trust, with returns computed from the stored history.",
+          description: "Daily net asset values for every National Pension System scheme of every pension fund manager, from NPS Trust, with 1-day to 5-year returns.",
           url: "https://www.sphpnp.com/nps",
           ...(navDate ? { dateModified: navDate } : {}),
           isBasedOn: "https://npstrust.org.in/",
@@ -90,7 +88,7 @@ export default function NpsPage() {
           license: "https://www.sphpnp.com/terms",
           isAccessibleForFree: true,
           spatialCoverage: "India",
-          variableMeasured: ["NAV", "1-day change", "1-month return", "1-year return"],
+          variableMeasured: ["NAV", "1-day change", "1-month return", "1-year return", "3-year CAGR", "5-year CAGR"],
         }}
       />
       <Header />
@@ -179,8 +177,7 @@ export default function NpsPage() {
                 {rows.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No schemes in this group yet.</p>}
               </Card>
               <p className="mt-2 text-xs text-muted-foreground">
-                NAV-based, before tax and charges. Up to a year the change is absolute; 3Y is annualised.
-                {historyFrom && ` NAV history on this site starts ${shortDate(historyFrom)}, so ${longest ? `returns beyond ${longest} fill in as it grows` : "return columns fill in as it grows"}; a dash means not enough history yet.`}
+                NAV-based, before tax and charges. Up to a year the change is absolute; 3Y and 5Y are annualised. A dash means the scheme is younger than the period.
               </p>
             </>
           )}

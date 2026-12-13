@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { classifyNpsScheme, parseNpsNavFile, pfmShortName } from "../../supabase/functions/_shared/nps";
+import { classifyNpsScheme, navsFromChart, parseNpsNavFile, pfmCodeOf, pfmShortName } from "../../supabase/functions/_shared/nps";
 import { npsDisplayName } from "@/lib/nps";
 
 const FILE = [
@@ -78,5 +78,29 @@ describe("npsDisplayName", () => {
     expect(msf("NPS TRUST - A/C HDFC NPS SANCHAY SCHEME POP")).toBe("NPS Sanchay Scheme");
     expect(msf("LIC PFL NPS GROWTH PLUS - POP")).toBe("NPS Growth Plus");
     expect(msf("NPS TRUST A/C - Axis NPS Swasthya Scheme")).toBe("NPS Swasthya Scheme");
+  });
+});
+
+describe("NPS Trust chart history", () => {
+  const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+
+  it("maps a scheme id to its fund manager's code", () => {
+    expect(pfmCodeOf("SM008010")).toBe("PFM008");
+    expect(pfmCodeOf("SM013001")).toBe("PFM013");
+  });
+
+  it("rebuilds NAVs from the cumulative % series, anchored on a known NAV", () => {
+    // 0% at the start, +10% a year later; the known NAV on the last day is 22.
+    const points = [[day("2025-01-01"), 0], [day("2025-06-01"), 5], [day("2026-01-01"), 10]];
+    expect(navsFromChart(points, "2026-01-01", 22)).toEqual([
+      { nav_date: "2025-01-01", nav: 20 },
+      { nav_date: "2025-06-01", nav: 21 },
+    ]);
+  });
+
+  it("returns nothing when the anchor date is missing or the payload is malformed", () => {
+    expect(navsFromChart([[day("2025-01-01"), 0]], "2026-01-01", 22)).toEqual([]);
+    expect(navsFromChart({ nope: 1 }, "2026-01-01", 22)).toEqual([]);
+    expect(navsFromChart([[day("2025-01-01"), "x"], [day("2026-01-01"), 10]], "2026-01-01", 22)).toEqual([]);
   });
 });
