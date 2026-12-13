@@ -75,7 +75,8 @@ export default function StockSectionNav({ root }: { root: RefObject<HTMLElement 
     <nav
       aria-label="Sections on this page"
       style={{ top }}
-      className="sticky z-30 -mx-4 border-b border-border bg-background/95 px-4"
+      // Phones fold the page into MobileSection rows instead, so the jump bar is desktop and tablet only.
+      className="sticky z-30 -mx-4 border-b border-border bg-background/95 px-4 max-md:hidden"
     >
       <ul className="flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sections.map((s) => (

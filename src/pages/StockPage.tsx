@@ -53,6 +53,7 @@ import { useStockAnalytics } from "@/hooks/useStockAnalytics";
 import ShareholdingTable from "@/components/stock/ShareholdingTable";
 import StockResearchProfile from "@/components/stock/StockResearchProfile";
 import KeyRatios from "@/components/stock/KeyRatios";
+import MobileSection from "@/components/mobile/MobileSection";
 import PeerComparison from "@/components/stock/PeerComparison";
 import EfficiencyDays from "@/components/stock/EfficiencyDays";
 import LegalWatch from "@/components/stock/LegalWatch";
@@ -213,7 +214,7 @@ export default function StockPage() {
           // regression it was written to catch.
           <div
             ref={contentRef}
-            className="space-y-10"
+            className="space-y-10 max-md:space-y-4"
             data-stock-state={hasFinancials ? "ready" : "unsynced"}
           >
             <motion.header {...revealSection}>
@@ -262,7 +263,11 @@ export default function StockPage() {
                 <div className={interactive ? "lg:col-span-4" : "lg:col-span-12"}><QuoteMetrics header={s.header} /></div>
               </div>
             )}
-            {s.header && interactive && <WhatHappened symbol={s.header.symbol} disclosures={disclosures} />}
+            {s.header && interactive && (
+              <MobileSection id="moves" title="Around recent price moves" summary="Big days in the price, with the filings and deals dated near them">
+                <WhatHappened symbol={s.header.symbol} disclosures={disclosures} />
+              </MobileSection>
+            )}
 
             {/* One group, evenly spaced: each strip had its own mt-6. */}
             {s.header && (
@@ -272,24 +277,39 @@ export default function StockPage() {
                 <StockIndexLinks symbol={s.header.symbol} />
               </div>
             )}
-            {s.header && <StockResearchProfile symbol={s.header.symbol} />}
             {s.header && interactive && <KeyRatios symbol={s.header.symbol} />}
-            {s.header && <PeerComparison symbol={s.header.symbol} />}
-
-            {s.header && interactive && (
-              <Suspense fallback={null}>
-                <ExchangeHistory symbol={s.header.symbol} />
-                <StockFnO symbol={s.header.symbol} />
-              </Suspense>
+            {s.header && (
+              <MobileSection id="peers" title="Peers and derived metrics" summary="The sector's largest companies side by side, and figures computed from this one's">
+                <StockResearchProfile symbol={s.header.symbol} />
+                <PeerComparison symbol={s.header.symbol} />
+              </MobileSection>
             )}
 
-            {s.header && <NewsFilingsTimeline symbol={s.header.symbol} name={s.header.name} />}
-            {s.header && <CompanyProfileCard symbol={s.header.symbol} />}
+            {s.header && interactive && (
+              <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, futures and options">
+                <Suspense fallback={null}>
+                  <ExchangeHistory symbol={s.header.symbol} />
+                  <StockFnO symbol={s.header.symbol} />
+                </Suspense>
+              </MobileSection>
+            )}
+
+            {s.header && (
+              <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
+                <NewsFilingsTimeline symbol={s.header.symbol} name={s.header.name} />
+              </MobileSection>
+            )}
+            {s.header && (
+              <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
+                <CompanyProfileCard symbol={s.header.symbol} />
+              </MobileSection>
+            )}
 
             {/* Tracked but unreached by the sync cursor. Ordinary, not broken -
                 the backfill covers ~2 symbols an hour. */}
             {hasStatements ? (
               <>
+                <MobileSection id="financials" title="Financial statements" summary="Results, profit and loss, balance sheet, cash flow and ratios, with charts">
                 {st.profile && (
                   <KeyMetricsGrid
                     keyMetrics={st.profile.key_metrics}
@@ -313,11 +333,14 @@ export default function StockPage() {
                   <StatementsSection statements={st.statements} symbol={s.header?.symbol} />
                 </Suspense>
                 <EfficiencyDays ratios={st.statements.ratios} />
+                </MobileSection>
+                <MobileSection id="shareholding" title="Shareholding" summary="Promoter, FII, DII and public holding by quarter, and promoter pledges">
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}
                 {s.header && <PledgeTrend symbol={s.header.symbol} />}
                 {st.profile?.tickertape && (
                   <AnalystFundView tickertape={st.profile.tickertape} pe={s.header?.pe ?? st.profile.screener?.top_ratios.pe ?? null} />
                 )}
+                </MobileSection>
               </>
             ) : basis === null ? (
               <Card className="p-6">
@@ -348,9 +371,14 @@ export default function StockPage() {
                 branch. Inside it they only ever showed on the NSE-filing
                 fallback, i.e. on almost no stock. Each renders nothing when
                 its row is absent. */}
-            <RiskPanel analytics={analytics?.price ?? null} />
-            <FundamentalScorePanel scores={analytics?.fundamentals ?? null} />
+            {(analytics?.price || analytics?.fundamentals) && (
+              <MobileSection id="risk" title="Risk and statement ratios" summary="Volatility, beta, drawdowns, and ratios computed from the filed statements">
+                <RiskPanel analytics={analytics?.price ?? null} />
+                <FundamentalScorePanel scores={analytics?.fundamentals ?? null} />
+              </MobileSection>
+            )}
 
+            <MobileSection id="filings" title="Insider trades, deals and actions" summary="Insider and bulk deals, corporate actions, announcements and regulatory filings">
             {disclosures && <InsiderTrades trades={disclosures.trades} />}
             {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}
             {/* Short lists, two to a row on wide screens: one per row left half
@@ -364,6 +392,7 @@ export default function StockPage() {
               {s.header && <SebiActionsList symbol={s.header.symbol} />}
             </div>
             {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
+            </MobileSection>
             <StockProvenance filing={s.filing} />
           </div>
         )}
