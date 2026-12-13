@@ -36,16 +36,16 @@ const cta =
 export default function ToolsHighlight() {
   const stagger = useStagger();
   return (
-    <section aria-labelledby="tools-h" className="container mx-auto px-4 pt-20 md:pt-28">
+    <section aria-labelledby="tools-h" className="container mx-auto px-4 pt-12 md:pt-28">
       <SectionHeader id="tools-h" eyebrow="Free tools" title="Two tools to start with" description="Find stocks that match your own rules, or ask an AI to explain one in plain words." />
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
         <motion.article aria-labelledby="tool-screener-h" data-ui className="flex flex-col surface rounded-surface border bg-card p-6 md:p-8" {...revealItem(1)}>
-          <ScreenerArt />
-          <h3 id="tool-screener-h" className="mt-6 font-heading text-[1.75rem] leading-tight">Stock screener</h3>
+          <div className="max-md:hidden"><ScreenerArt /></div>
+          <h3 id="tool-screener-h" className="mt-6 max-md:mt-0 font-heading text-[1.75rem] leading-tight">Stock screener</h3>
           <p className="mt-3 max-w-[48ch] font-sans text-lg leading-relaxed">
             Over 2,000 NSE stocks with more than sixty metrics each. Set the limits you care about, or start from a ready-made scan.
           </p>
-          <dl className="mt-6 grid gap-x-6 gap-y-4 font-sans sm:grid-cols-2">
+          <dl className="mt-6 grid gap-x-6 gap-y-4 font-sans sm:grid-cols-2 max-md:hidden">
             {FILTERS.map((f) => (
               <div key={f.t}>
                 <dt className="text-base font-medium">{f.t}</dt>
@@ -65,8 +65,8 @@ export default function ToolsHighlight() {
         </motion.article>
 
         <motion.article aria-labelledby="tool-ai-h" data-ui className="flex flex-col surface rounded-surface border bg-card p-6 md:p-8" {...revealItem(2)}>
-          <ResearchArt />
-          <h3 id="tool-ai-h" className="mt-6 font-heading text-[1.75rem] leading-tight">AI stock research</h3>
+          <div className="max-md:hidden"><ResearchArt /></div>
+          <h3 id="tool-ai-h" className="mt-6 max-md:mt-0 font-heading text-[1.75rem] leading-tight">AI stock research</h3>
           <p className="mt-3 max-w-[48ch] font-sans text-lg leading-relaxed">
             Pick a stock and get a research summary from its prices, results and recent news in seconds. Then ask follow-up questions in plain words.
           </p>

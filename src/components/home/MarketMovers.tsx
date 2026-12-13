@@ -135,7 +135,7 @@ export default function MarketMovers() {
   const showValue = filter.list === "active";
 
   return (
-    <section ref={ref} aria-labelledby="movers-h" className="container mx-auto px-4 py-20 md:py-28">
+    <section ref={ref} aria-labelledby="movers-h" className="container mx-auto px-4 py-12 md:py-28">
       <SectionHeader
         id="movers-h"
         eyebrow="Today on the market"
@@ -147,7 +147,8 @@ export default function MarketMovers() {
         }
       />
 
-      {movers.data && <div className="mt-8"><MarketTreemap rows={movers.data.session} /></div>}
+      {/* The treemap is a desktop and tablet view: on a phone its tiles are too small to read. */}
+      {movers.data && <div className="mt-8 max-md:hidden"><MarketTreemap rows={movers.data.session} /></div>}
       <div className="mt-10 flex flex-wrap gap-3">
         <Segmented label="List" options={LISTS} value={filter.list} onChange={set("list")} />
         <Segmented label="Segment" options={SEGMENTS} value={filter.segment} onChange={set("segment")} />

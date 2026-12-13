@@ -44,7 +44,7 @@ export function IndexPanel() {
     </motion.li>
   );
   return (
-    <section aria-labelledby="index-panel-h" className="container mx-auto px-4 py-16 md:py-24">
+    <section aria-labelledby="index-panel-h" className="container mx-auto px-4 py-10 md:py-24">
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-4">
           <motion.h2 id="index-panel-h" className="text-h2 md:text-right" {...revealItem(0)}>One index, read in full</motion.h2>
@@ -121,7 +121,7 @@ function MarketClock() {
 /** List: the hours a visitor plans around, the exchange's and the office's, in one table. */
 export function HoursTable() {
   return (
-    <section aria-labelledby="hours-h" className="container mx-auto px-4 pb-16 md:pb-24">
+    <section aria-labelledby="hours-h" className="container mx-auto px-4 pb-10 md:pb-24">
       <SectionHeader id="hours-h" eyebrow="Timings" title="When the market is open, and when we are" description="All times are Indian Standard Time (IST). The exchange closes on weekends and listed holidays." />
       <div className="surface mt-8 grid rounded-surface border bg-card p-6 md:grid-cols-12 md:p-10">
         <MarketClock />
@@ -196,7 +196,7 @@ export function ReviewBlock() {
   const r = [...GOOGLE_REVIEWS_SNAPSHOT.reviews].sort((a, b) => b.content.length - a.content.length)[0];
   if (!r) return null;
   return (
-    <section aria-label="A client review" className="container mx-auto px-4 pb-16 md:pb-24"><div className="surface-hero bg-hero on-dark grid overflow-hidden md:min-h-[44svh] md:grid-cols-12">
+    <section aria-label="A client review" className="container mx-auto px-4 pb-10 md:pb-24"><div className="surface-hero bg-hero on-dark grid overflow-hidden md:min-h-[44svh] md:grid-cols-12">
       <div className="order-2 flex items-end p-8 text-white md:order-1 md:col-span-4">
         <p className="font-sans">
           <span className="block text-xl font-medium">{r.name}</span>
@@ -227,7 +227,7 @@ const FAQS = [
 /** FAQ: questions large, answers beside them, all open. */
 export function HomeFaq() {
   return (
-    <section aria-labelledby="faq-h" className="container mx-auto px-4 pb-16 md:pb-24">
+    <section aria-labelledby="faq-h" className="container mx-auto px-4 pb-10 md:pb-24">
       <SectionHeader id="faq-h" eyebrow="Good to know" title="Questions" description="Straight answers about who we are and how this site works." />
       <div className="mt-8 grid gap-5">
         {FAQS.map((f) => (
@@ -274,7 +274,7 @@ export function ClosingCall() {
 /** A year of the Nifty on a loom: Panipat's trade, used to read the market's rhythm. */
 export function WovenYearSection() {
   return (
-    <section aria-labelledby="woven-h" className="container mx-auto px-4 pb-16 md:pb-24">
+    <section aria-labelledby="woven-h" className="container mx-auto px-4 pb-10 md:pb-24 max-md:hidden">
       <div className="grid gap-8 md:grid-cols-12">
         <motion.h2 id="woven-h" className="text-h2 md:col-span-4" {...revealItem(0)}>
           A year of the Nifty, woven

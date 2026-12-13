@@ -41,7 +41,7 @@ export default function IpoBoard() {
   const openSlug = picked ?? rows[firstOpen >= 0 ? firstOpen : Math.min(3, rows.length - 1)]?.slug ?? null;
 
   return (
-    <section aria-labelledby="ipo-board-h" className="container mx-auto px-4 py-16 md:py-24">
+    <section aria-labelledby="ipo-board-h" className="container mx-auto px-4 py-10 md:py-24">
       <SectionHeader
         id="ipo-board-h"
         eyebrow="New listings"

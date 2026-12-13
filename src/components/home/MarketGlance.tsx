@@ -39,7 +39,7 @@ export default function MarketGlance() {
   ];
 
   return (
-    <section ref={ref} aria-labelledby="glance-h" className="container mx-auto px-4 pb-20 md:pb-28">
+    <section ref={ref} aria-labelledby="glance-h" className="container mx-auto px-4 pb-12 md:pb-28">
       <SectionHeader
         id="glance-h"
         eyebrow="Market health"
