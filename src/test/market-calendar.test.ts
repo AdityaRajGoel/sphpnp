@@ -22,11 +22,14 @@ describe("trading days", () => {
 
   it("scopes the holidays stat to today's IST year, not HOLIDAY_YEAR's multi-year list", () => {
     // 13 Dec 2026: only the 2026 holidays are in scope, so "1 of 15"
-    // (Christmas left), not "1 of 26" that mixes in all of 2027.
-    const today = "2026-12-13";
-    const yearHolidays = holidaysInYear(today);
-    const pastCount = yearHolidays.filter((h) => h.date < today).length;
-    expect(`${yearHolidays.length - pastCount} of ${yearHolidays.length}`).toBe("1 of 15");
+    // (Christmas left), not "11 of 25" that mixes in all of 2027.
+    const stat = (today: string) => {
+      const yearHolidays = holidaysInYear(today);
+      const pastCount = yearHolidays.filter((h) => h.date < today).length;
+      return `${yearHolidays.length - pastCount} of ${yearHolidays.length}`;
+    };
+    expect(stat("2026-12-13")).toBe("1 of 15");
+    expect(stat("2026-12-31")).toBe("0 of 15");
     // From Jan 2027 the in-scope list rolls over to 2027's holidays.
     expect(holidaysInYear("2027-01-01").map((h) => h.date)).toEqual([
       "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14",
