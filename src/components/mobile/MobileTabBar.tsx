@@ -13,8 +13,8 @@ const tab = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 t
 const tone = (on: boolean) => (on ? "text-secondary" : "text-muted-foreground hover:text-foreground");
 
 /**
- * The phone navigation: five thumb-reach tabs fixed to the bottom of the screen,
- * hidden from md up (tablets and desktops have the header menu). Search opens the
+ * The phone and tablet navigation: five thumb-reach tabs fixed to the bottom of
+ * the screen, hidden from lg up (desktops have the header menu). Search opens the
  * stock search; Ask AI opens the assistant, so nothing floats over the page.
  */
 export default function MobileTabBar() {
@@ -26,7 +26,7 @@ export default function MobileTabBar() {
     <>
       <nav
         aria-label="Quick navigation"
-        className="[html[data-menu-open]_&]:hidden fixed inset-x-0 bottom-[var(--consent-dock-height,0px)] z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 md:hidden print:hidden"
+        className="[html[data-menu-open]_&]:hidden fixed inset-x-0 bottom-[var(--consent-dock-height,0px)] z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden print:hidden"
       >
         <ul className="mx-auto flex max-w-lg">
           <li className="flex flex-1">

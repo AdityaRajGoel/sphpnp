@@ -196,7 +196,7 @@ const Header = () => {
             <span className={`inline-flex h-full items-center origin-left transition-transform duration-base ease-out ${scrolled ? "scale-90" : "scale-100"}`}><BrandLogo size={44} className="hidden md:inline-flex" /><BrandLogo size={36} className="md:hidden" /></span>
           </Link>
 
-          <nav className="hidden items-center xl:flex" aria-label="Main navigation">
+          <nav className="hidden items-center min-[1170px]:flex" aria-label="Main navigation">
             <ul className="flex items-center">
               {megaMenuItems.map((item) => {
                 const isCurrent = current === item.label;
@@ -274,7 +274,7 @@ const Header = () => {
             </Button>
             <button
               type="button"
-              className="p-2 text-foreground transition-colors hover:text-secondary xl:hidden"
+              className="p-2 text-foreground transition-colors hover:text-secondary min-[1170px]:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
@@ -315,7 +315,7 @@ const Header = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setMobileMenuOpen(false)}
-            className="absolute inset-x-0 top-full h-dvh bg-black/50 xl:hidden"
+            className="absolute inset-x-0 top-full h-dvh bg-black/50 min-[1170px]:hidden"
           />
         )}
         {mobileMenuOpen && (
@@ -325,7 +325,7 @@ const Header = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-100%-var(--consent-dock-height,0px))] flex-col border-t border-border bg-card xl:hidden"
+            className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-100%-var(--consent-dock-height,0px))] flex-col border-t border-border bg-card min-[1170px]:hidden"
           >
             <MobileMenu activeLabel={current} navLabel={navLabel} onClose={() => setMobileMenuOpen(false)} />
           </motion.div>

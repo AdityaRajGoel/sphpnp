@@ -279,8 +279,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Phones: room under the page for the fixed tab bar (MobileTabBar, 3.5rem). */
-  @media (max-width: 767px) {
+  /* Phones and tablets: room under the page for the fixed tab bar (MobileTabBar, 3.5rem). */
+  @media (max-width: 1023px) {
     body {
       padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
     }
