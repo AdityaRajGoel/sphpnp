@@ -29,4 +29,10 @@ describe("header menu", () => {
       "/sip-calculator", "/watchlist", "/portfolio", "/holidays", "/apps", "/learn", "/help", "/about", "/team",
       "/careers", "/investor-corner", "/contact", "/fund-transfer", "/downloads"]) expect(hrefs.has(page), page).toBe(true);
   });
+
+  it("keeps every dropdown column short enough to fit under the header", () => {
+    for (const item of megaMenuItems) {
+      for (const g of item.groups ?? []) expect(g.items.length, `${item.label} > ${g.title}`).toBeLessThanOrEqual(8);
+    }
+  });
 });
