@@ -666,7 +666,50 @@ const StockScreenerPage = () => {
                   <StockHeatmap stocks={filtered} maxItems={150} />
                 </motion.div>
               ) : (
-              <Card className="max-h-[75vh] overflow-auto">
+              <>
+              {/* Phones: one card per stock, sorted with a native picker. The table below is tablet and desktop only. */}
+              <div className="md:hidden">
+                <label className="mb-3 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Sort by</span>
+                  <select
+                    value={`${sortKey}:${sortDir}`}
+                    onChange={(e) => { const [k, d] = e.target.value.split(":"); setSortKey(k as SortKey); setSortDir(d as "asc" | "desc"); }}
+                    className="h-11 rounded-md border border-input bg-background px-3 text-sm font-medium"
+                  >
+                    <option value="market_cap:desc">Market cap, largest</option>
+                    <option value="change_pct:desc">Today's change, highest</option>
+                    <option value="change_pct:asc">Today's change, lowest</option>
+                    <option value="price:desc">Price, highest</option>
+                    <option value="pe:asc">P/E, lowest</option>
+                    <option value="symbol:asc">Name, A to Z</option>
+                  </select>
+                </label>
+                <ul className="divide-y divide-border/60 overflow-hidden rounded-surface border border-border bg-card">
+                  {shown.map((s) => {
+                    const range = s.high_52 - s.low_52;
+                    const pct52 = range > 0 ? Math.min(100, Math.max(0, ((s.price - s.low_52) / range) * 100)) : null;
+                    return (
+                      <li key={s.symbol} className="flex items-center gap-2 pl-2">
+                        <WatchlistButton symbol={s.symbol} name={s.name} />
+                        <Link to={`/stock/${encodeURIComponent(s.symbol)}`} className="flex min-h-[64px] min-w-0 flex-1 items-center justify-between gap-3 py-3 pr-4 active:bg-muted/50">
+                          <span className="min-w-0">
+                            <span className="block font-semibold text-foreground">{s.symbol}</span>
+                            <span className="block truncate text-[13px] text-muted-foreground">{s.name}</span>
+                            <span className="mt-1 block text-xs text-muted-foreground">
+                              {formatMarketCap(s.market_cap)}{s.pe > 0 ? ` · P/E ${s.pe.toFixed(1)}` : ""}{pct52 !== null ? ` · 52W at ${Math.round(pct52)}%` : ""}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-right tabular-nums">
+                            <span className="block font-semibold text-foreground">₹{s.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            <span className={`block text-sm font-medium ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%</span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <Card className="max-h-[75vh] overflow-auto max-md:hidden">
                 {/* The card scrolls both ways, so the header row sticks inside it;
                     with overflow-x only it clipped the sticky header and never stuck. */}
                 <table className="w-full text-sm tabular-nums">
@@ -784,6 +827,7 @@ const StockScreenerPage = () => {
                   </tbody>
                 </table>
               </Card>
+              </>
               )}
 
               {viewMode !== "chart" && viewMode !== "heatmap" && filtered.length > shown.length && !isPrerender() && (
