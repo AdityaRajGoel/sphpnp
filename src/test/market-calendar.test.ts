@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { HOLIDAYS, HOLIDAY_YEAR, expiryCalendar, isTradingDay, previousTradingDay, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
+import { HOLIDAYS, HOLIDAY_YEAR, expiryCalendar, isTradingDay, previousTradingDay, sessionsLeftInYear, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
 import { classifyRegime, rateOfChange, ratioSeries, simpleAverage } from "@/lib/macro-regime";
 
 describe("trading days", () => {
@@ -9,6 +9,15 @@ describe("trading days", () => {
     expect(isTradingDay("2026-09-14", "MCX")).toBe(true);
     expect(previousTradingDay("2026-09-14")).toBe("2026-09-11");
     expect(tradingDaysBetween("2026-09-11", "2026-09-18")).toBe(4);
+  });
+
+  it("counts sessions left in today's year, not HOLIDAY_YEAR (December regression)", () => {
+    // Sun 13 Dec 2026: weekdays to 31 Dec 2026 minus Christmas (Fri 25 Dec) = 13,
+    // not the ~264 that counting to 31 Dec 2027 (HOLIDAY_YEAR) would give.
+    expect(sessionsLeftInYear("2026-12-13")).toBe(13);
+    expect(sessionsLeftInYear("2026-12-31")).toBe(0);
+    // From Jan 2027 it rolls over to the 2027 year-end.
+    expect(sessionsLeftInYear("2027-01-01")).toBe(250);
   });
 });
 

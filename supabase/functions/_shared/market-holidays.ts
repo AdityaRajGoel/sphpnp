@@ -8,7 +8,10 @@
  * festivals the exchanges observed in 2026, with Holi on the Maharashtra
  * Dhulivandan date as in 2026. Confirm them against the exchanges' 2027
  * circulars, usually issued between 5 and 20 December, and replace any date
- * that differs.
+ * that differs. Still uncertain until those circulars land: Muharram
+ * (15 vs 16 Jun 2027), Ram Navami (15 vs 16 Apr), Mahavir Jayanti
+ * (19 vs 20 Apr), and whether Buddha Purnima on Thu 20 May 2027 is observed
+ * (the exchanges did not list it in 2026, so it is not listed here).
  * Expiry rules follow SEBI's 2025 change (effective 1 September 2025): NSE
  * index and stock derivatives expire on Tuesday - weekly only on Nifty 50,
  * monthly on the last Tuesday - and BSE's on Thursday - weekly only on
@@ -73,6 +76,16 @@ export function tradingDaysBetween(from: string, to: string, exchange: Exchange 
   let count = 0;
   for (let t = ts(from) + DAY; t <= ts(to); t += DAY) if (isTradingDay(iso(t), exchange, holidays)) count++;
   return count;
+}
+
+/**
+ * Trading sessions strictly after `today` until the end of today's own
+ * calendar year. Deliberately uses the year of `today` (the caller's IST
+ * date), not HOLIDAY_YEAR: counting to next year's 31 Dec in December would
+ * report a whole extra year of sessions.
+ */
+export function sessionsLeftInYear(today: string, exchange: Exchange = "NSE", holidays: Holiday[] = HOLIDAYS): number {
+  return tradingDaysBetween(today, `${today.slice(0, 4)}-12-31`, exchange, holidays);
 }
 
 export type Expiry = {
