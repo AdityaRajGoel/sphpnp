@@ -88,6 +88,16 @@ export function sessionsLeftInYear(today: string, exchange: Exchange = "NSE", ho
   return tradingDaysBetween(today, `${today.slice(0, 4)}-12-31`, exchange, holidays);
 }
 
+/**
+ * The holidays inside the year of `today` (the caller's IST date), the same
+ * year-scoping as sessionsLeftInYear: a stat that counts "left this year"
+ * must not mix in holidays from other years (HOLIDAY_YEAR's list covers
+ * more than one year).
+ */
+export function holidaysInYear(today: string, holidays: Holiday[] = HOLIDAYS): Holiday[] {
+  return holidays.filter((h) => h.date.startsWith(`${today.slice(0, 4)}-`));
+}
+
 export type Expiry = {
   date: string;
   /** The weekday the rule names, before any holiday shift. */
