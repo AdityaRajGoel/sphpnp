@@ -292,19 +292,19 @@ const StockTicker = () => {
 
         {/* Countdown / date info */}
         {marketOpen && closeCountdown && (
-          <span className="text-[11px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
+          <span className="text-xs text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             Closes in {closeCountdown}
           </span>
         )}
         {!marketOpen && nextOpenCountdown && (
-          <span className="text-[11px] text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
+          <span className="text-xs text-primary-foreground/50 font-medium hidden md:flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
             Opens in {nextOpenCountdown}
           </span>
         )}
         {!marketOpen && lastTradingDate && !nextOpenCountdown && (
-          <span className="text-[11px] text-primary-foreground/70 font-medium hidden md:inline">
+          <span className="text-xs text-primary-foreground/70 font-medium hidden md:inline">
             Closing: {formatTradingDate(lastTradingDate)}
           </span>
         )}

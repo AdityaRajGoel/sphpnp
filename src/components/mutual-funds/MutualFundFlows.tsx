@@ -64,7 +64,7 @@ export default function MutualFundFlows() {
           <Card key={k} className="p-4">
             <dt className="text-xs text-muted-foreground">{k}</dt>
             <dd className="mt-1 text-xl font-semibold tabular-nums">{v}</dd>
-            {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}
+            {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
           </Card>
         ))}
       </dl>

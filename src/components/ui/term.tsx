@@ -49,7 +49,7 @@ export function Term({ id, children }: TermProps) {
           onBlur={(e) => { if (!content.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") show(); }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") hideSoon(); }}
-          className="cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+          className="tap-area cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {children}
         </button>

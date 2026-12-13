@@ -48,14 +48,14 @@ export default function MarketParticipation() {
             <Card className="p-4">
               <dt className="text-xs text-muted-foreground">CDSL demat accounts</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums">{croreCount(cdslLatest.accounts)}</dd>
-              <p className="text-[11px] text-muted-foreground">As of {new Date(`${cdslLatest.as_of}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}, excluding closed accounts{cdsl.length > 1 ? `. Up ${croreCount(cdslLatest.accounts - cdsl[cdsl.length - 2].accounts)} on ${monthLabel(cdsl[cdsl.length - 2].as_of)}.` : "."}</p>
+              <p className="text-xs text-muted-foreground">As of {new Date(`${cdslLatest.as_of}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}, excluding closed accounts{cdsl.length > 1 ? `. Up ${croreCount(cdslLatest.accounts - cdsl[cdsl.length - 2].accounts)} on ${monthLabel(cdsl[cdsl.length - 2].as_of)}.` : "."}</p>
             </Card>
           )}
           {sipLatest && (
             <Card className="p-4">
               <dt className="text-xs text-muted-foreground">Outstanding SIP accounts</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums">{lakh(sipLatest.outstanding_accounts_lakh!)}</dd>
-              <p className="text-[11px] text-muted-foreground">{monthLabel(sipLatest.month)}, AMFI{sipLatest.contributing_accounts_lakh !== null ? `. ${lakh(sipLatest.contributing_accounts_lakh)} contributed that month.` : "."}</p>
+              <p className="text-xs text-muted-foreground">{monthLabel(sipLatest.month)}, AMFI{sipLatest.contributing_accounts_lakh !== null ? `. ${lakh(sipLatest.contributing_accounts_lakh)} contributed that month.` : "."}</p>
             </Card>
           )}
         </dl>

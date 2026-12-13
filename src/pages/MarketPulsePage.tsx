@@ -59,7 +59,7 @@ export default function MarketPulsePage() {
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="inline-block rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">{s.label}</a>
+                <a href={`#${s.id}`} className="inline-flex min-h-10 items-center rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground">{s.label}</a>
               </li>
             ))}
           </ul>

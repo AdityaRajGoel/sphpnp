@@ -656,13 +656,16 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-/* Phones: 9-10px text (215 uses) measured as the commonest mobile complaint in
-   the 2 Oct audit - 100 elements on the homepage alone. Raised to 11px below
-   the sm breakpoint in one place rather than in every component; desktop keeps
-   the dense sizes. :root raises specificity over the generated utility. */
+/* Phones: 9-11px text was the commonest mobile complaint in the 2 Oct audit
+   (100 elements on the homepage alone), and the 13 Dec audit still found 11px
+   labels written as rem. Raised to 12px below the sm breakpoint in one place
+   rather than in every component; desktop keeps the dense sizes. :root raises
+   specificity over the generated utility. */
 @media (max-width: 639px) {
   :root .text-\[9px\],
-  :root .text-\[10px\] { font-size: 11px; }
+  :root .text-\[10px\],
+  :root .text-\[0\.625rem\],
+  :root .text-\[0\.6875rem\] { font-size: 12px; }
 }
 
 /* Phones: data tables in a scrolling card cut their third column mid-number at
