@@ -9,9 +9,10 @@ import { computeBreadth } from "@/lib/market-breadth";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { SectionHeading } from "./chart-kit";
 
+// One neutral style for both leans: red for "risk-off" and green for "risk-on" read as sell and buy signals.
 const LEAN_STYLE: Record<Lean, { label: string; className: string }> = {
-  on: { label: "Risk-on", className: "border-secondary/40 bg-secondary/10 text-secondary" },
-  off: { label: "Risk-off", className: "border-destructive/40 bg-destructive/10 text-destructive" },
+  on: { label: "Risk-on", className: "border-border bg-muted/60 text-foreground" },
+  off: { label: "Risk-off", className: "border-border bg-muted/60 text-foreground" },
   neutral: { label: "Neutral", className: "border-border bg-muted/40 text-muted-foreground" },
   unknown: { label: "No data", className: "border-dashed border-border text-muted-foreground" },
 };
@@ -49,7 +50,6 @@ export default function MacroRegimeSection() {
     return classifyRegime({ ...data, breadthAbove200: breadth });
   }, [data, universe.data]);
 
-  const verdictTone = regime?.verdict === "Risk-on" ? "text-gain" : regime?.verdict === "Risk-off" ? "text-destructive" : "text-foreground";
 
   return (
     <section id="regime" aria-labelledby="regime-heading" className="scroll-mt-28 space-y-4">
@@ -61,13 +61,13 @@ export default function MacroRegimeSection() {
           <Card className="p-5 flex flex-col justify-between">
             <div>
               <div className="text-xs font-medium text-muted-foreground">Inputs lean</div>
-              <div className={`mt-1 text-4xl font-bold tracking-tight ${verdictTone}`}>{regime.verdict}</div>
+              <div className="mt-1 text-4xl font-bold tracking-tight text-foreground">{regime.verdict}</div>
             </div>
             <div className="mt-4">
               <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <div className="bg-secondary" style={{ width: `${(regime.on / 7) * 100}%` }} />
+                <div className="bg-foreground/70" style={{ width: `${(regime.on / 7) * 100}%` }} />
                 <div className="bg-muted-foreground/30" style={{ width: `${((regime.known - regime.on - regime.off) / 7) * 100}%` }} />
-                <div className="bg-destructive" style={{ width: `${(regime.off / 7) * 100}%` }} />
+                <div className="bg-foreground/35" style={{ width: `${(regime.off / 7) * 100}%` }} />
               </div>
               <p className="mt-2 text-xs text-muted-foreground tabular-nums">{regime.on} risk-on · {regime.off} risk-off · {regime.known} of 7 known</p>
             </div>
