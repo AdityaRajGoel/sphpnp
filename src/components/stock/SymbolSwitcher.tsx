@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
-} from "@/components/ui/command";
-import { supabase } from "@/integrations/supabase/client";
-
-type Entry = { symbol: string; name: string };
+import StockSearchDialog from "@/components/stock/StockSearchDialog";
 
 export default function SymbolSwitcher() {
   const [open, setOpen] = useState(false);
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -23,21 +15,6 @@ export default function SymbolSwitcher() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Loaded once on first open, not on mount - the universe is ~159 rows but
-  // there is no reason to pay for it on a page view that never opens the palette.
-  useEffect(() => {
-    if (!open || entries.length > 0) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("screener_stocks")
-        .select("symbol,name")
-        .order("symbol");
-      if (!cancelled && data) setEntries(data);
-    })();
-    return () => { cancelled = true; };
-  }, [open, entries.length]);
-
   return (
     <>
       <button
@@ -49,28 +26,7 @@ export default function SymbolSwitcher() {
       >
         Switch stock <kbd aria-hidden="true" className="hidden font-mono md:inline">⌘K</kbd>
       </button>
-
-      <CommandDialog open={open} onOpenChange={setOpen} title="Search tracked stocks">
-        <CommandInput placeholder="Search a stock by symbol or name..." />
-        <CommandList>
-          <CommandEmpty>No matching stock.</CommandEmpty>
-          <CommandGroup heading="Tracked stocks">
-            {entries.map((e) => (
-              <CommandItem
-                key={e.symbol}
-                value={`${e.symbol} ${e.name}`}
-                onSelect={() => {
-                  setOpen(false);
-                  navigate(`/stock/${encodeURIComponent(e.symbol)}`);
-                }}
-              >
-                <span className="font-medium mr-2">{e.symbol}</span>
-                <span className="text-muted-foreground truncate">{e.name}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
+      <StockSearchDialog open={open} onOpenChange={setOpen} />
     </>
   );
 }

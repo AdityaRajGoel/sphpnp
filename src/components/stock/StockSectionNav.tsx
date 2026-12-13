@@ -18,11 +18,12 @@ export default function StockSectionNav({ root }: { root: RefObject<HTMLElement 
   const [active, setActive] = useState<string | null>(null);
   const [top, setTop] = useState(0);
 
-  // Sit directly under the sticky site header, whatever height it has at this breakpoint.
+  // Sit directly under the visible part of the sticky site header (Header publishes --sticky-top).
   useEffect(() => {
     const header = document.querySelector<HTMLElement>("header[role=banner]");
     if (!header) return;
-    const observer = new ResizeObserver(() => setTop(header.offsetHeight));
+    const read = () => setTop(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || header.offsetHeight);
+    const observer = new ResizeObserver(() => requestAnimationFrame(read));
     observer.observe(header);
     return () => observer.disconnect();
   }, []);

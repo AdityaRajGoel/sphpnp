@@ -92,6 +92,22 @@ const Header = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Publish the header's visible height for anything sticky beneath it (section
+  // bars). On phones the header sticks 29px above the viewport, so the market
+  // strip scrolls away and only the menu row stays: visible = height + top.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const publish = () => {
+      const visible = header.offsetHeight + (parseFloat(getComputedStyle(header).top) || 0);
+      document.documentElement.style.setProperty("--sticky-top", `${Math.max(0, visible)}px`);
+    };
+    const observer = new ResizeObserver(publish);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     setMobileMenuOpen(false);
     setActiveMenu(null);
@@ -161,7 +177,7 @@ const Header = () => {
   const openItem = megaMenuItems.find((m) => m.label === activeMenu && m.groups);
 
   return (
-    <header className="sticky top-0 z-50 w-full" role="banner">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full max-sm:-top-[29px]" role="banner">
       <a
         href="#main-content"
         onClick={skipToContent}

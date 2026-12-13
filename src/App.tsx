@@ -21,6 +21,7 @@ import { useLocation, useNavigationType } from "react-router-dom";
 import SmartPopup from "@/components/SmartPopup";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import CookieConsent from "@/components/CookieConsent";
+import MobileTabBar from "@/components/mobile/MobileTabBar";
 import AskAI from "@/components/assistant/AskAI";
 
 const PageTracker = () => { usePageTracking(); return null; };
@@ -354,6 +355,7 @@ const App = () => (
             <SmartPopup />
             <CookieConsent />
             <AskAI />
+            <MobileTabBar />
             <ErrorBoundary>
               <Suspense fallback={<PageFallback />}>
                 <AnimatedRoutes />

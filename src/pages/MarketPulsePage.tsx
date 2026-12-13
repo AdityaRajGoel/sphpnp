@@ -55,7 +55,7 @@ export default function MarketPulsePage() {
           title="Market Pulse"
           description="How expensive the indices are against their own history, how institutions are positioned in F&O, where foreign money is flowing, and what traded today. Collected daily from NSE, BSE, NSDL and MoSPI."
         />
-        <nav aria-label="Sections" className="sticky top-16 z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
+        <nav aria-label="Sections" className="sticky top-[var(--sticky-top,4rem)] z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (
               <li key={s.id}>
