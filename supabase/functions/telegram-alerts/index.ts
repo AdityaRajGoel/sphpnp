@@ -1,4 +1,4 @@
-// Sends each linked Telegram chat the new red flags and quarterly results for
+// Sends each linked Telegram chat the new exchange disclosures and quarterly results for
 // the stocks it follows. Scheduled from the VPS cron; protected by SYNC_SECRET.
 // telegram_alerts_sent makes it idempotent: a flag that stays true is sent once.
 
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     const inputs = await fetchRedFlagInputsMany(sb, batch);
     for (const symbol of batch) {
       for (const f of redFlags(inputs.get(symbol)!)) {
-        add({ key: `${symbol}|${f.id}|${f.date ?? ""}`, symbol, text: `${f.severity === "high" ? "🔴" : "🟠"} ${symbol}: ${f.title}. ${f.detail}` });
+        add({ key: `${symbol}|${f.id}|${f.date ?? ""}`, symbol, text: `📄 ${symbol}: ${f.title}. ${f.detail}` });
       }
     }
   }

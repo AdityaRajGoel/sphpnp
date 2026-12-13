@@ -159,17 +159,7 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
                   <span className="font-semibold tabular-nums text-foreground">
                     {rsiValue.toFixed(1)}
                   </span>{" "}
-                  <span
-                    className={
-                      zone.tone === "over"
-                        ? "text-destructive"
-                        : zone.tone === "under"
-                          ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-muted-foreground"
-                    }
-                  >
-                    {zone.label}
-                  </span>
+                  <span className="text-muted-foreground">({zone.label})</span>
                 </span>
               )}
               {/* Swatches in PriceChart's SMA_COLOURS order. */}

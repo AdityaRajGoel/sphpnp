@@ -10,8 +10,8 @@ import { PEER_METRICS, sectorPeers } from "@/lib/stock-peers";
 
 /**
  * screener.in's peer comparison: the sector's largest tracked companies with
- * the stock beside them, and the sector median underneath. A figure better
- * than the median is tinted, so the table reads at a glance.
+ * the stock beside them, and the sector median underneath. No cell is tinted
+ * as better or worse: lower P/E or higher growth is a comparison, not a merit.
  */
 export default function PeerComparison({ symbol }: { symbol: string }) {
   const { data } = useScreenerUniverse();
@@ -57,11 +57,8 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
                       <span className="ml-2 tabular-nums text-xs text-muted-foreground">{r.symbol}</span>
                     </th>
                     {columns.map((m) => {
-                      const v = m.get(r);
-                      const med = peers.median[m.id];
-                      const better = v !== null && med !== null && m.id !== "market_cap" && (m.lowerIsBetter ? v < med : v > med) && !(m.id === "pe" && v <= 0);
                       return (
-                        <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${better ? "text-secondary" : ""}`}>
+                        <td key={m.id} className="whitespace-nowrap p-3 text-right tabular-nums">
                           {displayMetric(m, r)}
                         </td>
                       );

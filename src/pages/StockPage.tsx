@@ -37,7 +37,6 @@ import StockSignals from "@/components/stock/StockSignals";
 import StockSectionNav from "@/components/stock/StockSectionNav";
 import StockDeals from "@/components/stock/StockDeals";
 import WhatHappened from "@/components/stock/WhatHappened";
-import CompanyInsights from "@/components/stock/CompanyInsights";
 import CompanyDocuments from "@/components/stock/CompanyDocuments";
 import InsiderTrades from "@/components/stock/InsiderTrades";
 import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
@@ -49,12 +48,11 @@ import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
 import RiskPanel from "@/components/stock/RiskPanel";
-import ForecastPanel from "@/components/stock/ForecastPanel";
 import FundamentalScorePanel from "@/components/stock/FundamentalScorePanel";
 import { useStockAnalytics } from "@/hooks/useStockAnalytics";
 import ShareholdingTable from "@/components/stock/ShareholdingTable";
 import StockResearchProfile from "@/components/stock/StockResearchProfile";
-import StockChecklist from "@/components/stock/StockChecklist";
+import KeyRatios from "@/components/stock/KeyRatios";
 import PeerComparison from "@/components/stock/PeerComparison";
 import EfficiencyDays from "@/components/stock/EfficiencyDays";
 import LegalWatch from "@/components/stock/LegalWatch";
@@ -81,8 +79,8 @@ export default function StockPage() {
   const analytics = useStockAnalytics(symbol);
   // Same query StockIndexLinks runs further down, so the F&O chip costs no request.
   const membership = useStockMembership(symbol?.toUpperCase());
-  // Charts, signals, checklist, F&O, deals and legal watch render for visitors
-  // only; the text panels (results, red flags, profile, peers, news) are baked
+  // Charts, signals, key ratios, F&O, deals and legal watch render for visitors
+  // only; the text panels (results, exchange disclosures, profile, peers, news) are baked
   // into the static HTML for search engines (see lib/prerender).
   const interactive = !isPrerender();
   // ?ai=1 (the home page's AI research links) opens the report on arrival.
@@ -275,7 +273,7 @@ export default function StockPage() {
               </div>
             )}
             {s.header && <StockResearchProfile symbol={s.header.symbol} />}
-            {s.header && interactive && <StockChecklist symbol={s.header.symbol} />}
+            {s.header && interactive && <KeyRatios symbol={s.header.symbol} />}
             {s.header && <PeerComparison symbol={s.header.symbol} />}
 
             {s.header && interactive && (
@@ -315,7 +313,6 @@ export default function StockPage() {
                   <StatementsSection statements={st.statements} symbol={s.header?.symbol} />
                 </Suspense>
                 <EfficiencyDays ratios={st.statements.ratios} />
-                {st.profile?.screener && <CompanyInsights screener={st.profile.screener} />}
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}
                 {s.header && <PledgeTrend symbol={s.header.symbol} />}
                 {st.profile?.tickertape && (
@@ -353,7 +350,6 @@ export default function StockPage() {
                 its row is absent. */}
             <RiskPanel analytics={analytics?.price ?? null} />
             <FundamentalScorePanel scores={analytics?.fundamentals ?? null} />
-            <ForecastPanel forecast={analytics?.forecast ?? null} />
 
             {disclosures && <InsiderTrades trades={disclosures.trades} />}
             {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}

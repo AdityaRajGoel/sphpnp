@@ -71,7 +71,6 @@ describe("parseScreenerPage - company facts", () => {
   it("identifies the company by its NSE symbol and BSE code, on a consolidated basis", () => {
     expect(reliance).toMatchObject({ nse_symbol: "RELIANCE", bse_code: "500325", basis: "consolidated" });
     expect(reliance.name).toMatch(/Reliance Industries/);
-    expect(reliance.about).toMatch(/Dhirubhai Ambani/);
   });
 
   it("reads the headline ratios", () => {
@@ -92,8 +91,10 @@ describe("parseScreenerPage - company facts", () => {
     expect(promoter).toHaveLength(12);
   });
 
-  it("reads the pros and cons", () => {
-    expect(reliance.cons).toContain("Company has a low return on equity of 8.77% over last 3 years.");
+  it("keeps none of screener.in's own text: no pros, cons or about blurb", () => {
+    expect(reliance).not.toHaveProperty("pros");
+    expect(reliance).not.toHaveProperty("cons");
+    expect(reliance).not.toHaveProperty("about");
   });
 
   it("reads annual reports, credit ratings and concalls as links", () => {

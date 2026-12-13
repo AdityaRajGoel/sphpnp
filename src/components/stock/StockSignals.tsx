@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, Lock, ShieldAlert } from "lucide-react";
+import { CalendarClock, Info, Lock, ShieldAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import RangeBar from "@/components/stock/RangeBar";
 import { useStockMarketData } from "@/hooks/useStockMarketData";
@@ -23,19 +23,19 @@ export default function StockSignals({ symbol, price, showRange }: Props) {
   if (!hasAnything) return null;
 
   return (
-    <section aria-label="Key signals" className="space-y-3">
+    <section aria-label="Exchange status and key dates" className="space-y-3">
       {(flags.length > 0 || pledged > 0) && (
         <div className="flex flex-wrap gap-2">
           {flags.map((f) => (
             <span key={f.flag} title={f.detail ?? undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${f.flag === "fo_ban" ? "border-destructive/40 bg-destructive/10 text-destructive" : "border-brand-orange/40 bg-brand-orange/10 text-brand-orange"}`}>
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground">
               <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
               {SURVEILLANCE_LABEL[f.flag]}{f.stage ? ` · ${f.stage}` : ""}
             </span>
           ))}
           {pledged > 0 && (
             <span title={`As of ${shortDate(pledge!.shp_date)} (shareholding pattern filed with NSE)`}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${pledged >= 10 ? "border-destructive/40 bg-destructive/10 text-destructive" : "border-brand-orange/40 bg-brand-orange/10 text-brand-orange"}`}>
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground">
               <Lock className="w-3.5 h-3.5" aria-hidden="true" />
               Promoters pledged {pledged.toFixed(1)}% of their shares
             </span>
@@ -67,7 +67,7 @@ export default function StockSignals({ symbol, price, showRange }: Props) {
         )}
       </div>
       {flags.some((f) => f.flag === "fo_ban") && (
-        <p className="flex items-start gap-2 text-xs text-destructive"><AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />In the F&amp;O ban period: open interest crossed 95% of the market-wide limit, so only positions that reduce exposure may be taken.</p>
+        <p className="flex items-start gap-2 text-xs text-muted-foreground"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />In the F&amp;O ban period: open interest crossed 95% of the market-wide limit, so only positions that reduce exposure may be taken.</p>
       )}
     </section>
   );

@@ -149,7 +149,7 @@ export const METRICS: Metric[] = [
 
   // Cash flow
   { id: "cash_conversion", label: "Cash conv.", title: "Operating cash flow per rupee of reported profit", group: "cash_flow", unit: "ratio", get: s("cash_conversion") },
-  { id: "accruals_ratio", label: "Accruals", title: "(Profit − operating cash flow) / assets. High and positive is the earnings-quality warning", group: "cash_flow", unit: "ratio", lowerIsBetter: true, get: s("accruals_ratio") },
+  { id: "accruals_ratio", label: "Accruals", title: "(Profit − operating cash flow) / assets: how much of the profit was not received as cash", group: "cash_flow", unit: "ratio", lowerIsBetter: true, get: s("accruals_ratio") },
   { id: "payout_ratio", label: "Payout", title: "Dividends as a share of profit", group: "cash_flow", unit: "pct", get: (row) => pctOf(row.scores?.payout_ratio) },
   { id: "capex_intensity", label: "Capex / sales", title: "Capital spending as a share of revenue", group: "cash_flow", unit: "pct", get: (row) => pctOf(row.scores?.capex_intensity) },
 
@@ -188,7 +188,7 @@ export const METRICS: Metric[] = [
   { id: "quality_score", label: "Quality", title: "Percentile on ROE, ROCE, margin, leverage and Piotroski", group: "factors", unit: "percentile", get: fac("quality") },
   { id: "momentum_score", label: "Momentum", title: "Percentile on 12-1 momentum, six-month return, relative strength and distance from the 200-day average", group: "factors", unit: "percentile", get: fac("momentum") },
   { id: "low_vol_score", label: "Low vol.", title: "Percentile on low volatility, low beta and shallow drawdown", group: "factors", unit: "percentile", get: fac("low_vol") },
-  { id: "magic_formula_rank", label: "Magic Formula", title: "Greenblatt's rank: earnings-yield rank plus ROCE rank, 1 is best. Financials excluded, as in the original", group: "factors", unit: "rank", lowerIsBetter: true, get: fac("magic_formula_rank") },
+  { id: "magic_formula_rank", label: "Magic Formula", title: "Greenblatt's rank: earnings-yield rank plus ROCE rank, lowest sum first. Financials excluded, as in the original", group: "factors", unit: "rank", lowerIsBetter: true, get: fac("magic_formula_rank") },
 ];
 
 export const METRIC_BY_ID = new Map(METRICS.map((m) => [m.id, m]));

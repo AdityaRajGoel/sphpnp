@@ -77,10 +77,10 @@ export function periodReturnPct(values: number[]): number | null {
   return ((last - first) / first) * 100;
 }
 
-/** Human label + tone for an RSI reading. */
+/** Where an RSI reading sits against the conventional 30 and 70 lines, as a plain range; no buy/sell framing. */
 export function rsiZone(value: number | null): { label: string; tone: "over" | "under" | "neutral" } {
   if (value == null) return { label: "-", tone: "neutral" };
-  if (value >= 70) return { label: "Overbought", tone: "over" };
-  if (value <= 30) return { label: "Oversold", tone: "under" };
-  return { label: "Neutral", tone: "neutral" };
+  if (value >= 70) return { label: "70 or above", tone: "over" };
+  if (value <= 30) return { label: "30 or below", tone: "under" };
+  return { label: "between 30 and 70", tone: "neutral" };
 }

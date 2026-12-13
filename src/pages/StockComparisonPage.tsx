@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { GitCompareArrows, Search, X, TrendingUp, TrendingDown, Star, Bot, Share2, Zap, Maximize2 } from "lucide-react";
+import { GitCompareArrows, Search, X, TrendingUp, TrendingDown, Bot, Share2, Zap, Maximize2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { StockForAnalysis } from "@/components/AIAnalysisModal";
 import PageTransition from "@/components/PageTransition";
@@ -161,41 +161,13 @@ const StockComparisonPage = () => {
     return n.toLocaleString("en-IN");
   };
 
-  // Winner calculation: returns the index of the best stock for a metric
-  const getWinner = (key: keyof Stock, higher: boolean): number | null => {
-    if (selected.length < 2) return null;
-    const vals = selected.map(s => s[key] as number | null);
-    if (vals.every(v => v == null)) return null;
-    let best = higher ? -Infinity : Infinity;
-    let idx = -1;
-    vals.forEach((v, i) => {
-      if (v == null) return;
-      if ((higher && v > best) || (!higher && v < best)) { best = v; idx = i; }
-    });
-    return idx >= 0 ? idx : null;
-  };
-
-  // Column colors for the winner
-  const WINNER_COLORS = ["border-l border-l-brand-orange bg-brand-orange/5", "border-l border-l-secondary bg-secondary/5", "border-l border-l-blue-500 bg-blue-500/5"];
+  // One colour per compared stock
+  const SLOT_COLORS = ["border-l border-l-brand-orange bg-brand-orange/5", "border-l border-l-secondary bg-secondary/5", "border-l border-l-blue-500 bg-blue-500/5"];
   const STAT_BAR_COLORS = ["bg-brand-orange", "bg-secondary", "bg-blue-500"];
 
-  // Determine the overall winner by P/E + market_cap + change_pct composite
-  const overallWinner = useMemo(() => {
-    if (selected.length < 2) return null;
-    const scores = selected.map(s => {
-      let sc = 0;
-      if (s.change_pct != null) sc += s.change_pct > 0 ? 2 : -1;
-      if (s.pe != null && s.pe > 0 && s.pe < 30) sc += 2;
-      if (s.market_cap != null && s.market_cap > 50000) sc += 1;
-      return sc;
-    });
-    const max = Math.max(...scores);
-    return scores.indexOf(max);
-  }, [selected]);
-
-  const metrics: { label: string; key: keyof Stock; format: (s: Stock) => React.ReactNode; compare?: "higher" | "lower"; barkey?: keyof Stock }[] = [
+  const metrics: { label: string; key: keyof Stock; format: (s: Stock) => React.ReactNode; barkey?: keyof Stock }[] = [
     {
-      label: "Current Price", key: "price", compare: undefined,
+      label: "Current Price", key: "price",
       format: s => <div className="text-center"><div className="tabular-nums font-bold">{fmt(s.price)}</div>
         {s.change_pct != null && (
           <div className={`text-xs font-semibold flex items-center justify-center gap-1 mt-0.5 ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
@@ -205,12 +177,12 @@ const StockComparisonPage = () => {
       </div>
     },
     {
-      label: "Market Cap", key: "market_cap", compare: "higher", barkey: "market_cap",
+      label: "Market Cap", key: "market_cap", barkey: "market_cap",
       format: s => <div className="text-center"><div className="tabular-nums">{fmtCr(s.market_cap)}</div>
         <StatBar value={s.market_cap} max={Math.max(...selected.map(x => x.market_cap ?? 0))} color={STAT_BAR_COLORS[selected.indexOf(s)] ?? "bg-primary"} /></div>
     },
     {
-      label: "P/E Ratio", key: "pe", compare: "lower",
+      label: "P/E Ratio", key: "pe",
       format: s => <div className="text-center">
         <div className="tabular-nums">{s.pe != null && s.pe > 0 ? s.pe.toFixed(2) : "-"}</div>
         {s.pe != null && s.pe > 0 && <div className={`text-xs mt-0.5 font-semibold ${s.pe < 20 ? "text-gain" : s.pe > 50 ? "text-destructive" : "text-muted-foreground"}`}>
@@ -219,17 +191,17 @@ const StockComparisonPage = () => {
       </div>
     },
     {
-      label: "Volume", key: "volume", compare: "higher", barkey: "volume",
+      label: "Volume", key: "volume", barkey: "volume",
       format: s => <div className="text-center"><div className="tabular-nums">{fmtVol(s.volume)}</div>
         <StatBar value={s.volume} max={Math.max(...selected.map(x => x.volume ?? 0))} color={STAT_BAR_COLORS[selected.indexOf(s)] ?? "bg-primary"} /></div>
     },
-    { label: "Day High", key: "day_high", compare: "higher", format: s => <div className="tabular-nums text-center text-secondary">{fmt(s.day_high)}</div> },
-    { label: "Day Low", key: "day_low", compare: "lower", format: s => <div className="tabular-nums text-center text-destructive">{fmt(s.day_low)}</div> },
+    { label: "Day High", key: "day_high", format: s => <div className="tabular-nums text-center text-secondary">{fmt(s.day_high)}</div> },
+    { label: "Day Low", key: "day_low", format: s => <div className="tabular-nums text-center text-destructive">{fmt(s.day_low)}</div> },
     {
-      label: "52W Range", key: "high_52", compare: undefined,
+      label: "52W Range", key: "high_52",
       format: s => <div className="flex justify-center"><RangeBar price={s.price} low={s.low_52} high={s.high_52} /></div>
     },
-    { label: "Sector", key: "sector", compare: undefined, format: s => <div className="text-center text-xs text-muted-foreground">{s.sector ?? "-"}</div> },
+    { label: "Sector", key: "sector", format: s => <div className="text-center text-xs text-muted-foreground">{s.sector ?? "-"}</div> },
   ];
 
   return (
@@ -260,7 +232,6 @@ const StockComparisonPage = () => {
             "Live NSE/BSE price data",
             "P/E ratio, market cap, volume comparison",
             "52-week high/low range visualizer",
-            "Winner determination by composite score",
             "AI-powered stock analysis per stock",
             "Quick preset comparisons for Banking, IT, Auto sectors"
           ]
@@ -297,10 +268,9 @@ const StockComparisonPage = () => {
             <div key={i} className="relative">
               {selected[i] ? (
                 <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold ${WINNER_COLORS[i]}`}>
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold ${SLOT_COLORS[i]}`}>
                   <span className={`w-2.5 h-2.5 rounded-full ${["bg-brand-orange", "bg-secondary", "bg-blue-500"][i]}`} />
                   {selected[i].symbol}
-                  {overallWinner === i && <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />}
                   <button
                     onClick={() => setAdvStock(selected[i])}
                     aria-label={`Open the advanced chart for ${selected[i].symbol}`}
@@ -372,29 +342,6 @@ const StockComparisonPage = () => {
           )}
         </div>
 
-        {/* Winner banner */}
-        {overallWinner !== null && selected.length >= 2 && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-            className="mb-6 flex items-center gap-3 bg-yellow-500/5 border-yellow-500/20 rounded-xl px-5 py-3">
-            <Star className="w-5 h-5 text-yellow-500 fill-yellow-500 shrink-0" />
-            <div>
-              <span className="font-semibold text-foreground">{selected[overallWinner].symbol}</span>
-              <span className="text-sm text-muted-foreground ml-2">looks strongest overall based on current price momentum, P/E valuation, and market cap.</span>
-            </div>
-            <Button variant="ghost" size="sm" className="ml-auto text-xs text-brand-orange h-8 px-3 shrink-0"
-              onClick={() => setAnalyzingStock({
-                name: selected[overallWinner].name, symbol: selected[overallWinner].symbol,
-                price: selected[overallWinner].price ?? 0, change_pct: selected[overallWinner].change_pct,
-                pe: selected[overallWinner].pe, high_52: selected[overallWinner].high_52,
-                low_52: selected[overallWinner].low_52, day_high: selected[overallWinner].day_high,
-                day_low: selected[overallWinner].day_low, volume: selected[overallWinner].volume,
-                market_cap: selected[overallWinner].market_cap, sector: selected[overallWinner].sector,
-              })}>
-              <Bot className="w-3.5 h-3.5 mr-1" />AI Analysis
-            </Button>
-          </motion.div>
-        )}
-
         {/* Comparison table */}
         <AnimatePresence>
           {selected.length === 0 ? (
@@ -411,12 +358,11 @@ const StockComparisonPage = () => {
                     <tr className="border-b border-border bg-muted/40">
                       <th className="text-left px-5 py-4 font-semibold text-muted-foreground min-w-[140px]">Metric</th>
                       {selected.map((s, si) => (
-                        <th key={s.symbol} className={`text-center px-5 py-4 font-bold min-w-[180px] ${si === overallWinner ? "text-yellow-600" : "text-foreground"}`}>
+                        <th key={s.symbol} className={`text-center px-5 py-4 font-bold min-w-[180px] text-foreground`}>
                           <div className="flex flex-col items-center gap-1">
                             <div className="flex items-center gap-1.5">
                               <span className={`w-2.5 h-2.5 rounded-full ${["bg-brand-orange", "bg-secondary", "bg-blue-500"][si]}`} />
                               {s.symbol}
-                              {si === overallWinner && <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />}
                             </div>
                             <div className="text-xs font-normal text-muted-foreground truncate max-w-[150px]">{s.name}</div>
                             <button className="text-xs text-brand-orange hover:underline flex items-center gap-0.5"
@@ -435,7 +381,6 @@ const StockComparisonPage = () => {
                   </thead>
                   <tbody>
                     {metrics.map((m, idx) => {
-                      const winner = m.compare ? getWinner(m.key, m.compare === "higher") : null;
                       return (
                         <motion.tr key={m.key}
                           initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
@@ -444,13 +389,8 @@ const StockComparisonPage = () => {
                           <td className="px-5 py-3.5 font-medium text-muted-foreground text-sm">{m.label}</td>
                           {selected.map((s, si) => (
                             <td key={s.symbol}
-                              className={`px-5 py-3.5 text-center ${si === winner ? "font-semibold text-secondary" : ""}`}>
+                              className="px-5 py-3.5 text-center">
                               {m.format(s)}
-                              {si === winner && m.compare && (
-                                <div className="text-xs text-secondary font-bold mt-0.5">
-                                  {m.compare === "higher" ? "▲ Best" : "▼ Best"}
-                                </div>
-                              )}
                             </td>
                           ))}
                         </motion.tr>
@@ -461,7 +401,7 @@ const StockComparisonPage = () => {
               </Card>
               {selected.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-3 text-center">
-                  ⭐ Winner determined by composite score of P/E, market cap, and momentum. AI Analysis available per stock.
+                  Figures side by side, as reported. AI Analysis available per stock.
                 </p>
               )}
             </motion.div>

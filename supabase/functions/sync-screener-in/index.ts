@@ -1,7 +1,7 @@
 // Company pages from screener.in for the whole tracked universe: quarterly and
 // annual results, balance sheet, cash flow and ratios (the same grids
 // IndianAPI serves, for every stock rather than ~80 a day), the quarterly
-// shareholding pattern, headline ratios, compounded growth, pros and cons,
+// shareholding pattern, headline ratios, compounded growth,
 // documents and the BSE code the BSE announcements sync needs.
 //
 // One page per stock, paced a few seconds apart - screener.in is a small
@@ -110,8 +110,8 @@ Deno.serve(async (req) => {
       const profile: Record<string, unknown> = {
         symbol,
         screener: {
-          name: page.name, basis: page.basis, about: page.about, top_ratios: page.top_ratios,
-          growth: page.growth, pros: page.pros, cons: page.cons, documents: page.documents,
+          name: page.name, basis: page.basis, top_ratios: page.top_ratios,
+          growth: page.growth, documents: page.documents,
         },
         screener_fetched_at: attemptedAt,
         screener_error: null,

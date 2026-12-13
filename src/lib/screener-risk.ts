@@ -114,10 +114,10 @@ export type RiskScreen = { id: string; name: string; desc: string; test: (s: Ris
 
 /** Ready-made risk screens. A stock missing a figure a screen needs does not pass it. */
 export const RISK_SCREENS: RiskScreen[] = [
-  { id: "steady", name: "Steady", desc: "Volatility under 25% and beta under 1", test: (s) => s.volatility_1y !== null && s.volatility_1y < 25 && s.beta_1y !== null && s.beta_1y < 1 },
-  { id: "leaders", name: "Outperforming", desc: "Ahead of the Nifty over three months and above its 200-day average", test: (s) => (s.relative_strength_3m ?? -Infinity) > 0 && (s.distance_from_200 ?? -Infinity) > 0 },
-  { id: "trending", name: "Trending", desc: "ADX above 25", test: (s) => (s.adx ?? 0) > 25 },
-  { id: "delivery", name: "Delivery rising", desc: "Delivery share up on its own 60-day baseline", test: (s) => (s.delivery_change ?? -Infinity) > 0 },
+  { id: "steady", name: "Volatility under 25%, beta under 1", desc: "Volatility under 25% and beta under 1", test: (s) => s.volatility_1y !== null && s.volatility_1y < 25 && s.beta_1y !== null && s.beta_1y < 1 },
+  { id: "leaders", name: "Ahead of Nifty 3M, above 200DMA", desc: "Ahead of the Nifty over three months and above its 200-day average", test: (s) => (s.relative_strength_3m ?? -Infinity) > 0 && (s.distance_from_200 ?? -Infinity) > 0 },
+  { id: "trending", name: "ADX above 25", desc: "ADX above 25", test: (s) => (s.adx ?? 0) > 25 },
+  { id: "delivery", name: "Delivery above its 60-day baseline", desc: "Delivery share up on its own 60-day baseline", test: (s) => (s.delivery_change ?? -Infinity) > 0 },
 ];
 
 export async function getRiskSummaries(): Promise<Map<string, RiskSummary>> {

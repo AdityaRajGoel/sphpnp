@@ -19,10 +19,10 @@ type Props = {
 const GROUPS = Object.keys(METRIC_GROUP_LABEL) as MetricGroup[];
 
 const EXAMPLE_QUERIES = [
-  { label: "Quality at a fair price", q: "ROCE > 20 AND D/E < 0.5 AND P/E < 30" },
-  { label: "Growth with margin", q: "(Sales YoY > 15 OR Profit YoY > 20) AND OPM > 15" },
-  { label: "Yield beats valuation", q: "Earnings yield > 2 * Div. yield AND Piotroski >= 7" },
-  { label: "Oversold quality", q: "RSI < 35 AND ROE > 15 AND NOT D/E > 1" },
+  { label: "ROCE 20%+, D/E under 0.5, P/E under 30", q: "ROCE > 20 AND D/E < 0.5 AND P/E < 30" },
+  { label: "Sales or profit growth, OPM 15%+", q: "(Sales YoY > 15 OR Profit YoY > 20) AND OPM > 15" },
+  { label: "Earnings yield over 2× dividend yield, Piotroski 7+", q: "Earnings yield > 2 * Div. yield AND Piotroski >= 7" },
+  { label: "RSI under 35, ROE 15%+, D/E 1 or less", q: "RSI < 35 AND ROE > 15 AND NOT D/E > 1" },
 ];
 
 /** Unit hint beside the value box, so "15" is never ambiguous between 15% and 0.15. */

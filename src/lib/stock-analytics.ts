@@ -2,10 +2,11 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * The computed per-stock measures: risk and technicals from
- * stock_price_analytics, fundamental scores from stock_fundamental_scores, and
- * the research forecast band from stock_forecasts.
+ * stock_price_analytics and statement ratios from stock_fundamental_scores.
+ * (The model forecast band in stock_forecasts is no longer shown: a forward
+ * price range for a named stock reads as a projection by us.)
  *
- * All three are read from their `_latest` views, which pick the newest row per
+ * Both are read from their `_latest` views, which pick the newest row per
  * symbol. Every field is nullable because the computation that produced it
  * refuses rather than guesses - a stock with four months of bars has no
  * 52-week position, and the page must render that as absent, not as zero.
@@ -89,35 +90,15 @@ export type FundamentalScores = {
   profit_cagr_3y: number | null;
 };
 
-export type ForecastPathPoint = { session: number; date: string; low: number; mid: number; high: number };
-
-export type Forecast = {
-  as_of: string;
-  model: string;
-  horizon_days: number;
-  samples: number;
-  last_close: number;
-  band_low: number;
-  band_mid: number;
-  band_high: number;
-  band_low_pct: number;
-  band_mid_pct: number;
-  band_high_pct: number;
-  path: ForecastPathPoint[];
-  /** Carried in the row rather than written into the component, so it cannot be lost in a refactor. */
-  disclaimer: string;
-};
-
 export type StockAnalytics = {
   price: PriceAnalytics | null;
   fundamentals: FundamentalScores | null;
-  forecast: Forecast | null;
 };
 
-const EMPTY: StockAnalytics = { price: null, fundamentals: null, forecast: null };
+const EMPTY: StockAnalytics = { price: null, fundamentals: null };
 
 /**
- * All three in parallel. A failure on any one yields null for that section
+ * Both in parallel. A failure on any one yields null for that section
  * rather than failing the page: these are supplementary panels, and a stock
  * page that renders without its risk block is far better than one that does not
  * render at all.
@@ -126,16 +107,14 @@ export async function loadStockAnalytics(symbol: string): Promise<StockAnalytics
   // The generated database types predate these views, so the view names are
   // cast the same way the screener loaders cast theirs.
   const view = (name: string) => supabase.from(name as never) as unknown as ReturnType<typeof supabase.from>;
-  const [price, fundamentals, forecast] = await Promise.all([
+  const [price, fundamentals] = await Promise.all([
     view("stock_price_analytics_latest").select("*").eq("symbol", symbol).maybeSingle(),
     view("stock_fundamental_scores_latest").select("*").eq("symbol", symbol).maybeSingle(),
-    view("stock_forecasts_latest").select("*").eq("symbol", symbol).maybeSingle(),
   ]);
 
   return {
     price: (price.data as unknown as PriceAnalytics | null) ?? null,
     fundamentals: (fundamentals.data as unknown as FundamentalScores | null) ?? null,
-    forecast: (forecast.data as unknown as Forecast | null) ?? null,
   };
 }
 
@@ -151,10 +130,6 @@ export const formatPct = (value: number | null, digits = 1): string =>
 export const formatNumber = (value: number | null, digits = 2): string =>
   value === null || !Number.isFinite(value) ? "—" : value.toFixed(digits);
 
-/**
- * How an RSI reading is conventionally described. Deliberately not a
- * recommendation - "oversold" says where the indicator sits, not what anyone
- * should do about it.
- */
-export const rsiZone = (rsi: number | null): "oversold" | "neutral" | "overbought" | null =>
-  rsi === null ? null : rsi >= 70 ? "overbought" : rsi <= 30 ? "oversold" : "neutral";
+/** Where an RSI reading sits against the conventional 30 and 70 lines; a range, not a signal. */
+export const rsiZone = (rsi: number | null): "30 or below" | "neutral" | "70 or above" | null =>
+  rsi === null ? null : rsi >= 70 ? "70 or above" : rsi <= 30 ? "30 or below" : "neutral";

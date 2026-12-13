@@ -86,7 +86,7 @@ One page per NSE stock, built to be read top to bottom. Each figure has a short 
 
 1. **Price and change.** The latest price and the move today, with the time it was taken.
 2. **Market cap and P/E.** Company size and price relative to earnings, each with a plain-words definition.
-3. **Section tabs.** Jump to price history, peer comparison, news and filings, key metrics, a research profile and a checklist.
+3. **Section tabs.** Jump to price history, peer comparison, news and filings, key metrics, derived metrics and key ratios.
 4. **Range bars.** Where today's price sits between the day's low and high and between the 52-week low and high.
 
 **Data from:** Yahoo Finance (quotes and history), NSE and BSE filings and announcements, screener.in company pages (statements and shareholding), Google News RSS (headlines).

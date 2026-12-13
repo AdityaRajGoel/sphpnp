@@ -262,7 +262,7 @@ THE markdown_report MUST:
 - Use ### headers for each section
 - Use markdown tables (| Col | Col |) for financial metrics - at least 2 tables
 - CRITICAL FORMATTING: Do NOT output your markdown tables on a single line! You MUST use literal newline characters (\n) to separate every single row of the table.
-- Use bullet points for pros/cons/risks - never long paragraphs
+- Use bullet points for figures and risks - never long paragraphs
 - Keep every paragraph to MAX 2 sentences
 - Quote specific ₹ levels from the data (support, resistance, 52-week range, moving averages), not vague language
 - Reference Indian market context (NSE, BSE, SEBI, FII/DII, RBI, Nifty, sectoral indices)
@@ -273,11 +273,9 @@ JSON STRUCTURE:
 {
   "markdown_report": "<rich markdown analysis as described above>",
   "structured_data": {
-    "sentiment_score": <number 0-100>,
     "technical_signals": ["<4-6 specific signals like 'RSI at 62 - neutral zone' or 'Price above 200-DMA'>"],
-    "bullish_signals": ["<3-5 specific positive factors with numbers>"],
-    "bearish_signals": ["<3-5 specific risk factors with numbers>"],
-    "insights": { "quality": <0-100>, "valuation": <0-100>, "growth": <0-100> },
+    "bullish_signals": ["<3-5 factual positives in the data, each with its number, e.g. 'Revenue up 18% YoY'>"],
+    "bearish_signals": ["<3-5 factual items to monitor, each with its number, e.g. 'Debt/equity 1.4 vs sector 0.6'>"],
     "key_indicators": {
       "RSI": "<value and interpretation, e.g. '58.3 - Neutral'>",
       "MACD": "<signal, e.g. 'Bullish crossover'>",
@@ -295,7 +293,6 @@ JSON STRUCTURE:
       "support": <nearest strong support price>,
       "resistance": <nearest resistance price>
     },
-    "momentum_score": <0-100>,
     "volume_signal": "<High | Normal | Low>"
   }
 }
@@ -303,7 +300,7 @@ JSON STRUCTURE:
 QUALITY RULES:
 - Every number in structured_data must be a real number, not a string (except where strings are specified)
 - price_targets holds only support and resistance, derived from the 52W range: support BELOW the current price, resistance ABOVE
-- sentiment_score is a 0-100 reading of the data (50 = neutral), not a recommendation
+- Give no score, grade or rating of the stock, and do not call it undervalued, overvalued, cheap or expensive: state the figures and the comparison
 - Provide at least 4 technical_signals, 3 bullish_signals, and 3 bearish_signals
 - Never use em dashes (the long dash character) anywhere in the markdown_report. Use hyphens, commas, or colons instead.`;
 
@@ -314,20 +311,6 @@ function validateAndFixStructuredData(data: any): any {
   if (!data || typeof data !== 'object') return null;
 
   // Ensure numeric fields are actually numbers
-  const numericFields = ['sentiment_score', 'momentum_score'];
-  for (const field of numericFields) {
-    if (typeof data[field] === 'string') data[field] = parseFloat(data[field]) || 50;
-    if (typeof data[field] !== 'number') data[field] = 50;
-  }
-
-  // Validate insights
-  if (data.insights) {
-    for (const key of ['quality', 'valuation', 'growth']) {
-      if (typeof data.insights[key] === 'string') data.insights[key] = parseFloat(data.insights[key]) || 50;
-      if (typeof data.insights[key] !== 'number') data.insights[key] = 50;
-    }
-  }
-
   // Validate price_targets
   if (data.price_targets) {
     for (const key of ['support', 'resistance']) {
@@ -446,9 +429,9 @@ async function askGroq(prompt: string, isChat: boolean = false, model = GROQ_MOD
   // cap keeps the closing question: a head cut at 2,000 chars used to drop it,
   // and every chat turn was answered without the question (Oct 2026).
   const maxPromptLen = isChat ? 6000 : 4000;
-  // Reports keep the quant engine block and output instructions (they restate the
+  // Reports keep the computed-levels block and output instructions (they restate the
   // key indicator values); the raw data tables before them are what gets cut.
-  const truncatedPrompt = trimPromptKeepingTail(prompt, maxPromptLen, isChat ? "## Client's Question" : "## ⚙️ QUANT ENGINE OUTPUT");
+  const truncatedPrompt = trimPromptKeepingTail(prompt, maxPromptLen, isChat ? "## Client's Question" : "## Computed levels");
 
   const response = await withKeyRotation("Groq", GROQ_API_KEYS, async (apiKey) => {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -887,12 +870,6 @@ async function fetchYahooFundamentals(symbol: string) {
       pegRatio: n(ks.pegRatio),
       beta: n(ks.beta) ?? n(sd.beta),
       dividendYield: pct(sd.dividendYield),
-      analystRecMean: n(fd.recommendationMean),   // 1 = Strong Buy … 5 = Sell
-      analystRecKey: fd.recommendationKey || null,
-      targetMean: n(fd.targetMeanPrice),
-      targetHigh: n(fd.targetHighPrice),
-      targetLow: n(fd.targetLowPrice),
-      numAnalysts: n(fd.numberOfAnalystOpinions),
     };
   } catch { return null; }
 }
@@ -1044,109 +1021,12 @@ function realATR(highs: number[], lows: number[], closes: number[], period = 14)
   return +(sum / period).toFixed(2);
 }
 
-const _clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
-
-// ─────────────────────────────────────────────────────────────
-// Deterministic quant engine - grounds the rating/verdict/targets
-// in REAL data so they are consistent & defensible (not LLM-invented).
-// ─────────────────────────────────────────────────────────────
-function computeQuant(s: any, f: any) {
-  // ── Technical sub-score (always available from 1Y daily OHLCV) ──
-  let tech = 50;
-  if (s.price > s.sma200) tech += 8; else tech -= 8;
-  if (s.price > s.sma50) tech += 6; else tech -= 6;
-  if (s.price > s.sma20) tech += 4; else tech -= 4;
-  tech += s.sma50 > s.sma200 ? 5 : -3;                 // golden / death cross alignment
-  const rsi = s.rsiVal;
-  if (rsi >= 45 && rsi <= 65) tech += 6;                // healthy momentum band
-  else if (rsi > 70) tech -= 6;                         // overbought
-  else if (rsi > 65) tech += 2;
-  else if (rsi < 30) tech -= 2;                         // oversold (mild - may bounce)
-  if (/Bullish Crossover/i.test(s.macd.trend)) tech += 8;
-  else if (/Bullish/i.test(s.macd.trend)) tech += 4;
-  else if (/Bearish Crossover/i.test(s.macd.trend)) tech -= 8;
-  else if (/Bearish/i.test(s.macd.trend)) tech -= 4;
-  const dir = tech >= 50 ? 1 : -1;
-  if (s.adxVal > 25) tech += dir * Math.min(8, (s.adxVal - 25) / 3); // strong trend amplifies direction
-  // Both terms are skipped rather than neutralised when their input is absent:
-  // pos52w and volSignal are now null when the 52W range / today's volume were
-  // never supplied, and `null - 50` would quietly read as a stock sitting at
-  // its 52-week low.
-  if (s.pos52w != null) tech += (s.pos52w - 50) * 0.10;  // 52W positioning context
-  if (s.volSignal && /High/i.test(s.volSignal)) tech += s.changePct >= 0 ? 3 : -3; // volume confirmation
-  tech = _clamp(tech);
-
-  // ── Fundamental sub-score (only when real data available) ──
-  let fund = 50; let fundAvail = false;
-  if (f) {
-    fundAvail = true;
-    if (f.roe != null) fund += _clamp((f.roe - s.secROE) * 1.2, -12, 15);
-    if (f.debtToEquity != null && !s.isFinancial)
-      fund += f.debtToEquity < s.secDE ? 8 : -Math.min(12, (f.debtToEquity - s.secDE) * 6);
-    const pe = f.trailingPE ?? s.pe;
-    if (pe && pe > 0) fund += _clamp((s.secPE - pe) / s.secPE * 20, -12, 12);
-    if (f.earningsGrowth != null) fund += _clamp(f.earningsGrowth * 0.4, -10, 12);
-    if (f.revenueGrowth != null) fund += _clamp(f.revenueGrowth * 0.3, -6, 8);
-    if (f.pegRatio != null && f.pegRatio > 0) fund += f.pegRatio < 1 ? 6 : f.pegRatio > 2 ? -6 : 0;
-    fund = _clamp(fund);
-  }
-
-  // ── Analyst consensus overlay (recMean 1..5 → 100..0) ──
-  let analyst: number | null = null;
-  if (f?.analystRecMean != null && f.numAnalysts > 0) analyst = _clamp((5 - f.analystRecMean) / 4 * 100);
-
-  // ── Composite (weights shift by data availability) ──
-  let composite: number;
-  if (fundAvail && analyst != null) composite = tech * 0.45 + fund * 0.30 + analyst * 0.25;
-  else if (fundAvail) composite = tech * 0.6 + fund * 0.4;
-  else composite = tech;
-  composite = Math.round(_clamp(composite));
-
-  const rating_label = composite >= 68 ? "BUY" : composite >= 55 ? "ACCUMULATE"
-    : composite >= 45 ? "HOLD" : composite >= 32 ? "REDUCE" : "SELL";
-  const verdictUI = composite >= 62 ? "BUY" : composite >= 45 ? "HOLD" : composite <= 32 ? "SELL" : "WATCH";
-
-  // ── Confidence: trend strength + data breadth + tech/fundamental agreement ──
-  let confidence = 55;
-  if (s.adxVal > 25) confidence += 10;
-  if (fundAvail) confidence += 10;
-  if (analyst != null) confidence += 10;
-  if (fundAvail) confidence += Math.abs(tech - fund) < 15 ? 8 : -5;
-  confidence = Math.round(_clamp(confidence, 30, 95));
-
-  const insights = {
-    quality: Math.round(_clamp(fundAvail ? (f.roe ?? s.secROE) * 2 + (f.profitMargin ?? 10) : 50 + (s.price > s.sma200 ? 15 : -15))),
-    valuation: Math.round(_clamp(fundAvail ? ((s.secPE - (f.trailingPE ?? s.pe ?? s.secPE)) / s.secPE) * 40 + 50 : s.pos52w != null ? 60 - (s.pos52w - 50) * 0.4 : 50)),
-    growth: Math.round(_clamp(fundAvail ? 50 + (f.earningsGrowth ?? 0) * 0.8 + (f.revenueGrowth ?? 0) * 0.5 : 50 + s.changePct * 3)),
-  };
-  const momentum_score = Math.round(_clamp(50 + (rsi - 50) * 0.6 + (s.pos52w != null ? (s.pos52w - 50) * 0.3 : 0) + (/Bullish/i.test(s.macd.trend) ? 10 : -10)));
-
-  return {
-    tech: Math.round(tech), fund: Math.round(fund), analyst: analyst != null ? Math.round(analyst) : null,
-    composite, rating_label, verdictUI, confidence, insights, momentum_score, fundAvail,
-  };
-}
-
-// ATR-based targets, anchored to analyst consensus when available
-function computeTargets(s: any, atr: number, f: any, verdictUI: string) {
-  const price = s.price;
-  const a = atr > 0 ? atr : price * 0.03;
-  const bull = verdictUI === "BUY", bear = verdictUI === "SELL";
-  let target_1m = bull ? price + 2 * a : bear ? price - 2 * a : price + a * 0.5;
-  let target_3m = bull ? price + 4 * a : bear ? price - 4 * a : price + a;
-  if (f?.targetMean && f.numAnalysts > 0) {
-    target_3m = (target_3m + f.targetMean) / 2;
-    target_1m = (target_1m + (price + (f.targetMean - price) * 0.4)) / 2;
-  }
-  // Support/resistance come from the 52W Fibonacci ladder, which does not exist
-  // without a 52W range - so they stay null rather than being back-filled from
-  // spot. The ATR targets are independent of it and remain available.
+// Support and resistance from the 52-week Fibonacci ladder; null without a 52W range.
+// No score, rating or target is computed: the report states data and levels only.
+function computeLevels(s: any) {
   return {
     support: s.nearestSupport === null ? null : Math.round(s.nearestSupport),
     resistance: s.nearestResistance === null ? null : Math.round(s.nearestResistance),
-    target_1m: Math.round(target_1m),
-    target_3m: Math.round(target_3m),
-    atr: a,
   };
 }
 
@@ -1328,11 +1208,7 @@ async function enrichStockData(raw: any, opts: { withFundamentals?: boolean; wit
     newsItems,
   };
 
-  // Deterministic quant engine - authoritative score/verdict/targets
-  const quant = computeQuant(base, fundamentals);
-  const targets = computeTargets(base, atr, fundamentals, quant.verdictUI);
-
-  return { ...base, quant, targets };
+  return { ...base, targets: computeLevels(base) };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1395,7 +1271,7 @@ ${s.withheld?.length ? `**Not fetched for this stock: ${s.withheld.join(", ")}.*
 | **Resistance** | ${na(s.nearestResistance, (n) => `₹${n}`)} |
 | **ATR (14)** | ₹${s.atr} (volatility) |
 | **Detected Pattern** | ${s.patterns?.join(', ') || "N/A"} |
-| **Momentum** | ${s.isBullish ? "Bullish" : "Bearish"} |
+| **Day change** | ${na(s.changePct, (n) => `${n}%`)} |
 
 ${s.fundamentals ? `## Real Fundamentals (Yahoo Finance)
 | Metric | Value |
@@ -1414,15 +1290,14 @@ ${s.fundamentals ? `## Real Fundamentals (Yahoo Finance)
 ${s.newsItems && s.newsItems.length > 0 ? `## 📰 Recent News & Events (Yahoo Finance, last ~45 days)
 ${s.newsItems.map((n: NewsHeadline) => `- ${n.ageDays != null ? `${n.ageDays}d ago` : "recent"}: ${n.title}${n.publisher ? ` (${n.publisher})` : ""}`).join("\n")}
 
-Factor these headlines into your Executive Summary, Risk Factors and What to watch. If any headline signals a material event (quarterly result, regulatory/SEBI action, management change, rating downgrade/upgrade, large order win/loss, M&A, fraud/probe), call it out explicitly and let it shape the risk section. A materially negative event MUST appear as a key risk; a strong positive catalyst should be noted. Do NOT let a single headline override the QUANT ENGINE score below, but your summary must acknowledge the news backdrop.` : "## 📰 Recent News\nNo recent headlines retrieved - base the summary on price action, technicals and fundamentals."}
+Factor these headlines into your Executive Summary, Risk Factors and What to watch. If any headline signals a material event (quarterly result, regulatory/SEBI action, management change, rating downgrade/upgrade, large order win/loss, M&A, fraud/probe), call it out explicitly and let it shape the risk section. A materially negative event MUST appear as a key risk; a strong positive catalyst should be noted. Report headlines as events with their source; do not repeat any broker's rating or target price from a headline.` : "## 📰 Recent News\nNo recent headlines retrieved - base the summary on price action, technicals and fundamentals."}
 
 ${s.companyRecord || ""}
 
-## ⚙️ QUANT ENGINE OUTPUT - AUTHORITATIVE (computed deterministically from the real data above)
-- **Composite Score: ${s.quant.composite}/100** - Technical ${s.quant.tech} · Fundamental ${s.quant.fundAvail ? s.quant.fund : "N/A"}
-- **Computed levels** → Support ${na(s.targets.support, (n) => `₹${n}`)} · Resistance ${na(s.targets.resistance, (n) => `₹${n}`)}
+## Computed levels (from the 52-week range)
+- Support ${na(s.targets.support, (n) => `₹${n}`)} · Resistance ${na(s.targets.resistance, (n) => `₹${n}`)}
 
-⚠️ CRITICAL: The QUANT ENGINE score and levels above are computed from real market data and are AUTHORITATIVE. Explain what drives the score; do not invent a different score or levels. A level shown as N/A could not be computed because its input was never fetched - leave it out rather than substituting one of your own. Give no buy, sell or hold call, rating, entry, stop-loss or price target anywhere in the report.
+⚠️ CRITICAL: Use these levels as given; do not invent others. A level shown as N/A could not be computed because its input was never fetched - leave it out rather than substituting one of your own. Give no buy, sell or hold call, rating, entry, stop-loss or price target anywhere in the report.
 
 Provide a comprehensive professional analysis. The markdown_report must include:
 1. **Executive Summary** - 2 lines on what the data shows
@@ -1715,20 +1590,14 @@ serve(async (req) => {
       throw new Error(`All AI providers failed. ${errors.join(' | ')}`);
     }
 
-    // ── Reconcile: override LLM-invented numbers with the deterministic
-    //    quant engine so the displayed rating/verdict/targets are grounded
-    //    in real data and consistent across runs. The LLM keeps ownership of
-    //    the narrative, signal lists and indicator commentary. ──
+    // ── Reconcile: replace LLM-written levels and comparisons with the ones
+    //    computed from the data. The LLM keeps the narrative, the signal lists
+    //    and the indicator commentary; researchOnly then drops any call wording. ──
     if (!is_chat && result.result && typeof result.result === "object") {
-      const q = enriched.quant;
       const t = enriched.targets;
       const f = enriched.fundamentals;
       const sd = validateAndFixStructuredData((result.result as any).structured_data || {}) || {};
 
-      sd.sentiment_score = q.composite;
-      sd.momentum_score = q.momentum_score;
-      sd.insights = q.insights;
-      sd.score_breakdown = { technical: q.tech, fundamental: q.fundAvail ? q.fund : null, analyst: q.analyst };
       // support/resistance are null when the 52W range was never supplied, and
       // volume_signal is null when today's volume was not. Both stay null here:
       // validateAndFixStructuredData would otherwise have coerced them to 0 and
@@ -1760,7 +1629,7 @@ serve(async (req) => {
       result = { ...result, result: researchOnly(result.result) };
     }
 
-    console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''} | Score ${enriched.quant?.composite}/100`);
+    console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''}`);
 
     // Persist to cache so subsequent viewers of this symbol are served instantly
     if (!is_chat && language === "en" && stockData.symbol && result.result && typeof result.result === "object") {

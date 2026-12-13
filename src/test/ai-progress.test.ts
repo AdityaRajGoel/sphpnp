@@ -19,16 +19,14 @@ describe("AI loading bar", () => {
 });
 
 describe("chat context from the report", () => {
-  it("lists the score, levels and indicator readings but never a verdict or target", () => {
+  it("lists the levels and indicator readings but never a score, verdict or target", () => {
     expect(reportFacts(undefined)).toEqual([]);
     expect(reportFacts({
-      sentiment_score: 47,
       price_targets: { support: 2150, resistance: null },
       key_indicators: { "SMA 200": "₹2,480 (price below)" },
       // A report cached before 6 Nov 2026 can still carry these; they stay out of the chat.
-      ...({ action_verdict: "HOLD", rating_label: "Neutral" } as object),
+      ...({ action_verdict: "HOLD", rating_label: "Neutral", sentiment_score: 47 } as object),
     })).toEqual([
-      "Report composite score: 47/100",
       "Report levels: support 2150 | resistance N/A",
       "Report indicators: SMA 200: ₹2,480 (price below)",
     ]);

@@ -5,7 +5,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import type { MetricRow } from "@/lib/screener-metrics";
 import type { FundamentalsSummary } from "@/lib/screener-fundamentals";
 import { median, sectorPeers } from "@/lib/stock-peers";
-import { buildChecklist, tally } from "@/lib/stock-checklist";
+import { buildKeyRatios } from "@/lib/key-ratios";
 import { csvCell, statementFileName, statementToCsv } from "@/lib/statement-csv";
 
 const row = (symbol: string, sector: string, market_cap: number, pe: number, f: Partial<FundamentalsSummary> = {}): MetricRow => ({
@@ -44,19 +44,18 @@ describe("sectorPeers", () => {
   });
 });
 
-describe("buildChecklist", () => {
-  it("judges each figure against its stated lines and skips what is missing", () => {
-    const items = buildChecklist(row("X", "IT", 1, 10, { roe: 22, debt_to_equity: 2, opm: 10 }), 25);
-    const byId = Object.fromEntries(items.map((i) => [i.id, i.verdict]));
-    expect(byId).toEqual({ roe: "pass", opm: "neutral", de: "fail", pe_vs_sector: "pass" });
-    expect(tally(items)).toEqual({ pass: 2, neutral: 1, fail: 1 });
-    expect(items.find((i) => i.id === "de")!.detail).toMatch(/fail above 1.5/);
+describe("buildKeyRatios", () => {
+  it("lists each figure with its definition and skips what is missing", () => {
+    const items = buildKeyRatios(row("X", "IT", 1, 10, { roe: 22, debt_to_equity: 2, opm: 10 }), 25);
+    expect(items.map((i) => [i.id, i.value])).toEqual([["roe", "22%"], ["opm", "10%"], ["de", "2.00"], ["pe", "10.0"]]);
+    expect(items.find((i) => i.id === "pe")!.definition).toMatch(/Sector median: 25.0/);
+    for (const i of items) expect(i).not.toHaveProperty("verdict");
   });
 
-  it("does not judge a loss-maker's P/E or run without a sector median", () => {
-    expect(buildChecklist(row("X", "IT", 1, -4), 25).some((i) => i.id === "pe_vs_sector")).toBe(false);
-    expect(buildChecklist(row("X", "IT", 1, 10), null).some((i) => i.id === "pe_vs_sector")).toBe(false);
-    expect(buildChecklist(undefined)).toEqual([]);
+  it("leaves out a loss-maker's P/E and needs a row", () => {
+    expect(buildKeyRatios(row("X", "IT", 1, -4), 25).some((i) => i.id === "pe")).toBe(false);
+    expect(buildKeyRatios(row("X", "IT", 1, 10), null).find((i) => i.id === "pe")!.definition).not.toMatch(/median/);
+    expect(buildKeyRatios(undefined)).toEqual([]);
   });
 });
 

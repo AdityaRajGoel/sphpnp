@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Check, Minus, ShieldCheck, X } from "lucide-react";
+import { Circle, CircleDot, Minus, Sigma } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { revealSection } from "@/lib/motion";
@@ -33,8 +33,8 @@ const outcome = (passed: boolean | null) =>
   passed === null
     ? { icon: Minus, className: "text-muted-foreground", label: "not testable" }
     : passed
-      ? { icon: Check, className: "text-secondary", label: "passed" }
-      : { icon: X, className: "text-destructive", label: "failed" };
+      ? { icon: CircleDot, className: "text-foreground", label: "condition met" }
+      : { icon: Circle, className: "text-muted-foreground", label: "condition not met" };
 
 type Metric = { label: string; value: string; hint?: string };
 
@@ -47,7 +47,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
     { label: "Free cash flow", value: scores.free_cash_flow === null ? "—" : formatCrore(scores.free_cash_flow / RUPEES_PER_CRORE) },
     { label: "FCF yield", value: scores.fcf_yield === null ? "—" : formatPct(scores.fcf_yield * 100), hint: "Free cash flow against market capitalisation." },
     { label: "Cash conversion", value: formatNumber(scores.cash_conversion), hint: "Operating cash flow per rupee of reported profit. Below 1 means profit is not arriving as cash." },
-    { label: "Accruals ratio", value: formatNumber(scores.accruals_ratio, 3), hint: "(Profit − operating cash flow) / assets. High and positive is the earnings-quality warning." },
+    { label: "Accruals ratio", value: formatNumber(scores.accruals_ratio, 3), hint: "(Profit − operating cash flow) / assets: the share of profit not received as cash." },
     { label: "Net debt", value: scores.net_debt === null ? "—" : formatCrore(scores.net_debt / RUPEES_PER_CRORE), hint: "Debt less cash. Negative means more cash than debt." },
     { label: "Net debt / equity", value: formatNumber(scores.net_debt_to_equity) },
     { label: "EV / sales", value: formatNumber(scores.ev_to_sales), hint: "Enterprise value over revenue. EV/EBITDA is not shown - depreciation is not collected, so EBITDA cannot be built honestly." },
@@ -61,13 +61,13 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
   const shown = metrics.filter((metric) => metric.value !== "—");
 
   return (
-    <motion.section {...revealSection} className="mt-8" aria-labelledby="quality-heading">
+    <motion.section {...revealSection} className="mt-8" aria-labelledby="statement-ratios-heading">
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-secondary" />
+            <Sigma className="w-5 h-5 text-secondary" aria-hidden="true" />
             <div>
-              <h2 id="quality-heading" className="font-heading text-lg font-bold">Financial quality</h2>
+              <h2 id="statement-ratios-heading" className="font-heading text-lg font-bold">Financial statement ratios</h2>
               <p className="text-xs text-muted-foreground">
                 From {scores.basis} statements to {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(scores.period_end))}.
               </p>
@@ -80,7 +80,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
           <div className="mt-5 border-t border-border pt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold">Piotroski F-Score</h3>
+                <h3 className="text-sm font-semibold">Piotroski F-Score conditions</h3>
                 {/* The score's periods are usually NOT the ratios' period above,
                     so they are stated rather than left to be assumed. */}
                 {scores.piotroski_period_end && (
@@ -92,7 +92,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
               </div>
               <p className="font-heading text-2xl font-bold tabular-nums">
                 {scores.piotroski_score}
-                <span className="text-base font-normal text-muted-foreground"> of {scores.piotroski_testable} tested</span>
+                <span className="text-base font-normal text-muted-foreground"> of {scores.piotroski_testable} met</span>
               </p>
             </div>
             {scores.piotroski_criteria && (
@@ -137,8 +137,8 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
         )}
 
         <p className="mt-5 text-xs text-muted-foreground leading-relaxed">
-          Computed from filed statements, not filed themselves. A dash means an input was absent, and the score
-          counts only the criteria that could actually be tested.
+          Computed from filed statements, not filed themselves. The F-Score counts which of Piotroski's year-on-year
+          conditions the figures meet, out of those that could be tested; it describes the statements, not the stock.
         </p>
       </Card>
     </motion.section>

@@ -283,7 +283,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
                 </div>
                 <div className="flex items-center justify-between text-xs mt-1">
                   <span className="text-muted-foreground">RSI(14)</span>
-                  <span className={`font-semibold ${zone.tone === "over" ? "text-destructive" : zone.tone === "under" ? "text-gain" : "text-foreground"}`}>
+                  <span className="font-semibold text-foreground">
                     {st.rsi == null ? "-" : st.rsi.toFixed(0)} {st.rsi != null && <span className="text-xs font-normal text-muted-foreground">{zone.label}</span>}
                   </span>
                 </div>
@@ -293,7 +293,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
         </div>
       )}
       <p className="text-xs text-muted-foreground mt-3 text-center">
-        Lines rebased to 100 at period start for like-for-like comparison. RSI &gt;70 overbought, &lt;30 oversold. Educational use only — not investment advice.
+        Lines rebased to 100 at period start for like-for-like comparison. RSI is shown against the conventional 30 and 70 reference lines. Educational use only, not investment advice.
       </p>
 
       <AdvancedChartDialog

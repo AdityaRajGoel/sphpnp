@@ -15,7 +15,7 @@ import {
  * Risk and trend measures computed from this stock's own daily bars.
  *
  * Everything here is DESCRIPTIVE - what the price has already done - and the
- * copy keeps it that way. "Oversold" says where an indicator sits, not what to
+ * copy keeps it that way. An RSI range says where an indicator sits, not what to
  * do about it; there is no signal, score or rating on this panel, because a
  * computed number presented as a verdict is a recommendation whatever it is
  * labelled.

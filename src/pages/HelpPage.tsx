@@ -68,7 +68,7 @@ const SHORTCUTS: [string, string][] = [
 ];
 
 const FAQ = [
-  { question: "Is anything on the site investment advice?", answer: "No. The screens, checklists, scores and summaries describe figures as they stand. They are research aids, not recommendations. Speak to a registered adviser before investing." },
+  { question: "Is anything on the site investment advice?", answer: "No. The screens, ratios and summaries describe figures as they stand. They are research aids, not recommendations. Speak to a registered adviser before investing." },
   { question: "Why does a stock show a dash instead of a number?", answer: "A dash means the figure is not available for that company yet, or does not apply - a loss-making company has no meaningful P/E, for example. The site never fills a gap with an estimate." },
   { question: "How do I share a screen I built?", answer: "Copy the page address. Scans, rules, typed queries, sector, sort order and view are all kept in the link, so whoever opens it sees the same screen." },
   { question: "Why did a stock drop out of a scan today?", answer: "Scans describe where figures sit now. Prices, technical readings and percentile ranks move every session, so membership changes with them." },
@@ -199,7 +199,7 @@ export default function HelpPage() {
                 items={[
                   ["Read the market", "Open Market Pulse for the day's breadth, sectors, index valuations, institutional flows and world markets."],
                   ["Narrow the field", "In the Screener, switch on ready-made scans or build your own screen with rules or a typed query."],
-                  ["Open a company", "Click any stock for price charts, financial statements, peers, a checklist, filings and risk readings."],
+                  ["Open a company", "Click any stock for price charts, financial statements, peers, key ratios, filings and risk readings."],
                   ["Check and act", "Compare shortlisted stocks side by side, size positions with the calculators, and open an account to trade."],
                 ]}
               />
@@ -294,15 +294,16 @@ export default function HelpPage() {
                 items={[
                   ["Header and signals", "Price, day change, market cap, and warnings such as exchange surveillance, F&O ban or promoter pledges."],
                   ["Price chart", "Candles with indicators. Pick a range, add overlays and oscillators, and hover for exact values."],
-                  ["Research profile", "Factor percentiles, derived metrics such as Graham number and earnings yield, and every scan the stock is in."],
-                  ["Checklist", "Strengths, neutral readings and weaknesses, each with the line it was judged against."],
-                  ["Peer comparison", "The sector's largest companies beside this one, with sector medians. Figures better than the median are tinted."],
+                  ["Derived metrics", "Figures computed from the stock's own data, such as earnings yield and FCF yield, and the screener conditions it meets today."],
+                  ["Key ratios", "The latest profitability, growth, balance-sheet, valuation and price figures, each with what it measures."],
+                  ["Exchange disclosures", "Promoter pledges and sales, holding changes, surveillance, the F&O ban and material filings, each with its date."],
+                  ["Peer comparison", "The sector's largest companies beside this one, with sector medians."],
                   ["Financial statements", "Quarterly results, profit & loss, balance sheet, cash flow and ratios. Use the CSV button to download the open tab."],
                   ["Working-capital cycle", "Debtor, inventory and working-capital days over recent years. Fewer days usually means cash comes back faster."],
                   ["Strengths, risks & growth", "Compounded sales and profit growth over 3, 5 and 10 years, with a short company summary."],
                   ["Legal & regulatory watch", "Tribunal hearings, tax demands, penalties, rating actions, auditor changes and disruptions the company has disclosed. Filter by topic; adverse items are marked."],
                   ["Regulator orders, deals and insider trades", "Orders naming the company, bulk and block deals, and trades by insiders, newest first."],
-                  ["Risk, scores and forecast", "Volatility, beta and drawdowns; fundamental scores such as Piotroski; and forecast ranges where available."],
+                  ["Risk and statement ratios", "Volatility, beta and drawdowns, and ratios computed from the filed statements, including the Piotroski conditions."],
                   ["Ask AI", "A written analysis built only from the figures on the page. It says so when a figure is missing."],
                 ]}
               />

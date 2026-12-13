@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Briefcase, Trash2, Upload } from "lucide-react";
+import { Briefcase, Trash2, Upload } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -23,9 +23,9 @@ function save(h: Holding[]) {
 // What the page produces once a file is in, shown until then. Each line is
 // something the code below computes; keep them in step.
 const OUTPUT: [string, string][] = [
-  ["Totals", "Current value at our latest prices, overall P&L against your average cost, the number of holdings, and how many carry red flags."],
+  ["Totals", "Current value at our latest prices, overall P&L against your average cost, the number of holdings, and how many have recent exchange disclosures."],
   ["A row per stock", "Quantity, average cost, price, value, weight in the portfolio and P&L, largest position first. Stocks outside our coverage are listed without a price."],
-  ["Red flags", "From NSE and BSE data: promoter pledges, promoter selling or a falling promoter stake, ASM or GSM surveillance, the F&O ban, a weak Piotroski score and material exchange filings."],
+  ["Disclosures", "From NSE and BSE filings: promoter pledges, promoter open-market sales, promoter holding changes, ASM or GSM surveillance, the F&O ban and material exchange filings, each with its date."],
   ["Kept on this device", `Up to ${MAX_HOLDINGS} holdings. The list stays in this browser until you clear it.`],
 ];
 
@@ -67,11 +67,10 @@ export default function PortfolioPage() {
   const total = rows.reduce((a, r) => a + (r.value ?? 0), 0);
   const cost = rows.reduce((a, r) => a + (r.value !== null && r.h.avg ? r.h.avg * r.h.qty : 0), 0);
   const flagged = rows.filter((r) => (flags.data?.get(r.h.symbol)?.length ?? 0) > 0);
-  const high = flagged.filter((r) => flags.data!.get(r.h.symbol)!.some((f) => f.severity === "high"));
 
   return (
     <PageTransition>
-      <SEOHead title="Portfolio Check | Rajat Finance" description="Upload your broker's holdings file and see red flags and insider moves across your stocks. The file stays in your browser." noindex />
+      <SEOHead title="Portfolio Check | Rajat Finance" description="Upload your broker's holdings file and see exchange disclosures and insider moves across your stocks. The file stays in your browser." noindex />
       <Header />
       <main className="container mx-auto max-w-6xl px-4 py-8">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "My Watchlist", url: "/watchlist" }, { name: "Portfolio check" }]} />
@@ -105,7 +104,7 @@ export default function PortfolioPage() {
                 ["Current value", total ? inr(total) : "—"],
                 ["Overall P&L", cost ? signed(((total - cost) / cost) * 100) : "—"],
                 ["Holdings", String(holdings.length)],
-                ["With red flags", flags.isLoading ? "…" : `${flagged.length}${high.length ? ` (${high.length} high)` : ""}`],
+                ["With disclosures", flags.isLoading ? "…" : `${flagged.length}`],
               ].map(([label, value]) => (
                 <Card key={label} className="p-4"><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-2xl font-bold tabular-nums">{value}</div></Card>
               ))}
@@ -113,10 +112,10 @@ export default function PortfolioPage() {
 
             <Card className="mt-4 overflow-x-auto p-0">
               <table className="w-full min-w-[720px] text-sm">
-                <caption className="sr-only">Your holdings with red flags from exchange filings</caption>
+                <caption className="sr-only">Your holdings with recent exchange disclosures</caption>
                 <thead className="bg-muted/40 text-muted-foreground">
                   <tr>
-                    {["Stock", "Qty", "Avg cost", "Price", "Value", "Weight", "P&L", "Red flags"].map((h, i) => <th key={h} scope="col" className={`px-3 py-2.5 font-medium ${i === 0 || i === 7 ? "text-left" : "text-right"}`}>{h}</th>)}
+                    {["Stock", "Qty", "Avg cost", "Price", "Value", "Weight", "P&L", "Disclosures"].map((h, i) => <th key={h} scope="col" className={`px-3 py-2.5 font-medium ${i === 0 || i === 7 ? "text-left" : "text-right"}`}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -139,8 +138,7 @@ export default function PortfolioPage() {
                             <ul className="space-y-1">
                               {f.map((x) => (
                                 <li key={x.id} className="flex items-start gap-1.5" title={x.detail}>
-                                  <AlertTriangle className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${x.severity === "high" ? "text-destructive" : "text-brand-orange"}`} aria-hidden="true" />
-                                  <span><span className="font-medium">{x.title}</span>{x.severity === "high" && <span className="block text-xs text-muted-foreground">{x.detail}</span>}</span>
+                                  <span><span className="font-medium">{x.title}</span><span className="block text-xs text-muted-foreground">{x.detail}</span></span>
                                 </li>
                               ))}
                             </ul>
@@ -152,7 +150,7 @@ export default function PortfolioPage() {
                 </tbody>
               </table>
             </Card>
-            <p className="mt-3 text-xs text-muted-foreground">Flags come from NSE and BSE filings: promoter pledges and selling, exchange surveillance, weak Piotroski scores and material filings. They are reasons to read further, not advice.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Disclosures are as filed with NSE and BSE: promoter pledges and sales, exchange surveillance and material filings. Read the filing for context.</p>
           </>
         )}
       </main>

@@ -15,8 +15,6 @@ import { useWatchlist } from "@/hooks/useWatchlist";
 import { supabase } from "@/integrations/supabase/client";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, METRIC_BY_ID, metricTone, type MetricRow } from "@/lib/screener-metrics";
-import { buildChecklist, tally } from "@/lib/stock-checklist";
-import { sectorPeers } from "@/lib/stock-peers";
 import { csvCell, downloadText } from "@/lib/statement-csv";
 import { IllustrationTile } from "@/components/ui/illustration";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
@@ -42,8 +40,7 @@ export default function WatchlistPage() {
     () =>
       watchlist.map((w) => {
         const row = universe?.get(w.symbol);
-        const checks = row ? tally(buildChecklist(row, sectorPeers(universe, w.symbol)?.median.pe ?? null)) : null;
-        return { item: w, row, checks };
+        return { item: w, row };
       }),
     [watchlist, universe],
   );
@@ -142,13 +139,12 @@ export default function WatchlistPage() {
                   <tr className="border-b bg-muted/40">
                     <th scope="col" className="sticky left-0 bg-muted/40 p-3 text-left font-medium">Stock</th>
                     {metrics.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium">{m.label}</th>)}
-                    <th scope="col" className="p-3 text-center font-medium">Checklist</th>
                     <th scope="col" className="p-3"><span className="sr-only">Remove</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   <AnimatePresence initial={false}>
-                    {rows.map(({ item, row, checks }) => (
+                    {rows.map(({ item, row }) => (
                       <motion.tr key={item.symbol} {...ROW_MOTION} className="border-b last:border-0 hover:bg-muted/30">
                         <th scope="row" className="sticky left-0 bg-card p-3 text-left font-normal">
                           <Link to={`/stock/${encodeURIComponent(item.symbol)}`} className="group block">
@@ -165,15 +161,6 @@ export default function WatchlistPage() {
                             </td>
                           );
                         })}
-                        <td className="p-3">
-                          {checks && checks.pass + checks.neutral + checks.fail > 0 ? (
-                            <div className="mx-auto flex h-2 w-24 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${checks.pass} strengths, ${checks.neutral} neutral, ${checks.fail} weaknesses`} title={`${checks.pass} strengths · ${checks.neutral} neutral · ${checks.fail} weaknesses`}>
-                              <span className="bg-secondary" style={{ flexGrow: checks.pass }} />
-                              <span className="bg-muted-foreground/40" style={{ flexGrow: checks.neutral }} />
-                              <span className="bg-destructive" style={{ flexGrow: checks.fail }} />
-                            </div>
-                          ) : <span className="block text-center text-muted-foreground">—</span>}
-                        </td>
                         <td className="p-3 text-right">
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeFromWatchlist(item.symbol)} aria-label={`Remove ${item.name} from watchlist`}>
                             <Trash2 className="h-4 w-4" aria-hidden="true" />

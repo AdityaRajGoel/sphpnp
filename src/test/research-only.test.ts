@@ -40,7 +40,6 @@ describe("researchOnly", () => {
   it("removes every call, rating and target but keeps data and levels", () => {
     const out = researchOnly(report) as typeof report;
     expect(out.structured_data).toEqual({
-      sentiment_score: 64,
       price_targets: { support: 95, resistance: 120 },
       bullish_signals: ["Above 200-DMA"],
     });
@@ -54,5 +53,41 @@ describe("researchOnly", () => {
 
   it("passes a plain-text report through with its call sections removed", () => {
     expect(researchOnly("### Verdict\nSELL")).toBe("");
+  });
+});
+
+describe("call wording guard", () => {
+  it("drops bullets and sentences that make a call, keeps facts that use the same words", () => {
+    const md = [
+      "### Executive Summary",
+      "Revenue rose 18% YoY. The stock looks undervalued at these levels. Support may hold at ₹2,100.",
+      "- Board approved a share buyback of ₹500 Cr",
+      "- Investors may consider buying on dips; a strong buy for the long term",
+      "- Promoters bought 0.4% in the open market",
+      "- Price target of ₹3,000 by brokers",
+      "- Credit rating reaffirmed at AA+ by CRISIL",
+    ].join("\n");
+    expect(researchOnly(md)).toBe([
+      "### Executive Summary",
+      "Revenue rose 18% YoY. Support may hold at ₹2,100.",
+      "- Board approved a share buyback of ₹500 Cr",
+      "- Promoters bought 0.4% in the open market",
+      "- Credit rating reaffirmed at AA+ by CRISIL",
+    ].join("\n"));
+  });
+
+  it("filters the signal lists and drops score fields from old cached reports", () => {
+    const out = researchOnly({
+      markdown_report: "ok",
+      structured_data: {
+        sentiment_score: 70, momentum_score: 60, insights: { quality: 80 }, score_breakdown: { technical: 60 },
+        bullish_signals: ["ROE 21% vs sector 14%", "Accumulate near ₹1,200"],
+        bearish_signals: ["Overvalued vs peers", "Debt/equity 1.4"],
+      },
+    });
+    expect(out.structured_data).toEqual({
+      bullish_signals: ["ROE 21% vs sector 14%"],
+      bearish_signals: ["Debt/equity 1.4"],
+    });
   });
 });

@@ -1,47 +1,34 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchRedFlagInputs, redFlags } from "../../../supabase/functions/_shared/red-flags";
 
-/** Warning signs from exchange filings: pledges, promoter selling, surveillance, weak scores, critical filings. */
+const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+/** Dated exchange disclosures: promoter pledges and sales, holding changes, surveillance, F&O ban, material filings. */
 export default function RedFlagsCard({ symbol }: { symbol: string }) {
-  const { data: flags, isLoading } = useQuery({
-    queryKey: ["red-flags", symbol],
+  const { data: items, isLoading } = useQuery({
+    queryKey: ["exchange-disclosures", symbol],
     queryFn: async () => redFlags(await fetchRedFlagInputs(supabase, symbol)),
     staleTime: 30 * 60_000,
   });
-  if (isLoading || !flags) return null;
-
-  if (flags.length === 0) {
-    return (
-      <p className="flex items-center gap-2 rounded-surface bg-secondary/5 px-4 py-3 text-sm">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
-        No red flags in exchange filings: no rising pledge, promoter selling, surveillance or critical filing on record.
-      </p>
-    );
-  }
+  if (isLoading || !items?.length) return null;
 
   return (
-    <Card className="border-destructive/30 p-5" aria-labelledby="red-flags-heading">
-      <h2 id="red-flags-heading" className="flex items-center gap-2 font-heading text-lg font-bold">
-        <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden="true" />
-        {flags.length} red flag{flags.length === 1 ? "" : "s"} to read up on
-      </h2>
+    <Card className="p-5" aria-labelledby="exchange-disclosures-heading">
+      <h2 id="exchange-disclosures-heading" className="font-heading text-lg font-bold">Exchange disclosures</h2>
       <ul className="mt-3 divide-y divide-border/70">
-        {flags.map((f) => (
-          <li key={f.id} className="flex items-start gap-3 py-2.5">
-            <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold uppercase ${f.severity === "high" ? "bg-destructive text-destructive-foreground" : "bg-brand-orange/15 text-brand-orange"}`}>
-              {f.severity}
-            </span>
+        {items.map((f) => (
+          <li key={f.id} className="flex items-start justify-between gap-3 py-2.5">
             <div className="min-w-0">
               <p className="font-semibold">{f.title}</p>
-              <p className="text-sm text-muted-foreground">{f.detail}{f.date ? ` · ${new Date(f.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}</p>
+              <p className="text-sm text-muted-foreground">{f.detail}</p>
             </div>
+            {f.date && <time dateTime={f.date} className="shrink-0 text-xs tabular-nums text-muted-foreground">{fmt(f.date)}</time>}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted-foreground">From NSE and BSE filings. A flag is a reason to read the filing, not a rating.</p>
+      <p className="mt-2 text-xs text-muted-foreground">As filed with NSE and BSE. Read the filing for context.</p>
     </Card>
   );
 }

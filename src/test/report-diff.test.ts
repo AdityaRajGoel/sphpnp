@@ -1,30 +1,29 @@
 import { describe, it, expect } from "vitest";
 import { reportChanges } from "../../supabase/functions/_shared/report-diff";
 
-const sd = (verdict: string, score: number, tech: number, target3m: number) => ({
-  action_verdict: verdict, sentiment_score: score, confidence: 60,
-  score_breakdown: { technical: tech, fundamental: 50 }, price_targets: { target_3m: target3m },
+const sd = (support: number, resistance: number) => ({
+  // Old cached reports still carry these; they must never surface.
+  action_verdict: "HOLD", sentiment_score: 50, price_targets: { support, resistance, target_3m: 999 },
 });
 
 describe("reportChanges", () => {
   it("returns nothing on a stock's first report", () => {
-    expect(reportChanges(null, { sd: sd("HOLD", 50, 50, 100), price: 100 })).toBeNull();
+    expect(reportChanges(null, { sd: sd(90, 110), price: 100 })).toBeNull();
   });
 
-  it("names each score that moved by 3 or more, and never a verdict or target", () => {
+  it("names the levels and price that moved, never a score, verdict or target", () => {
     const out = reportChanges(
-      { sd: sd("HOLD", 55, 48, 1000), price: 950, createdAt: "2026-09-18T04:00:00Z" },
-      { sd: sd("BUY", 64, 49, 1100), price: 1000 },
+      { sd: sd(900, 1000), price: 950, createdAt: "2026-09-18T04:00:00Z" },
+      { sd: sd(920, 1000), price: 1000 },
     )!;
     expect(out.since).toBe("2026-09-18T04:00:00Z");
     expect(out.items).toEqual([
-      "Composite score rose from 55 to 64",
+      "Support level moved from ₹900 to ₹920",
       "Price up 5.3% since then (₹950 → ₹1000)",
     ]);
   });
 
   it("says so when nothing material moved", () => {
-    const same = sd("HOLD", 50, 50, 100);
-    expect(reportChanges({ sd: same, price: 100, createdAt: "x" }, { sd: same, price: 100 })!.items).toEqual(["No material change in the scores"]);
+    expect(reportChanges({ sd: sd(90, 110), price: 100, createdAt: "x" }, { sd: sd(90, 110), price: 100 })!.items).toEqual(["No material change in price or levels"]);
   });
 });

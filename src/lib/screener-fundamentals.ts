@@ -68,10 +68,10 @@ export type FundamentalScreen = { id: string; name: string; desc: string; test: 
 
 /** Ready-made fundamental screens. A stock missing a figure a screen needs does not pass it. */
 export const FUNDAMENTAL_SCREENS: FundamentalScreen[] = [
-  { id: "quality", name: "Quality", desc: "ROE above 15%, D/E below 0.5", test: (s) => s.roe !== null && s.roe > 15 && s.debt_to_equity !== null && s.debt_to_equity < 0.5 },
-  { id: "growth", name: "Growth", desc: "Sales and profit up 20%+ YoY", test: (s) => (s.sales_growth_yoy ?? -Infinity) >= 20 && (s.profit_growth_yoy ?? -Infinity) >= 20 },
-  { id: "dividend", name: "Dividend", desc: "Yield above 2%", test: (s) => (s.dividend_yield ?? 0) > 2 },
-  { id: "debt_free", name: "Low debt", desc: "D/E below 0.1", test: (s) => s.debt_to_equity !== null && s.debt_to_equity < 0.1 },
+  { id: "quality", name: "ROE 15%+, D/E under 0.5", desc: "ROE above 15%, D/E below 0.5", test: (s) => s.roe !== null && s.roe > 15 && s.debt_to_equity !== null && s.debt_to_equity < 0.5 },
+  { id: "growth", name: "Sales and profit up 20%+", desc: "Sales and profit up 20%+ YoY", test: (s) => (s.sales_growth_yoy ?? -Infinity) >= 20 && (s.profit_growth_yoy ?? -Infinity) >= 20 },
+  { id: "dividend", name: "Yield above 2%", desc: "Yield above 2%", test: (s) => (s.dividend_yield ?? 0) > 2 },
+  { id: "debt_free", name: "D/E below 0.1", desc: "D/E below 0.1", test: (s) => s.debt_to_equity !== null && s.debt_to_equity < 0.1 },
 ];
 
 export async function getFundamentalsSummaries(): Promise<Map<string, FundamentalsSummary>> {

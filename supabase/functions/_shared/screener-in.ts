@@ -6,8 +6,7 @@ import { decodeEntities } from "./html-entities.ts";
 // IndianAPI's plan runs out at ~80 stocks a day.
 //
 // Also read: the headline ratios, compounded growth, the quarterly
-// shareholding pattern, the machine-generated pros and cons, and the
-// company's documents (annual reports, credit ratings, concall transcripts).
+// shareholding pattern and the company's documents (annual reports, credit ratings, concall transcripts).
 //
 // Pure: no fetch, no Deno APIs. sync-screener-in does the I/O.
 
@@ -24,7 +23,6 @@ export type ScreenerPage = {
   nse_symbol: string | null;
   bse_code: string | null;
   basis: "consolidated" | "standalone";
-  about: string | null;
   top_ratios: {
     market_cap: number | null; price: number | null; high_52: number | null; low_52: number | null;
     pe: number | null; book_value: number | null; dividend_yield: number | null;
@@ -33,8 +31,6 @@ export type ScreenerPage = {
   statements: Partial<Record<ScreenerKind, Grid>>;
   growth: GrowthTable[];
   shareholding: HolderSeries[];
-  pros: string[];
-  cons: string[];
   documents: { annual_reports: DocLink[]; credit_ratings: DocLink[]; concalls: Concall[] };
 };
 
@@ -167,9 +163,6 @@ function parseShareholding(html: string): HolderSeries[] {
   });
 }
 
-const listItems = (fragment: string) =>
-  [...fragment.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1])).filter(Boolean);
-
 /** Web links only - these URLs are third-party data. */
 const webUrl = (url: string) => (/^https?:\/\//i.test(url) ? decode(url) : null);
 
@@ -212,21 +205,16 @@ export function parseScreenerPage(html: string): ScreenerPage {
     const grid = parseTable(section(html, id));
     if (grid) statements[kind] = grid;
   }
-  const analysis = section(html, "analysis");
-  const about = /<div class="sub show-more-box about"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
   const basisNote = text(/<section id="quarters"[\s\S]*?<p class="sub"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "");
   return {
     name: text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "") || null,
     nse_symbol: /nseindia\.com\/get-quotes\/equity\?symbol=([A-Z0-9&%-]+)/.exec(html)?.[1]?.replace(/%26/g, "&") ?? null,
     bse_code: /bseindia\.com\/stock-share-price\/[^"]*?\/(\d{6})\//.exec(html)?.[1] ?? null,
     basis: /^consolidated/i.test(basisNote) ? "consolidated" : "standalone",
-    about: about ? text(about) || null : null,
     top_ratios: parseTopRatios(html),
     statements,
     growth: parseGrowth(html),
     shareholding: parseShareholding(html),
-    pros: listItems(/<div class="pros"[^>]*>([\s\S]*?)<\/ul>/.exec(analysis)?.[1] ?? ""),
-    cons: listItems(/<div class="cons"[^>]*>([\s\S]*?)<\/ul>/.exec(analysis)?.[1] ?? ""),
     documents: parseDocuments(html),
   };
 }

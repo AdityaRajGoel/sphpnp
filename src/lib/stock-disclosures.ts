@@ -36,11 +36,8 @@ export type DocLink = { title: string; url: string; note: string | null };
 export type ScreenerProfile = {
   name: string | null;
   basis: "consolidated" | "standalone";
-  about: string | null;
   top_ratios: Record<string, number | null>;
   growth: { title: string; values: { period: string; pct: number | null }[] }[];
-  pros: string[];
-  cons: string[];
   documents: { annual_reports: DocLink[]; credit_ratings: DocLink[]; concalls: { period: string; transcript: string | null; ppt: string | null; recording: string | null }[] };
 };
 
