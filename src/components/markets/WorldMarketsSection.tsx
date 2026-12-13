@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useStagger } from "@/components/ui/stagger";
@@ -71,6 +72,7 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
  * estimates for an Indian reader.
  */
 export default function WorldMarketsSection() {
+  const stackRef = useStackTable();
   const { data, isLoading, error } = useQuery({ queryKey: ["world-board"], queryFn: getWorldBoard, staleTime: 15 * 60_000, retry: 1 });
   const [tab, setTab] = useState<BoardGroup>("world");
   const [sort, setSort] = useState<SortKey>("day");
@@ -118,7 +120,7 @@ export default function WorldMarketsSection() {
           )}
           {tab === "world" && <Card className="p-3"><HeatStrip rows={usd ? rows.map((r) => ({ ...r, day: r.usd?.day ?? null })) : rows} /></Card>}
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-sm">
+            <table ref={stackRef} className="stack-table w-full text-sm">
               <caption className="sr-only">{active.label}</caption>
               <thead className="bg-muted/40 text-muted-foreground">
                 <tr>

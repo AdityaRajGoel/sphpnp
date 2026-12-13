@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -135,6 +136,7 @@ function latestLine(label: string, d: Deal | null) {
  * clients beside it. Filters live in the URL so a view can be shared.
  */
 export default function BulkBlockDealsPage() {
+  const stackRef = useStackTable();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => parseDealFilters(searchParams), [searchParams]);
   const [term, setTerm] = useState(filters.q);
@@ -273,7 +275,7 @@ export default function BulkBlockDealsPage() {
               <EmptyState text={`No deals match these filters between ${shortDate(from)} and ${shortDate(today)}. Try a longer range or clear the search.`} />
             ) : (
               <Card className="max-h-[70vh] overflow-auto p-0 [contain:paint]">
-                <table className="data-table w-full min-w-[56rem] text-sm tabular-nums">
+                <table ref={stackRef} className="stack-table data-table w-full min-w-[56rem] text-sm tabular-nums">
                   <caption className="sr-only">Bulk, block and short-selling deals, {rangeLabel}. Column headers sort the table.</caption>
                   <thead className="sticky top-0 z-[2]">
                     <tr>

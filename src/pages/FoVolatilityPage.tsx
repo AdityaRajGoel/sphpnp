@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
@@ -34,6 +35,7 @@ const byDate = (rows: VolRow[]) => rows.reduce<string | null>((m, r) => (m === n
 
 /** /markets/volatility: NSE's daily volatility estimate for every F&O stock and index. */
 export default function FoVolatilityPage() {
+  const stackRef = useStackTable();
   const live = !isPrerender();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<Sort>("high");
@@ -101,7 +103,7 @@ export default function FoVolatilityPage() {
             <p className="rounded-lg bg-card p-6 text-center text-sm text-muted-foreground">No F&O stock matches that search.</p>
           ) : (
             <Card className="max-h-[70vh] overflow-auto p-0 [contain:paint]">
-              <table className="data-table w-full min-w-[38rem] text-sm tabular-nums">
+              <table ref={stackRef} className="stack-table data-table w-full min-w-[38rem] text-sm tabular-nums">
                 <caption className="sr-only">F&O stocks with daily and annualised volatility</caption>
                 <thead className="sticky top-0 z-[2]"><tr>
                   <th scope="col" className="sticky left-0 z-[3] bg-muted px-3 text-left">Stock</th>

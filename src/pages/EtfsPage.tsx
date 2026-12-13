@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
@@ -32,6 +33,7 @@ const FAQ_ITEMS = [
 
 /** /etfs: every exchange-traded fund on NSE's board with its price against NAV. */
 export default function EtfsPage() {
+  const stackRef = useStackTable();
   const live = !isPrerender();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<EtfSort>("value");
@@ -83,7 +85,7 @@ export default function EtfsPage() {
             <EmptyState text="No fund matches that search." />
           ) : (
             <Card className="max-h-[70vh] overflow-auto p-0 [contain:paint]">
-              <table className="data-table w-full min-w-[56rem] text-sm tabular-nums">
+              <table ref={stackRef} className="stack-table data-table w-full min-w-[56rem] text-sm tabular-nums">
                 <caption className="sr-only">ETFs on NSE with price, NAV and premium or discount</caption>
                 <thead className="sticky top-0 z-[2]">
                   <tr>

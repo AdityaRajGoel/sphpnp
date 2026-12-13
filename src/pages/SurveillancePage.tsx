@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
@@ -28,6 +29,7 @@ const FAQ_ITEMS = [
 ];
 
 export default function SurveillancePage() {
+  const stackRef = useStackTable();
   const q = useQuery({ queryKey: ["surveillance"], queryFn: fetchSurveillance, staleTime: STALE_MS, enabled: !isPrerender() });
   const [measure, setMeasure] = useState<MeasureFilter>("all");
   const [stage, setStage] = useState("all");
@@ -87,7 +89,7 @@ export default function SurveillancePage() {
         <EmptyState text="No stocks match these filters." />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-sm">
+          <table ref={stackRef} className="stack-table w-full text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Symbol</th>

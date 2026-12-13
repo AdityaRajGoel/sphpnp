@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowUp, ArrowDown, RefreshCw, Loader2, Flame, Snowflake, Gauge } from "lucide-react";
@@ -49,10 +50,11 @@ function RangeBar({ position }: { position: number }) {
 }
 
 function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
+  const stackRef = useStackTable();
   if (rows.length === 0) return <Card className="p-8 text-center text-sm text-muted-foreground">No stocks within {NEAR[side]}% of their 52-week {side}.</Card>;
   return (
     <Card className="overflow-x-auto p-0">
-      <table className="w-full text-sm">
+      <table ref={stackRef} className="stack-table w-full text-sm">
         <thead className="bg-muted/40 text-muted-foreground">
           <tr>
             <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>

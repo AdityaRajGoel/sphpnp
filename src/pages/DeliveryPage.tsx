@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
@@ -38,9 +39,10 @@ const csvColumns = [
 ];
 
 function Board({ rows, caption }: { rows: DeliveryRow[]; caption: string }) {
+  const stackRef = useStackTable();
   return (
     <Card className="max-h-[60vh] overflow-auto p-0 [contain:paint]">
-      <table className="data-table w-full min-w-[34rem] text-sm tabular-nums">
+      <table ref={stackRef} className="stack-table data-table w-full min-w-[34rem] text-sm tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-[2]"><tr>
           <th scope="col" className="sticky left-0 z-[3] bg-muted px-3 text-left">Stock</th>
