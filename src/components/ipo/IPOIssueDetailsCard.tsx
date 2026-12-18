@@ -2,6 +2,7 @@ import { ExternalLink, FileText, Landmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { GmpNote } from "@/components/ipo/GmpNotice";
 import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { impliedListingPrice } from "@/lib/ipo-sections";
 import { Term, AutoTerm } from "@/components/ui/term";
 
 const Detail = ({ label, value }: { label: React.ReactNode; value: string }) => (
@@ -68,7 +69,7 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
           <Detail label="Allotment" value={formatDate(ipo.allotment_date)} />
           <Detail label="Listing" value={formatDate(ipo.listing_date)} />
           <div>
-            <Detail label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(ipo.est_listing_price)} />
+            <Detail label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(impliedListingPrice(ipo))} />
             <GmpNote className="mt-1 block text-right" />
           </div>
           <Detail label="Listing price" value={ipo.listing_price !== null ? formatRupees(ipo.listing_price) : ipo.listing_day_close != null ? "Not published" : "Awaited"} />

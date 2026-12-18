@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
-import { ColorType, createChart, LineSeries, type AutoscaleInfo, type UTCTimestamp } from "lightweight-charts";
+import { ColorType, createChart, LineSeries, TickMarkType, type AutoscaleInfo, type UTCTimestamp } from "lightweight-charts";
 import type { GmpSnapshot } from "@/lib/ipo";
+import { gmpTickLabel, type GmpTickKind } from "@/lib/ipo-chart";
+
+const TICK_KIND: Record<TickMarkType, GmpTickKind> = {
+  [TickMarkType.Year]: "year", [TickMarkType.Month]: "month", [TickMarkType.DayOfMonth]: "day",
+  [TickMarkType.Time]: "time", [TickMarkType.TimeWithSeconds]: "time",
+};
 
 /** A flat or near-flat series (a ₹0 GMP all week) still gets whole-rupee ticks, not "₹0.06 … ₹-0.02". */
 const MIN_RANGE = 10;
@@ -11,13 +17,15 @@ export default function IPOGmpChart({ history }: { history: GmpSnapshot[] }) {
 
   useEffect(() => {
     if (!container.current || history.length === 0) return;
+    const times = history.map((point) => Math.floor(new Date(point.captured_at).getTime() / 1000));
+    const singleDay = gmpTickLabel(Math.min(...times), "day") === gmpTickLabel(Math.max(...times), "day");
     const chart = createChart(container.current, {
       autoSize: true,
       height: 280,
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#737373" },
       grid: { vertLines: { color: "rgba(115,115,115,0.10)" }, horzLines: { color: "rgba(115,115,115,0.10)" } },
       rightPriceScale: { borderColor: "rgba(115,115,115,0.18)" },
-      timeScale: { borderColor: "rgba(115,115,115,0.18)", timeVisible: true, secondsVisible: false },
+      timeScale: { borderColor: "rgba(115,115,115,0.18)", timeVisible: false, secondsVisible: false, fixLeftEdge: true, fixRightEdge: true, tickMarkFormatter: (time: number, kind: TickMarkType) => gmpTickLabel(time, TICK_KIND[kind], singleDay) },
       localization: { priceFormatter: rupee },
     });
     const series = chart.addSeries(LineSeries, {
@@ -32,8 +40,8 @@ export default function IPOGmpChart({ history }: { history: GmpSnapshot[] }) {
         return { ...info, priceRange: { minValue: mid - MIN_RANGE / 2, maxValue: mid + MIN_RANGE / 2 } };
       },
     });
-    series.setData(history.map((point) => ({
-      time: Math.floor(new Date(point.captured_at).getTime() / 1000) as UTCTimestamp,
+    series.setData(history.map((point, i) => ({
+      time: times[i] as UTCTimestamp,
       value: point.gmp,
     })));
     chart.timeScale().fitContent();

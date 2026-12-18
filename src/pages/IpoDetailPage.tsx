@@ -28,6 +28,7 @@ import { motion } from "motion/react";
 import { EASE_OUT } from "@/lib/motion";
 import { isPrerender } from "@/lib/prerender";
 import { Term } from "@/components/ui/term";
+import { impliedListingPrice } from "@/lib/ipo-sections";
 
 
 export default function IpoDetailPage() {
@@ -73,12 +74,12 @@ export default function IpoDetailPage() {
         <section className="mt-6 pb-8 border-b border-border"><div className="flex flex-wrap items-start justify-between gap-5"><div className="min-w-0"><div className="flex gap-2"><Badge>{ipo.type}</Badge><Badge variant="outline" className="capitalize">{ipo.status}</Badge></div><div className="mt-4 flex items-center gap-4"><IpoLogo slug={ipo.slug} name={ipo.name} size="lg" /><h1 className="font-heading text-3xl md:text-5xl font-bold break-words min-w-0">{ipo.name} IPO</h1></div><p className="mt-3 text-muted-foreground">Updated {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(ipo.data_as_of))}.</p></div><Link to="/open-account" className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/90">Open Demat Account <ExternalLink className="w-4 h-4" /></Link></div></section>
         <GmpNotice className="mt-6" />
         <GmpAdvisoryDialog />
-        <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 mt-8">
+        <section className="grid grid-cols-2 lg:grid-cols-5 items-start gap-3 md:gap-4 mt-8">
           <MinInvestmentCard ipo={ipo} />
           <SummaryCard label={<Term id="ipo-price-band">Price band</Term>} value={ipo.price} />
           {/* Neutral ink (no tone): GMP is an unofficial indication, not a verdict. */}
           <SummaryCard label={<>{ipo.status === "listed" ? "Last " : "Latest "}<Term id="gmp">GMP</Term>{ipo.status === "listed" ? " before listing" : ""}</>} value={formatGmp(ipo.gmp)} note={<>{gmpPercent(ipo) !== null && <span className="block">{formatGmpPercent(gmpPercent(ipo))} of the ₹{ipo.price_band_max} upper band</span>}<GmpNote /></>} />
-          <SummaryCard label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(ipo.est_listing_price)} note={<GmpNote />} />
+          <SummaryCard label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(impliedListingPrice(ipo))} note={<GmpNote />} />
           <SummaryCard label="Issue size" value={ipo.size} />
         </section>
         {(ipo.listing_gain_pct !== null || ipo.listing_day_close != null) && (
@@ -108,7 +109,7 @@ export default function IpoDetailPage() {
               <SectionTitle icon={BarChart3} title="GMP history" subtitle="Each point is a recorded observation from the scheduled data sync." />
               <GmpNote className="mt-2 block" />
               <div className="mt-5"><IPOGmpChart history={ipo.gmp_history} /></div>
-              <IPOGmpHistoryTable history={ipo.gmp_history} />
+              <IPOGmpHistoryTable history={ipo.gmp_history} priceBandMax={ipo.price_band_max} />
               <p className="mt-3 text-xs text-muted-foreground">
                 GMP is an unofficial, unregulated grey-market figure, not a guide to the listing price.{ipo.listing_price !== null && " Compare it with the actual listing above."}
               </p>

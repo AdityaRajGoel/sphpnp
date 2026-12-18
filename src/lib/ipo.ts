@@ -170,15 +170,22 @@ export function formatMinInvestment(ipo: MinInvestmentFields): { amount: string;
 const SECTION_FIGURE = /^[-+−]?\s*₹?\s*[\d,]+(\.\d+)?\s*(%|x|×|Cr\.?)?$/i;
 export const isSectionFigure = (cell: string): boolean => cell === "" || cell === "—" || SECTION_FIGURE.test(cell);
 
-/** Decode, mark a trailing "T" as tentative, and group bare share counts ("1600" -> "1,600"); years are left alone. */
-export function tidySectionCell(raw: string): string {
+/** Labels whose values are identifiers or contact details: never number-formatted. */
+export const IDENTIFIER_LABEL = /phone|mobile|\btel\b|contact|fax|pin ?code|zip|\bisin\b|\bcin\b|\bcode\b|symbol|script|\bid\b|\bpan\b|\bgst/i;
+
+/**
+ * Decode, mark a trailing "T" as tentative, and group bare share counts ("1600" -> "1,600");
+ * years are left alone, and so are identifiers: a value under a phone/PIN/ISIN/code label, and
+ * any bare run of ten or more digits (a phone number is not a share count).
+ */
+export function tidySectionCell(raw: string, label?: string): string {
   const cell = decodeEntities(raw)
     .trim()
     .replace(/\s+T$/, " (tentative)")
     // Rows stored before the parser joined them: "₹ 10" and "71.47 x" read as "₹10" and "71.47x".
     .replace(/₹\s+(?=\d)/g, "₹")
     .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x");
-  if (!/^\d{4,}$/.test(cell)) return cell;
+  if (!/^\d{4,9}$/.test(cell) || (label !== undefined && IDENTIFIER_LABEL.test(label))) return cell;
   const n = Number(cell);
   return n >= 1900 && n <= 2100 ? cell : n.toLocaleString("en-IN");
 }

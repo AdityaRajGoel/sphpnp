@@ -7,6 +7,7 @@ import { deriveSectionInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 import IPOSectionViewToggle, { SECTION_VIEW_KEY, type SectionView } from "@/components/ipo/IPOSectionViewToggle";
 import { AutoTerm } from "@/components/ui/term";
+import { cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable, isPriceJourneyTable, unifyRupeeColumns } from "@/lib/ipo-sections";
 
 /** "IPO Open Fri, Sep 18, 2026" -> ["IPO Open", "Fri, Sep 18, 2026"]: the timetable's one-line steps. */
 const DATED_STEP = /^(.+?)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})$/;
@@ -15,8 +16,25 @@ const DATED_STEP = /^(.+?)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s
 const isWide = (section: IpoPageSection) =>
   section.tables.some((rows) => (rows[0]?.length ?? 0) >= 4) || section.lines.join(" ").length > 400;
 
+/** Label/value facts: label above value on phones, side by side from sm up. Values wrap, never clip. */
+function KeyValueList({ rows }: { rows: string[][] }) {
+  return (
+    <dl className="divide-y divide-border rounded-lg bg-card text-sm">
+      {rows.map(([label, value], i) => (
+        <div key={i} className="flex flex-col gap-0.5 p-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <dt className="min-w-0 text-muted-foreground sm:max-w-[45%] sm:shrink-0"><AutoTerm>{label}</AutoTerm></dt>
+          <dd className="min-w-0 break-words font-medium tabular-nums sm:text-right">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function SectionTable({ rows }: { rows: string[][] }) {
-  const tidy = rows.map((row) => row.map(tidyCell)).filter((row) => row.some((cell) => cell !== ""));
+  const cells = rows.map((row) => row.map((cell, i) => tidyCell(cell, i > 0 ? row[0] : undefined))).filter((row) => row.some((cell) => cell !== ""));
+  const tidy = dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
+  if (tidy.length === 0) return null;
+  if (isKeyValueTable(tidy)) return <KeyValueList rows={tidy} />;
   const hasHeader = sectionTableHasHeader(tidy);
   const header = hasHeader ? tidy[0] : null;
   const body = hasHeader ? tidy.slice(1) : tidy;
@@ -29,7 +47,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
   const labelled = body.some((row) => (row[0] ?? "").length > 3);
   const pin = header !== null && header.length >= 3 && labelled ? "sticky left-0 z-[1]" : "";
   return (
-    <div className="overflow-x-auto rounded-lg bg-card">
+    <div className="max-w-full overflow-x-auto rounded-lg bg-card">
       <table className="w-full text-sm">
         {header && (
           <thead className="bg-muted">
@@ -75,9 +93,15 @@ const ORPHAN_LINK = /^(view more|ipo .{3,40} (details|list))\W*$/i;
  * layout, reads as the label/value table a fresh parse gives. Every other section is as stored.
  */
 function displaySection(section: IpoPageSection): IpoPageSection {
-  if (!/^IPO Details$/i.test(section.title) || section.tables.length > 0) return section;
-  const { rows, rest } = factRowsFromLines(section.lines);
-  return rows.length > 0 ? { ...section, tables: [rows], lines: rest } : section;
+  const base: IpoPageSection = {
+    ...section,
+    lines: cleanSectionLines(section.lines),
+    // The peer widget's unnamed per-company price cards: the named peer table holds the same prices.
+    tables: PEER_WIDGET.test(section.title) ? section.tables.filter((rows) => !isPriceJourneyTable(rows)) : section.tables,
+  };
+  if (!/^IPO Details$/i.test(base.title) || base.tables.length > 0) return base;
+  const { rows, rest } = factRowsFromLines(base.lines);
+  return rows.length > 0 ? { ...base, tables: [rows], lines: rest } : base;
 }
 
 /**
@@ -165,9 +189,9 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
       </div>
         <IPOSectionViewToggle value={view} onChange={setView} />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-4 mt-5">
         {/* Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too. */}
-        {sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).map((section) => {
+        {sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).filter((section) => section.tables.length > 0 || section.lines.length > 0).map((section) => {
           // A chart for the handful of sections that have an honest one; the
           // rest (registrar, lead managers, contact details) are unchanged.
           // It sits ABOVE the table rather than replacing any of it - the
