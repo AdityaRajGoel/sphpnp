@@ -77,6 +77,8 @@ export const tickerItemHref = (item: LiveStock): string =>
 
 /** A move that rounds to zero is neither up nor down: "+0.00%" used to show red. */
 const isFlat = (change: string) => /^[+-]?0(\.0+)?%$/.test(change.trim());
+/** "-0.00%" and "+0.00%" read as "0.00%": a move that rounds to zero has no direction. */
+export const showChange = (change: string) => (isFlat(change) ? change.trim().replace(/^[+-]/, "") : change);
 
 const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", textClass = "text-primary-foreground" }: TickerRowProps) => {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -106,7 +108,7 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
           <Link
             key={item.name}
             to={tickerItemHref(item)}
-            aria-label={`${item.name} ${item.unit ? `${item.unit} ` : ""}${item.price}, ${item.change}`}
+            aria-label={`${item.name} ${item.unit ? `${item.unit} ` : ""}${item.price}, ${showChange(item.change)}`}
             className="relative inline-flex items-center gap-1 md:gap-1.5 text-xs md:text-sm cursor-pointer select-none px-1 md:px-1.5 py-2.5 -my-2 rounded-md hover:bg-white/10 transition-colors group"
           >
             <span className="font-semibold text-white">{item.name}</span>
@@ -115,7 +117,7 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
             {/* Green up, red down, as on every exchange screen: gold and orange were
                 both warm and hard to tell apart at a glance. Mono so digits hold still. */}
             <span className={`tabular-nums text-xs md:text-xs ${isFlat(item.change) ? "text-white/60" : item.up ? "text-emerald-400" : "text-red-400"}`}>
-              {item.change}
+              {showChange(item.change)}
             </span>
             <span aria-hidden className="text-white/20 text-sm mx-0.5">·</span>
           </Link>

@@ -21,7 +21,8 @@ type Def = {
   definition: (sectorPe: number | null) => string;
 };
 
-const pct = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+/** One decimal; a value that rounds to zero shows "0.0%", never "-0.0%". */
+const pct = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1).replace(/^-(0\.0)$/, "$1")}%`;
 const signedPct = (v: number) => `${v > 0 ? "+" : ""}${pct(v)}`;
 
 /**
@@ -36,7 +37,7 @@ const RATIOS: Def[] = [
   { id: "profit_growth", area: "Growth", label: "Profit growth, latest quarter", get: (r) => metricValue(r, "profit_growth_yoy"), format: signedPct, definition: () => "Net profit against the same quarter a year earlier." },
   { id: "revenue_cagr", area: "Growth", label: "Revenue CAGR, 3 years", get: (r) => metricValue(r, "revenue_cagr_3y"), format: signedPct, definition: () => "Compound annual growth in revenue over three years." },
   { id: "de", area: "Balance sheet", label: "Debt to equity", get: (r) => metricValue(r, "debt_to_equity"), format: (v) => v.toFixed(2), definition: () => "Total borrowings divided by shareholders' equity." },
-  { id: "accruals", area: "Balance sheet", label: "Accruals ratio", get: (r) => metricValue(r, "accruals_ratio"), format: pct, definition: () => "Net profit minus operating cash flow, as a share of total assets." },
+  { id: "accruals", area: "Balance sheet", label: "Accruals ratio", get: (r) => { const v = metricValue(r, "accruals_ratio"); return v === null ? null : v * 100; }, format: pct, definition: () => "Net profit minus operating cash flow, as a share of total assets." },
   {
     id: "pe", area: "Valuation", label: "Price to earnings",
     get: (r) => { const pe = metricValue(r, "pe"); return pe !== null && pe > 0 ? pe : null; },
