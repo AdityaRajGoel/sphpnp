@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -12,7 +13,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
 import { Card } from "@/components/ui/card";
 import MiniBars from "@/components/ui/mini-bars";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CHART, EmptyState, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { fiiIndexFutures, flowHistory, shortDate } from "@/lib/market-data";
@@ -119,14 +120,14 @@ export default function FiiDiiPage() {
         <PageHeader
           className="mb-6"
           eyebrow={<><Landmark className="h-3.5 w-3.5" aria-hidden /> Institutional flows</>}
-          title="FII & DII data"
+          title="FII & DII data today"
           description="What foreign and domestic institutions bought and sold in Indian shares each trading day, from NSE's provisional figures, kept as a running history."
         >
           {latest && <HeaderStat label="Latest session" value={shortDate(latest.date)} />}
           {sessions.length > 0 && <HeaderStat label="Sessions stored" value={sessions.length} />}
         </PageHeader>
 
-        {flows.isLoading ? <Skeleton className="h-96 w-full" /> : !latest ? (
+        {flows.isLoading ? <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading FII and DII flows" /><Skeleton className="h-96 w-full" /></div> : !latest ? (
           <EmptyState text="FII and DII figures are not available right now. They are published each trading evening." />
         ) : (
           <>
@@ -149,8 +150,8 @@ export default function FiiDiiPage() {
                       <thead>
                         <tr className="text-left text-xs text-muted-foreground">
                           <th scope="col" className="pb-2 font-medium">Sessions</th>
-                          <th scope="col" className="pb-2 text-right font-medium">FII</th>
-                          <th scope="col" className="pb-2 text-right font-medium">DII</th>
+                          <th scope="col" className="pb-2 text-right font-medium"><AutoTerm>FII</AutoTerm></th>
+                          <th scope="col" className="pb-2 text-right font-medium"><AutoTerm>DII</AutoTerm></th>
                         </tr>
                       </thead>
                       <tbody>

@@ -7,6 +7,7 @@ import { revealSection } from "@/lib/motion";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID } from "@/lib/screener-metrics";
 import { PEER_METRICS, sectorPeers } from "@/lib/stock-peers";
+import { AutoTerm } from "@/components/ui/term";
 
 /**
  * screener.in's peer comparison: the sector's largest tracked companies with
@@ -39,7 +40,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
               <tr className="border-b bg-muted/40">
                 <th scope="col" className="sticky left-0 bg-muted/40 p-3 text-left font-medium">Company</th>
                 {columns.map((m) => (
-                  <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium">{m.label}</th>
+                  <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>
                 ))}
               </tr>
             </thead>

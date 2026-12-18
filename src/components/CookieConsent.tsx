@@ -5,6 +5,7 @@ import { BarChart3, ChevronDown, Cookie, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DURATION, EASE_DRAWER, EASE_OUT, REVEAL_Y } from "@/lib/motion";
 import { OPEN_CONSENT_EVENT, readConsent, writeConsent, type ConsentChoice } from "@/lib/consent";
+import { isPrerender } from "@/lib/prerender";
 
 /** One-off wobble when the prompt arrives - draws the eye once, then stays still. */
 const COOKIE_WOBBLE = {
@@ -72,7 +73,12 @@ const CookieConsent = () => {
   useEffect(() => {
     // readConsent swallows a throwing localStorage, so this cannot take the
     // banner - or anything mounted after it - down in Safari private mode.
-    if (readConsent() === null) setIsVisible(true);
+    // Never during the prerender capture: its headless browser has no answer
+    // stored, so the prompt (and the --consent-dock-height it publishes) was
+    // baked into every page's static HTML. A visitor who had already accepted
+    // saw it flash until the live app took over, and the tab bar it lifted
+    // dropped back - a layout shift on every page.
+    if (!isPrerender() && readConsent() === null) setIsVisible(true);
     // "Cookie settings" in the footer reopens the prompt: withdrawing consent
     // has to be as easy as giving it.
     const reopen = () => {
@@ -96,7 +102,13 @@ const CookieConsent = () => {
       return;
     }
     const element = card.current;
-    const publish = () => root.style.setProperty(DOCK_HEIGHT_VAR, `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    // The card's height plus whatever it sits on (the phone tab bar), so docked
+    // UI clears both. Measured from layout, not getBoundingClientRect().top,
+    // which the entry animation's transform would skew.
+    const publish = () => {
+      const offset = Number.parseFloat(getComputedStyle(element.parentElement ?? element).bottom) || 0;
+      root.style.setProperty(DOCK_HEIGHT_VAR, `${Math.ceil(element.getBoundingClientRect().height + offset)}px`);
+    };
     publish();
     // The card reflows on rotation and on a font-size change, and the offset
     // it feeds has to follow it rather than be measured once at mount.
@@ -149,7 +161,7 @@ const CookieConsent = () => {
           exit={hidden}
           transition={transition}
           // Only transform and opacity animate, so this stays on the compositor.
-          className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none"
+          className="fixed inset-x-0 bottom-[var(--tabbar-height,0px)] z-50 flex justify-center px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none"
         >
           <div
             ref={card}

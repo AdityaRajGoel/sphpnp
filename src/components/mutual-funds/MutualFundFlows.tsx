@@ -9,6 +9,7 @@ import {
   MF_GROUPS, aumMix, categoriesOfMonth, lakhCrore, loadMfCategories, loadMfTotals, loadSip, monthLabel, monthTick, netFlowByMonth, signedCrore,
   type MfGroupName,
 } from "@/lib/monthly-datasets";
+import { AutoTerm } from "@/components/ui/term";
 
 const STALE_MS = 6 * 60 * 60_000;
 const GROUP_NOTE: Partial<Record<MfGroupName, string>> = {
@@ -62,7 +63,7 @@ export default function MutualFundFlows() {
           { k: "Folios", v: grand?.folios ? `${(grand.folios / 10_000_000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} crore` : "—", sub: grand ? monthLabel(grand.month) : undefined },
         ].map(({ k, v, sub }) => (
           <Card key={k} className="p-4">
-            <dt className="text-xs text-muted-foreground">{k}</dt>
+            <dt className="text-xs text-muted-foreground"><AutoTerm>{k}</AutoTerm></dt>
             <dd className="mt-1 text-xl font-semibold tabular-nums">{v}</dd>
             {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
           </Card>
@@ -135,7 +136,7 @@ export default function MutualFundFlows() {
               <tbody>
                 {categories.map((r) => (
                   <tr key={`${r.section}|${r.category}`} className="border-b last:border-0">
-                    <th scope="row" className="py-1.5 text-left font-normal">{r.category}</th>
+                    <th scope="row" className="py-1.5 text-left font-normal"><AutoTerm>{r.category}</AutoTerm></th>
                     <td className="py-1.5 text-right tabular-nums">{r.net_cr === null ? "—" : signedCrore(r.net_cr)}</td>
                     <td className="py-1.5 text-right tabular-nums">{r.aum_cr === null ? "—" : lakhCrore(r.aum_cr)}</td>
                     <td className="py-1.5 text-right tabular-nums">{r.schemes ?? "—"}</td>

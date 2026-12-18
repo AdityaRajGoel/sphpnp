@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, METRIC_BY_ID, METRIC_GROUP_LABEL, type Metric, type MetricGroup } from "@/lib/screener-metrics";
 import { matchingScans } from "@/lib/screener-scans";
+import { AutoTerm } from "@/components/ui/term";
 
 /** The rows compared, grouped. Figures only: no percentile scores, ranks or fair-value estimates. */
 const SECTIONS: { group: MetricGroup; ids: string[] }[] = [
@@ -64,7 +65,7 @@ export default function CompareResearchTable({ symbols }: { symbols: string[] })
                 ...metrics.map((m) => {
                   return (
                     <tr key={m.id} className="border-t hover:bg-muted/20">
-                      <th scope="row" className="px-4 py-2 text-left font-normal text-muted-foreground" title={m.title}>{m.label}</th>
+                      <th scope="row" className="px-4 py-2 text-left font-normal text-muted-foreground" title={m.title}><AutoTerm>{m.label}</AutoTerm></th>
                       {rows.map((r, i) => (
                         <td key={symbols[i]} className="px-4 py-2 text-center tabular-nums">{displayMetric(m, r)}</td>
                       ))}

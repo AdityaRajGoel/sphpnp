@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
@@ -9,6 +10,29 @@ import AnimatedNumber from "@/components/ui/animated-number";
 import DrawLine from "@/components/ui/DrawLine";
 import Sparkline from "@/components/ui/sparkline";
 import StatTile from "@/components/ui/stat-tile";
+import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
+import { canRunAmbientMotion } from "@/lib/device-capabilities";
+import { isPrerender } from "@/lib/prerender";
+
+const HeroNetwork = lazy(() => import("@/components/home/HeroNetwork"));
+/** Wait this long after load before fetching the ambient effect, so it never competes with first paint. */
+const AMBIENT_IDLE_TIMEOUT_MS = 2500;
+
+/** True once the page is idle on a device that can afford the hero's ambient network. */
+function useAmbientMotion(): boolean {
+  const reduced = usePrefersReducedMotion();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (reduced || isPrerender() || !canRunAmbientMotion()) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => setOn(true), { timeout: AMBIENT_IDLE_TIMEOUT_MS });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = globalThis.setTimeout(() => setOn(true), AMBIENT_IDLE_TIMEOUT_MS); // Safari has no idle callback
+    return () => globalThis.clearTimeout(id);
+  }, [reduced]);
+  return on && !reduced;
+}
 
 export const fmt = (v: number | null | undefined, d = 2) =>
   v === null || v === undefined ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -35,6 +59,7 @@ export default function HomeHero() {
   const closes = useQuery({ queryKey: ["home-nifty-closes"], queryFn: () => indexCloses("Nifty 50"), staleTime: 30 * 60_000 });
   const sparks = useIndexSparks();
   const stagger = useStagger();
+  const ambient = useAmbientMotion();
   const find = (name: string) => vals.data?.find((r) => r.index_name.toUpperCase() === name.toUpperCase());
   const nifty = find("Nifty 50");
   const series = (closes.data ?? []).slice(-250).map((r) => r.close).filter((c): c is number => c !== null);
@@ -44,7 +69,8 @@ export default function HomeHero() {
   return (
     <section aria-labelledby="home-h" className="container mx-auto px-4 pt-4 md:pt-6">
       <div className="bg-hero surface-hero on-dark relative overflow-hidden">
-        <div className="grid lg:grid-cols-12">
+        {ambient && <Suspense fallback={null}><HeroNetwork /></Suspense>}
+        <div className="relative grid lg:grid-cols-12">
           <div className="flex flex-col justify-center px-6 pb-8 pt-10 md:px-12 md:pb-12 md:pt-12 lg:col-span-6">
             <p className="mb-5 inline-flex items-center gap-2 text-[0.8125rem] text-white/80">
               <span aria-hidden className="size-2 rounded-full bg-[hsl(150_60%_55%)]" />
@@ -65,7 +91,7 @@ export default function HomeHero() {
           </div>
 
           <div className="relative flex flex-col justify-end lg:col-span-6">
-            <div className="mx-6 mb-4 self-start rounded-xl bg-[hsl(222_45%_22%)] px-5 py-4 ring-1 ring-inset ring-white/10 sm:mx-12 lg:absolute lg:left-0 lg:top-10 lg:mx-0 lg:mb-0">
+            <div className="mx-6 mb-4 self-start rounded-xl bg-[hsl(222_45%_22%)] px-5 py-4 dark:bg-white/[0.06] ring-1 ring-inset ring-white/10 sm:mx-12 lg:absolute lg:left-0 lg:top-10 lg:mx-0 lg:mb-0">
               <p className="flex items-center justify-between gap-6 text-[0.8125rem] text-white/80"><span>Nifty 50, the main index</span><span className="font-mono text-xs">1 year</span></p>
               <p className="mt-1 font-mono text-[2.25rem] font-medium leading-none tracking-[-0.04em] tabular-nums text-white">
                 <AnimatedNumber value={nifty?.close ?? null} format={(v) => fmt(v)} fallback="–" />
@@ -97,6 +123,7 @@ export default function HomeHero() {
             <motion.li key={name} {...stagger.child}>
               <Link to={`/indices/${name.toLowerCase().replace(/\s+/g, "-")}`} className="block rounded-surface focus-visible:outline-offset-4">
                 <StatTile
+                  explain={false}
                   className="h-full transition-shadow duration-fast hover:shadow-elev-2"
                   label={name}
                   badge={<ChangeChip value={r?.change_pct ?? null} />}

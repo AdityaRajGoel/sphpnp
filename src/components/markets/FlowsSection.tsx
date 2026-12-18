@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { crore, fpiDaily, fpiEquityNet, fpiSectors, macroSeries, shortDate, type FpiRow, type MacroPoint } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import SectorFlows from "./SectorFlows";
+import { AutoTerm } from "@/components/ui/term";
 
 const signedCr = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : "−"}₹${crore(Math.abs(v))}`);
 const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -58,7 +59,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
           <div tabIndex={0} className="overflow-x-auto mt-3">
             <table className="w-full text-xs min-w-[520px]">
               <caption className="text-left text-xs font-semibold pb-1">FPI derivatives, {shortDate(latestDate ?? null)}</caption>
-              <thead><tr className="border-b text-muted-foreground"><th className="py-1.5 text-left font-medium">Product</th><th className="py-1.5 text-right font-medium">Bought</th><th className="py-1.5 text-right font-medium">Sold</th><th className="py-1.5 text-right font-medium">Net</th><th className="py-1.5 text-right font-medium">Open interest</th></tr></thead>
+              <thead><tr className="border-b text-muted-foreground"><th className="py-1.5 text-left font-medium">Product</th><th className="py-1.5 text-right font-medium">Bought</th><th className="py-1.5 text-right font-medium">Sold</th><th className="py-1.5 text-right font-medium">Net</th><th className="py-1.5 text-right font-medium"><AutoTerm>Open interest</AutoTerm></th></tr></thead>
               <tbody>
                 {derivatives.map((r) => (
                   <tr key={r.category} className="border-b last:border-0">

@@ -11,13 +11,14 @@ import { Link } from "react-router-dom";
 import { latestIndexValuations, indexCloses, shortDate } from "@/lib/market-data";
 import { GOOGLE_REVIEWS_SNAPSHOT } from "@/data/googleReviewsSnapshot";
 import { AP_DISCLOSURE, BRAND } from "@/config/brand";
+import { AutoTerm } from "@/components/ui/term";
 
 const fmt = (v: number | null | undefined, d = 2) =>
   v === null || v === undefined ? "–" : v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** One year of closes as a line that draws itself to the panel's width. */
+/** One year of closes as a line that traces itself across the panel as it is scrolled through. */
 function YearLine({ closes }: { closes: number[] }) {
-  return <DrawLine values={closes} className="h-24" label="Nifty 50 closing level over the past year" />;
+  return <DrawLine values={closes} className="h-24" scrub label="Nifty 50 closing level over the past year" />;
 }
 
 const NOTES_LEFT = [
@@ -131,7 +132,7 @@ export function HoursTable() {
           <tbody>
             {SESSIONS.map((s, i) => (
               <tr key={`${s.kind}${s.what}`} className={s.kind && i > 0 ? "border-t-[28px] border-transparent" : ""}>
-                <th scope="row" className="w-[30%] py-2 pr-4 text-left font-normal text-muted-foreground">{s.kind}</th>
+                <th scope="row" className="w-[30%] py-2 pr-4 text-left font-normal text-muted-foreground"><AutoTerm>{s.kind}</AutoTerm></th>
                 <td className="py-2 pr-4">{s.what}</td>
                 <td className="py-2 text-right whitespace-normal">{s.when}</td>
               </tr>

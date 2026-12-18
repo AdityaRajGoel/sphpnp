@@ -1,0 +1,73 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
+import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
+import type { NewsItem } from "../../supabase/functions/_shared/google-news";
+
+/** These tables post-date the generated types; same cast the bulk-deals hook uses. */
+const quotesTable = () => supabase.from("unlisted_market_quotes" as never) as ReturnType<typeof supabase.from>;
+const detailsTable = () => supabase.from("unlisted_company_details" as never) as ReturnType<typeof supabase.from>;
+
+const QUOTE_FIELDS = "company_name,price,fetched_at,sector,lot_size,as_of";
+/** The whole dealer feed is ~120 rows; a cap keeps a runaway sync from turning into a huge download. */
+const MAX_QUOTES = 1000;
+
+type ApiShare = {
+  is_active?: boolean; name: string; sector?: string | null; company_description?: string | null;
+  founded_year?: string | null; headquarters?: string | null; min_qty?: string | null;
+};
+
+async function loadDealerQuotes(): Promise<DealerQuote[]> {
+  const { data, error } = await quotesTable().select(QUOTE_FIELDS).limit(MAX_QUOTES);
+  if (error) throw new Error(`Dealer rates did not load: ${error.message}`);
+  return (data ?? []) as unknown as DealerQuote[];
+}
+
+/** Our own list, minus our price: the company pages never show it (live pricing is by contact). */
+async function loadOwnShares(): Promise<OwnUnlistedShare[]> {
+  const { data, error } = await supabase.functions.invoke("manage-unlisted-shares", { body: { action: "list" } });
+  if (error || !data?.success || !Array.isArray(data.data)) return []; // the dealer feed alone still builds every page
+  return (data.data as ApiShare[])
+    .filter((s) => s.is_active !== false)
+    .map((s) => ({
+      name: s.name,
+      sector: s.sector ?? null,
+      description: s.company_description ?? null,
+      foundedYear: s.founded_year ?? null,
+      headquarters: s.headquarters ?? null,
+      minQty: s.min_qty ?? null,
+    }));
+}
+
+/** Every unlisted company with a page: the price feeds and our own list, merged by company. */
+export function useUnlistedCompanies() {
+  return useQuery<UnlistedCompany[]>({
+    queryKey: ["unlisted-companies"],
+    queryFn: async () => {
+      const [quotes, own] = await Promise.all([loadDealerQuotes(), loadOwnShares()]);
+      return groupUnlistedCompanies(quotes, own);
+    },
+    staleTime: 30 * 60_000,
+  });
+}
+
+export type UnlistedDetails = CompanyDetails & { fetched_at: string | null; news: NewsItem[] };
+
+/** One company's details (about, financials, price history), or null before the nightly job has reached it. */
+export function useUnlistedDetails(slug: string) {
+  return useQuery<UnlistedDetails | null>({
+    queryKey: ["unlisted-details", slug],
+    queryFn: async () => {
+      const { data, error } = await detailsTable()
+        .select("about,isin,shares_outstanding,price_series,financials,shareholding,news,fetched_at")
+        .eq("match_key", slug)
+        .maybeSingle();
+      if (error) throw new Error(`Company details did not load: ${error.message}`);
+      return (data ?? null) as unknown as UnlistedDetails | null;
+    },
+    enabled: slug !== "",
+    staleTime: 60 * 60_000,
+    // Details are extra: one retry, then the page carries on without them.
+    retry: 1,
+  });
+}

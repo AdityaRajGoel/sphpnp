@@ -7,6 +7,7 @@ import { breadthHistory, indexCloses, shortDate } from "@/lib/market-data";
 import { monthlyReturns } from "@/lib/seasonality";
 import { heatStep } from "@/lib/sector-heatmap";
 import { CHART, EmptyState, SectionHeading, axisTick, divergingFill, tooltipStyle } from "./chart-kit";
+import { AutoTerm } from "@/components/ui/term";
 
 const SESSIONS = 120;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -74,13 +75,13 @@ function MonthlyReturnsGrid() {
             <thead className="text-muted-foreground">
               <tr>
                 <th scope="col" className="px-1 py-1 text-left font-medium">Year</th>
-                {MONTHS.map((m) => <th key={m} scope="col" className="px-1 py-1 text-center font-medium">{m}</th>)}
+                {MONTHS.map((m) => <th key={m} scope="col" className="px-1 py-1 text-center font-medium"><AutoTerm>{m}</AutoTerm></th>)}
               </tr>
             </thead>
             <tbody>
               {years.map((year) => (
                 <tr key={year}>
-                  <th scope="row" className="px-1 py-1 text-left font-medium tabular-nums">{year}</th>
+                  <th scope="row" className="px-1 py-1 text-left font-medium tabular-nums"><AutoTerm>{year}</AutoTerm></th>
                   {MONTHS.map((m, month) => {
                     const r = cell(year, month);
                     return (

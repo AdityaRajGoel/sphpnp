@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -78,7 +79,7 @@ export default function EtfsPage() {
             {navDate && <span className="ml-2 text-sm font-normal text-muted-foreground">NAV of {shortDate(navDate)}</span>}
           </h2>
           {loading ? (
-            <Skeleton className="h-96 w-full" />
+            <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading ETFs" /><Skeleton className="h-96 w-full" /></div>
           ) : etfs.isError ? (
             <Card className="p-6 text-center text-sm text-muted-foreground">The ETF board could not be loaded right now. Try again shortly.</Card>
           ) : rows.length === 0 ? (

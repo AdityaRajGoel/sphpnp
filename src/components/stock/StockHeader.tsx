@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import type { StockHeader as Header } from "@/hooks/useStockFundamentals";
 import { formatCrore } from "@/lib/fundamentals";
 import { inr } from "@/components/stock/QuoteMetrics";
 import AnimatedNumber from "@/components/ui/animated-number";
 import { useNextBoardMeeting } from "@/hooks/useNextBoardMeeting";
 import { shortDay } from "@/lib/ist";
+import { AutoTerm } from "@/components/ui/term";
 
 type Props = { header: Header; isFno: boolean; actions: ReactNode };
 
@@ -13,7 +15,7 @@ const CHIP = "inline-flex items-center rounded-pill bg-muted px-3 py-1 text-xs f
 /** One figure beside the price: a small label over the value, dash when the sync has none. */
 const Figure = ({ label, value }: { label: string; value: string | null }) => (
   <div className="min-w-0">
-    <dt className="text-xs text-muted-foreground">{label}</dt>
+    <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
     <dd className={`mt-0.5 text-base font-semibold tabular-nums ${value === null ? "text-muted-foreground" : "text-foreground"}`}>{value ?? "—"}</dd>
   </div>
 );
@@ -26,12 +28,11 @@ const Figure = ({ label, value }: { label: string; value: string | null }) => (
 export default function StockHeader({ header, isFno, actions }: Props) {
   const change = header.change_pct;
   const nextMeeting = useNextBoardMeeting(header.symbol).data;
-  const initial = (header.name.trim()[0] ?? header.symbol[0] ?? "").toUpperCase();
   return (
     <div className="surface rounded-surface border bg-card p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
         <div className="flex min-w-0 items-start gap-4 sm:gap-5">
-          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary/10 text-xl font-semibold text-secondary sm:size-16 sm:text-2xl">{initial}</span>
+          <CompanyLogo name={header.name || header.symbol} symbol={header.symbol} size="lg" />
           <div className="min-w-0">
             <h1 className="text-h1 break-words text-foreground">{header.name}</h1>
             <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="About this stock">

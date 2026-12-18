@@ -6,9 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import SectionHeader from "@/components/ui/section-header";
 import { getIpos, formatGmp, formatGmpPercent, formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
+import { subscriptionBarPct } from "@/lib/subscription-bar";
 
 const STATUS: Record<Ipo["status"], { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-gain text-white dark:text-[hsl(222_50%_8%)]" },
+  open: { label: "Open", cls: "bg-gain text-white dark:text-black" },
   upcoming: { label: "Soon", cls: "bg-[hsl(222_90%_78%)] text-[hsl(222_50%_12%)]" },
   closed: { label: "Closed", cls: "bg-white/15 text-white" },
   listed: { label: "Listed", cls: "bg-white text-[hsl(222_50%_12%)]" },
@@ -72,7 +73,26 @@ export default function IpoBoard() {
                 onClick={() => setPicked(ipo.slug)}
                 className="grid w-full grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 text-left transition-transform duration-fast active:scale-[0.995] md:grid-cols-12 md:px-6"
               >
-                <span className="truncate text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] md:col-span-5 md:text-[1.5rem]">{ipo.name}</span>
+                <span className="min-w-0 md:col-span-5">
+                  <span className="block truncate text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] md:text-[1.5rem]">{ipo.name}</span>
+                  {/* Overall subscription, log scale (subscription-bar.ts): fills as the row flips in. */}
+                  {ipo.subscription_total !== null && ipo.subscription_total > 0 && (
+                    <span className="mt-2 flex items-center gap-3">
+                      <span aria-hidden className="block h-1.5 w-full max-w-[14rem] overflow-hidden rounded-pill bg-white/15">
+                        <motion.span
+                          className="block h-full origin-left rounded-pill bg-white/80"
+                          style={{ width: `${subscriptionBarPct(ipo.subscription_total)}%` }}
+                          initial={reduced ? false : { scaleX: 0 }}
+                          // motion-exempt: a data bar filling to its value on scaleX; no preset fills a bar.
+                          whileInView={{ scaleX: 1 }}
+                          viewport={{ once: true, amount: 0.6 }}
+                          transition={{ duration: 0.7, delay: reduced ? 0 : idx * 0.06 + 0.35, ease: EASE_OUT }}
+                        />
+                      </span>
+                      <span className="shrink-0 font-sans text-sm tabular-nums text-white/80">{formatSubscription(ipo.subscription_total)} subscribed</span>
+                    </span>
+                  )}
+                </span>
                 <span className="hidden font-sans text-base tabular-nums text-white/80 md:col-span-2 md:block">
                   {day(ipo.open_date)} to {day(ipo.close_date)}
                 </span>

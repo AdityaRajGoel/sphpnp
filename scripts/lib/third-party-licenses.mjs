@@ -13,6 +13,20 @@ export const ALLOWED = new Set([
   "MIT OR Apache-2.0", "(MIT OR CC0-1.0)",
 ]);
 
+// Non-OSI licences accepted by the site owner after review, pinned to the exact package and
+// licence string so a licence change upstream fails the check again. GSAP: Webflow's
+// "Standard no-charge" licence (gsap.com/standard-license), confirmed by the owner on
+// 18 Dec 2026 for use on this site; it bars only no-code animation builders that compete
+// with Webflow's.
+export const REVIEWED_EXCEPTIONS = new Map([
+  ["gsap", "Standard 'no charge' license: https://gsap.com/standard-license."],
+]);
+
+/** True when a package's licence is permissive, or a reviewed exception for that exact package. */
+export function isAcceptedLicense(name, license) {
+  return ALLOWED.has(license) || REVIEWED_EXCEPTIONS.get(name) === license;
+}
+
 export function productionPackages(lockPath = "package-lock.json") {
   const { packages } = JSON.parse(readFileSync(lockPath, "utf8"));
   return Object.entries(packages)

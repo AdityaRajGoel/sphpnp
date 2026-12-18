@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import ValuationSentence from "@/components/markets/ValuationSentence";
 import { INDEX_NAMES, indexTitle, listSlug, loadIndexBoard, tally } from "@/lib/market-lists";
 import { shortDate } from "@/lib/market-data";
+import { AutoTerm } from "@/components/ui/term";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
@@ -58,7 +59,7 @@ export default function MarketListsHubPage() {
                       <th scope="col" className="p-3 text-right font-medium">Close</th>
                       <th scope="col" className="p-3 text-right font-medium">Day</th>
                       <th scope="col" className="p-3 text-right font-medium">1 year</th>
-                      <th scope="col" className="p-3 text-right font-medium">P/E</th>
+                      <th scope="col" className="p-3 text-right font-medium"><AutoTerm>P/E</AutoTerm></th>
                     </tr>
                   </thead>
                   <tbody>

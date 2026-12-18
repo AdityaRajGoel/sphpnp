@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { CHART, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { fiiDerivativesLatest, fiiDerivativesMonthly, shortDate } from "@/lib/market-data";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 
 const INSTRUMENTS = [
   { key: "INDEX FUTURES", label: "Index futures" },
@@ -111,7 +111,7 @@ export default function FiiDerivativesSection() {
               <tbody>
                 {years.map(([y, net]) => (
                   <tr key={y} className="border-t">
-                    <th scope="row" className="px-4 py-2 text-left font-normal">{y}</th>
+                    <th scope="row" className="px-4 py-2 text-left font-normal"><AutoTerm>{y}</AutoTerm></th>
                     <td className={`whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums ${tone(net)}`}>{signed(net)}</td>
                   </tr>
                 ))}

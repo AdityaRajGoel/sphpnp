@@ -11,6 +11,7 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
+import { plexDisplayOptional, preloadFont, stylesheetsFirst } from "./scripts/lib/head-order.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -31,6 +32,29 @@ export default defineConfig(({ mode }) => ({
       transformIndexHtml(html: string) {
         const url = process.env.VITE_SUPABASE_URL;
         return url ? html.replace("https://api.sphpnp.com", new URL(url).origin) : html;
+      },
+    },
+
+    // Core Web Vitals on phones (scripts/lib/head-order.mjs explains each):
+    // Plex Sans with font-display: optional, so swapping the prerendered page
+    // for the live app is not a new largest paint ...
+    {
+      name: "plex-display-optional",
+      enforce: "pre",
+      transform(code: string, id: string) {
+        return /@fontsource-variable\/ibm-plex-sans\/[^?]*\.css/.test(id) ? plexDisplayOptional(code) : null;
+      },
+    },
+    // ... its Latin file preloaded, and the stylesheet ahead of the app script,
+    // so the app never lays the page out unstyled (the 0.52 layout shift).
+    {
+      name: "head-order",
+      transformIndexHtml: {
+        order: "post",
+        handler(html: string, ctx: { bundle?: Record<string, unknown> }) {
+          const font = Object.keys(ctx.bundle ?? {}).find((f) => /ibm-plex-sans-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+          return preloadFont(stylesheetsFirst(html), font ? `/${font}` : undefined);
+        },
       },
     },
 

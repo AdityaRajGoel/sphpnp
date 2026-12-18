@@ -7,6 +7,7 @@ import { CHART, EmptyState, SectionHeading, axisTick, tooltipStyle } from "@/com
 import { contractMonth, mcxContracts, mcxName } from "@/lib/mcx-data";
 import { maxPain, mcxOiSeries, mcxOptionChain, mcxPcrBoard, strikeWindow, type ChainRow, type ChainSide, type McxPcr } from "@/lib/mcx-options";
 import { shortDate } from "@/lib/market-data";
+import { AutoTerm } from "@/components/ui/term";
 
 const WINDOWS = [{ label: "±8 strikes", each: 8 }, { label: "±15 strikes", each: 15 }, { label: "All strikes", each: 0 }] as const;
 const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
@@ -61,7 +62,7 @@ function PcrTable({ rows, selected, onPick }: { rows: McxPcr[]; selected: McxPcr
         <thead className="bg-muted/50 text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="px-3 py-2.5 text-left font-medium">Commodity</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">PCR</th>
+            <th scope="col" className="px-3 py-2.5 text-right font-medium"><AutoTerm>PCR</AutoTerm></th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Put OI</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Call OI</th>
           </tr>
@@ -128,12 +129,12 @@ function ChainCard({ pick, each, onEach }: { pick: McxPcr; each: number; onEach:
             <thead className="text-xs text-muted-foreground">
               <tr>
                 <th colSpan={4} scope="colgroup" className="bg-secondary/[0.08] px-2 py-1.5 text-center font-semibold text-foreground">Calls</th>
-                <th scope="col" rowSpan={2} className="px-2 py-1.5 text-center font-medium">Strike</th>
+                <th scope="col" rowSpan={2} className="px-2 py-1.5 text-center font-medium"><AutoTerm>Strike</AutoTerm></th>
                 <th colSpan={4} scope="colgroup" className="bg-destructive/[0.08] px-2 py-1.5 text-center font-semibold text-foreground">Puts</th>
               </tr>
               <tr>
-                {["OI", "OI chg", "Volume", "LTP"].map((h) => <th key={`c${h}`} scope="col" className="px-2 py-1.5 text-right font-medium">{h}</th>)}
-                {["LTP", "Volume", "OI chg", "OI"].map((h) => <th key={`p${h}`} scope="col" className="px-2 py-1.5 text-right font-medium">{h}</th>)}
+                {["OI", "OI chg", "Volume", "LTP"].map((h) => <th key={`c${h}`} scope="col" className="px-2 py-1.5 text-right font-medium"><AutoTerm>{h}</AutoTerm></th>)}
+                {["LTP", "Volume", "OI chg", "OI"].map((h) => <th key={`p${h}`} scope="col" className="px-2 py-1.5 text-right font-medium"><AutoTerm>{h}</AutoTerm></th>)}
               </tr>
             </thead>
             <tbody>
@@ -150,7 +151,7 @@ function ChainCard({ pick, each, onEach }: { pick: McxPcr; each: number; onEach:
 }
 
 const Fact = ({ label, value }: { label: string; value: string }) => (
-  <div><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-semibold">{value}</dd></div>
+  <div><dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt><dd className="font-semibold">{value}</dd></div>
 );
 
 function Cell({ side, flip, maxOi }: { side: ChainSide | null; flip: boolean; maxOi: number }) {

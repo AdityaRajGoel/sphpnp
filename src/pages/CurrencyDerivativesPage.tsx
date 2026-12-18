@@ -8,7 +8,7 @@ import { DataCard, Loaded, Section } from "@/components/economy/parts";
 import { Card } from "@/components/ui/card";
 import Sparkline from "@/components/ui/sparkline";
 import StatTile from "@/components/ui/stat-tile";
-import { SectionExplainer, Term } from "@/components/ui/term";
+import { SectionExplainer, Term, AutoTerm } from "@/components/ui/term";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { changePct, currencyDerivatives, latestDay, mainContractSeries, type CdFutureRow } from "@/lib/derivs-data";
 import { lakhs, shortDate } from "@/lib/market-data";
@@ -94,7 +94,7 @@ export default function CurrencyDerivativesPage() {
               <table className="data-table w-full min-w-[44rem] text-sm tabular-nums">
                 <caption className="sr-only">{pair} futures contracts with price, open interest and volume</caption>
                 <thead><tr>
-                  <th scope="col" className="px-3 text-left">Expiry</th>
+                  <th scope="col" className="px-3 text-left"><AutoTerm>Expiry</AutoTerm></th>
                   <th scope="col" className="num px-3">Close (₹)</th>
                   <th scope="col" className="num px-3">Change</th>
                   <th scope="col" className="num px-3"><Term id="oi">Open interest</Term></th>
@@ -154,7 +154,7 @@ export default function CurrencyDerivativesPage() {
                 <tbody>
                   {optToday.filter((o) => (PAIRS as readonly string[]).includes(o.symbol)).map((o) => (
                     <tr key={o.symbol}>
-                      <th scope="row" className="px-3 text-left font-normal">{o.symbol}</th>
+                      <th scope="row" className="px-3 text-left font-normal"><AutoTerm>{o.symbol}</AutoTerm></th>
                       <td className="num px-3">{lakhs(o.call_oi)}</td>
                       <td className="num px-3">{lakhs(o.put_oi)}</td>
                       <td className="num px-3">{o.pcr === null ? "—" : o.pcr.toFixed(2)}</td>

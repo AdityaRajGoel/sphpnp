@@ -19,7 +19,17 @@ import { installClientErrorReporting } from "@/lib/client-errors";
 import { installChunkReload } from "@/lib/chunk-reload";
 import { installDomMutationGuard } from "@/lib/dom-mutation-guard";
 import { installAnalyticsConsent } from "@/lib/analytics-consent";
-import { rememberPrerenderedHeight } from "@/lib/prerender";
+import { isPrerender, rememberPrerenderedHeight, shouldSwapToLive, SWAP_MAX_MS } from "@/lib/prerender";
+import { loadHindi } from "@/i18n/hindi";
+import { LANG_STORAGE_KEY } from "@/i18n/config";
+
+// A returning Hindi reader: start the dictionary download now, alongside the app, so the
+// English static page is replaced sooner. The prerender is always English.
+try {
+  if (!isPrerender() && window.localStorage.getItem(LANG_STORAGE_KEY) === "hi") void loadHindi().catch(() => {});
+} catch {
+  /* storage blocked: the provider falls back to English */
+}
 
 // Uncaught browser errors are logged on the VPS itself (src/lib/client-errors.ts):
 // live site only, never the prerender, local dev or staging.
@@ -64,7 +74,6 @@ const staticRoot = document.getElementById("root")!;
 // skipped until then, so content already on screen does not fade in again.
 // ponytail: a swap, not hydrateRoot - the static HTML comes from Puppeteer, not
 // renderToString, so React cannot attach to it; true hydration is step 5.
-const SWAP_MAX_MS = 6000;
 const isPrerenderedPage = document.getElementById("app-splash")?.style.display === "none" && !navigator.webdriver;
 
 if (isPrerenderedPage) {
@@ -82,8 +91,9 @@ if (isPrerenderedPage) {
   const swapWhenReady = (force = false) => {
     if (swapped) return;
     const ready = live.childElementCount > 0 && !live.querySelector("[data-page-fallback]") && queryClient.isFetching() === 0;
-    if (!force && !ready && performance.now() - started < SWAP_MAX_MS) {
-      window.setTimeout(swapWhenReady, 50);
+    const elapsedMs = performance.now() - started;
+    if (!shouldSwapToLive({ force, ready, elapsedMs, liveHeight: live.offsetHeight, staticHeight: staticRoot.offsetHeight })) {
+      window.setTimeout(swapWhenReady, elapsedMs < SWAP_MAX_MS ? 50 : 250);
       return;
     }
     swapped = true;

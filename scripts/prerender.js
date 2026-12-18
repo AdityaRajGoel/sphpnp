@@ -5,6 +5,7 @@ import express from 'express';
 import { fetchStockRoutes, fetchLiteStockRoutes, assertStockPageCaptured } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
 import { fetchDealPartyRoutes } from './lib/deal-party-routes.mjs';
+import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
@@ -206,6 +207,12 @@ async function captureOnce(browser, port, route) {
 
     // The IPO pages render from fetch-ipos and mark themselves ready; the
     // detail page is noindex until then, so capturing early would ship noindex.
+    if (route.startsWith('/unlisted-space/')) {
+      await page.waitForSelector('[data-unlisted-state="ready"]', { timeout: 25000 }).catch(() => {});
+      await page
+        .waitForFunction(() => !/noindex/i.test(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? ''), { timeout: 10000 })
+        .catch(() => {});
+    }
     if (route === '/ipo' || route === '/ipo-pipeline' || route.startsWith('/ipo/')) {
       await page.waitForSelector('[data-ipo-state="ready"]', { timeout: 25000 }).catch(() => {});
       // The data marker is set in the same render that drops noindex, but the
@@ -254,6 +261,9 @@ async function captureOnce(browser, port, route) {
     assertHeadCaptured(route, html, { genericTitle: GENERIC_TITLE, checkCanonical });
     if (route.startsWith('/stock/')) {
       assertStockPageCaptured(route, html);
+    }
+    if (route.startsWith('/unlisted-space/')) {
+      assertUnlistedPageCaptured(route, html);
     }
     if (route === '/ipo' || route === '/ipo-pipeline' || route.startsWith('/ipo/')) {
       assertIpoPageCaptured(route, html);
@@ -360,6 +370,8 @@ async function prerender() {
       console.log(`Derived ${listRoutes.length} index and sector list routes.`);
       const partyRoutes = await fetchDealPartyRoutes();
       console.log(`Derived ${partyRoutes.length} bulk and block deal investor routes (index plus top parties).`);
+      const unlistedRoutes = await fetchUnlistedRoutes();
+      console.log(`Derived ${unlistedRoutes.length} unlisted company routes.`);
 
       // New IPOs arrive several times a day, but pages are only prerendered on
       // deploy. vercel.json rewrites any /ipo/:slug without a file to this shell,
@@ -386,7 +398,7 @@ async function prerender() {
       // so a page that is not ready fails the build rather than shipping.
       // PRERENDER_ONLY=/,/screener captures just those routes, for checking a change locally.
       const only = process.env.PRERENDER_ONLY?.split(',').map((r) => r.trim()).filter(Boolean);
-      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
+      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...unlistedRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
       const total = queue.length;
       let next = 0;
       let done = 0;

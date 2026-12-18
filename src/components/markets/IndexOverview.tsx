@@ -9,6 +9,7 @@ import { loadIndexHistory } from "@/lib/market-lists";
 import { shortDate, valuationStats } from "@/lib/market-data";
 import { monthTicks, trailingReturns, yearRange } from "@/lib/index-performance";
 import { CHART, EmptyState, axisTick, tooltipStyle } from "./chart-kit";
+import { AutoTerm } from "@/components/ui/term";
 
 export type IndexMover = { symbol: string; name: string; change_pct: number | null; linked: boolean };
 
@@ -97,9 +98,9 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
           )}
 
           <dl className="mt-5 grid grid-cols-3 gap-2 border-t pt-4 text-sm">
-            <div><dt className="text-xs text-muted-foreground">P/E</dt><dd className="font-semibold tabular-nums">{last.pe?.toFixed(2) ?? "—"}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">P/B</dt><dd className="font-semibold tabular-nums">{last.pb?.toFixed(2) ?? "—"}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Div. yield</dt><dd className="font-semibold tabular-nums">{last.div_yield ? `${last.div_yield.toFixed(2)}%` : "—"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground"><AutoTerm>P/E</AutoTerm></dt><dd className="font-semibold tabular-nums">{last.pe?.toFixed(2) ?? "—"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground"><AutoTerm>P/B</AutoTerm></dt><dd className="font-semibold tabular-nums">{last.pb?.toFixed(2) ?? "—"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground"><AutoTerm>Div. yield</AutoTerm></dt><dd className="font-semibold tabular-nums">{last.div_yield ? `${last.div_yield.toFixed(2)}%` : "—"}</dd></div>
           </dl>
         </Card>
 

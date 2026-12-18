@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
+import { AutoTerm } from "@/components/ui/term";
 
 const inr = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const expiryLabel = (iso: string | null) =>
@@ -216,7 +217,7 @@ export default function SpanCalculator({ seed }: { seed?: string }) {
               ["Net premium (paid +, received −)", r?.netPremium],
             ].map(([label, v]) => (
               <div key={label as string} className="flex items-center justify-between gap-4 border-b px-4 py-3.5 text-sm sm:px-6">
-                <dt className="text-muted-foreground">{label}</dt>
+                <dt className="text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
                 <dd className="font-medium tabular-nums text-foreground">{v === undefined ? "0.00" : inr(v as number)}</dd>
               </div>
             ))}

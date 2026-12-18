@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import UnlistedShares from "@/components/UnlistedShares";
-import UnlistedPriceComparison from "@/components/UnlistedPriceComparison";
+import UnlistedCompanyIndex from "@/components/UnlistedCompanyIndex";
 import ContactForm from "@/components/ContactForm";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -28,7 +28,7 @@ const unlistedFAQs = [
   { q: "What is the minimum investment amount?", a: "Most unlisted shares can be purchased starting from just 1 share. The investment amount depends on the current price of the stock." },
   { q: "How do I know the correct price?", a: "Unlisted share prices are not standardized like listed stocks. We provide competitive buy/sell rates based on current market demand. Always contact us for live pricing." },
   { q: "What happens when an unlisted company gets listed (IPO)?", a: "When the company lists on an exchange, your shares are automatically converted to listed shares in your Demat account. You can then trade them on the exchange like any other stock." },
-  { q: "Are there any tax implications?", a: "Yes. Short-term capital gains (held < 2 years) on unlisted shares are taxed at your income tax slab rate. Long-term gains (held > 2 years) are taxed at 20% with indexation benefit." },
+  { q: "Are there any tax implications?", a: "Yes. Gains on unlisted shares held for 24 months or less are short-term and taxed at your income tax slab rate. Held longer, they are long-term and taxed at 12.5% without indexation (for transfers on or after 23 July 2024)." },
 ];
 
 const UnlistedSpacePage = () => {
@@ -69,7 +69,7 @@ const UnlistedSpacePage = () => {
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Unlisted Space" }]} />
       <UnlistedShares />
-      <UnlistedPriceComparison />
+      <UnlistedCompanyIndex />
 
       {/* How unlisted investing works - scrollytelling */}
       <section className="py-10 md:py-20 bg-background relative overflow-hidden" aria-labelledby="unlisted-how-heading">

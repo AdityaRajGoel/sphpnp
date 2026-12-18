@@ -16,6 +16,11 @@ const tone = (on: boolean) => (on ? "text-secondary" : "text-muted-foreground ho
  * The phone and tablet navigation: five thumb-reach tabs fixed to the bottom of
  * the screen, hidden from lg up (desktops have the header menu). Search opens the
  * stock search; Ask AI opens the assistant, so nothing floats over the page.
+ *
+ * It never moves. It used to ride up on --consent-dock-height when the cookie
+ * prompt opened, and on a first visit - every visitor from Google - that
+ * 118 px jump of a fixed bar was a layout shift of 0.031 on every page. The
+ * prompt now opens above it instead (--tabbar-height, index.css).
  */
 export default function MobileTabBar() {
   const { pathname } = useLocation();
@@ -26,7 +31,8 @@ export default function MobileTabBar() {
     <>
       <nav
         aria-label="Quick navigation"
-        className="[html[data-menu-open]_&]:hidden fixed inset-x-0 bottom-[var(--consent-dock-height,0px)] z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden print:hidden"
+        data-tabbar
+        className="[html[data-menu-open]_&]:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden print:hidden"
       >
         <ul className="mx-auto flex max-w-lg">
           <li className="flex flex-1">

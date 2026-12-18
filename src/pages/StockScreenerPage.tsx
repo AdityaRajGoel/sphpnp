@@ -37,6 +37,7 @@ import { evaluateQuery, parseQuery } from "@/lib/screener-query";
 import { parseScanIds, passesScans, scanCounts, SCAN_GROUPS, type ScanGroup } from "@/lib/screener-scans";
 import StockHeatmap from "@/components/StockHeatmap";
 import GlobalStockSearch from "@/components/GlobalStockSearch";
+import IpoSearchMatches from "@/components/ipo/IpoSearchMatches";
 import MarketMovers from "@/components/MarketMovers";
 import BulkBlockDeals from "@/components/BulkBlockDeals";
 import CircuitWatch from "@/components/CircuitWatch";
@@ -482,7 +483,7 @@ const StockScreenerPage = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input aria-label="Search stock" placeholder="Search stock..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+              <Input aria-label="Search stock" placeholder="Search stocks and IPOs..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
             </div>
             <Select value={sector} onValueChange={setSector}>
               <SelectTrigger aria-label="Select Sector"><SelectValue placeholder="Sector" /></SelectTrigger>
@@ -590,6 +591,8 @@ const StockScreenerPage = () => {
             <p className="text-sm text-destructive">⚠️ {error}. Showing cached data if available.</p>
           </Card>
         )}
+
+        <IpoSearchMatches query={search} />
 
         <AnimatePresence mode="wait">
           {loading ? (

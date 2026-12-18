@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
@@ -13,6 +14,7 @@ import { SectorPerformance } from "@/components/markets/SectorStrip";
 import NotFound from "@/pages/NotFound";
 import { lakhs, marketSnapshots, trackedSymbols, type Mover } from "@/lib/market-data";
 import { MOVER_LISTS, istDateTime, moverList, type MoverColumn } from "@/lib/market-movers";
+import { AutoTerm } from "@/components/ui/term";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const crore = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v >= 100 ? 0 : 2 })} Cr`);
@@ -62,7 +64,7 @@ export function MoverTable({ movers, columns, caption, tracked }: { movers: Move
             <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Price (₹)</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Change</th>
-            {columns.map((c) => <th key={c} scope="col" className="px-3 py-2.5 text-right font-medium">{COLUMN[c].label}</th>)}
+            {columns.map((c) => <th key={c} scope="col" className="px-3 py-2.5 text-right font-medium"><AutoTerm>{COLUMN[c].label}</AutoTerm></th>)}
           </tr>
         </thead>
         <tbody>
@@ -116,7 +118,7 @@ const MarketMoversPage = () => {
         <MoverListNav current={list.slug} />
 
         {snap.isLoading ? (
-          <Skeleton className="h-96 w-full" />
+          <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading market movers" /><Skeleton className="h-96 w-full" /></div>
         ) : snap.isError ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">This list could not be loaded. Please try again in a few minutes.</Card>
         ) : movers.length === 0 ? (

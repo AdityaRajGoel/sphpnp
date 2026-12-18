@@ -5,6 +5,7 @@ import TaxRulesUsed from "@/components/calculators/TaxRulesUsed";
 import { Headline, NumberField, Rows, Segmented, fmtDate, inr, num } from "@/components/calculators/fields";
 import { capitalGainsTax } from "@/lib/tax-calculators";
 import { TAX_RULES, TAX_YEAR_LABEL, pctLabel } from "@/lib/tax-rules";
+import { AutoTerm } from "@/components/ui/term";
 
 /** Learning Center articles on capital-gains tax; fill in slugs as they are published. */
 export const CAPITAL_GAINS_GUIDES: RelatedGuide[] = [];
@@ -33,7 +34,7 @@ function Example({ caption, head, rows }: { caption: string; head: [string, stri
         <tbody>
           {rows.map(([label, a, b]) => (
             <tr key={label} className="border-t">
-              <th scope="row" className="py-2 pr-3 text-left font-normal text-muted-foreground">{label}</th>
+              <th scope="row" className="py-2 pr-3 text-left font-normal text-muted-foreground"><AutoTerm>{label}</AutoTerm></th>
               <td className="px-3 py-2 text-right tabular-nums text-foreground">{inr(a)}</td>
               <td className="py-2 pl-3 text-right tabular-nums text-foreground">{inr(b)}</td>
             </tr>

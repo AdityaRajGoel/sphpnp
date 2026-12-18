@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { MAX_HOLDINGS, PORTFOLIO_STORAGE_KEY as STORAGE_KEY, loadSavedHoldings, parseHoldings, type Holding } from "@/lib/portfolio-csv";
 import { fetchRedFlagInputsMany, redFlags, type RedFlag } from "../../supabase/functions/_shared/red-flags";
+import { AutoTerm } from "@/components/ui/term";
 
 const loadSaved = loadSavedHoldings;
 function save(h: Holding[]) {
@@ -115,7 +116,7 @@ export default function PortfolioPage() {
                 <caption className="sr-only">Your holdings with recent exchange disclosures</caption>
                 <thead className="bg-muted/40 text-muted-foreground">
                   <tr>
-                    {["Stock", "Qty", "Avg cost", "Price", "Value", "Weight", "P&L", "Disclosures"].map((h, i) => <th key={h} scope="col" className={`px-3 py-2.5 font-medium ${i === 0 || i === 7 ? "text-left" : "text-right"}`}>{h}</th>)}
+                    {["Stock", "Qty", "Avg cost", "Price", "Value", "Weight", "P&L", "Disclosures"].map((h, i) => <th key={h} scope="col" className={`px-3 py-2.5 font-medium ${i === 0 || i === 7 ? "text-left" : "text-right"}`}><AutoTerm>{h}</AutoTerm></th>)}
                   </tr>
                 </thead>
                 <tbody>

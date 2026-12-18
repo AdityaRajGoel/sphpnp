@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldMessage, fieldStateClass } from "@/components/ui/form-field";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
+import { AutoTerm } from "@/components/ui/term";
 
 /** ₹ with Indian grouping, whole rupees. A negative sign is a real minus. */
 export const inr = (n: number, digits = 0) =>
@@ -150,7 +151,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
 export function Figure({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
       <dd className="mt-0.5 break-words font-mono text-lg font-medium tracking-[-0.02em] tabular-nums text-foreground">{value}</dd>
       {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
     </div>
@@ -163,7 +164,7 @@ export function Rows({ rows }: { rows: { label: ReactNode; value: ReactNode; str
     <dl>
       {rows.map((r, i) => (
         <div key={i} className="flex items-baseline justify-between gap-4 border-b py-2.5 last:border-0">
-          <dt className={`text-sm ${r.strong ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{r.label}</dt>
+          <dt className={`text-sm ${r.strong ? "font-semibold text-foreground" : "text-muted-foreground"}`}><AutoTerm>{r.label}</AutoTerm></dt>
           <dd className={`text-right text-sm tabular-nums ${r.strong ? "font-semibold text-foreground" : "text-foreground"}`}>{r.value}</dd>
         </div>
       ))}

@@ -10,6 +10,7 @@ import {
   type IndexValuation,
 } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
+import { AutoTerm } from "@/components/ui/term";
 
 type Metric = "pe" | "pb" | "div_yield";
 const METRIC_LABEL: Record<Metric, string> = { pe: "P/E", pb: "P/B", div_yield: "Dividend yield" };
@@ -117,9 +118,9 @@ export default function ValuationSection() {
           ) : <p className="text-xs text-muted-foreground">The reading needs at least 20 trading days of history.</p>}
           {selected && (
             <dl className="grid grid-cols-3 gap-2 border-t pt-3 text-sm">
-              <div><dt className="text-xs text-muted-foreground">P/E</dt><dd className="font-semibold tabular-nums">{fmt(selected.pe, "pe")}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">P/B</dt><dd className="font-semibold tabular-nums">{fmt(selected.pb, "pb")}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Yield</dt><dd className="font-semibold tabular-nums">{fmt(selected.div_yield, "div_yield")}</dd></div>
+              <div><dt className="text-xs text-muted-foreground"><AutoTerm>P/E</AutoTerm></dt><dd className="font-semibold tabular-nums">{fmt(selected.pe, "pe")}</dd></div>
+              <div><dt className="text-xs text-muted-foreground"><AutoTerm>P/B</AutoTerm></dt><dd className="font-semibold tabular-nums">{fmt(selected.pb, "pb")}</dd></div>
+              <div><dt className="text-xs text-muted-foreground"><AutoTerm>Yield</AutoTerm></dt><dd className="font-semibold tabular-nums">{fmt(selected.div_yield, "div_yield")}</dd></div>
             </dl>
           )}
         </Card>

@@ -11,6 +11,7 @@ import { mcxSeries } from "@/lib/mcx-data";
 import { annualised, monthTicks, yearRange } from "@/lib/index-performance";
 import { correlation, maxDrawdown, seasonality, volatility } from "@/lib/commodity-research";
 import { heatStep } from "@/lib/sector-heatmap";
+import { AutoTerm } from "@/components/ui/term";
 
 const COMMODITIES = [
   { ticker: "GOLD.FUT", label: "Gold", unit: "$/oz", note: "COMEX front-month gold futures.", mcx: "GOLD", mcxUnit: "₹/10 g" },
@@ -170,7 +171,7 @@ export default function CommodityResearchSection() {
                   <tbody>
                     {corr.map((p) => (
                       <tr key={p.ticker} className="border-t first:border-t-0">
-                        <th scope="row" className="px-5 py-3 text-left font-normal">{p.label}</th>
+                        <th scope="row" className="px-5 py-3 text-left font-normal"><AutoTerm>{p.label}</AutoTerm></th>
                         <td className="w-1/2 px-5 py-3">
                           <div className="flex items-center gap-3">
                             <div className="relative h-1.5 flex-1 rounded-full bg-muted" aria-hidden>

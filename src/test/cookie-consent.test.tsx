@@ -206,3 +206,16 @@ describe("bottom-dock offset", () => {
     expect(dockHeight()).toBe("");
   });
 });
+
+describe("CookieConsent under the prerender", () => {
+  afterEach(() => {
+    delete (window as Window & { __PRERENDER__?: boolean }).__PRERENDER__;
+  });
+
+  it("stays out of the captured HTML, so returning visitors never see it flash", () => {
+    (window as Window & { __PRERENDER__?: boolean }).__PRERENDER__ = true;
+    renderBanner();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.documentElement.style.getPropertyValue("--consent-dock-height")).toBe("");
+  });
+});

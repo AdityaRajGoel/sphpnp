@@ -7,6 +7,9 @@ export type Lang = "en" | "hi";
 
 export const DEFAULT_LANG: Lang = "en";
 
+/** localStorage key holding the chosen language. */
+export const LANG_STORAGE_KEY = "sph-lang";
+
 export const LANGUAGES: { code: Lang; label: string; native: string }[] = [
   { code: "en", label: "English", native: "English" },
   { code: "hi", label: "Hindi", native: "हिन्दी" },

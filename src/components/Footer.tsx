@@ -60,6 +60,11 @@ const importantLinks: FooterLink[] = [
   { label: "Forms & Downloads", href: "/downloads" },
 ];
 
+/* On a phone the legal row wraps, and text-high links stacked with no gap
+   failed Lighthouse's touch-target check (PageSpeed, 18 Dec 2026): each is
+   a full 44px row there instead. */
+const LEGAL_LINK_CLASS = "tap-area inline-flex items-center transition-colors hover:text-secondary hover:underline max-md:min-h-11";
+
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Cookie Policy", href: "/cookie-policy" },
@@ -291,11 +296,11 @@ const Footer = () => {
                   {LEGAL_LINKS.map((l) => (
                     <li key={l.label}>
                       {l.href === "#cookies" ? (
-                        <button type="button" onClick={openConsentSettings} className="tap-area transition-colors hover:text-secondary hover:underline">{l.label}</button>
+                        <button type="button" onClick={openConsentSettings} className={LEGAL_LINK_CLASS}>{l.label}</button>
                       ) : l.external ? (
-                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="tap-area transition-colors hover:text-secondary hover:underline">{l.label}</a>
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className={LEGAL_LINK_CLASS}>{l.label}</a>
                       ) : (
-                        <Link to={l.href} className="tap-area transition-colors hover:text-secondary hover:underline">{l.label}</Link>
+                        <Link to={l.href} className={LEGAL_LINK_CLASS}>{l.label}</Link>
                       )}
                     </li>
                   ))}

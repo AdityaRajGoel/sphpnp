@@ -20,6 +20,7 @@ import { revealFade } from "@/lib/motion";
 import {
   calculateCharges, formatRule, GST_RATE, RATE_CARD, RATES_AS_OF, SEGMENTS, segmentByKey, type SegmentKey,
 } from "@/lib/brokerage";
+import { AutoTerm } from "@/components/ui/term";
 
 // A worked example per segment, filled in when the segment changes, so every
 // segment opens on numbers of the right size (a premium, a crude lot, a USDINR lot).
@@ -295,7 +296,7 @@ const BrokerageCalculatorPage = () => {
                       <dl className="space-y-1.5">
                         {RATE_CARD.map((r) => (
                           <div key={r.id} className="flex justify-between gap-3">
-                            <dt className="text-muted-foreground">{r.label}</dt>
+                            <dt className="text-muted-foreground"><AutoTerm>{r.label}</AutoTerm></dt>
                             <dd className="tabular-nums font-medium text-foreground">{formatRule(r.rule)}</dd>
                           </div>
                         ))}

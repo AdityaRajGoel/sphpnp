@@ -10,6 +10,7 @@ import {
   rsiZone,
   type PriceAnalytics,
 } from "@/lib/stock-analytics";
+import { AutoTerm } from "@/components/ui/term";
 
 /**
  * Risk and trend measures computed from this stock's own daily bars.
@@ -45,7 +46,7 @@ function Block({ title, rows }: { title: string; rows: Row[] }) {
       <dl className="mt-2 divide-y divide-border/70">
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3 py-1.5">
-            <dt className="text-sm text-muted-foreground" title={row.hint}>{row.label}</dt>
+            <dt className="text-sm text-muted-foreground" title={row.hint}><AutoTerm>{row.label}</AutoTerm></dt>
             <dd className={`text-sm font-semibold tabular-nums ${row.tone === "up" ? "text-gain" : row.tone === "down" ? "text-destructive" : ""}`}>
               {row.value}
             </dd>

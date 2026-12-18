@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
+import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatRupees, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
 import { GmpNote } from "@/components/ipo/GmpNotice";
 import { MAX_COMPARE, type SortDir, type SortKey } from "@/lib/ipo-filters";
 import { TermInfo } from "@/components/ui/term";
@@ -103,6 +103,7 @@ export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs,
                   title={ipo.gain_since_issue_pct != null ? `${ipo.gain_since_issue_pct >= 0 ? "+" : ""}${ipo.gain_since_issue_pct.toFixed(1)}% since issue` : undefined}
                 >
                   {ipo.listing_gain_pct === null ? "—" : `${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}
+                  {ipo.listing_price !== null && <span className="block text-xs font-normal text-muted-foreground">at {formatRupees(ipo.listing_price, 2)}</span>}
                 </TableCell>
               </TableRow>
             );

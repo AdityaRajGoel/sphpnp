@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { revealSection } from "@/lib/motion";
 import { formatNumber, formatPct, type FundamentalScores } from "@/lib/stock-analytics";
 import { formatCrore } from "@/lib/fundamentals";
+import { AutoTerm } from "@/components/ui/term";
 
 const RUPEES_PER_CRORE = 1e7;
 
@@ -129,7 +130,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-1 mt-5">
             {shown.map((metric) => (
               <div key={metric.label} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-border/70">
-                <dt className="text-sm text-muted-foreground" title={metric.hint}>{metric.label}</dt>
+                <dt className="text-sm text-muted-foreground" title={metric.hint}><AutoTerm>{metric.label}</AutoTerm></dt>
                 <dd className="text-sm font-semibold tabular-nums">{metric.value}</dd>
               </div>
             ))}

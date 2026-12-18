@@ -4,6 +4,7 @@ import { revealItem } from "@/lib/motion";
 import SectionHeader from "@/components/ui/section-header";
 import { useStagger } from "@/components/ui/stagger";
 import { ScreenerArt, ResearchArt } from "@/components/home/HomeArt";
+import { AutoTerm } from "@/components/ui/term";
 
 /** Ids from lib/screener-scans; the chip text says what each one filters on. */
 const SCANS = [
@@ -48,7 +49,7 @@ export default function ToolsHighlight() {
           <dl className="mt-6 grid gap-x-6 gap-y-4 font-sans sm:grid-cols-2 max-md:hidden">
             {FILTERS.map((f) => (
               <div key={f.t}>
-                <dt className="text-base font-medium">{f.t}</dt>
+                <dt className="text-base font-medium"><AutoTerm>{f.t}</AutoTerm></dt>
                 <dd className="mt-0.5 text-sm text-muted-foreground">{f.d}</dd>
               </div>
             ))}

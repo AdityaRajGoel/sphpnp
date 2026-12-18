@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ExternalLink, FileText, Search } from "lucide-react";
 import Header from "@/components/Header";
@@ -135,7 +136,7 @@ export default function IpoPipelinePage() {
     <PageTransition>
       <ScrollProgress />
       <SEOHead
-        title="IPO Pipeline: Companies That Have Filed a DRHP with SEBI"
+        title="IPO Pipeline: Latest DRHPs Filed with SEBI"
         description="Upcoming IPOs before they open: every company that has filed a draft or red herring prospectus with SEBI, with links to the filings themselves."
         breadcrumbs={breadcrumbs}
       />
@@ -145,7 +146,7 @@ export default function IpoPipelinePage() {
         <PageHeader
           className="mt-6"
           eyebrow="From SEBI filings"
-          title="IPO pipeline"
+          title="IPO pipeline: latest DRHPs filed with SEBI"
           description="Companies that have filed offer documents with SEBI - usually months before an issue opens. A draft (DRHP) is followed by SEBI's observations, often an updated draft, and then the red herring prospectus (RHP) days before the issue opens."
         />
         <div className="mt-6 rounded-xl border-amber-500/30 bg-amber-500/10 p-4 text-sm">
@@ -179,7 +180,7 @@ export default function IpoPipelinePage() {
         {/* The prerender waits for "ready" before capturing - see scripts/lib/ipo-routes.mjs. */}
         <div className="mt-6 space-y-3" data-ipo-state={loading ? "loading" : error ? "error" : "ready"}>
           {loading ? (
-            [1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)
+            <><LoadingNotice label="Loading the IPO pipeline" slowHint="Fetching draft papers filed with SEBI." />{[1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)}</>
           ) : error ? (
             <Card><CardContent className="p-6 text-sm text-muted-foreground">{error}. Please try again shortly.</CardContent></Card>
           ) : shown.length === 0 ? (

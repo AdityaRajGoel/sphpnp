@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, SectionHeading } from "@/components/markets/chart-kit";
 import { contractMonth, mcxBoard, mcxContracts, mcxName, mcxUnit, type McxQuote } from "@/lib/mcx-data";
 import { shortDate } from "@/lib/market-data";
+import { AutoTerm } from "@/components/ui/term";
 
 const rupees = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
@@ -48,7 +49,7 @@ export default function McxBoard() {
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">Price</th>
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">Change</th>
                   <th scope="col" className="hidden px-4 py-2.5 text-right font-medium md:table-cell">Day range</th>
-                  <th scope="col" className="hidden px-4 py-2.5 text-right font-medium sm:table-cell">Open interest</th>
+                  <th scope="col" className="hidden px-4 py-2.5 text-right font-medium sm:table-cell"><AutoTerm>Open interest</AutoTerm></th>
                 </tr>
               </thead>
               <tbody>

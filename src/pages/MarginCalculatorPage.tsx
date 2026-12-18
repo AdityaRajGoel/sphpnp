@@ -17,6 +17,7 @@ import PageTransition from "@/components/PageTransition";
 import { useQuery } from "@tanstack/react-query";
 import { getFoContracts, type FoContract } from "@/lib/fo-contracts";
 import { pressable } from "@/lib/pressable";
+import { AutoTerm } from "@/components/ui/term";
 
 /** Approximate SPAN and exposure percentages. Indices carry their own; stock futures use a typical rate. */
 const MARGIN_RATES: Record<string, { span: number; exposure: number }> = {
@@ -221,7 +222,7 @@ const MarginCalculatorPage = () => {
                 <tr>
                   <th scope="col" className="px-4 py-2 text-left font-medium">Symbol</th>
                   <th scope="col" className="px-3 py-2 text-left font-medium">Underlying</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Lot size</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium"><AutoTerm>Lot size</AutoTerm></th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Last close</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">1 lot value</th>
                   <th scope="col" className="px-4 py-2 text-right font-medium" title="SPAN + exposure at the approximate rates above; the stockbroker's figure may differ">Approx. margin / lot</th>

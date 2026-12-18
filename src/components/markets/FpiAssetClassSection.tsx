@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { CHART, SectionHeading, axisTick, tooltipStyle } from "./chart-kit";
 import { FPI_CLASSES, fpiClassSeries, loadFpiMonthly, monthLabel, monthTick, signedCrore, type FpiClassKey } from "@/lib/monthly-datasets";
+import { AutoTerm } from "@/components/ui/term";
 
 const TABLE_MONTHS = 12;
 const crTick = (v: number) => `${(v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 0 })}K`;
@@ -55,7 +56,7 @@ export default function FpiAssetClassSection() {
             <thead>
               <tr className="border-b text-muted-foreground">
                 <th scope="col" className="py-1.5 text-left font-medium">Month</th>
-                {FPI_CLASSES.map((c) => <th key={c.key} scope="col" className="py-1.5 text-right font-medium">{c.label}</th>)}
+                {FPI_CLASSES.map((c) => <th key={c.key} scope="col" className="py-1.5 text-right font-medium"><AutoTerm>{c.label}</AutoTerm></th>)}
               </tr>
             </thead>
             <tbody>

@@ -18,6 +18,7 @@ import { displayMetric, METRIC_BY_ID, metricTone, type MetricRow } from "@/lib/s
 import { csvCell, downloadText } from "@/lib/statement-csv";
 import { IllustrationTile } from "@/components/ui/illustration";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
+import { AutoTerm } from "@/components/ui/term";
 
 const COLUMNS = ["price", "change_pct", "return_1m", "return_1y", "pe", "roe", "roce", "debt_to_equity", "rsi_14", "composite_score"];
 
@@ -138,7 +139,7 @@ export default function WatchlistPage() {
                 <thead>
                   <tr className="border-b bg-muted/40">
                     <th scope="col" className="sticky left-0 bg-muted/40 p-3 text-left font-medium">Stock</th>
-                    {metrics.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium">{m.label}</th>)}
+                    {metrics.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>)}
                     <th scope="col" className="p-3"><span className="sr-only">Remove</span></th>
                   </tr>
                 </thead>

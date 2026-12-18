@@ -3,16 +3,23 @@ import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getTerm } from "@/lib/glossary";
+import { termIdFor } from "@/lib/term-aliases";
 
 const HOVER_CLOSE_MS = 120;
 
-type TermProps = { id: string; children: ReactNode };
+type TermProps = {
+  id: string;
+  children: ReactNode;
+  /** Show the small (i) after the word. Off for TermInfo, whose whole label is the icon. */
+  icon?: boolean;
+};
 
 /**
- * Jargon with a plain-English definition on hover, focus or tap.
+ * Jargon with a plain-English definition on hover, focus or tap, marked with a small (i)
+ * so readers can see which words explain themselves.
  * An id that is not in the glossary renders the children unchanged.
  */
-export function Term({ id, children }: TermProps) {
+export function Term({ id, children, icon = true }: TermProps) {
   const entry = getTerm(id);
   const descId = useId();
   const [open, setOpen] = useState(false);
@@ -52,6 +59,7 @@ export function Term({ id, children }: TermProps) {
           className="tap-area cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         >
           {children}
+          {icon && <Info aria-hidden className="ml-0.5 inline size-[0.8em] align-[-0.05em] text-muted-foreground" />}
         </button>
       </PopoverTrigger>
       <span id={descId} className="sr-only">{entry.short}</span>
@@ -92,9 +100,19 @@ export function TermInfo({ id }: { id: string }) {
   const entry = getTerm(id);
   if (!entry) return null;
   return (
-    <Term id={id}>
+    <Term id={id} icon={false}>
       <Info aria-hidden className="inline size-3.5 align-[-2px] text-muted-foreground" />
       <span className="sr-only">What is {entry.term}</span>
     </Term>
   );
+}
+
+/**
+ * A label that explains itself when it is a known finance term ("P/E Ratio", "Lot size"),
+ * and renders unchanged otherwise. For <dt> and <th> labels shared across many pages.
+ * Do not use inside a link or button: the definition is itself a button.
+ */
+export function AutoTerm({ children }: { children: ReactNode }) {
+  const id = typeof children === "string" ? termIdFor(children) : undefined;
+  return id ? <Term id={id}>{children}</Term> : <>{children}</>;
 }

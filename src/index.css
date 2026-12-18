@@ -180,51 +180,52 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  /* Dark surfaces are near-neutral with a trace of the navy (saturation 16-28%),
-     the way trading terminals are, instead of the saturated navy-black (50-60%)
-     they were. Checked 2026-09-24: body text 15.5:1 and muted text 7.3:1 on
-     cards, borders 1.36:1 against cards (were 1.15:1 and all but invisible). */
+  /* Dark mode is true black (user request, 18 Dec 2026): a #000 page with
+     neutral grey layers above it, so OLED screens switch the ground off and
+     cards separate by lightness, not tint. Shadows cannot show on black, so
+     elevation is carried by the surface steps and a faint white edge ring.
+     Checked: body text 17:1 and muted text 7.4:1 on cards. */
   .dark {
-    --background: 223 55% 7%;
-    --foreground: 220 40% 94%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 93%;
 
-    --card: 222 48% 11%;
-    --card-foreground: 220 40% 94%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 93%;
 
-    --surface-raised: 222 46% 14%;
-    --surface-hero: 222 52% 15%;
-    --surface-hero-end: 222 54% 11%;
+    --surface-raised: 0 0% 11%;
+    --surface-hero: 0 0% 9%;
+    --surface-hero-end: 0 0% 5%;
 
-    --popover: 222 48% 11%;
-    --popover-foreground: 210 25% 94%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 93%;
 
-    /* The ledger ink, lifted so it reads on the dark ground: white on it 8.3:1.
-       As text it is too dark there, so text-primary is lightened below. */
-    --primary: 222 35% 34%;
+    /* Button fill: a graphite with a trace of the ledger ink; white on it 9:1.
+       As text it is too dark, so text-primary is lightened below. */
+    --primary: 220 12% 26%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 222 90% 70%;
-    --secondary-foreground: 222 50% 10%;
+    --secondary-foreground: 0 0% 4%;
     --gain: 150 48% 52%;
-    --silver: 213 8% 40%;
-    --silver-light: 216 14% 14%;
+    --silver: 0 0% 40%;
+    --silver-light: 0 0% 12%;
 
-    --muted: 222 38% 15%;
-    --muted-foreground: 220 22% 68%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 64%;
 
-    --accent: 222 36% 17%;
-    --accent-foreground: 210 25% 94%;
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 93%;
 
-    --destructive: 0 80% 66%; /* 5.6:1 as text on cards */
-    --destructive-foreground: 220 50% 8%; /* dark ink: white on the lighter dark-mode red was 3.04:1 */
+    --destructive: 0 80% 66%; /* 5.9:1 as text on cards */
+    --destructive-foreground: 0 0% 4%; /* dark ink: white on the lighter dark-mode red was 3.04:1 */
 
-    --border: 222 34% 20%;
-    --input: 222 30% 26%;
+    --border: 0 0% 17%;
+    --input: 0 0% 22%;
 
-    --shadow-tint: 225 60% 2%;
-    --shadow-1: 0 1px 0 hsl(0 0% 100% / 0.06) inset, 0 0 0 1px hsl(0 0% 100% / 0.04), 0 1px 2px hsl(0 0% 0% / 0.4), 0 8px 16px hsl(0 0% 0% / 0.25), 0 24px 48px -12px hsl(0 0% 0% / 0.5);
-    --shadow-2: 0 1px 0 hsl(0 0% 100% / 0.08) inset, 0 0 0 1px hsl(0 0% 100% / 0.07), 0 2px 4px hsl(0 0% 0% / 0.45), 0 12px 24px hsl(0 0% 0% / 0.32), 0 32px 56px -12px hsl(0 0% 0% / 0.6);
-    --shadow-3: 0 1px 0 hsl(0 0% 100% / 0.07) inset, 0 0 0 1px hsl(0 0% 100% / 0.04), 0 30px 60px -20px hsl(0 0% 0% / 0.6);
+    --shadow-tint: 0 0% 0%;
+    --shadow-1: 0 1px 0 hsl(0 0% 100% / 0.05) inset, 0 0 0 1px hsl(0 0% 100% / 0.07);
+    --shadow-2: 0 1px 0 hsl(0 0% 100% / 0.07) inset, 0 0 0 1px hsl(0 0% 100% / 0.13);
+    --shadow-3: 0 1px 0 hsl(0 0% 100% / 0.06) inset, 0 0 0 1px hsl(0 0% 100% / 0.08);
     --ring: 222 90% 70%;
 
     /* Chart palette, dark. Chosen against the dark card surface, not derived
@@ -235,22 +236,22 @@
     --chart-4: 329 49% 58%;
 
     /* Brand overrides for dark */
-    --brand-navy: 222 40% 14%;
-    --brand-charcoal: 223 45% 8%;
+    --brand-navy: 0 0% 9%;
+    --brand-charcoal: 0 0% 5%;
     /* The dark silver of the light theme, lifted for dark grounds. */
     --brand-gold: 213 10% 72%;
     --brand-orange: 24 90% 60%;
     --brand-copper: 20 75% 60%;
 
-    --gradient-hero: linear-gradient(hsl(222 50% 10%), hsl(222 50% 10%));
+    --gradient-hero: linear-gradient(hsl(0 0% 6%), hsl(0 0% 6%));
 
-    --sidebar-background: 216 26% 8%;
-    --sidebar-foreground: 210 25% 94%;
+    --sidebar-background: 0 0% 4%;
+    --sidebar-foreground: 0 0% 93%;
     --sidebar-primary: 213 60% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 20% 13%;
-    --sidebar-accent-foreground: 210 25% 94%;
-    --sidebar-border: 216 16% 18%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 0 0% 16%;
     --sidebar-ring: 213 60% 50%;
   }
 }
@@ -263,6 +264,20 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Lenis (components/SmoothScroll) drives the scroll on capable desktops; the
+     browser's own smooth behaviour would fight it, and a stopped Lenis (dialog
+     open) must not leave the page scrollable underneath. */
+  /* Height of the phone/tablet tab bar (components/mobile/MobileTabBar: 3.5rem
+   tabs, a 1px top border, the home-indicator inset), so the cookie prompt can
+   open above it rather than pushing it up. Unset where the bar is not shown. */
+@media (max-width: 1023.98px) {
+  html:has(nav[data-tabbar]) { --tabbar-height: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px)); }
+}
+html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: clip; }
+  .lenis.lenis-smooth iframe { pointer-events: none; }
 
   /* The top bar and the second ticker row only exist from sm/md up. */
   @media (min-width: 768px) {
@@ -311,7 +326,7 @@
   /* Green as TEXT on dark backgrounds needs the lighter end of the hue; the
      fills stay deep enough for white labels. Covers the dark theme and the navy
      bands (hero, footer, ticker) of the light theme. */
-  .dark .text-primary { color: hsl(210 25% 90%); }
+  .dark .text-primary { color: hsl(0 0% 90%); }
   .dark .text-brand-green,
   :root:not(.dark) :is(.bg-hero, .on-dark) .text-gain { color: hsl(150 60% 55%); }
   /* The action blue as text on the ink bands: lightened to 7.4:1. */
@@ -327,7 +342,7 @@
     background-color: hsl(222 50% 16%);
   }
   .dark .bg-hero {
-    background-color: hsl(222 50% 10%);
+    background-color: hsl(0 0% 6%);
   }
   /* The one gradient on the site: the home and stock heroes. Two close navies, top to bottom,
      so the surface has a tone and nothing else. Pair with .bg-hero for the on-ink text fixes. */
@@ -339,6 +354,7 @@
     box-shadow: var(--shadow-3);
     color: hsl(220 60% 95%);
   }
+  .dark .surface-hero { color: hsl(0 0% 95%); }
 
   /* Card layers. A white card on the page lifts by elevation, not by a border; hover changes the
      shadow, never position or scale. Nested cards stay flat. */
@@ -839,10 +855,25 @@ input[type="range"]::-moz-range-thumb {
   text-align: right;
 }
 
-/* Loading skeletons: the existing animate-pulse blocks get a slow sweep instead of a blink. */
-.skeleton { position: relative; overflow: hidden; background-color: hsl(var(--muted)); }
-.skeleton::after {
+/* Loading skeletons: every skeleton block (the <Skeleton> component and the
+   older `animate-pulse bg-muted` divs) gets a slow light sweep instead of a
+   blink, so a loading page reads as working, not as a greyed-out page. The
+   keyframe lives here because Tailwind only emits its own when a class uses it. */
+@keyframes skeleton-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.skeleton, .animate-pulse.bg-muted { position: relative; overflow: hidden; background-color: hsl(var(--muted)); animation: none; }
+.skeleton::after, .animate-pulse.bg-muted::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background-image: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
-  animation: shimmer 1.6s linear infinite;
+  background-image: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.07), transparent);
+  animation: skeleton-sweep 1.4s var(--ease-in-out) infinite;
+}
+/* Indeterminate progress bar for LoadingNotice. */
+@keyframes loading-bar { from { left: -40%; } to { left: 100%; } }
+.loading-bar { position: relative; overflow: hidden; height: 3px; border-radius: 9999px; background-color: hsl(var(--secondary) / 0.15); }
+.loading-bar::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; border-radius: inherit;
+  background-color: hsl(var(--secondary)); animation: loading-bar 1.2s var(--ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after, .animate-pulse.bg-muted::after { animation: none; }
+  .loading-bar::after { animation: none; left: 0; width: 100%; opacity: 0.5; }
 }

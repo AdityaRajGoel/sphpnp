@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { lakhs, latestFoChain, latestFoSnapshots, latestOptionChains, longShare, net, participantOi, pctChange, shortDate, trackedSymbols, type FoSnapshot, type OptionChainEod, type ParticipantOi } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import FoBuildUp, { BuildUpBadge } from "./FoBuildUp";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 
 const PARTICIPANTS = ["FII", "DII", "Pro", "Client"];
 const PARTICIPANT_LABEL: Record<string, string> = { FII: "Foreign institutions", DII: "Domestic institutions", Pro: "Proprietary traders", Client: "Retail & other clients" };
@@ -142,9 +142,9 @@ function ChainView({ chains, snapshots, symbol, onSymbol }: ChainProps) {
         )}
         <dl className="grid grid-cols-2 gap-3 text-sm border-t pt-3">
           <div><dt className="text-xs text-muted-foreground">Spot</dt><dd className="font-semibold tabular-nums">{chain.spot?.toLocaleString("en-IN") ?? "—"}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Expiry</dt><dd className="font-semibold">{shortDate(chain.expiry)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground"><AutoTerm>Expiry</AutoTerm></dt><dd className="font-semibold">{shortDate(chain.expiry)}</dd></div>
           <div><dt className="text-xs text-muted-foreground"><Term id="max-pain">Max pain</Term></dt><dd className="font-semibold tabular-nums">{chain.max_pain?.toLocaleString("en-IN") ?? "—"}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Put-call ratio</dt><dd className="font-semibold tabular-nums">{chain.pcr?.toFixed(2) ?? "—"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground"><AutoTerm>Put-call ratio</AutoTerm></dt><dd className="font-semibold tabular-nums">{chain.pcr?.toFixed(2) ?? "—"}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Resistance (call OI)</dt><dd className="font-semibold tabular-nums text-destructive">{chain.call_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Support (put OI)</dt><dd className="font-semibold tabular-nums text-secondary">{chain.put_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
           {chain.fut_close != null && (

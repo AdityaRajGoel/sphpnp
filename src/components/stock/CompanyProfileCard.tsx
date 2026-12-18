@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 import SectionHeader from "@/components/ui/section-header";
 import { revealSection } from "@/lib/motion";
 import {
@@ -30,7 +30,7 @@ function SiteLink({ url, label }: { url: string; label?: string }) {
 function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
       <dd className="mt-0.5 break-words text-sm">{children}</dd>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isQuoteStale, QUOTE_STALE_AFTER_DAYS } from "@/lib/unlisted";
+import { groupUnlistedCompanies, isQuoteStale, QUOTE_STALE_AFTER_DAYS, unlistedDisplayName, type DealerQuote } from "@/lib/unlisted";
 import {
   SourceError,
   classifyFailure,
@@ -193,5 +193,63 @@ describe("summarizeRun", () => {
     // Should not be reachable - it means SOURCES is empty - but a run that
     // wrote nothing must never report success.
     expect(summarizeRun(0, []).status).toBe(500);
+  });
+});
+
+describe("unlisted company pages", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const q = (over: Partial<DealerQuote>): DealerQuote => ({
+    company_name: "NSE India Limited Unlisted Shares",
+    price: 2000, fetched_at: "2026-12-18T02:30:00Z", sector: "Exchange",
+    lot_size: 100, as_of: "2026-12-17", ...over,
+  });
+
+  it("groups every dealer's spelling of a company under one page", () => {
+    const companies = groupUnlistedCompanies([
+      q({}),
+      q({ company_name: "NSE India Unlisted Share Price", price: 2100, sector: null, lot_size: null }),
+      q({ company_name: "CHENNAI SUPER KINGS CRICKET LIMITED", price: 244, sector: "Media & Entertainment" }),
+    ], [], now);
+    expect(companies.map((c) => c.slug)).toEqual(["chennai-super-kings-cricket", "nse-india"]);
+    const nse = companies[1];
+    expect(nse.name).toBe("NSE India");
+    expect(nse.sector).toBe("Exchange");
+    expect(nse.lotSize).toBe(100);
+    expect(nse.indicative).toEqual({ price: 2000, asOf: "2026-12-17" });
+    expect(companies[0].name).toBe("Chennai Super Kings Cricket");
+  });
+
+  it("never shows a stale quote or a placeholder price as a current rate", () => {
+    const [c] = groupUnlistedCompanies([
+      q({ fetched_at: "2026-12-01T02:30:00Z" }),
+      q({ price: 0.01 }),
+    ], [], now);
+    expect(c.indicative).toBeNull();
+    expect(c.slug).toBe("nse-india");
+  });
+
+  it("adds our own listed companies and prefers our description and name", () => {
+    const companies = groupUnlistedCompanies([q({})], [
+      { name: "NSE India Ltd", sector: "Stock exchange", description: "India's largest exchange.", foundedYear: "1992", headquarters: "Mumbai", minQty: "25 shares" },
+      { name: "Metropolitan Stock Exchange of India Ltd", sector: "Exchange", description: null, foundedYear: null, headquarters: null, minQty: null },
+    ], now);
+    expect(companies.map((c) => c.slug)).toEqual(["metropolitan-exchange-of-india", "nse-india"]);
+    expect(companies[1].own?.description).toBe("India's largest exchange.");
+    expect(companies[1].sector).toBe("Stock exchange");
+    expect(companies[0].indicative).toBeNull();
+  });
+
+  it("takes the most recently dated current price as the indicative price", () => {
+    const [c] = groupUnlistedCompanies([
+      q({ price: 2000, as_of: "2026-12-16" }),
+      q({ price: 2100, as_of: null, fetched_at: "2026-12-18T02:30:00Z" }),
+    ], [], now);
+    expect(c.indicative).toEqual({ price: 2100, asOf: "2026-12-18" });
+  });
+
+  it("title-cases names a dealer wrote in capitals but keeps short acronyms", () => {
+    expect(unlistedDisplayName("ORBIS FINANCIAL CORPORATION Unlisted Shares")).toBe("Orbis Financial Corporation");
+    expect(unlistedDisplayName("HDB FINANCIAL SERVICES LIMITED")).toBe("HDB Financial Services");
+    expect(unlistedDisplayName("Ani technologies (OLA) Unlisted Share")).toBe("Ani technologies (OLA)");
   });
 });

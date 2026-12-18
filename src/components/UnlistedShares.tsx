@@ -7,6 +7,8 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { EASE_OUT, revealFade, revealSection } from "@/lib/motion";
 import { pressable } from "@/lib/pressable";
+import { Link } from "react-router-dom";
+import { matchKey } from "../../supabase/functions/_shared/unlisted-sources";
 
 type StockItem = {
   name: string; short: string; tag: string; tagColor: string; price: string;
@@ -24,26 +26,12 @@ const benefits = [
 const containerVariants: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
 const itemVariants: Variants = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } } };
 
-type SortKey = "name" | "price-asc" | "price-desc";
-
-/**
- * Quoted prices arrive as display strings ("₹1,250", "1,250.50"), not numbers,
- * so sorting by value needs the digits pulled back out. Anything unparseable
- * sorts last rather than being treated as zero, which would put it at the top
- * of an ascending sort and read as the cheapest share on offer.
- */
-const priceValue = (raw: string): number => {
-  const n = Number(String(raw).replace(/[^0-9.]/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
-};
-
 const UnlistedShares = () => {
   const [stocks, setStocks] = useState<StockItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedStock, setSelectedStock] = useState<StockItem | null>(null);
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState<string>("all");
-  const [sort, setSort] = useState<SortKey>("name");
 
   useEffect(() => {
     const fetchShares = async () => {
@@ -135,12 +123,8 @@ const UnlistedShares = () => {
 
     // Copied before sorting: sort mutates, and mutating the state array in a
     // memo would reorder `stocks` itself behind React's back.
-    return [...filtered].sort((a, b) => {
-      if (sort === "price-asc") return priceValue(a.price) - priceValue(b.price);
-      if (sort === "price-desc") return priceValue(b.price) - priceValue(a.price);
-      return a.name.localeCompare(b.name);
-    });
-  }, [stocks, query, sector, sort]);
+    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  }, [stocks, query, sector]);
 
   // Escape key to close stock detail modal
   useEffect(() => {
@@ -224,16 +208,6 @@ const UnlistedShares = () => {
                   <option key={sec} value={sec}>{sec}</option>
                 ))}
               </select>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                aria-label="Sort shares"
-                className="h-10 px-3 rounded-lg bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
-              >
-                <option value="name">Name (A-Z)</option>
-                <option value="price-asc">Price (low to high)</option>
-                <option value="price-desc">Price (high to low)</option>
-              </select>
             </div>
           )}
 
@@ -285,7 +259,7 @@ const UnlistedShares = () => {
                 </button>
               </div>
             ) : (
-            <motion.div key={`${sector}-${sort}-${visibleStocks.length}`} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}>
+            <motion.div key={`${sector}-${visibleStocks.length}`} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}>
               {visibleStocks.map((stock, index) => (
                 <motion.div key={stock.name} variants={itemVariants}>
                   <Card className="group cursor-pointer transition-[color,background-color,border-color,box-shadow] duration-base border-border/50 hover:border-secondary/50 "
@@ -299,16 +273,8 @@ const UnlistedShares = () => {
                         )}
                         <div className="flex-1 min-w-0">
                           <h3 className="font-heading font-semibold text-foreground text-sm leading-tight group-hover:text-secondary transition-colors line-clamp-2">{stock.name}</h3>
-                          {(stock.buyPrice || stock.sellPrice) ? (
-                            <div className="flex items-center gap-3 mt-2">
-                              {stock.buyPrice && <div className="text-xs"><span className="text-muted-foreground">Buy:</span> <span className="font-bold text-secondary">{stock.buyPrice}</span></div>}
-                              {stock.sellPrice && <div className="text-xs"><span className="text-muted-foreground">Sell:</span> <span className="font-bold text-destructive">{stock.sellPrice}</span></div>}
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-2 mt-2">
-                              <span className="text-lg font-bold text-foreground">{stock.price}</span>
-                            </div>
-                          )}
+                          {/* Our price is never published: rates are quoted per enquiry. */}
+                          <p className="mt-2 text-sm font-semibold text-foreground">Contact for price and availability</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${stock.tagColor}`}>{stock.tag}</span>
                             {stock.sector && stock.sector !== "General" && <span className="text-xs text-muted-foreground">{stock.sector}</span>}
@@ -358,16 +324,14 @@ const UnlistedShares = () => {
                   <button onClick={() => setSelectedStock(null)} className="text-muted-foreground hover:text-foreground text-xl">×</button>
                 </div>
 
-                {/* Pricing */}
-                <div className="grid grid-cols-2 gap-3 mb-5">
-                  <div className="bg-secondary/5 rounded-xl p-4 text-center">
-                    <div className="text-xs text-muted-foreground mb-1">Buy Rate</div>
-                    <div className="text-xl font-bold text-secondary">{selectedStock.buyPrice || selectedStock.price}</div>
-                  </div>
-                  <div className="bg-destructive/5 border-destructive/20 rounded-xl p-4 text-center">
-                    <div className="text-xs text-muted-foreground mb-1">Sell Rate</div>
-                    <div className="text-xl font-bold text-destructive">{selectedStock.sellPrice || selectedStock.price}</div>
-                  </div>
+                {/* No published price: the desk quotes live pricing and availability on request. */}
+                <div className="mb-5 rounded-xl bg-secondary/5 p-4">
+                  <div className="text-sm font-semibold text-foreground">Contact us for the live price and availability</div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Unlisted rates move with demand.{" "}
+                    <Link to={`/unlisted-space/${matchKey(selectedStock.name)}`} className="font-semibold text-secondary hover:underline">See the company page</Link>{" "}
+                    for its indicative price, financials and shareholding.
+                  </p>
                 </div>
 
                 {/* Price Chart */}
@@ -402,7 +366,7 @@ const UnlistedShares = () => {
                   <Button asChild className="flex-1 bg-green-600 hover:bg-green-700 text-white">
                     <a
                       href={`https://wa.me/919416400314?text=${encodeURIComponent(
-                        `Hi, I'm interested in buying *${selectedStock.name}* (${selectedStock.short}) unlisted shares.\n\nCurrent Price: ${selectedStock.buyPrice || selectedStock.price}\nPlease share live pricing and availability.`
+                        `Hi, I'm interested in buying *${selectedStock.name}* (${selectedStock.short}) unlisted shares.\n\nPlease share live pricing and availability.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"

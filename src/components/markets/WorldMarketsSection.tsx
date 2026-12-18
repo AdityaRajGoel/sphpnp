@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import LiveIndicator from "@/components/ui/live-indicator";
 import { getWorldBoard, type BoardGroup, type BoardRow } from "@/lib/world-markets";
 import { CHART, SectionHeading, EmptyState } from "./chart-kit";
+import { AutoTerm } from "@/components/ui/term";
 
 const TABS: { id: BoardGroup; label: string; note: string }[] = [
   { id: "world", label: "World indices", note: "Main index of 40 markets. Changes over 1, 5, 21 and 62 sessions." },
@@ -139,7 +140,7 @@ export default function WorldMarketsSection() {
               <tbody>
                 {(tab === "world" ? regions : [""]).map((region) => (
                   <Fragment key={region || "all"}>
-                    {region && <tr className="border-t bg-muted/20"><th colSpan={8} scope="rowgroup" className="px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground">{region}</th></tr>}
+                    {region && <tr className="border-t bg-muted/20"><th colSpan={8} scope="rowgroup" className="px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"><AutoTerm>{region}</AutoTerm></th></tr>}
                     {rows.filter((r) => !region || r.region === region).map((r) => (
                       <tr key={r.symbol} className="border-t hover:bg-muted/30">
                         <td className="px-4 py-2"><span className="font-semibold">{r.name}</span>{r.country && <span className="ml-2 text-xs text-muted-foreground">{r.country}</span>}</td>

@@ -33,6 +33,26 @@ export function prerenderedHeight(pathname: string): number | undefined {
   return prerenderedHeights.get(pathname);
 }
 
+/**
+ * When src/main.tsx may replace a prerendered page with the live app.
+ *
+ * It used to swap after 6 s whatever the live page held. On a slow phone the
+ * live IPO pages were still fetching then, so the swap put up a page missing
+ * its lists and footer: layout shifts of 0.22-0.24 (18 Dec 2026, cold load,
+ * Slow 4G). Now the live page must have its data, or, once the wait is over,
+ * be at least as tall as the static one, so nothing collapses. A tap or key
+ * press still swaps at once (`force`), and Chrome does not count a shift that
+ * follows input.
+ */
+export const SWAP_MAX_MS = 6000;
+const HEIGHT_TOLERANCE = 0.98;
+
+export function shouldSwapToLive(state: { force: boolean; ready: boolean; elapsedMs: number; liveHeight: number; staticHeight: number }): boolean {
+  if (state.force || state.ready) return true;
+  if (state.elapsedMs < SWAP_MAX_MS) return false;
+  return state.liveHeight > 0 && state.liveHeight >= state.staticHeight * HEIGHT_TOLERANCE;
+}
+
 /** The page's query data, written into the static HTML by scripts/prerender.js. */
 export const PRERENDER_STATE_ID = "rq-state";
 const MAX_QUERY_CHARS = 150_000;

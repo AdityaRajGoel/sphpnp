@@ -20,7 +20,7 @@ import PageHeader from "@/components/PageHeader";
 import { EASE_IN_OUT } from "@/lib/motion";
 import DerivativesSection from "@/components/markets/DerivativesSection";
 import PositionLimitsSection from "@/components/markets/PositionLimitsSection";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 
 /** Contracts in Indian units, one system across the page: 85,432 · 2.4 L · 1.2 Cr. */
 const fmtOI = (n: number) => (n >= 1e7 ? `${(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `${(n / 1e5).toFixed(1)} L` : Math.round(n).toLocaleString("en-IN"));
@@ -409,12 +409,12 @@ const FnODashboardPage = () => {
                           <tr className="border-b border-border bg-muted/30 text-muted-foreground">
                             <th className="px-2 py-1.5 text-right"><Term id="oi">OI</Term></th>
                             <th className="px-2 py-1.5 text-right">Chg</th>
-                            <th className="px-2 py-1.5 text-right">LTP</th>
+                            <th className="px-2 py-1.5 text-right"><AutoTerm>LTP</AutoTerm></th>
                             <th className="px-2 py-1.5 text-right border-r border-border"><Term id="iv">IV%</Term></th>
                             <th className="px-3 py-1.5 text-center"></th>
                             <th className="px-2 py-1.5 text-left border-l border-border"><Term id="oi">OI</Term></th>
                             <th className="px-2 py-1.5 text-left">Chg</th>
-                            <th className="px-2 py-1.5 text-left">LTP</th>
+                            <th className="px-2 py-1.5 text-left"><AutoTerm>LTP</AutoTerm></th>
                             <th className="px-2 py-1.5 text-left"><Term id="iv">IV%</Term></th>
                           </tr>
                         </thead>

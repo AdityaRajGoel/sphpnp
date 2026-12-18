@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ACT_2025_PAGE, TAX_YEAR_LABEL, type Rule } from "@/lib/tax-rules";
 import { fmtDate } from "./fields";
+import { AutoTerm } from "@/components/ui/term";
 
 type Item = { label: string; value: string; rule: Rule<unknown> };
 
@@ -18,7 +19,7 @@ export default function TaxRulesUsed({ rules }: { rules: Item[] }) {
       <dl className="mt-3 space-y-3">
         {rules.map(({ label, value, rule }) => (
           <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dt className="text-sm text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
             <dd className="text-sm sm:text-right">
               <span className="font-medium tabular-nums text-foreground">{value}</span>
               {!rule.verified && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">check current rate</span>}

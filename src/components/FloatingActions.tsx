@@ -94,7 +94,7 @@ const FloatingActions = () => {
 
   // Steps aside while the mobile menu is open (it sets <html data-menu-open>).
   return (
-    <div className="[html[data-menu-open]_&]:hidden fixed bottom-[calc(1.5rem+var(--consent-dock-height,0px))] md:max-lg:bottom-[calc(5rem+var(--consent-dock-height,0px))] right-6 z-50 max-md:hidden transition-[bottom] duration-base flex flex-col items-end gap-3 pb-[env(safe-area-inset-bottom)]">
+    <div className="[html[data-menu-open]_&]:hidden fixed bottom-6 md:max-lg:bottom-20 -translate-y-[var(--consent-dock-height,0px)] right-6 z-50 max-md:hidden transition-transform duration-base flex flex-col items-end gap-3 pb-[env(safe-area-inset-bottom)]">
       {/* Back to top button */}
       <AnimatePresence>
         {showBackToTop && !expanded && (

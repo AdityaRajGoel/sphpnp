@@ -53,6 +53,10 @@ J=/opt/sphpnp/jobs/sync.sh
 35 9,12,15,18 * * 1-6 deploy flock -n /tmp/sync-announcements.lock $J once sync-announcements '{}' 120
 15 8,14,20 * * * deploy flock -n /tmp/sync-sebi.lock $J once sync-sebi-actions '{}' 150
 0  8  * * *     deploy flock -n /tmp/sync-unlisted.lock $J once sync-unlisted-quotes '{}' 180
+# Unlisted company pages' details (about, financials, price history): 15 companies a call, after the quotes run.
+20 8  * * *     deploy flock -n /tmp/sync-unlisted-details.lock $J loop sync-unlisted-details 10
+# Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
+30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
 
 # Insider trades for the whole market from one corporates-pit-gg call (3-day window, so a missed run heals);
 # the per-stock walk in the 02:00 pass alone took days to see a new filing.
@@ -130,6 +134,9 @@ J=/opt/sphpnp/jobs/sync.sh
 # --- BSE company profiles (about, directors, registrar, auditors, website), 02:10 IST daily: the function
 # plans only stocks not checked in 7 days, so this is one full pass a week (~2 requests a stock, 1/s). ---
 10 2  * * *     deploy flock -n /tmp/host-company-profile.lock /opt/sphpnp/jobs/host-company-profile.sh
+# Company logos from each company's own homepage (needs the profile pass above for websites):
+# outside market hours and after the 01:30/02:30 package updates. ~300 companies a run at most.
+15 3  * * *     deploy flock -n /tmp/host-company-logos.lock /opt/sphpnp/jobs/host-company-logos.sh
 
 # --- Container image vulnerability scan (Sunday 05:40 IST) ---
 40 5  * * 0     deploy flock -n /tmp/image-scan.lock /opt/sphpnp/jobs/image-scan.sh

@@ -5,6 +5,7 @@ import { latestIndexValuations, shortDate, type IndexValuation } from "@/lib/mar
 import { useStagger } from "@/components/ui/stagger";
 import Sparkline from "@/components/ui/sparkline";
 import { ChangeChip, fmt, useIndexSparks } from "@/components/home/HomeHero";
+import { AutoTerm } from "@/components/ui/term";
 
 const ROWS = ["NIFTY 50", "NIFTY BANK", "NIFTY NEXT 50", "NIFTY MIDCAP 100", "NIFTY SMALLCAP 100", "NIFTY IT", "NIFTY FMCG", "NIFTY PHARMA", "NIFTY AUTO"];
 const LABEL: Record<string, string> = {
@@ -29,7 +30,7 @@ export default function MarketSheet() {
     <div data-ui className="surface flex h-full flex-col overflow-hidden rounded-surface border bg-card text-card-foreground">
       <div className="flex flex-wrap items-end justify-between gap-2 px-5 pb-3 pt-5 md:px-7 md:pt-6">
         <div>
-          <h3 className="text-h3">Indices at the close{asOf ? `, ${shortDate(asOf)}` : ""}</h3>
+          <h2 className="text-h3">Indices at the close{asOf ? `, ${shortDate(asOf)}` : ""}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">Each index is a basket of stocks. P/E is price ÷ earnings: how many years of profit the price pays for.</p>
         </div>
         <Link to="/indices" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary underline-offset-4 hover:underline md:min-h-0">All 22 indices</Link>
@@ -43,8 +44,8 @@ export default function MarketSheet() {
               <th scope="col" className="num px-3 font-medium">Close</th>
               <th scope="col" className="num px-3 font-medium">Today</th>
               <th scope="col" className="hidden px-3 text-right font-medium sm:table-cell">Last 6 weeks</th>
-              <th scope="col" className="num hidden px-3 font-medium md:table-cell">P/E</th>
-              <th scope="col" className="num hidden px-5 font-medium md:table-cell md:px-7">Yield</th>
+              <th scope="col" className="num hidden px-3 font-medium md:table-cell"><AutoTerm>P/E</AutoTerm></th>
+              <th scope="col" className="num hidden px-5 font-medium md:table-cell md:px-7"><AutoTerm>Yield</AutoTerm></th>
             </tr>
           </thead>
           <motion.tbody {...stagger.parent}>

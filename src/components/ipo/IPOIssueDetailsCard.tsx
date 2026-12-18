@@ -2,11 +2,11 @@ import { ExternalLink, FileText, Landmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { GmpNote } from "@/components/ipo/GmpNotice";
 import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 
 const Detail = ({ label, value }: { label: React.ReactNode; value: string }) => (
   <div className="flex items-start justify-between gap-4">
-    <dt className="text-muted-foreground shrink-0">{label}</dt>
+    <dt className="text-muted-foreground shrink-0"><AutoTerm>{label}</AutoTerm></dt>
     <dd className="font-medium text-right min-w-0 break-words">
       {value}
     </dd>

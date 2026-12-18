@@ -1,4 +1,5 @@
 import { decodeEntities } from "@/lib/ipo";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -171,7 +172,7 @@ export default function ResultsCalendarPage() {
             {longDay(filters.day)}{filters.day === today && <span className="ml-2 text-sm font-normal text-muted-foreground">Today</span>}
           </h2>
           {loading ? (
-            <Skeleton className="h-64 w-full" />
+            <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading results calendar" /><Skeleton className="h-64 w-full" /></div>
           ) : week.isError || fo.isError ? (
             <Card className="p-6 text-center text-sm text-muted-foreground">
               The calendar could not be loaded right now.

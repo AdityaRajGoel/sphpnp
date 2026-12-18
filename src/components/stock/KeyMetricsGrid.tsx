@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { revealItem, revealSection } from "@/lib/motion";
 import { ABSENT, keyMetricCards, type FallbackStats, type KeyMetrics, type MovingAverage, type RoePoint, type StatementRow } from "@/lib/statements";
+import { AutoTerm } from "@/components/ui/term";
 
 type Props = {
   keyMetrics: KeyMetrics;
@@ -37,7 +38,7 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
           // One wrapper, styled as the Card primitive: <dl> allows a single
           // <div> between itself and its <dt>/<dd> pairs.
           <motion.div key={card.label} {...revealItem(i)} className="rounded-surface bg-card text-card-foreground p-4 h-full" title={card.hint}>
-            <dt className="text-xs text-muted-foreground">{card.label}</dt>
+            <dt className="text-xs text-muted-foreground"><AutoTerm>{card.label}</AutoTerm></dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums">{card.value}</dd>
           </motion.div>
         ))}

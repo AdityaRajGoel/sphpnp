@@ -36,6 +36,12 @@ export function ipoNewsQuery(name: string): string {
   return `"${plainName(name)}" IPO when:60d`;
 }
 
+/** The search for an unlisted company: its name as a phrase, with its shares, IPO or results, from the last 90 days. */
+export function unlistedNewsQuery(name: string): string {
+  const core = plainName(name).replace(/\b(unlisted|pre-?ipo)\b.*$/i, "").replace(/\s+(limited|ltd\.?)$/i, "").trim();
+  return `"${core}" (shares OR IPO OR results OR valuation OR funding) when:90d`;
+}
+
 /** Every story in the RSS, as published: headline without its " - Publisher" suffix. */
 export function rssItems(xml: string): NewsItem[] {
   const items: NewsItem[] = [];

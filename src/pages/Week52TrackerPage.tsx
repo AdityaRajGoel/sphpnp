@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
@@ -20,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useScreenerStocks, type ScreenerStock } from "@/hooks/useScreenerStocks";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { formatMetric, type MetricRow } from "@/lib/screener-metrics";
+import { AutoTerm } from "@/components/ui/term";
 
 type Side = "high" | "low";
 
@@ -61,12 +63,12 @@ function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Price</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Day</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">{side === "high" ? "Below high" : "Above low"}</th>
-            <th scope="col" className="px-3 py-2.5 text-left font-medium">52W range</th>
+            <th scope="col" className="px-3 py-2.5 text-left font-medium"><AutoTerm>52W range</AutoTerm></th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium" title="One-year price change">1Y</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium" title="Distance from the 200-day average">vs 200DMA</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium" title="RSI (14)">RSI</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium" title="20-day delivery share">Delivery</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-medium" title="Latest volume against its 20-session norm">Volume</th>
+            <th scope="col" className="px-3 py-2.5 text-right font-medium" title="20-day delivery share"><AutoTerm>Delivery</AutoTerm></th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium" title="Latest volume against its 20-session norm"><AutoTerm>Volume</AutoTerm></th>
           </tr>
         </thead>
         <tbody>
@@ -210,7 +212,7 @@ const Week52TrackerPage = () => {
           </Select>
         </div>
 
-        {loading ? <Skeleton className="h-96 w-full" /> : <ExtremeTable rows={side === "high" ? highs : lows} side={side} />}
+        {loading ? <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading 52-week highs and lows" /><Skeleton className="h-96 w-full" /></div> : <ExtremeTable rows={side === "high" ? highs : lows} side={side} />}
 
         <p className="text-xs text-muted-foreground mt-4">
           Source: NSE and BSE quote feeds, with the update time shown above. Prices refresh every five minutes; the 52-week range is from the quote feed. 1Y return, 200-day trend, RSI, delivery and volume are

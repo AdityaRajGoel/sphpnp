@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { DURATION, EASE_OUT, revealItem, revealSection } from "@/lib/motion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import ImageBanner from "@/components/ImageBanner";
+import { AutoTerm } from "@/components/ui/term";
 
 type Section = { id: string; label: string; icon: typeof BookOpen };
 
@@ -278,7 +279,7 @@ export default function HelpPage() {
               <dl className="grid gap-2 sm:grid-cols-2">
                 {QUERY_METRICS.map(([group, names]) => (
                   <div key={group} className="rounded-lg p-3 bg-card">
-                    <dt className="text-[0.6875rem] font-semibold text-muted-foreground">{group}</dt>
+                    <dt className="text-[0.6875rem] font-semibold text-muted-foreground"><AutoTerm>{group}</AutoTerm></dt>
                     <dd className="mt-1 tabular-nums text-xs leading-relaxed">{names}</dd>
                   </div>
                 ))}

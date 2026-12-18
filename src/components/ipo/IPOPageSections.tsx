@@ -5,6 +5,7 @@ import { decodeEntities, isSectionFigure as isFigure, sectionTableHasHeader, tid
 import { deriveSectionInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 import IPOSectionViewToggle, { SECTION_VIEW_KEY, type SectionView } from "@/components/ipo/IPOSectionViewToggle";
+import { AutoTerm } from "@/components/ui/term";
 
 /** "IPO Open Fri, Sep 18, 2026" -> ["IPO Open", "Fri, Sep 18, 2026"]: the timetable's one-line steps. */
 const DATED_STEP = /^(.+?)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})$/;
@@ -33,7 +34,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
           <thead className="bg-muted">
             <tr>
               {header.map((cell, i) => (
-                <th key={i} scope="col" className={`p-2.5 font-semibold ${numeric[i] ? "text-right whitespace-nowrap" : "text-left"} ${i === 0 ? `${pin} bg-muted` : ""}`}>{cell}</th>
+                <th key={i} scope="col" className={`p-2.5 font-semibold ${numeric[i] ? "text-right whitespace-nowrap" : "text-left"} ${i === 0 ? `${pin} bg-muted` : ""}`}><AutoTerm>{cell}</AutoTerm></th>
               ))}
             </tr>
           </thead>
@@ -43,7 +44,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
             <tr key={r} className="border-t border-border first:border-t-0">
               {row.map((cell, i) =>
                 i === 0 ? (
-                  <th key={i} scope="row" className={`p-2.5 text-left font-normal text-muted-foreground align-top ${header && labelled ? `min-w-[8rem] ${pin} bg-card` : ""}`}>{cell}</th>
+                  <th key={i} scope="row" className={`p-2.5 text-left font-normal text-muted-foreground align-top ${header && labelled ? `min-w-[8rem] ${pin} bg-card` : ""}`}><AutoTerm>{cell}</AutoTerm></th>
                 ) : (
                   <td
                     key={i}
@@ -151,7 +152,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
                     const [, label, date] = DATED_STEP.exec(line)!;
                     return (
                       <div key={line} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 p-2.5">
-                        <dt className="text-muted-foreground">{label}</dt>
+                        <dt className="text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
                         <dd className="font-medium tabular-nums text-right">{date}</dd>
                       </div>
                     );

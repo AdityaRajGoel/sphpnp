@@ -7,6 +7,7 @@ import { revealSection } from "@/lib/motion";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, METRIC_BY_ID } from "@/lib/screener-metrics";
 import { matchingScans, SCAN_GROUPS } from "@/lib/screener-scans";
+import { AutoTerm } from "@/components/ui/term";
 
 // Raw figures only: no factor percentiles, composite, rank or fair-value estimate.
 const DERIVED = ["earnings_yield", "roe_to_pb", "momentum_12_1", "return_to_vol", "fcf_yield", "peg"];
@@ -38,7 +39,7 @@ export default function StockResearchProfile({ symbol }: { symbol: string }) {
           <dl className="mt-3 grid gap-x-8 divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0">
             {derived.map((m) => (
               <div key={m.id} className="flex items-baseline justify-between gap-3 py-1.5">
-                <dt className="text-sm text-muted-foreground" title={m.title}>{m.label}</dt>
+                <dt className="text-sm text-muted-foreground" title={m.title}><AutoTerm>{m.label}</AutoTerm></dt>
                 <dd className="text-sm font-semibold tabular-nums">{displayMetric(m, row)}</dd>
               </div>
             ))}

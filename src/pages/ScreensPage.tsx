@@ -12,6 +12,7 @@ import { shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 import { MAX_ROWS, SCREENS, SCREEN_GROUPS, screenById, type ScreenDef, type ScreenRow } from "@/lib/screens";
 import NotFound from "@/pages/NotFound";
+import { AutoTerm } from "@/components/ui/term";
 
 const STALE_MS = 10 * 60_000;
 const PREVIEW_ROWS = 5;
@@ -105,7 +106,7 @@ function Detail({ def }: { def: ScreenDef }) {
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">{def.metricLabel}</th>
+                <th scope="col" className="px-3 py-2.5 text-right font-medium"><AutoTerm>{def.metricLabel}</AutoTerm></th>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Detail</th>
               </tr>
             </thead>

@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ShareChart } from "@/components/ipo/IPOSectionInfographic";
 import { formatDate, type Ipo } from "@/lib/ipo";
 import { ipoInsights, issueSteps, type IssueStep } from "@/lib/ipo-insights";
+import { AutoTerm } from "@/components/ui/term";
 
 const STEP_TAG: Record<IssueStep["state"], string | null> = { done: "Done", today: "Today", next: "Next", later: null };
 
@@ -64,7 +65,7 @@ export function IPOResearchCard({ ipo }: { ipo: Ipo }) {
           <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {figures.map((f) => (
               <div key={f.label} className="min-w-0 rounded-lg border border-border p-3">
-                <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                <dt className="text-xs text-muted-foreground"><AutoTerm>{f.label}</AutoTerm></dt>
                 <dd className="mt-1 font-heading text-lg font-bold tabular-nums break-words">{f.value}</dd>
                 {f.note && <dd className="mt-0.5 text-xs text-muted-foreground">{f.note}</dd>}
               </div>

@@ -17,6 +17,7 @@ import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib/screener-metrics";
 import { median } from "@/lib/stock-peers";
 import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, tally } from "@/lib/market-lists";
+import { AutoTerm } from "@/components/ui/term";
 
 const COLUMNS = ["price", "market_cap", "pe", "pb", "roe", "sales_growth_yoy"].map((id) => METRIC_BY_ID.get(id)!);
 const BASE = "https://www.sphpnp.com";
@@ -175,7 +176,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                         <th scope="col" className="sticky left-0 z-10 bg-card p-3 text-left font-medium">Company</th>
                         {/* Industry is the widest column and the least needed on a phone. */}
                         {kind === "index" && <th scope="col" className="hidden p-3 text-left font-medium sm:table-cell">Industry</th>}
-                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium">{m.label}</th>)}
+                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>)}
                       </tr>
                     </thead>
                     <tbody>

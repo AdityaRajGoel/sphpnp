@@ -12,6 +12,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { isPrerender, pickDehydrated, readPrerenderedState } from "@/lib/prerender";
 import { MotionPreferenceProvider, useMotionPreference } from "@/contexts/MotionPreferenceContext";
+import SmoothScroll from "@/components/SmoothScroll";
 import { toMotionConfigValue } from "@/lib/motion-preference";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 
@@ -37,7 +38,8 @@ import { EASE_OUT } from "@/lib/motion";
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage"));
 const AppsPage = lazy(() => import("./pages/AppsPage"));
-const UnlistedSpacePage = lazy(() => import("./pages/UnlistedZonePage"));
+const UnlistedSpacePage = lazy(() => import("./pages/UnlistedSpacePage"));
+const UnlistedCompanyPage = lazy(() => import("./pages/UnlistedCompanyPage"));
 const TeamPage = lazy(() => import("./pages/TeamPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
@@ -210,6 +212,7 @@ const AnimatedRoutes = () => {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/apps" element={<AppsPage />} />
         <Route path="/unlisted-space" element={<UnlistedSpacePage />} />
+        <Route path="/unlisted-space/:slug" element={<UnlistedCompanyPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/admin" element={<AdminPage />} />
@@ -351,6 +354,7 @@ const App = () => (
           <AuthProvider>
             <PageTracker />
             <ScrollToHash />
+            <SmoothScroll />
             <KeyboardShortcuts />
             <SmartPopup />
             <CookieConsent />

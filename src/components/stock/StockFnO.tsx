@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { foHistory, latestFoChain, oiChangePct, pctChange, shareCount, shortDate } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { BuildUpBadge } from "@/components/markets/FoBuildUp";
+import { AutoTerm } from "@/components/ui/term";
 
 const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
@@ -52,7 +53,7 @@ export default function StockFnO({ symbol }: { symbol: string }) {
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
         {stats.map((s) => (
           <div key={s.label} className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{s.label}</dt>
+            <dt className="text-xs text-muted-foreground"><AutoTerm>{s.label}</AutoTerm></dt>
             <dd className={`font-semibold tabular-nums ${s.className ?? ""}`}>{s.value}</dd>
           </div>
         ))}

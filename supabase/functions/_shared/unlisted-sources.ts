@@ -48,7 +48,7 @@ export function matchKey(name: string): string {
     .toLowerCase()
     .replace(/&amp;/g, "&")
     .replace(/\b(unlisted|pre-?ipo)\b/g, " ")
-    .replace(/\b(shares?|equity|stock)\b/g, " ")
+    .replace(/\b(shares?|equity|stock|price)\b/g, " ")
     .replace(/\b(limited|ltd|private|pvt|inc|corporation|corp)\b/g, " ")
     .replace(/\([^)]*\)/g, " ")
     .replace(/[^a-z0-9]+/g, " ")

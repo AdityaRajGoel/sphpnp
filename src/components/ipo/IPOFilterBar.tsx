@@ -1,5 +1,6 @@
-import { Filter, X } from "lucide-react";
+import { Filter, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DEFAULT_FILTERS,
@@ -41,6 +42,32 @@ export default function IPOFilterBar({ filters, onChange, counts }: Props) {
   const isDefault = JSON.stringify(filters) === JSON.stringify(DEFAULT_FILTERS);
 
   return (
+    <div className="space-y-3">
+    {/* Search covers the whole archive, so an IPO from last year is one word away. */}
+    <div role="search" className="relative max-w-md">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <Input
+        type="search"
+        value={filters.query}
+        onChange={(e) => onChange({ ...filters, query: e.target.value })}
+        placeholder="Search IPOs by company or NSE symbol"
+        aria-label="Search IPOs by company or NSE symbol"
+        className="h-11 pl-9 pr-9"
+        maxLength={80}
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+      {filters.query && (
+        <button
+          type="button"
+          onClick={() => onChange({ ...filters, query: "" })}
+          aria-label="Clear search"
+          className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground mr-1">
         <Filter className="w-3.5 h-3.5" />
@@ -84,6 +111,7 @@ export default function IPOFilterBar({ filters, onChange, counts }: Props) {
           <X className="w-3.5 h-3.5" /> Clear
         </Button>
       )}
+    </div>
     </div>
   );
 }

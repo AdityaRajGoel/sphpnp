@@ -7,6 +7,7 @@ import { Headline, NumberField, Rows, Segmented, inr, num } from "@/components/c
 import { incomeTax, type AgeBand } from "@/lib/tax-calculators";
 import { TAX_RULES, TAX_YEAR_LABEL } from "@/lib/tax-rules";
 import { ALSO_COUNTS, RATES_QUARTER, RATES_VERIFIED, SAVING_CHECKED_ON, SMALL_SAVINGS_RATES_URL, TAX_SAVERS } from "@/lib/tax-saving";
+import { AutoTerm } from "@/components/ui/term";
 
 const CAPS = TAX_RULES.oldRegime.caps;
 
@@ -86,7 +87,7 @@ export default function TaxSavingInvestmentsPage() {
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-medium">Investment</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Lock-in</th>
+                <th scope="col" className="px-3 py-2.5 font-medium"><AutoTerm>Lock-in</AutoTerm></th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Returns</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Tax on returns</th>
                 <th scope="col" className="px-4 py-2.5 font-medium">Deduction</th>

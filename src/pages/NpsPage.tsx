@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
 import { ASSET_CLASS, NPS_GROUPS, PLAN_LABEL, loadNpsSchemes, npsDisplayName, type AssetClass, type NpsGroup, type NpsPlan, type NpsScheme } from "@/lib/nps";
+import { AutoTerm } from "@/components/ui/term";
 
 type SortKey = "ret_1d" | "ret_1m" | "ret_3m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -148,7 +149,7 @@ export default function NpsPage() {
                       <th scope="col" aria-sort={sort === "pfm" ? "ascending" : undefined} className="px-4 py-2.5 text-left font-medium">
                         <button type="button" onClick={() => setSort("pfm")} className={`-my-1 inline-flex min-h-8 items-center hover:text-foreground ${sort === "pfm" ? "text-foreground" : ""}`}>Fund manager</button>
                       </th>
-                      <th scope="col" className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">NAV (₹)</th>
+                      <th scope="col" className="hidden px-3 py-2.5 text-right font-medium sm:table-cell"><AutoTerm>NAV (₹)</AutoTerm></th>
                       {SORTS.map((s) => (
                         <th key={s.key} scope="col" aria-sort={sort === s.key ? "descending" : undefined} className={`px-3 py-2.5 text-right font-medium ${phoneSort === s.key ? "" : "hidden sm:table-cell"}`}>
                           <button type="button" onClick={() => setSort(s.key)} className={`-my-1 inline-flex min-h-8 items-center gap-0.5 hover:text-foreground ${sort === s.key ? "text-foreground" : ""}`}>
@@ -188,7 +189,7 @@ export default function NpsPage() {
           <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(Object.keys(ASSET_CLASS) as AssetClass[]).map((a) => (
               <Card key={a} className="p-4">
-                <dt className="font-semibold">{ASSET_CLASS[a].name}</dt>
+                <dt className="font-semibold"><AutoTerm>{ASSET_CLASS[a].name}</AutoTerm></dt>
                 <dd className="mt-1 text-sm text-muted-foreground">{ASSET_CLASS[a].desc}</dd>
               </Card>
             ))}

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { priceEvents } from "@/lib/chart-data";
 import { stockPageTitle } from "@/lib/seo-title";
 import { stockDataset, stockFaqItems } from "@/lib/stock-structured-data";
@@ -198,6 +199,7 @@ export default function StockPage() {
 
         {loading ? (
           <div className="space-y-4" aria-busy="true" data-stock-state="loading" style={{ minHeight: prerenderedHeight(pathname) }}>
+            <LoadingNotice label={`Loading ${breadcrumbLabel}`} slowHint="Pulling prices, financials and shareholding. This can take a few seconds." />
             <Skeleton className="h-12 w-2/3" />
             <Skeleton className="h-64 w-full" />
           </div>

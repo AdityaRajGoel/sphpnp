@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, PieChart, Search } from "lucide-react";
@@ -17,7 +18,7 @@ import { shortDate } from "@/lib/market-data";
 import MutualFundFlows from "@/components/mutual-funds/MutualFundFlows";
 import MarketParticipation from "@/components/mutual-funds/MarketParticipation";
 import { MF_GROUPS, cleanFundName, loadSchemes, median, normalizeCategory, type MfGroup, type MfScheme } from "@/lib/mutual-funds";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 
 type SortKey = "ret_1m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -145,14 +146,14 @@ export default function MutualFundsPage() {
 
         <section aria-labelledby="funds" className="mt-6">
           <h2 id="funds" className="sr-only">{query ? `Funds matching ${query}` : `${activeCategory} funds`}</h2>
-          {schemes.isLoading ? <Skeleton className="h-96 w-full" /> : schemes.isError ? (
+          {schemes.isLoading ? <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading mutual funds" /><Skeleton className="h-96 w-full" /></div> : schemes.isError ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">Fund data could not be loaded. Please try again shortly.</Card>
           ) : (
             <>
               <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[["Funds", summary.count.toLocaleString("en-IN")], ["Median 1-year return", pct(summary.m1y)], ["Median 3-year, annualised", pct(summary.m3y)], ["Median 5-year, annualised", pct(summary.m5y)]].map(([k, v]) => (
                   <div key={k} className="rounded-lg bg-card px-4 py-3">
-                    <dt className="text-xs text-muted-foreground">{k}</dt>
+                    <dt className="text-xs text-muted-foreground"><AutoTerm>{k}</AutoTerm></dt>
                     <dd className="mt-0.5 text-lg font-semibold tabular-nums">{v}</dd>
                   </div>
                 ))}

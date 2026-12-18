@@ -12,6 +12,7 @@ import {
   type FundamentalsKey,
   type FundamentalsSummary,
 } from "@/lib/screener-fundamentals";
+import { AutoTerm } from "@/components/ui/term";
 
 type Props = {
   rows: ScreenerStock[];
@@ -51,7 +52,7 @@ export default function FundamentalsTable({ rows, limit, summaries, onOpen, onAn
           <thead className="sticky top-0 z-10 bg-card/95 ">
             <tr className="border-b border-border bg-muted/50">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Stock</th>
-              <th className="text-right px-3 py-3 font-medium text-muted-foreground">P/E</th>
+              <th className="text-right px-3 py-3 font-medium text-muted-foreground"><AutoTerm>P/E</AutoTerm></th>
               {FUNDAMENTAL_COLUMNS.map((c) => (
                 <th key={c.key} className="text-right px-3 py-3 font-medium text-muted-foreground whitespace-nowrap">
                   <button

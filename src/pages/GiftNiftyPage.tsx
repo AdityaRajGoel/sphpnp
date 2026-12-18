@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import SEOHead from "@/components/SEOHead";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import FAQ from "@/components/FAQ";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MoverListNav, MoverTable } from "@/pages/MarketMoversPage";
@@ -44,11 +45,25 @@ const GiftNiftyPage = () => {
   const risers = movers.filter((m) => (m.change_pct ?? 0) > 0);
   const fallers = movers.filter((m) => (m.change_pct ?? 0) < 0);
 
+  // Searchers ask "gift nifty", "gift nifty today" and "gift nifty live"
+  // (Search Console, Sep-Dec 2026: position 12, page 2). The answers below are
+  // on the page and in the FAQ markup alike; the first one is today's figure.
+  const faq = [
+    ...(gift && nifty && gap !== null
+      ? [{ q: "What is GIFT Nifty today?", a: `${level(gift.last)}${gift.as_of ? ` as of ${istDateTime(gift.as_of)}` : ""}${gift.change != null ? `, ${points(gift.change)} on the day` : ""}. That is ${points(gap)} points from the Nifty 50's last level of ${level(nifty.last)}.` }]
+      : []),
+    { q: "What is GIFT Nifty?", a: "A futures contract on the Nifty 50, traded on NSE International Exchange (NSE IX) in GIFT City, Gandhinagar, and priced in US dollars. It took over from SGX Nifty in July 2023." },
+    { q: "When does GIFT Nifty trade?", a: "For close to 21 hours a day, in two sessions. It keeps trading after the Indian market closes at 3:30 pm and before it opens at 9:15 am, which is why it is read before the open." },
+    { q: "Does GIFT Nifty show how the Nifty will open?", a: "It is a guide, not a forecast. A future usually trades a little above its index, and news between GIFT Nifty's last trade and 9:15 am still moves the open. The gap on this page is GIFT Nifty minus the Nifty 50's last level." },
+    { q: "What is NSE's pre-open session?", a: "From 9:00 to 9:08 am, NSE collects orders and matches them to find each stock's opening price. Normal trading starts at 9:15 am. The tables above show how F&O stocks priced in it." },
+  ];
+
   return (
     <div className="min-h-svh bg-background">
       <SEOHead
-        title="GIFT Nifty Today and NSE Pre-Open Market"
-        description="GIFT Nifty's latest price against the Nifty 50's last close, and how F&O stocks priced in NSE's 9:00 to 9:08 am pre-open session."
+        title="GIFT Nifty Today Live: Price, Change, Nifty 50 Gap"
+        description="GIFT Nifty live today: the latest price and change, its gap to the Nifty 50's last close, and how F&O stocks priced in NSE's 9:00 am pre-open."
+        faqItems={faq.map((f) => ({ question: f.q, answer: f.a }))}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "GIFT Nifty" }]}
       />
       <Header />
@@ -57,7 +72,7 @@ const GiftNiftyPage = () => {
         <PageHeader
           className="mb-6"
           eyebrow="Before the open"
-          title="GIFT Nifty and pre-open today"
+          title="GIFT Nifty today, live"
           description="GIFT Nifty's latest price against the Nifty 50's last close, and how F&O stocks priced in NSE's pre-open session."
         >
           {gift?.as_of && <HeaderStat label="GIFT Nifty as of" value={istDateTime(gift.as_of)} />}
@@ -110,17 +125,8 @@ const GiftNiftyPage = () => {
           )}
         </section>
 
-        <section aria-labelledby="about-heading" className="mt-10 max-w-prose space-y-3 text-sm text-muted-foreground">
-          <h2 id="about-heading" className="text-h3 text-foreground">About these numbers</h2>
-          <p>
-            GIFT Nifty is a Nifty 50 futures contract traded on NSE International Exchange in GIFT City, Gandhinagar. It trades for most of the day and
-            night, so it moves while the Indian market is shut, which is why people look at it before 9:15 am.
-          </p>
-          <p>
-            In NSE's pre-open session, orders are collected from 9:00 to 9:08 am and matched to find each stock's opening price. Normal trading starts at 9:15 am.
-          </p>
-          <p className="text-xs">Source: NSE. Market data, not investment advice.</p>
-        </section>
+        <FAQ title="GIFT Nifty: common questions" subtitle="Today's figure comes from the data on this page." items={faq} />
+        <p className="mt-2 text-xs text-muted-foreground">Source: NSE. Market data, not investment advice.</p>
       </main>
       <Footer />
       <WhatsAppButton />

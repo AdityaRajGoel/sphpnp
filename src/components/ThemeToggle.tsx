@@ -21,7 +21,7 @@ const ThemeToggle = () => {
     if (dark) {
       root.classList.add("dark");
       try { localStorage.setItem("theme", "dark"); } catch { /* not remembered */ }
-      metaTheme?.setAttribute("content", "#0E131F");
+      metaTheme?.setAttribute("content", "#000000");
     } else {
       root.classList.remove("dark");
       try { localStorage.setItem("theme", "light"); } catch { /* not remembered */ }

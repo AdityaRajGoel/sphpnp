@@ -7,6 +7,7 @@ import {
   filterIpos,
   ipoFiltersFromSearchParams,
   ipoFiltersToSearchParams,
+  ipoSearchResults,
   matchesListingWindow,
   parseCompareSlugs,
   sortIpos,
@@ -160,7 +161,7 @@ describe("filterIpos", () => {
       makeIpo({ slug: "wrong-board", board: "mainboard", status: "open", gmp: 80 }),
       makeIpo({ slug: "wrong-status", board: "sme", status: "closed", gmp: 80 }),
     ];
-    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "strong", listingWindow: "all" };
+    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "strong", listingWindow: "all", query: "" };
     expect(filterIpos(ipos, filters).map((i) => i.slug)).toEqual(["match"]);
   });
 });
@@ -239,7 +240,7 @@ describe("trackerTab (homepage)", () => {
 
 describe("URL persistence", () => {
   it("round-trips filters through search params", () => {
-    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "hot", listingWindow: "next7" };
+    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "hot", listingWindow: "next7", query: "" };
     const params = ipoFiltersToSearchParams(filters);
     expect(ipoFiltersFromSearchParams(params)).toEqual(filters);
   });
@@ -300,5 +301,46 @@ describe("sorting by GMP % and subscription", () => {
     ];
     expect(sortIpos(ipos, "subscription_total", "desc").map((i) => i.slug)).toEqual(["hot", "cold", "none"]);
     expect(sortIpos(ipos, "subscription_total", "asc").map((i) => i.slug)).toEqual(["cold", "hot", "none"]);
+  });
+});
+
+describe("IPO search", () => {
+  const now = new Date("2026-09-10T06:00:00Z");
+  const ipos = [
+    makeIpo({ slug: "tata-capital", name: "Tata Capital Limited", status: "listed", listing_date: "2026-03-01", nse_symbol: "TATACAP" }),
+    makeIpo({ slug: "lg-electronics-india", name: "LG Electronics India Ltd.", status: "open" }),
+    makeIpo({ slug: "urban-company", name: "Urban Company", status: "upcoming" }),
+  ];
+
+  it("finds an issue by any word of its name, ignoring case and 'Limited'", () => {
+    expect(filterIpos(ipos, { ...DEFAULT_FILTERS, query: "lg elec" }, now).map((i) => i.slug)).toEqual(["lg-electronics-india"]);
+    expect(filterIpos(ipos, { ...DEFAULT_FILTERS, query: "URBAN" }, now).map((i) => i.slug)).toEqual(["urban-company"]);
+    expect(filterIpos(ipos, { ...DEFAULT_FILTERS, query: "limited" }, now)).toHaveLength(0);
+  });
+
+  it("searches the whole archive, not only recent listings, and matches the NSE symbol", () => {
+    expect(filterIpos(ipos, { ...DEFAULT_FILTERS, query: "tata" }, now).map((i) => i.slug)).toEqual(["tata-capital"]);
+    expect(filterIpos(ipos, { ...DEFAULT_FILTERS, query: "tatacap" }, now).map((i) => i.slug)).toEqual(["tata-capital"]);
+  });
+
+  it("keeps the query in the shared link", () => {
+    const params = ipoFiltersToSearchParams({ ...DEFAULT_FILTERS, query: "lg elec" });
+    expect(params.get("q")).toBe("lg elec");
+    expect(ipoFiltersFromSearchParams(params).query).toBe("lg elec");
+    expect(ipoFiltersToSearchParams(DEFAULT_FILTERS).has("q")).toBe(false);
+  });
+});
+
+describe("ipoSearchResults", () => {
+  it("lists open and upcoming issues before listed ones, capped, and needs two letters", () => {
+    const ipos = [
+      makeIpo({ slug: "tata-old", name: "Tata Tech", status: "listed", listing_date: "2025-01-01" }),
+      makeIpo({ slug: "tata-open", name: "Tata Capital", status: "open" }),
+      makeIpo({ slug: "tata-soon", name: "Tata Play", status: "upcoming" }),
+      makeIpo({ slug: "other", name: "Urban Company", status: "open" }),
+    ];
+    expect(ipoSearchResults(ipos, "tata", 2).map((i) => i.slug)).toEqual(["tata-open", "tata-soon"]);
+    expect(ipoSearchResults(ipos, "tata").map((i) => i.slug)).toEqual(["tata-open", "tata-soon", "tata-old"]);
+    expect(ipoSearchResults(ipos, "t")).toEqual([]);
   });
 });

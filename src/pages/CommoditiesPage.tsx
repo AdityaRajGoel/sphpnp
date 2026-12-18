@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -159,7 +160,7 @@ export default function CommoditiesPage() {
 
         <section aria-labelledby="history-heading" className="mt-10">
           <SectionHeading id="history-heading" title="International prices, one year" subtitle="End-of-day closes, collected each weekday morning." />
-          {history.isLoading ? <Skeleton className="mt-4 h-96 w-full" /> : chosen.data.length === 0 ? (
+          {history.isLoading ? <div className="mt-4 space-y-4" aria-busy="true"><LoadingNotice label="Loading commodity prices" /><Skeleton className="h-96 w-full" /></div> : chosen.data.length === 0 ? (
             <div className="mt-4"><EmptyState text="International prices are collected each weekday morning." /></div>
           ) : (
             <Card className="mt-4 min-w-0 p-4 sm:p-5">

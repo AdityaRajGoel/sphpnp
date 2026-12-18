@@ -35,6 +35,8 @@ export type IpoFilters = {
   board: BoardFilter;
   gmpBand: GmpBandId;
   listingWindow: ListingWindowId;
+  /** Free-text search on the issuer's name or NSE symbol; empty means no search. */
+  query: string;
 };
 
 export const DEFAULT_FILTERS: IpoFilters = {
@@ -42,6 +44,7 @@ export const DEFAULT_FILTERS: IpoFilters = {
   board: "all",
   gmpBand: "all",
   listingWindow: "all",
+  query: "",
 };
 
 /**
@@ -59,6 +62,8 @@ export const GMP_BAND_OPTIONS: { id: GmpBandId; label: string; test: (gmp: numbe
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Longest search kept from a shared link. */
+const MAX_QUERY_LENGTH = 80;
 
 /** Listing-date buckets. A null listing_date only ever matches "all". */
 export const LISTING_WINDOW_OPTIONS: { id: ListingWindowId; label: string }[] = [
@@ -100,12 +105,31 @@ export function isRecentlyListed(ipo: Ipo, now: Date): boolean {
   return (today - new Date(`${anchor}T00:00:00Z`).getTime()) / DAY_MS <= RECENT_LISTING_DAYS;
 }
 
+/** Words that every issuer's name ends with and nobody searches for. */
+const NAME_NOISE = /\b(limited|ltd|pvt|private)\b/g;
+
+function searchText(value: string): string {
+  return value.toLowerCase().replace(NAME_NOISE, " ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** True when every word typed appears at the start of a word in the name, or the whole query is the NSE symbol. */
+export function matchesIpoQuery(ipo: Ipo, query: string): boolean {
+  const words = searchText(query).split(" ").filter(Boolean);
+  if (words.length === 0) return query.trim() === "";
+  const name = ` ${searchText(ipo.name)}`;
+  if (words.every((w) => name.includes(` ${w}`))) return true;
+  const symbol = (ipo.nse_symbol ?? "").toLowerCase();
+  return symbol !== "" && symbol.startsWith(words.join(""));
+}
+
 export function filterIpos(ipos: Ipo[], filters: IpoFilters, now: Date = new Date()): Ipo[] {
   const gmpTest = GMP_BAND_OPTIONS.find((option) => option.id === filters.gmpBand)?.test ?? (() => true);
-  // Asking for listed issues (by status or by listing window) is asking for the
-  // archive; only the unfiltered calendar view hides long-listed ones.
-  const wantsArchive = filters.status === "listed" || filters.listingWindow !== "all";
+  const query = filters.query.trim();
+  // Asking for listed issues (by status, listing window or a search) is asking for
+  // the archive; only the unfiltered calendar view hides long-listed ones.
+  const wantsArchive = filters.status === "listed" || filters.listingWindow !== "all" || query !== "";
   return ipos.filter((ipo) => {
+    if (query && !matchesIpoQuery(ipo, query)) return false;
     if (!wantsArchive && ipo.status === "listed" && !isRecentlyListed(ipo, now)) return false;
     if (filters.status !== "all" && ipo.status !== filters.status) return false;
     if (filters.board !== "all" && ipo.board !== filters.board) return false;
@@ -208,6 +232,7 @@ export function ipoFiltersFromSearchParams(params: URLSearchParams): IpoFilters 
     board: isBoard(board) ? board : "all",
     gmpBand: GMP_BAND_OPTIONS.some((o) => o.id === gmpBand) ? (gmpBand as GmpBandId) : "all",
     listingWindow: LISTING_WINDOW_OPTIONS.some((o) => o.id === listingWindow) ? (listingWindow as ListingWindowId) : "all",
+    query: (params.get("q") ?? "").slice(0, MAX_QUERY_LENGTH),
   };
 }
 
@@ -228,6 +253,7 @@ export function ipoFiltersToSearchParams(filters: IpoFilters, base: URLSearchPar
   set("board", filters.board, "all");
   set("gmp", filters.gmpBand, "all");
   set("listing", filters.listingWindow, "all");
+  set("q", filters.query.trim(), "");
   return params;
 }
 
@@ -260,4 +286,13 @@ export function trackerTab<T extends Ipo>(ipos: T[], tab: Ipo["status"], now: Da
   return ipos
     .filter((ipo) => ipo.status === tab && (tab !== "listed" || isRecentlyListed(ipo, now)))
     .sort(compareLifecycle);
+}
+
+/** Fewest letters before a search elsewhere on the site (the screener) also looks through IPOs. */
+export const IPO_SEARCH_MIN_LENGTH = 2;
+
+/** IPOs whose name or symbol matches `query`, live issues first, for search boxes outside the IPO hub. */
+export function ipoSearchResults(ipos: Ipo[], query: string, limit = 5): Ipo[] {
+  if (query.trim().length < IPO_SEARCH_MIN_LENGTH) return [];
+  return sortIpos(ipos.filter((ipo) => matchesIpoQuery(ipo, query)), "status", "asc").slice(0, limit);
 }

@@ -11,7 +11,7 @@ test("homepage renders hero and primary CTA", async ({ page }) => {
 test("screener page loads with working filter UI", async ({ page }) => {
   await page.goto("/screener");
   await expect(page.locator("h1")).toContainText("Stock Screener");
-  const search = page.getByPlaceholder("Search stock...");
+  const search = page.getByPlaceholder("Search stocks and IPOs...");
   await expect(search).toBeVisible();
   await search.fill("TATA");
   // filters sync into the URL (shareable screens)

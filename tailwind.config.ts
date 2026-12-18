@@ -27,8 +27,8 @@ export default {
       // tick (ticker, quote headers). One family keeps the site reading as a
       // single instrument rather than a landing page stitched to a terminal.
       fontFamily: {
-        sans: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
-        heading: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
+        sans: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Devanagari", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
+        heading: ["IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Devanagari", "IBM Plex Sans Fallback", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       // Plex's heaviest weight is 700. `bold` is its SemiBold, as in IBM's own

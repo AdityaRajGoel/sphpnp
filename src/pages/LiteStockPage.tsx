@@ -1,4 +1,6 @@
 import { lazy, Suspense, useMemo } from "react";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
@@ -17,7 +19,7 @@ import { trailingReturns } from "@/lib/index-performance";
 import { useStockStatements } from "@/hooks/useStockStatements";
 import { shortDate } from "@/lib/market-data";
 import SectionHeader from "@/components/ui/section-header";
-import { Term } from "@/components/ui/term";
+import { Term, AutoTerm } from "@/components/ui/term";
 import RangeBar from "@/components/stock/RangeBar";
 
 // recharts only for visitors who reach the chart; the page itself is small.
@@ -70,15 +72,18 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
       <main className="container mx-auto max-w-5xl px-4 py-8">
-        {loading || !s || !sec ? <Skeleton className="h-96 w-full" /> : (
+        {loading || !s || !sec ? <div className="space-y-4" aria-busy="true"><LoadingNotice label={`Loading ${name}`} /><Skeleton className="h-96 w-full" /></div> : (
           <div className="space-y-8" data-stock-state="lite">
             <header className="flex flex-wrap items-start justify-between gap-4">
-              <div>
+              <div className="flex min-w-0 items-start gap-4">
+                <CompanyLogo name={name} symbol={symbol} size="lg" />
+                <div className="min-w-0">
                 <h1 className="text-h1">{name}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{symbol}</Badge>
                   <Badge variant="outline">{sec.board === "sme" ? "NSE Emerge (SME)" : "NSE"} · {sec.series}</Badge>
                 </div>
+              </div>
               </div>
               <div className="text-right">
                 <div className="font-mono text-[2rem] font-medium leading-none tracking-[-0.03em] tabular-nums">{rupees(s.last.close)}</div>
@@ -141,8 +146,8 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <h2 id="listing" className="text-h3">Listing details</h2>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="text-xs text-muted-foreground">Listed on NSE</dt><dd className="font-medium">{sec.listing_date ? shortDate(sec.listing_date) : "—"}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">ISIN</dt><dd className="tabular-nums text-xs font-medium">{sec.isin ?? "—"}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">Face value</dt><dd className="font-medium">{sec.face_value !== null ? `₹${sec.face_value}` : "—"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground"><AutoTerm>ISIN</AutoTerm></dt><dd className="tabular-nums text-xs font-medium">{sec.isin ?? "—"}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground"><AutoTerm>Face value</AutoTerm></dt><dd className="font-medium">{sec.face_value !== null ? `₹${sec.face_value}` : "—"}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Board and series</dt><dd className="font-medium">{sec.board === "sme" ? "SME" : "Main board"} · {sec.series}</dd></div>
                 </dl>
                 <a href={`https://www.nseindia.com/get-quotes/equity?symbol=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-secondary hover:underline underline-offset-4">Live quote on NSE <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>

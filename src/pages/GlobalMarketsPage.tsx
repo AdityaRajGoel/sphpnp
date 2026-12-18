@@ -21,6 +21,7 @@ import { GLOBAL_TICKERS } from "../../supabase/functions/_shared/eodhd";
 import { globalHistory, shortDate } from "@/lib/market-data";
 import { annualised, monthTicks } from "@/lib/index-performance";
 import { INXGA_BANK_GUIDES, INXGA_CHARGES, INXGA_CHECKED_ON, INXGA_LINKS } from "@/lib/global-access";
+import { AutoTerm } from "@/components/ui/term";
 
 const RANGES = [{ key: "1Y", years: 1 }, { key: "5Y", years: 5 }, { key: "10Y", years: 10 }] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
@@ -136,7 +137,7 @@ function InvestAbroad() {
             <tbody>
               {INXGA_CHARGES.map((c) => (
                 <tr key={c.item} className="border-t first:border-t-0">
-                  <th scope="row" className="px-5 py-2.5 text-left font-normal text-muted-foreground">{c.item}</th>
+                  <th scope="row" className="px-5 py-2.5 text-left font-normal text-muted-foreground"><AutoTerm>{c.item}</AutoTerm></th>
                   <td className="px-5 py-2.5 text-right font-medium">{c.charge}</td>
                 </tr>
               ))}

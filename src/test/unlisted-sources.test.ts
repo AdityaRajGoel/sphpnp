@@ -152,9 +152,23 @@ describe("matchKey", () => {
     expect(matchKey("NSE India Ltd")).toBe("nse-india");
   });
 
+  it("drops the 'Share Price' Stockify appends to some names", () => {
+    expect(matchKey("Airtel Payments Bank Unlisted Share Price")).toBe("airtel-payments-bank");
+  });
+
   it("survives the ampersand escape both sources use", () => {
     expect(matchKey("A V Thomas &amp; Co. Limited Unlisted Shares")).toBe(
       matchKey("A V Thomas & Co. Limited Unlisted Shares"),
     );
+  });
+});
+
+describe("build-time unlisted slugs", () => {
+  it("match the sync's company key for every spelling", async () => {
+    const { unlistedSlug } = await import("../../scripts/lib/unlisted-routes.mjs");
+    for (const name of [
+      "NSE India Limited Unlisted Shares", "Airtel Payments Bank Unlisted Share Price", "Ani technologies (OLA) Unlisted Share",
+      "A V Thomas &amp; Co. Limited Unlisted Shares", "Metropolitan Stock Exchange of India Ltd", "CHENNAI SUPER KINGS CRICKET LIMITED",
+    ]) expect(unlistedSlug(name)).toBe(matchKey(name));
   });
 });

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { revealSection } from "@/lib/motion";
 import { formatRule, rateRule } from "@/lib/brokerage";
+import { AutoTerm } from "@/components/ui/term";
 
 type Row = { label: string; ours: string; fullService: string; discount: string };
 
@@ -90,18 +91,18 @@ export default function BrokerComparison() {
             <tr className="border-b border-border/50 text-left text-xs text-muted-foreground">
               <th scope="col" className="sticky left-0 z-10 w-[24%] bg-card px-4 py-3 font-medium sm:px-5"><span className="sr-only">Item</span></th>
               {COLUMNS.map((c, i) => (
-                <th key={c} scope="col" className={`w-[25.33%] px-4 py-3 font-semibold ${i === 0 ? "bg-secondary/10 text-foreground" : ""}`}>{c}</th>
+                <th key={c} scope="col" className={`w-[25.33%] px-4 py-3 font-semibold ${i === 0 ? "bg-secondary/10 text-foreground" : ""}`}><AutoTerm>{c}</AutoTerm></th>
               ))}
             </tr>
           </thead>
           {GROUPS.map((g) => (
             <tbody key={g.title}>
               <tr className="border-b border-border/40 bg-muted/40">
-                <th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-xs font-semibold text-secondary sm:px-5">{g.title}</th>
+                <th scope="colgroup" colSpan={4} className="px-4 py-2 text-left text-xs font-semibold text-secondary sm:px-5"><AutoTerm>{g.title}</AutoTerm></th>
               </tr>
               {g.rows.map((r) => (
                 <tr key={r.label} className="border-b border-border/30 align-top last:border-0">
-                  <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-3 text-left font-medium text-foreground sm:px-5">{r.label}</th>
+                  <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-3 text-left font-medium text-foreground sm:px-5"><AutoTerm>{r.label}</AutoTerm></th>
                   <td className="bg-secondary/10 px-4 py-3 font-semibold text-foreground">{r.ours}</td>
                   <td className="px-4 py-3 text-foreground">{r.fullService}</td>
                   <td className="px-4 py-3 text-foreground">{r.discount}</td>

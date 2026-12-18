@@ -10,6 +10,7 @@ import { revealSection } from "@/lib/motion";
 import { statementSourceLabel,
   ABSENT, formatStatementValue, statementTabs, visibleColumns, type StatementGrid, type StatementKind,
 } from "@/lib/statements";
+import { AutoTerm } from "@/components/ui/term";
 
 
 /** Twelve columns keeps three years of quarters or a decade of years on screen. */
@@ -57,7 +58,7 @@ function StatementTable({ grid, caption }: { grid: StatementGrid; caption: strin
                   scope="row"
                   className={`sticky left-0 bg-card text-left p-3 whitespace-nowrap ${strong ? "font-semibold" : "font-normal text-muted-foreground"}`}
                 >
-                  {row.label}
+                  <AutoTerm>{row.label}</AutoTerm>
                 </th>
                 {columns.map((i) => {
                   const value = row.values[i];

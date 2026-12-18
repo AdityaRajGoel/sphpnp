@@ -11,6 +11,7 @@ import { CHART } from "@/components/markets/chart-kit";
 import { getFundHistory, getTrackedFunds, trailingCagr } from "@/lib/mutual-funds";
 import { rollingSipReturns, runSip } from "@/lib/sip-backtest";
 import { pressable } from "@/lib/pressable";
+import { AutoTerm } from "@/components/ui/term";
 
 const rupees = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 const pct = (v: number | null, digits = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%`);
@@ -137,7 +138,7 @@ export default function SipBacktest() {
         <Card className="mt-4 overflow-x-auto p-0">
           <table className="w-full text-sm">
             <caption className="px-4 pt-4 text-left text-sm font-semibold">Tracked funds, latest NAV</caption>
-            <thead className="text-muted-foreground"><tr><th scope="col" className="px-4 py-2 text-left font-medium">Scheme</th><th scope="col" className="px-3 py-2 text-right font-medium">NAV</th><th scope="col" className="px-3 py-2 text-right font-medium">Day</th><th scope="col" className="px-4 py-2 text-right font-medium">As of</th></tr></thead>
+            <thead className="text-muted-foreground"><tr><th scope="col" className="px-4 py-2 text-left font-medium">Scheme</th><th scope="col" className="px-3 py-2 text-right font-medium"><AutoTerm>NAV</AutoTerm></th><th scope="col" className="px-3 py-2 text-right font-medium">Day</th><th scope="col" className="px-4 py-2 text-right font-medium">As of</th></tr></thead>
             <tbody>
               {funds.data.map((f) => {
                 const day = f.prev_nav ? (f.nav / f.prev_nav - 1) * 100 : null;

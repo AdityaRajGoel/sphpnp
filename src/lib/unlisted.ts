@@ -9,6 +9,8 @@
  * client no longer needs its own copy of that logic.
  */
 
+import { matchKey } from "../../supabase/functions/_shared/unlisted-sources";
+
 /** How old a collected quote may be before the UI stops treating it as current. */
 export const QUOTE_STALE_AFTER_DAYS = 3;
 
@@ -18,4 +20,112 @@ export function isQuoteStale(fetchedAt: string, now = Date.now()): boolean {
   // exactly the thing this module exists to avoid presenting as current.
   if (!Number.isFinite(ts)) return true;
   return now - ts > QUOTE_STALE_AFTER_DAYS * 24 * 60 * 60 * 1000;
+}
+
+
+/** Below this a dealer's "price" is a placeholder for "price on request" (one feed lists ₹0.01). */
+const PLACEHOLDER_PRICE_BELOW = 0.1;
+
+/** One dealer's published rate, as sync-unlisted-quotes stores it in unlisted_market_quotes. */
+export interface DealerQuote {
+  company_name: string;
+  price: number;
+  fetched_at: string;
+  sector: string | null;
+  lot_size: number | null;
+  as_of: string | null;
+}
+
+/** A company on our own unlisted list (manage-unlisted-shares), without our price. */
+export interface OwnUnlistedShare {
+  name: string;
+  sector: string | null;
+  description: string | null;
+  foundedYear: string | null;
+  headquarters: string | null;
+  minQty: string | null;
+}
+
+export interface UnlistedCompany {
+  /** URL slug: the same key the nightly sync groups dealer quotes by. */
+  slug: string;
+  name: string;
+  sector: string | null;
+  lotSize: number | null;
+  /** The latest current, real price from the feeds, with the date it is for; null when none is current. */
+  indicative: { price: number; asOf: string } | null;
+  own: OwnUnlistedShare | null;
+}
+
+const SMALL_WORDS = new Set(["of", "and", "the", "in", "for", "&"]);
+
+/** "ORBIS FINANCIAL CORPORATION Unlisted Shares" -> "Orbis Financial Corporation". */
+export function unlistedDisplayName(raw: string): string {
+  const name = raw
+    .replace(/&amp;/g, "&")
+    .replace(/\b(unlisted|pre-?ipo)\b.*$/i, "")
+    .replace(/\b(limited|ltd\.?|private|pvt\.?)\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const letters = name.replace(/[^A-Za-z]/g, "");
+  if (!letters || letters !== letters.toUpperCase()) return name;
+  return name
+    .split(" ")
+    .map((word, i) => {
+      const lower = word.toLowerCase();
+      if (i > 0 && SMALL_WORDS.has(lower)) return lower;
+      if (/^[A-Z]{2,3}$/.test(word)) return word; // HDB, NSE, CSK
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+}
+
+/** "2026-12-18T02:30:00Z" -> "2026-12-18", the date in India. */
+const istDate = (iso: string) => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+const isRealPrice = (q: DealerQuote) => Number.isFinite(q.price) && q.price >= PLACEHOLDER_PRICE_BELOW;
+
+/**
+ * One record per company from the price feeds and our own list, for /unlisted-space/:slug.
+ * Both feeds are the firm's own dealing services and are never named on the site. Spellings
+ * collapse on matchKey; a stale or placeholder quote keeps the company's page but is never
+ * offered as the indicative price.
+ */
+export function groupUnlistedCompanies(quotes: DealerQuote[], own: OwnUnlistedShare[], now = Date.now()): UnlistedCompany[] {
+  const bySlug = new Map<string, { names: string[]; all: DealerQuote[]; own: OwnUnlistedShare | null }>();
+  const entry = (slug: string) => {
+    const found = bySlug.get(slug) ?? { names: [], all: [], own: null };
+    bySlug.set(slug, found);
+    return found;
+  };
+  for (const q of quotes) {
+    const slug = matchKey(q.company_name);
+    if (!slug) continue;
+    const e = entry(slug);
+    e.all.push(q);
+    e.names.push(unlistedDisplayName(q.company_name));
+  }
+  for (const share of own) {
+    const slug = matchKey(share.name);
+    if (slug) entry(slug).own = share;
+  }
+  return [...bySlug]
+    .map(([slug, e]) => {
+      // The quote's own date where it carries one, else the day it was collected (IST).
+      const dated = e.all
+        .filter((q) => isRealPrice(q) && !isQuoteStale(q.fetched_at, now))
+        .map((q) => ({ price: q.price, asOf: q.as_of ?? istDate(q.fetched_at) }))
+        .sort((a, b) => b.asOf.localeCompare(a.asOf) || a.price - b.price);
+      // Mixed-case spellings read better than a dealer's capitals; the longest keeps "(OLA)"-style detail.
+      const dealerName = [...e.names].sort((a, b) => Number(a === a.toUpperCase()) - Number(b === b.toUpperCase()) || b.length - a.length)[0];
+      return {
+        slug,
+        name: e.own ? unlistedDisplayName(e.own.name) : dealerName ?? slug,
+        sector: e.own?.sector ?? e.all.find((q) => q.sector)?.sector ?? null,
+        lotSize: e.all.find((q) => q.lot_size)?.lot_size ?? null,
+        indicative: dated[0] ?? null,
+        own: e.own,
+      };
+    })
+    .sort((a, b) => a.slug.localeCompare(b.slug));
 }

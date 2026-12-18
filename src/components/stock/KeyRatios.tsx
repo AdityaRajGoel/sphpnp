@@ -5,6 +5,7 @@ import { revealSection } from "@/lib/motion";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { sectorPeers } from "@/lib/stock-peers";
 import { buildKeyRatios, type RatioArea } from "@/lib/key-ratios";
+import { AutoTerm } from "@/components/ui/term";
 
 const AREAS: RatioArea[] = ["Profitability", "Growth", "Balance sheet", "Valuation", "Price action"];
 
@@ -32,7 +33,7 @@ export default function KeyRatios({ symbol }: { symbol: string }) {
                   {inArea.map((item) => (
                     <div key={item.id} className="py-2">
                       <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <dt className="font-medium">{item.label}</dt>
+                        <dt className="font-medium"><AutoTerm>{item.label}</AutoTerm></dt>
                         <dd className="shrink-0 font-semibold tabular-nums">{item.value}</dd>
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">{item.definition}</p>
