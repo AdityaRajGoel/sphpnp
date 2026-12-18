@@ -112,4 +112,9 @@ describe("searchName", () => {
     expect(searchName("Reliance Industries Limited")).toBe("Reliance Industries");
     expect(searchName("Infosys")).toBe("Infosys");
   });
+
+  it("drops brackets, which SEBI's firewall answers with HTTP 530", () => {
+    expect(searchName("E.I.D. Parry (India)")).toBe("E.I.D. Parry India");
+    expect(searchName("Hindustan Aeronautics [HAL] Ltd")).toBe("Hindustan Aeronautics HAL");
+  });
 });

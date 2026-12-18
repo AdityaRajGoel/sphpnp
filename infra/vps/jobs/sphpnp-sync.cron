@@ -51,8 +51,7 @@ J=/opt/sphpnp/jobs/sync.sh
 10 8  * * *     deploy flock -n /tmp/build-screener.lock $J once build-screener-fundamentals '{}' 150
 40 23 * * *     deploy flock -n /tmp/sync-scores.lock $J loop sync-fundamental-scores 12
 35 9,12,15,18 * * 1-6 deploy flock -n /tmp/sync-announcements.lock $J once sync-announcements '{}' 120
-# SEBI refuses the edge runtime's fetch (HTTP 530, Dec 2026): the host fetches, the function parses and writes.
-15 8,14,20 * * * deploy flock -n /tmp/sync-sebi.lock /opt/sphpnp/jobs/host-sebi-actions.sh
+15 8,14,20 * * * deploy flock -n /tmp/sync-sebi.lock $J once sync-sebi-actions '{}' 150
 0  8  * * *     deploy flock -n /tmp/sync-unlisted.lock $J once sync-unlisted-quotes '{}' 180
 # Unlisted company pages' details (about, financials, price history): 15 companies a call, after the quotes run.
 20 8  * * *     deploy flock -n /tmp/sync-unlisted-details.lock $J loop sync-unlisted-details 10
