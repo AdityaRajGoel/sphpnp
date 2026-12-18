@@ -34,13 +34,36 @@ export function unifyRupeeColumns(rows: string[][]): string[][] {
     const parsed = cells.map((cell) => RUPEE.exec(cell));
     if (cells.length > 1 && parsed.every(Boolean) && parsed.some((m) => m![2] !== undefined)) padded.add(col);
   }
-  if (padded.size === 0) return rows;
+  const plainPad = plainDecimalColumns(rows, width, padded);
+  if (padded.size === 0 && plainPad.size === 0) return rows;
   return rows.map((row) => row.map((cell, col) => {
+    const places = plainPad.get(col);
+    if (places !== undefined) {
+      const n = PLAIN.exec(cell);
+      return n ? `${n[1]}${(n[2] ?? ".").padEnd(places + 1, "0")}` : cell;
+    }
     const m = padded.has(col) ? RUPEE.exec(cell) : null;
     if (!m) return cell;
     const fraction = (m[2] ?? ".").padEnd(3, "0");
     return `₹${m[1]}${fraction}${m[3] ?? ""}`;
   }));
+}
+
+const PLAIN = /^(-?[\d,]*\d)(\.\d+)?$/;
+const BLANK_CELL = new Set(["", "—", "-", "–"]);
+
+/** Columns of bare numbers where some have decimals (a P/E of 35.4 above 46.32): column index -> places to show (at most 2). */
+function plainDecimalColumns(rows: string[][], width: number, skip: Set<number>): Map<number, number> {
+  const out = new Map<number, number>();
+  for (let col = 1; col < width; col++) {
+    if (skip.has(col)) continue;
+    const cells = rows.filter((_, i) => i > 0 || PLAIN.test(rows[0][col] ?? "")).map((row) => row[col] ?? "").filter((cell) => !BLANK_CELL.has(cell));
+    const parsed = cells.map((cell) => PLAIN.exec(cell));
+    if (cells.length < 2 || !parsed.every(Boolean)) continue;
+    const places = Math.max(...parsed.map((m) => (m![2] ?? ".").length - 1));
+    if (places >= 1 && places <= 2) out.set(col, places);
+  }
+  return out;
 }
 
 /** The "price journey" cards the peer widget drew: Issue / Listing day / Today for one unnamed company. */

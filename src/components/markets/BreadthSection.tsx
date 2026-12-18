@@ -75,7 +75,7 @@ export default function BreadthSection() {
           </p>
 
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-            <Card className="p-4">
+            <Card className="p-4 lg:self-start">
               <h3 className="font-semibold">Scan counts</h3>
               <p className="text-xs text-muted-foreground mb-3">Each opens the screener with the scan applied.</p>
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -84,8 +84,8 @@ export default function BreadthSection() {
                   if (!scan) return null;
                   return (
                     <li key={id}>
-                      <Link to={`/screener?scan=${id}`} title={scan.desc} className="flex items-baseline justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:border-foreground/30 hover:bg-muted/40 transition-colors">
-                        <span className="truncate">{scan.name}</span>
+                      <Link to={`/screener?scan=${id}`} title={scan.desc} className="flex h-full items-baseline justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:border-foreground/30 hover:bg-muted/40 transition-colors">
+                        <span className="min-w-0 leading-snug">{scan.name}</span>
                         <span className="tabular-nums tabular-nums text-muted-foreground">{counts.get(id) ?? 0}</span>
                       </Link>
                     </li>

@@ -10,6 +10,10 @@ describe("mover columns", () => {
   it("keeps a column when at least one row has a figure", () => {
     expect(columnsWithData(["volume", "value"], [row(), row({ volume: 500 })])).toEqual(["volume"]);
   });
+  it("drops a column that fewer than half the rows fill", () => {
+    const rows = [row({ volume: 5 }), ...Array.from({ length: 19 }, () => row())];
+    expect(columnsWithData(["volume"], rows)).toEqual([]);
+  });
   it("rewrites the intro when no row has volume or value", () => {
     const list = moverList("top-gainers")!;
     expect(moverDescription(list, [row()])).not.toMatch(/volume|traded value/i);

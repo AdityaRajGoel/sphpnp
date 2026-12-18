@@ -7,6 +7,7 @@ import {
   SURVEILLANCE_LABEL, istToday, lakhs, marketSnapshots, recentDeals, shortDate, surveillanceFlags, trackedSymbols, upcomingEvents,
   type Deal, type Mover,
 } from "@/lib/market-data";
+import { crore2, fixed2 } from "@/lib/format-market";
 import { SectionHeading, EmptyState } from "./chart-kit";
 import { insiderBoard, recentInsiderTrades, type InsiderNet } from "@/lib/insider-board";
 
@@ -41,11 +42,11 @@ function MoverList({ title, note, movers, tracked, mode }: { title: string; note
           {movers.slice(0, 10).map((m) => (
             <tr key={m.symbol} className="border-t">
               <td className="px-4 py-2"><SymbolLink symbol={m.symbol} tracked={tracked} />{m.name && <div className="text-xs text-muted-foreground truncate max-w-[180px]">{m.name}</div>}</td>
-              <td className="px-2 py-2 text-right tabular-nums">{m.price?.toLocaleString("en-IN") ?? "—"}</td>
+              <td className="px-2 py-2 text-right tabular-nums">{fixed2(m.price)}</td>
               <td className={`px-2 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
               {hasExtra && (
                 <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                  {mode === "value" ? (m.value_cr === null ? "—" : `₹${m.value_cr.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`) : (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(0)}× wk avg`)}
+                  {mode === "value" ? (m.value_cr === null ? "—" : crore2(m.value_cr)) : (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(1)}× wk avg`)}
                 </td>
               )}
             </tr>

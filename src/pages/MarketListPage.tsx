@@ -15,7 +15,7 @@ import NotFound from "@/pages/NotFound";
 import IndexOverview from "@/components/markets/IndexOverview";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib/screener-metrics";
-import { marketCapFormatter } from "@/lib/format-market";
+import { fixed2, marketCapFormatter } from "@/lib/format-market";
 import { median } from "@/lib/stock-peers";
 import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, tally } from "@/lib/market-lists";
 import { AutoTerm } from "@/components/ui/term";
@@ -106,7 +106,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
   const answer = kind === "index"
     ? [
         `The ${title} has ${rows.length} stocks${asOf ? ` as of ${fmtDate(asOf)}` : ""}.`,
-        v?.close ? `It closed at ${v.close.toLocaleString("en-IN")} on ${fmtDate(v.trade_date)}${v.pe ? `, at a P/E of ${v.pe.toFixed(2)}` : ""}${v.pb ? `, P/B of ${v.pb.toFixed(2)}` : ""}${v.div_yield ? ` and a dividend yield of ${v.div_yield.toFixed(2)}%` : ""}.` : "",
+        v?.close ? `It closed at ${fixed2(v.close)} on ${fmtDate(v.trade_date)}${v.pe ? `, at a P/E of ${v.pe.toFixed(2)}` : ""}${v.pb ? `, P/B of ${v.pb.toFixed(2)}` : ""}${v.div_yield ? ` and a dividend yield of ${v.div_yield.toFixed(2)}%` : ""}.` : "",
         leaders.length ? `The largest by market capitalisation are ${listNames(leaders)}.` : "",
         industries.length > 1 ? `${industries[0].name} is its biggest industry, with ${industries[0].count} of the ${rows.length} stocks.` : "",
       ].filter(Boolean).join(" ")

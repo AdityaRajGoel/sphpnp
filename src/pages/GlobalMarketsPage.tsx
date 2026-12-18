@@ -30,7 +30,7 @@ const LONG_RUN = GLOBAL_TICKERS.filter((t) => !t.ticker.startsWith("XA"));
 
 const yearLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 const level = (v: number, unit: string) =>
-  unit === "percent" ? `${v.toFixed(2)}%` : unit === "rupees" ? `₹${v.toFixed(2)}` : `${unit === "dollars" ? "$" : ""}${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}`;
+  unit === "percent" ? `${v.toFixed(2)}%` : unit === "rupees" ? `₹${v.toFixed(2)}` : `${unit === "dollars" ? "$" : ""}${v.toLocaleString("en-US", unit === "dollars" ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: v < 100 ? 2 : 0 })}`;
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const yearsAgo = (years: number) => new Date(Date.now() - years * 365.25 * 86_400_000).toISOString().slice(0, 10);
@@ -107,7 +107,7 @@ function InvestAbroad() {
     <section aria-labelledby="invest-abroad" className="mt-14 scroll-mt-28" id="invest-abroad">
       <SectionHeading id="invest-abroad" title="Invest in US stocks and ETFs from India" subtitle="Through India INX Global Access in GIFT City, regulated by IFSCA. The international broker holds your account." />
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
-        <Card className="p-5">
+        <Card className="p-5 lg:self-start">
           <ol className="space-y-4">
             {[
               { title: "Open your account and complete KYC", body: <>Online and paperless, with DigiLocker KYC for resident Indians. Guides for <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.residentManual} target="_blank" rel="noopener noreferrer">residents</a> and <a className="underline underline-offset-4 hover:text-secondary" href={INXGA_LINKS.nriManual} target="_blank" rel="noopener noreferrer">non-residents</a>.</> },

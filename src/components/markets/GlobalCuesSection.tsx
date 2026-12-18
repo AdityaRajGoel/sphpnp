@@ -11,7 +11,7 @@ const GROUPS: GlobalTicker["group"][] = ["US", "Europe", "Asia", "Rates", "Curre
 
 const price = (v: number, unit: GlobalTicker["unit"]) =>
   unit === "percent" ? `${v.toFixed(2)}%` :
-  unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}` : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 

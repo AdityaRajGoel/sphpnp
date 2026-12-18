@@ -53,9 +53,9 @@ const NotFound = () => {
               </button>
             </motion.div>
           </div>
-          <motion.figure className="m-0 flex flex-col items-start md:col-span-4 md:col-start-9 md:items-end" {...revealItem(1)}>
+          <motion.figure className="m-0 flex flex-col items-center md:col-span-4 md:col-start-9 md:items-end" {...revealItem(1)}>
             <MintingCoin size={220} title="The Rajat Finance coin" />
-            <figcaption className="mt-5 max-w-[30ch] font-sans text-base text-muted-foreground md:text-right">
+            <figcaption className="mt-5 max-w-[30ch] text-center font-sans text-base text-muted-foreground md:text-right">
               Rajat means silver, and the rupee began as a silver coin.
             </figcaption>
           </motion.figure>

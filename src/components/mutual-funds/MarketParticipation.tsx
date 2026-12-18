@@ -43,7 +43,7 @@ export default function MarketParticipation() {
             </LineChart>
           </ResponsiveContainer>
         </Card>
-        <dl className="grid gap-4">
+        <dl className="grid content-start gap-4">
           {cdslLatest && (
             <Card className="p-4">
               <dt className="text-xs text-muted-foreground">CDSL demat accounts</dt>

@@ -545,7 +545,9 @@ input[type="range"] {
   appearance: none;
   height: 8px;
   border-radius: 4px;
-  background: hsl(var(--muted));
+  /* hsl(var(--muted)) vanished against the page on phones; a foreground tint reads in both themes. */
+  background: hsl(var(--foreground) / 0.18);
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.1);
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {

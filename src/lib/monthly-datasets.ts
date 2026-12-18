@@ -126,6 +126,6 @@ export const crore = (v: number) => `₹${Math.abs(v).toLocaleString("en-IN", { 
 /** ₹ crore with its sign as a character, never a colour. */
 export const signedCrore = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${crore(v)}`;
 /** 8,88,835 crore -> "₹88.9 lakh crore". */
-export const lakhCrore = (cr: number) => `₹${(cr / 100_000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} lakh crore`;
+export const lakhCrore = (cr: number) => `₹${(cr / 100_000).toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} lakh crore`;
 /** 198425004 -> "19.84 crore". */
 export const croreCount = (n: number) => `${(n / 10_000_000).toLocaleString("en-IN", { maximumFractionDigits: 2 })} crore`;

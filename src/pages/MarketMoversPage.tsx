@@ -15,15 +15,14 @@ import NotFound from "@/pages/NotFound";
 import { lakhs, marketSnapshots, trackedSymbols, type Mover } from "@/lib/market-data";
 import { MOVER_LISTS, columnsWithData, istDateTime, moverDescription, moverList, moverMetaDescription, type MoverColumn } from "@/lib/market-movers";
 import { AutoTerm } from "@/components/ui/term";
-import { fixed2 } from "@/lib/format-market";
+import { crore2, fixed2 } from "@/lib/format-market";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
-const crore = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v >= 100 ? 0 : 2 })} Cr`);
 
 const COLUMN: Record<MoverColumn, { label: string; cell: (m: Mover) => string }> = {
   volume: { label: "Volume", cell: (m) => lakhs(m.volume === null ? null : Math.round(m.volume)) },
   volume_vs_week: { label: "vs 1-week avg", cell: (m) => (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(1)}×`) },
-  value: { label: "Value", cell: (m) => crore(m.value_cr) },
+  value: { label: "Value", cell: (m) => crore2(m.value_cr) },
 };
 
 /** The other lists, as links: each is its own crawlable page. */

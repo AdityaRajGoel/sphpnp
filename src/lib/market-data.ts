@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { dedupeCalendarEvents } from "@/lib/calendar-events";
 import { INDEX_UNDERLYINGS } from "../../supabase/functions/_shared/option-chain";
 import type { FlowRecord, OiRecord } from "@/lib/fii-dii";
 
@@ -193,7 +194,7 @@ export async function surveillanceFlags(): Promise<SurveillanceFlag[]> {
 
 export async function upcomingEvents(from: string, days = 30): Promise<CalendarEvent[]> {
   const to = new Date(Date.parse(`${from}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-  return rows<CalendarEvent>(table("corporate_calendar").select("*").gte("event_date", from).lte("event_date", to).order("event_date").limit(400));
+  return dedupeCalendarEvents(await rows<CalendarEvent>(table("corporate_calendar").select("*").gte("event_date", from).lte("event_date", to).order("event_date").limit(400)));
 }
 
 /** The tracked universe, to link a symbol only when the site has a page for it. */

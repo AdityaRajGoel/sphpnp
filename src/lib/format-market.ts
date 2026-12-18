@@ -39,3 +39,6 @@ export const fixed2 = (v: number | null | undefined): string =>
 
 /** "1 symbol did not answer." / "3 symbols did not answer." */
 export const symbolsDidNotAnswer = (n: number): string => `${n} ${n === 1 ? "symbol" : "symbols"} did not answer.`;
+
+/** ₹ crore with two decimals, so "₹0.5 Cr" never sits above "₹0.52 Cr". */
+export const crore2 = (v: number | null | undefined): string => (v === null || v === undefined || !Number.isFinite(v) ? "—" : `₹${fixed2(v)} Cr`);

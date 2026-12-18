@@ -275,12 +275,12 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
         {roe.length > 0 && (
           <ChartCard index={index++} title="Return on equity" subtitle="Net profit over shareholders' equity, by fiscal year">
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={roe} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <BarChart data={roe} margin={{ top: 8, right: 60, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={C.grid} vertical={false} />
                 <XAxis dataKey="period" tick={axisTick} tickLine={false} axisLine={false} minTickGap={8} />
                 <YAxis {...roundTicks(roe.map((r) => r.roe))} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${v}%`} width={40} />
                 <Tooltip {...tooltipStyle} formatter={(v: unknown) => pct(v)} />
-                <ReferenceLine y={15} stroke={C.axis} strokeDasharray="4 4" label={{ value: "15% screen", fill: C.axis, fontSize: 10, position: "insideTopRight" }} />
+                <ReferenceLine y={15} stroke={C.axis} strokeDasharray="4 4" label={{ value: "15% screen", fill: C.axis, fontSize: 10, position: "right" }} />
                 <Bar dataKey="roe" name="ROE" fill={C.revenue} {...BAR}>
                   {roe.map((r) => <Cell key={r.period} fill={r.roe < 0 ? C.loss : C.revenue} />)}
                 </Bar>

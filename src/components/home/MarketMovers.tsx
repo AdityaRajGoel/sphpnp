@@ -219,7 +219,7 @@ export default function MarketMovers() {
           </table>
         </div>
 
-        <aside data-ui aria-labelledby="movers-breadth-h" className="flex flex-col surface rounded-surface border bg-card p-6 lg:col-span-4">
+        <aside data-ui aria-labelledby="movers-breadth-h" className="flex flex-col surface rounded-surface border bg-card p-6 lg:col-span-4 lg:self-start">
           <h3 id="movers-breadth-h" className="font-heading text-[1.375rem] leading-tight">Breadth of this filter</h3>
           {view ? (
             <>

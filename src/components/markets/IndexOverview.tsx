@@ -149,7 +149,7 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
                   <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                   <XAxis dataKey="trade_date" ticks={monthTicks(days.map((d) => d.trade_date))} tick={axisTick} tickFormatter={monthLabel} tickLine={false} axisLine={false} />
                   <YAxis domain={["auto", "auto"]} tick={axisTick} width={40} tickLine={false} axisLine={false} />
-                  <ReferenceLine y={pe.mean} stroke={CHART.muted} strokeDasharray="4 4" label={{ value: "average", fill: CHART.axis, fontSize: 11, position: "insideTopRight" }} />
+                  <ReferenceLine y={pe.mean} stroke={CHART.muted} strokeDasharray="4 4" label={{ value: "average", fill: CHART.axis, fontSize: 11, position: "insideTopLeft" }} />
                   <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [v.toFixed(2), "P/E"]} />
                   <Line dataKey="pe" type="monotone" stroke={CHART.accent} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
                 </LineChart>

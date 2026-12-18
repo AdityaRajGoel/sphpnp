@@ -41,3 +41,17 @@ describe("dayChip", () => {
     expect(dayChip(-1.24)).toEqual({ text: "-1.2", tone: "down" });
   });
 });
+
+describe("fixG decimals", () => {
+  it("crore2 always shows two decimals", async () => {
+    const { crore2 } = await import("@/lib/format-market");
+    expect(crore2(0.5)).toBe("₹0.50 Cr");
+    expect(crore2(1234.5)).toBe("₹1,234.50 Cr");
+    expect(crore2(null)).toBe("—");
+  });
+  it("lakhCrore keeps one decimal even for round values", async () => {
+    const { lakhCrore } = await import("@/lib/monthly-datasets");
+    expect(lakhCrore(200_000)).toBe("₹2.0 lakh crore");
+    expect(lakhCrore(480_000)).toBe("₹4.8 lakh crore");
+  });
+});

@@ -256,7 +256,7 @@ export default function FiiDiiPage() {
           <section aria-labelledby="futures" className="mt-10">
             <SectionHeading id="futures" title="FII positions in index futures" subtitle="FII long contracts as a share of their index-futures open interest, from NSE's participant-wise data." />
             <div className="mt-4 grid gap-4 lg:grid-cols-[18rem_1fr]">
-              <Card className="p-5">
+              <Card className="self-start p-5">
                 <p className="text-sm text-muted-foreground">Long share, {shortDate(lastLong.date)}</p>
                 <p className="mt-1 text-3xl font-bold tabular-nums">{lastLong.longPct.toFixed(1)}%</p>
                 <dl className="mt-4 grid grid-cols-2 gap-3 border-t pt-3 text-sm">

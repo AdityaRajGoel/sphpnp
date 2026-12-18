@@ -102,7 +102,7 @@ export default function MutualFundFlows() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <Card className="min-w-0 p-4">
+        <Card className="min-w-0 p-4 lg:self-start">
           <h3 className="font-semibold">Where the assets sit</h3>
           <p className="mb-3 text-xs text-muted-foreground">Open-ended schemes, month-end {monthLabel(latest)}.</p>
           <ul className="space-y-2.5">

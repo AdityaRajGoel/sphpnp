@@ -145,15 +145,18 @@ function KeyFigures({ company, details, profile }: { company: UnlistedCompany; d
   );
 }
 
+/** The table header already says "₹ crore", so cells drop the " Cr" (a lakh-crore figure keeps its unit). */
+const tableCrore = (v: number | null) => formatCrore(v).replace(/(?<! L) Cr$/, "");
+
 function Financials({ details }: { details: UnlistedDetails }) {
   if (details.financials.length === 0) return null;
   const rows: Array<[string, (y: UnlistedDetails["financials"][number]) => string]> = [
-    ["Revenue", (y) => crore(y.revenue)],
-    ["EBITDA", (y) => crore(y.ebitda)],
-    ["Net profit", (y) => crore(y.pat)],
+    ["Revenue", (y) => tableCrore(y.revenue)],
+    ["EBITDA", (y) => tableCrore(y.ebitda)],
+    ["Net profit", (y) => tableCrore(y.pat)],
     ["EPS", (y) => (y.eps === null ? "–" : formatEps(y.eps))],
-    ["Net worth", (y) => crore(y.net_worth)],
-    ["Borrowings", (y) => crore(y.borrowings)],
+    ["Net worth", (y) => tableCrore(y.net_worth)],
+    ["Borrowings", (y) => tableCrore(y.borrowings)],
     ["ROE", (y) => pct(y.roe)],
     ["ROCE", (y) => pct(y.roce)],
   ];

@@ -79,3 +79,28 @@ describe("table shape helpers", () => {
     expect(isKeyValueTable([["a", "b", "c"], ["c", "d", "e"], ["x", "y", "z"]])).toBe(false);
   });
 });
+
+describe("unifyRupeeColumns on plain decimal columns", () => {
+  it("pads a PE column to the widest decimals, capped at two", () => {
+    const rows = [["Company", "PE Ratio"], ["A", "35.4"], ["B", "46.32"], ["C", "—"], ["D", "12"]];
+    expect(unifyRupeeColumns(rows).map((r) => r[1])).toEqual(["PE Ratio", "35.40", "46.32", "—", "12.00"]);
+  });
+  it("leaves integer-only columns and columns with text alone", () => {
+    const ints = [["A", "10"], ["B", "2,000"]];
+    expect(unifyRupeeColumns(ints)).toEqual(ints);
+    const mixed = [["A", "35.4"], ["B", "n/a"]];
+    expect(unifyRupeeColumns(mixed)).toEqual(mixed);
+  });
+  it("does not touch a column that already runs to three decimals", () => {
+    const rows = [["A", "1.234"], ["B", "2.5"]];
+    expect(unifyRupeeColumns(rows)).toEqual(rows);
+  });
+});
+
+describe("tidySectionCell lone dashes", () => {
+  it("turns a lone hyphen or en dash into an em dash", () => {
+    expect(tidySectionCell("-")).toBe("—");
+    expect(tidySectionCell(" – ")).toBe("—");
+    expect(tidySectionCell("-5")).toBe("-5");
+  });
+});

@@ -78,9 +78,12 @@ export const moverList = (slug: string | undefined): MoverListConfig | undefined
 type MoverFigures = { volume?: number | null; value_cr?: number | null; volume_vs_week?: number | null };
 const FIGURE: Record<MoverColumn, keyof MoverFigures> = { volume: "volume", value: "value_cr", volume_vs_week: "volume_vs_week" };
 
-/** The configured columns minus any no row has a figure for, so a table never shows a column of dashes. */
+/** The configured columns minus any that fewer than half the rows have a figure for, so a table never shows a column of dashes. */
 export const columnsWithData = (columns: MoverColumn[], movers: MoverFigures[]): MoverColumn[] =>
-  columns.filter((c) => movers.some((m) => m[FIGURE[c]] != null));
+  columns.filter((c) => {
+    const filled = movers.filter((m) => m[FIGURE[c]] != null).length;
+    return filled > 0 && filled * 2 >= movers.length;
+  });
 
 /** The list's intro, without the volume and value promise when the data carries none. */
 export const moverDescription = (list: Pick<MoverListConfig, "description" | "columns">, movers: MoverFigures[]): string =>

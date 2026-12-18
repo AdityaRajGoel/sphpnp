@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Filter, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,15 @@ type Props = {
   counts: Partial<Record<Ipo["status"], number>>;
 };
 
+const SM_QUERY = "(min-width: 640px)";
+const subscribeSm = (cb: () => void) => {
+  const mql = window.matchMedia(SM_QUERY);
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+};
+/** The long search hint is cut mid-word on a phone, so it only shows from the sm breakpoint up. */
+const useWide = () => useSyncExternalStore(subscribeSm, () => window.matchMedia(SM_QUERY).matches, () => true);
+
 /**
  * Sector is deliberately absent: it is not a column the reconciled `ipos`
  * table carries from any of the three sources, and inventing one from the
@@ -39,6 +49,7 @@ type Props = {
  * to rip out before.
  */
 export default function IPOFilterBar({ filters, onChange, counts }: Props) {
+  const wide = useWide();
   const isDefault = JSON.stringify(filters) === JSON.stringify(DEFAULT_FILTERS);
 
   return (
@@ -50,7 +61,7 @@ export default function IPOFilterBar({ filters, onChange, counts }: Props) {
         type="search"
         value={filters.query}
         onChange={(e) => onChange({ ...filters, query: e.target.value })}
-        placeholder="Search IPOs by company or NSE symbol"
+        placeholder={wide ? "Search IPOs by company or NSE symbol" : "Search IPOs"}
         aria-label="Search IPOs by company or NSE symbol"
         className="h-11 pl-9 pr-9"
         maxLength={80}

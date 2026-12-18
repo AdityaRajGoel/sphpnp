@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { fixed2 } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { History } from "lucide-react";
@@ -145,7 +146,7 @@ export default function SipBacktest() {
                 return (
                   <tr key={f.scheme_code} className={`border-t cursor-pointer hover:bg-muted/30 ${f.scheme_code === scheme ? "bg-secondary/5" : ""}`} onClick={() => setCode(f.scheme_code)} aria-selected={f.scheme_code === scheme} {...pressable(() => setCode(f.scheme_code), { role: null })}>
                     <td className="px-4 py-2 font-medium">{f.scheme_name}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">₹{f.nav.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">₹{fixed2(f.nav)}</td>
                     <td className={`px-3 py-2 text-right tabular-nums ${day === null ? "text-muted-foreground" : day >= 0 ? "text-gain" : "text-destructive"}`}>{pct(day, 2)}</td>
                     <td className="px-4 py-2 text-right text-xs text-muted-foreground">{f.nav_date}</td>
                   </tr>
