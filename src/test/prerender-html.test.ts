@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cleanCapturedHtml, dedupeJsonLd, dropHeroPreload, dropRuntimePreloads, stripCaptureOrigin } from "../../scripts/lib/prerender-html.mjs";
+import { addIllustrationPreload, cleanCapturedHtml, dedupeJsonLd, dropHeroPreload, dropRuntimePreloads, stripCaptureOrigin } from "../../scripts/lib/prerender-html.mjs";
 
 describe("stripCaptureOrigin", () => {
   it("makes capture-server URLs root-relative and leaves real origins alone", () => {
@@ -53,5 +53,35 @@ describe("dropRuntimePreloads", () => {
     const entry = '<link rel="modulepreload" crossorigin="" href="/assets/react-vendor.js">';
     const lazy = '<link rel="modulepreload" as="script" crossorigin="" href="/assets/AdvancedChartDialog.js">';
     expect(dropRuntimePreloads(`${entry}${lazy}`)).toBe(entry);
+  });
+});
+
+describe("addIllustrationPreload", () => {
+  const picture = (priority: boolean, slug = "market-bridge") =>
+    `<picture><source type="image/avif" srcset="/illustrations/${slug}-9f-640.avif 640w, /illustrations/${slug}-9f-1024.avif 1024w" sizes="(min-width: 1024px) 45vw, 92vw">` +
+    `<source type="image/webp" srcset="/illustrations/${slug}-9f-640.webp 640w" sizes="92vw">` +
+    `<img src="/illustrations/${slug}-9f-1024.webp" loading="${priority ? "eager" : "lazy"}"${priority ? ' fetchpriority="high"' : ""}></picture>`;
+  const page = (body: string) => `<html><head><link rel="preload" as="font" href="/f.woff2"><link rel="stylesheet" href="/assets/index.css"></head><body>${body}</body></html>`;
+
+  it("preloads the priority illustration's AVIF from the head, before the stylesheet", () => {
+    const out = addIllustrationPreload(page(`<h1>Hi</h1>${picture(false, "lazy-one")}${picture(true)}`), "/unlisted-space");
+    const head = out.slice(0, out.indexOf("</head>"));
+    expect(head.match(/rel="preload" as="image"/g)).toHaveLength(1);
+    expect(head).toContain('imagesrcset="/illustrations/market-bridge-9f-640.avif 640w, /illustrations/market-bridge-9f-1024.avif 1024w"');
+    expect(head).toContain('imagesizes="(min-width: 1024px) 45vw, 92vw"');
+    expect(head).toContain('type="image/avif"');
+    expect(head.indexOf('as="image"')).toBeLessThan(head.indexOf('rel="stylesheet"'));
+  });
+
+  it("leaves the home page (its hero has its own preload) and pages without a priority illustration alone", () => {
+    const withHero = page(picture(true));
+    expect(addIllustrationPreload(withHero, "/")).toBe(withHero);
+    const lazyOnly = page(picture(false));
+    expect(addIllustrationPreload(lazyOnly, "/ipo")).toBe(lazyOnly);
+  });
+
+  it("adds it once even when run twice", () => {
+    const once = addIllustrationPreload(page(picture(true)), "/unlisted-space");
+    expect(addIllustrationPreload(once, "/unlisted-space")).toBe(once);
   });
 });

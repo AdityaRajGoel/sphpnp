@@ -38,6 +38,28 @@ export function dropHeroPreload(html, route) {
   return html.replace(/<link\b[^>]*\brel="preload"[^>]*\/hero-bg[^>]*>/g, "");
 }
 
+/**
+ * Preloads the page's above-the-fold illustration (the one marked fetchpriority="high") from the
+ * head. Inside the body the browser only finds it after ~100 KB of HTML, by when the stylesheet,
+ * the font and ~300 KB of scripts are already sharing a phone's connection: on /unlisted-space it
+ * started 2.4 s late and was the LCP (Dec 2026). The AVIF source only: the type attribute makes a
+ * browser without AVIF skip the preload rather than fetch a file it cannot use. "/" keeps its
+ * own hero preload from index.html.
+ */
+export function addIllustrationPreload(html, route) {
+  if (route === "/" || /<link\b[^>]*\bas="image"[^>]*\bimagesrcset=/.test(html)) return html;
+  const bodyAt = html.search(/<body[\s>]/i);
+  if (bodyAt < 0) return html;
+  for (const m of html.slice(bodyAt).matchAll(/<picture>([\s\S]*?)<\/picture>/g)) {
+    if (!/<img\b[^>]*\bfetchpriority="high"/.test(m[1])) continue;
+    const avif = m[1].match(/<source type="image\/avif" srcset="([^"]+)" sizes="([^"]+)"/);
+    if (!avif) return html;
+    const link = `<link rel="preload" as="image" type="image/avif" imagesrcset="${avif[1]}" imagesizes="${avif[2]}" fetchpriority="high">`;
+    return html.replace(/<link rel="stylesheet"/, `${link}<link rel="stylesheet"`);
+  }
+  return html;
+}
+
 const LD_JSON = /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
 
 /** Keeps only the last JSON-LD block of each @type: Helmet appends the current one after any stale copy. */
@@ -76,7 +98,7 @@ export function shipPageState(html, stateJson) {
 }
 
 export function cleanCapturedHtml(html, port, route) {
-  return dedupeJsonLd(dropRuntimePreloads(dropHeroPreload(stripCaptureOrigin(html, port), route)));
+  return addIllustrationPreload(dedupeJsonLd(dropRuntimePreloads(dropHeroPreload(stripCaptureOrigin(html, port), route))), route);
 }
 
 export const SITE_ORIGIN = "https://www.sphpnp.com";
