@@ -34,3 +34,28 @@ export function formatFounders(raw: string | null | undefined, max = 4): string 
 export function realParagraphs(paragraphs: readonly string[]): string[] {
   return paragraphs.map((p) => p.trim()).filter((p) => p.length >= MIN_STANDALONE || /\s/.test(p));
 }
+
+export type AboutBlock = { kind: "heading" | "text"; text: string };
+
+/** Longest line read as a section heading rather than a sentence. */
+const MAX_HEADING = 70;
+
+/**
+ * Dealer about texts arrive as flat paragraphs with their section titles mixed in ("1. What It Does").
+ * A short line without closing punctuation, followed by more text, becomes a subheading (numbering
+ * dropped); one that only says "About <company>" repeats the section's own title and is dropped.
+ */
+export function aboutBlocks(paragraphs: readonly string[]): AboutBlock[] {
+  const lines = realParagraphs(paragraphs);
+  const blocks: AboutBlock[] = [];
+  lines.forEach((line, i) => {
+    const headingLike = line.length <= MAX_HEADING && !/[.!?:;,]$/.test(line) && i < lines.length - 1;
+    if (!headingLike) {
+      blocks.push({ kind: "text", text: line });
+      return;
+    }
+    if (/^about\b/i.test(line)) return;
+    blocks.push({ kind: "heading", text: line.replace(/^\(?\d{1,2}[.)]\s*/, "") });
+  });
+  return blocks;
+}

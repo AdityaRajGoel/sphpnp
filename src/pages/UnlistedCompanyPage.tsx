@@ -21,7 +21,7 @@ import type { Profile } from "../../supabase/functions/_shared/unlisted-profile"
 import { unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos } from "@/lib/ipo";
 import { canonicalKey, companyKey } from "../../supabase/functions/_shared/unlisted-sources";
-import { realParagraphs } from "@/components/unlisted/unlisted-text";
+import { aboutBlocks, realParagraphs } from "@/components/unlisted/unlisted-text";
 import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
 
 /** Recharts loads only on pages that have a price history to draw. */
@@ -315,7 +315,9 @@ export default function UnlistedCompanyPage() {
                 {about.length > 0 && (
                   <section aria-labelledby="about-h" className="space-y-3">
                     <h2 id="about-h" className="text-h3">About the company</h2>
-                    {about.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)}
+                    {aboutBlocks(about).map((b, i) => (b.kind === "heading"
+                      ? <h3 key={i} className="pt-2 text-base font-semibold text-foreground">{b.text}</h3>
+                      : <p key={i} className="text-muted-foreground">{b.text}</p>))}
                     {/* Wikipedia text is CC BY-SA: credited and linked whenever it is shown. */}
                     {profile?.about_source && about.some((p) => profile.summary.includes(p)) && (
                       <p className="text-xs text-muted-foreground">

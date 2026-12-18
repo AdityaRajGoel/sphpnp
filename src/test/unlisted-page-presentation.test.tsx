@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTerm } from "@/lib/glossary";
-import { formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
+import { aboutBlocks, formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
 
 const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown }));
 
@@ -128,5 +128,28 @@ describe("UnlistedCompanyPage presentation", () => {
     expect(screen.getByText("Estimated market price per share")).toBeTruthy();
     expect(screen.getByText("Contact for live price and availability")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/in stock|\bavailable\b/i);
+  });
+});
+
+describe("aboutBlocks", () => {
+  it("turns a short unpunctuated line before a paragraph into a subheading", () => {
+    expect(aboutBlocks([
+      "1. What It Does",
+      "AirLife Gases is a Pune-headquartered supplier of helium and specialty gases.",
+      "2. Business Model & Revenue Streams",
+      "Direct molecule supply: long-term helium contracts.",
+    ])).toEqual([
+      { kind: "heading", text: "What It Does" },
+      { kind: "text", text: "AirLife Gases is a Pune-headquartered supplier of helium and specialty gases." },
+      { kind: "heading", text: "Business Model & Revenue Streams" },
+      { kind: "text", text: "Direct molecule supply: long-term helium contracts." },
+    ]);
+  });
+
+  it("drops a heading that only repeats the section title, and keeps a last short line as text", () => {
+    expect(aboutBlocks(["About Cochin International Airport Limited (CIAL)", "CIAL runs the airport at Kochi.", "Founded 1994"])).toEqual([
+      { kind: "text", text: "CIAL runs the airport at Kochi." },
+      { kind: "text", text: "Founded 1994" },
+    ]);
   });
 });
