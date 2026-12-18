@@ -17,7 +17,8 @@ import {
 const USER_AGENT = "Mozilla/5.0 (compatible; sphpnp-research/1.0; +https://www.sphpnp.com)";
 const WIKIDATA_API = "https://www.wikidata.org/w/api.php";
 const BATCH = 8;
-const SPACING_MS = 1200;
+/** Wikidata answered "cirrussearch-too-busy" at 1.2 s spacing on the first live run. */
+const SPACING_MS = 2000;
 const FETCH_TIMEOUT_MS = 15_000;
 const REFRESH_DAYS = 30;
 const MAX_HTML_CHARS = 600_000;
@@ -163,7 +164,7 @@ Deno.serve(async (req) => {
       const message = err instanceof Error ? err.message : String(err);
       failures.push({ company: slug, message });
       // Stop at once when Wikidata is busy or refusing: the next call resumes with the same company first.
-      if (/HTTP (429|503)|maxlag/.test(message)) break;
+      if (/HTTP (429|503)|maxlag|too-busy/.test(message)) break;
       // Any other failure is stamped, so one company that keeps failing moves to the back of the queue.
       await stamp(slug, attempted.has(slug));
     }

@@ -142,4 +142,11 @@ describe("wikidataSearchNames", () => {
     expect(wikidataSearchNames("Flipkart India Private Limited")).toEqual(["Flipkart India", "Flipkart India Private Limited"]);
     expect(wikidataSearchNames("NSE India")).toEqual(["NSE India"]);
   });
+
+  it("drops the page-title words the dealer names carry", () => {
+    expect(wikidataSearchNames("Airtel Payments Bank Unlisted Share Price")[0]).toBe("Airtel Payments Bank");
+    expect(wikidataSearchNames("Ani technologies (OLA) Unlisted Share")[0]).toBe("Ani technologies");
+    expect(wikidataSearchNames("Amrut Dredging And Shipping Limited")[0]).toBe("Amrut Dredging And Shipping");
+    expect(wikidataSearchNames("HDB Financial Services Pre-IPO Shares")[0]).toBe("HDB Financial Services");
+  });
 });

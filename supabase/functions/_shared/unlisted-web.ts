@@ -58,8 +58,11 @@ function hitsOf(searchResults: unknown): Json[] {
  * so "ANI Technologies Pvt Ltd" finds nothing while "ANI Technologies" finds Ola.
  */
 export function wikidataSearchNames(name: string): string[] {
-  const raw = name.replace(/\s+/g, " ").trim();
+  const raw = name.replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  // Dealer names carry page titles ("Airtel Payments Bank Unlisted Share Price"): the same
+  // trimming as the site's unlistedDisplayName (src/lib/unlisted.ts), which this cannot import.
   const bare = raw
+    .replace(/\b(unlisted|pre-?ipo)\b.*$/i, "")
     .replace(/\s*\([^)]*\)\s*/g, " ")
     .replace(/(?:[\s,]+(?:limited|ltd\.?|private|pvt\.?|\(india\)))+\s*$/i, "")
     .replace(/\s+/g, " ")
