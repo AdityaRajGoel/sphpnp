@@ -87,9 +87,9 @@ export function jsonLdLogos(html, base) {
 const NOISE = new Set(["the", "limited", "ltd", "pvt", "private", "company", "co", "corporation", "corp", "india", "inc", "and", "of"]);
 const BADGE = /partner|client|award|badge|certif|gartner|forbes|best[-_ ]?employer|great[-_ ]?place|gptw|ranking|recogni|iso[-_ ]?\d|accredit|member|sponsor|payment|visa|mastercard|rupay|google-play|app-store|appstore|playstore/i;
 /** Partners' and suppliers' marks seen in headers (Microsoft for an IT partner, Motorola for a phone retailer). */
-const OTHER_BRANDS = /\b(microsoft|motorola|google|amazon|aws|oracle|cisco|ibm|dell|samsung|apple|intel|nvidia|salesforce|sap|fiat|hyundai|toyota|honda|suzuki|tata|nse|bse|sebi|nsdl|cdsl)\b/;
+const OTHER_BRANDS = /\b(microsoft|motorola|google|amazon|aws|oracle|cisco|ibm|dell|samsung|apple|intel|nvidia|salesforce|sap|fiat|hyundai|toyota|honda|suzuki|tata|reliance|adani|nse|bse|sebi|nsdl|cdsl)\b/;
 /** Header images that are never the logo: search, menu and arrow icons, banners and slides (a loan banner and a magnifier were picked once). */
-const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave/i;
+const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave|carbon-neutral|co2|apeda|network-?solutions|godaddy|hostinger|bigrock|wordpress|wix|squarespace|shopify|responsible-?care|army|placeholder|no-image|default-image|dummy/i;
 
 /** Words that name the company: from its name (4+ letters, no legal filler) and its domain. */
 export function nameTokens(name, website) {
@@ -203,17 +203,22 @@ export function assessLogo(m) {
  * icons that are never a company's logo: framework default favicons, a globe, an empty frame, a
  * document glyph. Each was once saved as a company logo (Dec 2026).
  */
-const GENERIC_ICON_HASHES = [
-  "f0e88ed496b2f870", // Angular default favicon
-  "68ccd4454dd4cc68", // a globe (CMS default)
-  "0101010101010101", // an empty square frame
-  "d8b4e2e2e2a2e260", // a document / checklist glyph
-  "cc336969696933cc", // Bootstrap's "B" icon, blue
-  "e08c969696968ee0", // Bootstrap's "B" icon, purple
-  "c8c1a4cc7c6a6abc", // stock "gears" clip art (two unrelated companies)
-  "8ad48a8e8e8ce28c", // Webflow's default favicon
-  "70e0aacc8696c070", // Vercel's default favicon (black circle, white triangle)
+const GENERIC_ICONS = [
+  { hash: "f0e88ed496b2f870", rgb: [209, 12, 58], what: "Angular default favicon" },
+  { hash: "68ccd4454dd4cc68", rgb: [145, 145, 145], what: "a globe (CMS default)" },
+  { hash: "0101010101010101", rgb: [31, 41, 56], what: "an empty square frame" },
+  { hash: "d8b4e2e2e2a2e260", rgb: [80, 105, 177], what: "a document / checklist glyph" },
+  { hash: "cc336969696933cc", rgb: [61, 107, 242], what: "Bootstrap's B, blue" },
+  { hash: "e08c969696968ee0", rgb: [91, 66, 126], what: "Bootstrap's B, purple" },
+  { hash: "c8c1a4cc7c6a6abc", rgb: [77, 169, 206], what: "stock gears clip art" },
+  { hash: "8ad48a8e8e8ce28c", rgb: [45, 53, 59], what: "Webflow default favicon" },
+  { hash: "70e0aacc8696c070", rgb: [7, 7, 7], what: "Vercel default favicon" },
+  { hash: "28f0cc0e15c4be1a", rgb: [206, 206, 206], what: "a camera add-photo placeholder" },
+  { hash: "c0828282828282c0", rgb: [67, 67, 67], what: "a hamburger menu icon" },
+  { hash: "b2cc8eb2aab286c4", rgb: [19, 19, 19], what: "a generic home icon" },
 ];
+/** Mean colour (of non-white pixels) within this distance counts as the same icon. */
+const MAX_COLOUR_DISTANCE = 90;
 const MAX_HASH_DISTANCE = 6;
 
 function hammingHex(a, b) {
@@ -226,8 +231,12 @@ function hammingHex(a, b) {
   return n;
 }
 
-/** True when a drawn tile's dHash is within a few bits of a known generic icon. */
-export function isGenericIcon(hashHex) {
+/**
+ * True when a drawn tile looks like a known generic icon: its dHash within a few bits and, when
+ * its mean colour is given, a similar colour (shape alone matched a navy "A" to Angular's red shield).
+ */
+export function isGenericIcon(hashHex, rgb) {
   if (!/^[0-9a-f]{16}$/i.test(String(hashHex))) return false;
-  return GENERIC_ICON_HASHES.some((g) => hammingHex(g, hashHex) <= MAX_HASH_DISTANCE);
+  return GENERIC_ICONS.some((g) => hammingHex(g.hash, hashHex) <= MAX_HASH_DISTANCE
+    && (!rgb || Math.hypot(rgb[0] - g.rgb[0], rgb[1] - g.rgb[1], rgb[2] - g.rgb[2]) <= MAX_COLOUR_DISTANCE));
 }

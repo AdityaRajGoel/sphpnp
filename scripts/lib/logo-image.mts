@@ -170,8 +170,19 @@ export async function judgeImage(raw: Buffer, type: string): Promise<Judged | { 
   const verdict = assessLogo({ vector: m.vector, width: m.width, height: m.height, contentW: m.box.width, contentH: m.box.height, edges: m.edges, darkShare: m.darkShare, lightShare: m.lightShare, top8: m.top8, meanLum: m.meanLum });
   if (!verdict.ok) return { reason: verdict.reason };
   const logo = await draw(m, verdict.needsDark);
-  if (isGenericIcon(await dHash(logo))) return { reason: "generic icon" };
+  if (isGenericIcon(await dHash(logo), await meanInk(logo))) return { reason: "generic icon" };
   return { logo, score: verdict.score, review: verdict.review, dark: verdict.needsDark };
+}
+
+/** Mean colour of an image's non-white pixels, on white; null for an all-white image. */
+export async function meanInk(image: Buffer): Promise<[number, number, number] | null> {
+  const { data } = await sharp(image).flatten({ background: "#ffffff" }).raw().toBuffer({ resolveWithObject: true });
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < data.length; i += 3) {
+    if (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2] > 235) continue;
+    r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+  }
+  return n ? [r / n, g / n, b / n] : null;
 }
 
 /** 64-bit difference hash of an image on white, as hex: near-identical pictures differ in few bits. */

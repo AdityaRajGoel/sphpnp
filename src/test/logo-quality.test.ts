@@ -151,6 +151,10 @@ describe("assessLogo", () => {
     expect(isGenericIcon("0101010101010101")).toBe(true); // an empty square frame
     expect(isGenericIcon("e08c969696968ee0")).toBe(true); // Bootstrap's "B" icon
     expect(isGenericIcon("123456789abcdef0")).toBe(false);
+    // With a colour, the colour must match too: a white "A" on navy is not Angular's red shield.
+    expect(isGenericIcon("f0e88ed496b2f872", [71, 65, 101])).toBe(false);
+    expect(isGenericIcon("f0e88ed496b2f870", [205, 20, 60])).toBe(true);
+    expect(isGenericIcon("e08c969696968ee0", [58, 31, 68])).toBe(true); // Bootstrap purple, darker gradient
   });
 
   it("rejects a mark too thin to read once fitted into the tile", () => {
