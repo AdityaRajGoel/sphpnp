@@ -9,6 +9,7 @@ import labelsJson from "./fixtures/unlisted-web/labels.json";
 import tataHome from "./fixtures/unlisted-web/homepage-tata-capital.html?raw";
 import {
   buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, usableDescription, wikidataFacts, wikidataLabelIds, wikidataLabels,
+  wikidataSearchNames,
 } from "../../supabase/functions/_shared/unlisted-web";
 import { mergeProfiles } from "../../supabase/functions/_shared/unlisted-profile";
 
@@ -130,5 +131,15 @@ describe("isPublicHttpsUrl", () => {
     for (const bad of ["http://example.com", "https://localhost/", "https://127.0.0.1/", "https://intranet/", "https://a.internal/", "https://u:p@example.com/", "https://example.com:8443/"]) {
       expect(isPublicHttpsUrl(bad)).toBe(false);
     }
+  });
+});
+
+describe("wikidataSearchNames", () => {
+  it("searches the bare name first, then the name as written", () => {
+    expect(wikidataSearchNames("ANI Technologies Pvt Ltd")).toEqual(["ANI Technologies", "ANI Technologies Pvt Ltd"]);
+    expect(wikidataSearchNames("Airtel Payments Bank Limited")).toEqual(["Airtel Payments Bank", "Airtel Payments Bank Limited"]);
+    expect(wikidataSearchNames("Bira91 (B9 Beverages Pvt Ltd)")).toEqual(["Bira91", "Bira91 (B9 Beverages Pvt Ltd)"]);
+    expect(wikidataSearchNames("Flipkart India Private Limited")).toEqual(["Flipkart India", "Flipkart India Private Limited"]);
+    expect(wikidataSearchNames("NSE India")).toEqual(["NSE India"]);
   });
 });

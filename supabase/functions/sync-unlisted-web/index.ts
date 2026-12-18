@@ -10,7 +10,7 @@ import { allPages } from "../_shared/paging.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
 import { safeWebsite, type Profile } from "../_shared/unlisted-profile.ts";
 import {
-  buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, wikidataFacts, wikidataLabelIds, wikidataLabels,
+  buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, wikidataFacts, wikidataLabelIds, wikidataLabels, wikidataSearchNames,
   type HomepageInfo, type WikidataFacts,
 } from "../_shared/unlisted-web.ts";
 
@@ -65,7 +65,12 @@ interface Found {
 
 /** The company's Wikidata entry with its facts, or null when no entry is the company beyond doubt. */
 async function lookupWikidata(name: string): Promise<Found | null> {
-  const hit = pickWikidataEntity(await wikidata({ action: "wbsearchentities", search: name, language: "en", limit: "7" }), name);
+  let hit = null;
+  for (const search of wikidataSearchNames(name)) {
+    hit = pickWikidataEntity(await wikidata({ action: "wbsearchentities", search, language: "en", limit: "7" }), search);
+    if (hit) break;
+    await sleep(SPACING_MS);
+  }
   if (!hit) return null;
   await sleep(SPACING_MS);
   const entity = await wikidata({ action: "wbgetentities", ids: hit.id, props: "claims|descriptions", languages: "en" });

@@ -51,6 +51,22 @@ function hitsOf(searchResults: unknown): Json[] {
  * The search hit whose label or alias is this company's name (filler words ignored), or null.
  * Never a guess: a near name, or a hit described as a person or place, is not taken.
  */
+/**
+ * The names to search Wikidata for, best first: the name without its legal suffix or a
+ * bracketed note ("ANI Technologies Pvt Ltd" -> "ANI Technologies", "Bira91 (B9 Beverages
+ * Pvt Ltd)" -> "Bira91"), then the name as the dealer wrote it. Wikidata's search is literal,
+ * so "ANI Technologies Pvt Ltd" finds nothing while "ANI Technologies" finds Ola.
+ */
+export function wikidataSearchNames(name: string): string[] {
+  const raw = name.replace(/\s+/g, " ").trim();
+  const bare = raw
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/(?:[\s,]+(?:limited|ltd\.?|private|pvt\.?|\(india\)))+\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [...new Set([bare, raw].filter((n) => n.length >= 3))];
+}
+
 export function pickWikidataEntity(searchResults: unknown, companyName: string): WikidataHit | null {
   const want = compact(companyName);
   if (want.length < 3) return null;
