@@ -1,0 +1,29 @@
+# Manual check: can a GitHub runner read the company-information directory (source A in
+# supabase/functions/_shared/unlisted-profile.ts) that refuses the VPS? On 18 Dec 2026 its
+# sitemap answered the VPS (Contabo, France) with 404 and an Indian home connection with 200.
+# Run from the Actions tab; it only reads a handful of pages and stores nothing.
+name: Unlisted directory reach probe
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          echo "runner IP: $(curl -s -m 10 https://api.ipify.org || echo unknown)"
+          probe() {
+            code=$(curl -sS -L -m 30 -A "$ua" -o page.html -w "%{http_code}" "$1" || echo 000)
+            flight=$(grep -c "self.__next_f" page.html 2>/dev/null || echo 0)
+            echo "$1 -> HTTP $code, $(wc -c < page.html) bytes, flight chunks: $flight"
+          }
+          probe "https://www.incredunlisted.com/sitemap.xml"
+          probe "https://www.incredunlisted.com/PH01/pharmeasy-api-holdings-ltd"
+          probe "https://www.incredunlisted.com/MSE01/metropolitan-stock-exchange-of-india-ltd"
