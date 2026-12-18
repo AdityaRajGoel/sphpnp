@@ -96,6 +96,12 @@ function claimsOf(entity: Json, prop: string): Json[] {
 const snakValue = (claim: Json): unknown => obj(obj(claim.mainsnak).datavalue).value;
 const entityIds = (entity: Json, prop: string): string[] =>
   claimsOf(entity, prop).map((c) => obj(snakValue(c)).id).filter((id): id is string => typeof id === "string" && /^Q\d+$/.test(id));
+/** Ids from claims still in force: a claim with an end time (P582) is history, and "preferred" claims win when present. */
+const currentEntityIds = (entity: Json, prop: string): string[] => {
+  const live = claimsOf(entity, prop).filter((c) => !Array.isArray(obj(c.qualifiers).P582));
+  const preferred = live.filter((c) => c.rank === "preferred");
+  return (preferred.length ? preferred : live).map((c) => obj(snakValue(c)).id).filter((id): id is string => typeof id === "string" && /^Q\d+$/.test(id));
+};
 const stringValues = (entity: Json, prop: string): string[] =>
   claimsOf(entity, prop).map(snakValue).filter((v): v is string => typeof v === "string");
 
@@ -121,7 +127,7 @@ export function wikidataLabelIds(entityJson: unknown): string[] {
   const entity = entityOf(entityJson);
   const ids = [
     ...entityIds(entity, "P159").slice(0, 1), ...entityIds(entity, "P112").slice(0, MAX_LIST), ...entityIds(entity, "P452").slice(0, MAX_LIST),
-    ...entityIds(entity, "P749").slice(0, 1), ...entityIds(entity, "P169").slice(0, 1), ...entityIds(entity, "P488").slice(0, 1),
+    ...entityIds(entity, "P749").slice(0, 1), ...currentEntityIds(entity, "P169").slice(0, 1), ...currentEntityIds(entity, "P488").slice(0, 1),
   ];
   return [...new Set(ids)];
 }
@@ -187,8 +193,8 @@ export function wikidataFacts(entityJson: unknown, labels: Record<string, string
   const industry = names(entityIds(entity, "P452").slice(0, MAX_LIST), labels);
   // Corporate Identification Number (P10183), checked against the MCA format: L/U, industry, state, year, class, number.
   const cin = stringValues(entity, "P10183").map((v) => v.trim().toUpperCase()).find((v) => CIN.test(v));
-  const ceo = names(entityIds(entity, "P169").slice(0, 1), labels)[0];
-  const chair = names(entityIds(entity, "P488").slice(0, 1), labels)[0];
+  const ceo = names(currentEntityIds(entity, "P169").slice(0, 1), labels)[0];
+  const chair = names(currentEntityIds(entity, "P488").slice(0, 1), labels)[0];
   return {
     people: {
       management: ceo ? [{ name: ceo, role: "Chief executive" }] : [],
@@ -336,9 +342,16 @@ export interface WikipediaSummary { text: string; url: string }
 /** Longest Wikipedia extract kept, cut back to the last full sentence. */
 const MAX_WIKIPEDIA_CHARS = 900;
 
-/** A standard article's lead from the REST summary endpoint; null for disambiguation or empty pages. */
-export function wikipediaSummary(json: unknown): WikipediaSummary | null {
+const sameTitle = (a: string, b: string) => a.replace(/_/g, " ").trim().toLowerCase() === b.replace(/_/g, " ").trim().toLowerCase();
+
+/**
+ * A standard article's lead from the REST summary endpoint; null for disambiguation or empty pages,
+ * and when `asked` names a different article: the endpoint follows redirects, so "HDFC securities"
+ * came back as HDFC Bank's summary (Dec 2026).
+ */
+export function wikipediaSummary(json: unknown, asked?: string): WikipediaSummary | null {
   const page = obj(json);
+  if (asked && (typeof page.title !== "string" || !sameTitle(page.title, asked))) return null;
   const extract = typeof page.extract === "string" ? page.extract.replace(/\s+/g, " ").trim() : "";
   const url = obj(obj(page.content_urls).desktop).page;
   if (page.type !== "standard" || extract.length < 40 || typeof url !== "string" || !url.startsWith("https://en.wikipedia.org/wiki/")) return null;

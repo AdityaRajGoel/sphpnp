@@ -93,7 +93,7 @@ async function lookupWikipedia(title: string | null): Promise<WikipediaSummary |
   if (!title) return null;
   try {
     const res = await get(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`, "application/json");
-    return wikipediaSummary(await res.json());
+    return wikipediaSummary(await res.json(), title);
   } catch (err) {
     console.error(`wikipedia ${title} failed: ${err instanceof Error ? err.message : String(err)}`);
     return null;

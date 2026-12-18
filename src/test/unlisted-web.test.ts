@@ -209,3 +209,20 @@ describe("legal facts from Wikidata", () => {
     expect(profile.board).toEqual([{ name: "A. Chair", role: "Chairperson" }]);
   });
 });
+
+describe("Wikipedia and leader accuracy", () => {
+  it("rejects a summary that came back for a different article (the title redirected)", () => {
+    const hdfcBank = { type: "standard", title: "HDFC Bank", extract: "HDFC Bank Limited is an Indian banking and financial services company headquartered in Mumbai.", content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/HDFC_Bank" } } };
+    expect(wikipediaSummary(hdfcBank, "HDFC securities")).toBeNull();
+    expect(wikipediaSummary(hdfcBank, "HDFC_Bank")).not.toBeNull();
+  });
+
+  it("names only the current chief executive: former ones carry an end date", () => {
+    const claim = (id: string, extra: Record<string, unknown> = {}) => ({ mainsnak: { property: "P169", datavalue: { value: { id } } }, rank: "normal", ...extra });
+    const e = { entities: { Q1: { id: "Q1", claims: {
+      P31: [{ mainsnak: { property: "P31", datavalue: { value: { id: "Q4830453" } } } }],
+      P169: [claim("Q10", { qualifiers: { P582: [{ datavalue: { value: { time: "+2017-01-01T00:00:00Z" } } }] } }), claim("Q11")],
+    } } } };
+    expect(wikidataFacts(e, { Q10: "Former Boss", Q11: "Current Boss" })!.people.management).toEqual([{ name: "Current Boss", role: "Chief executive" }]);
+  });
+});
