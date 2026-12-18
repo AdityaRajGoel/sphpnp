@@ -1,45 +1,53 @@
-// Nightly company logos (jobs/host-company-logos.sh -> /var/www/sphpnp-data/logos, served at
-// /logos/<SYMBOL>.webp). For each stock with a website in company_profiles (BSE), reads the
-// homepage, tries its icons best first (scripts/lib/company-logos.mjs), and keeps the first
-// that is at least MIN_PX square, re-encoded with sharp to a 128px WebP. Re-encoding means
-// we serve only pixels we made: no SVG scripts, no odd formats, one size everywhere.
+// Company logos: fetch, check, then save - one company at a time.
 //
-// A logo is refreshed after 30 days and a miss retried after 7, so after the first week the
-// nightly run is small. Each company is one homepage and a few icon requests, one at a time.
+// For every listed stock (most-viewed first), every IPO and every unlisted company, find the
+// company's website (BSE filing, then Wikidata by ISIN, then its screener.in page), skip it if
+// the domain is parked, gather logo candidates (the site's JSON-LD logo, its header logo, its
+// app-manifest and touch icons, its declared icons, and last Google's favicon service), and
+// measure each one (scripts/lib/logo-quality.mjs) before anything is written. The best-scoring
+// usable candidate is trimmed to its content, fitted into a 128px tile (white marks on a dark
+// tile) and saved as <key>.webp; a doubtful one goes to REVIEW_DIR instead of being published.
 //
-// Safety: the website comes from BSE's filing, not from us, so every request (and every
-// redirect hop) must resolve to a public address; responses are size-capped and time-limited.
-// Then IPOs: a listed IPO shares its stock's logo; any other IPO with a company website in
-// its issue page's contact details (scripts/lib/company-logos.mjs ipoWebsite) gets its own,
-// saved as ipo-<slug>.webp. logos/ipo.json maps each IPO slug to the file name it uses.
+// Keys: <SYMBOL> for stocks, ipo-<slug> for IPOs, unlisted-<slug> for unlisted companies.
+// logos/ipo.json maps each IPO slug to the file it uses (a listed IPO uses its stock's logo).
+//
+// Runs nightly on the VPS (jobs/host-company-logos.sh) and can run on a Mac into a staging
+// folder (LOGO_DIR, REVIEW_DIR, LOGO_STATE, REST_URL, SUPABASE_ANON_KEY) for review before upload.
+// Safety: every request and redirect hop must resolve to a public address; sizes and times
+// are capped; nothing from a page is ever served except pixels we re-encode.
 
-import { lookup } from "node:dns/promises";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
 import {
-  alternateHost, faviconServiceUrl, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, parseWikidataWebsites, safeSymbol, wikidataWebsiteQuery,
+  faviconServiceUrl, iconCandidates, ipoLogoName, ipoWebsite, isDue, matchIposToSymbols, parseWikidataWebsites, safeSymbol, wikidataWebsiteQuery,
 } from "./lib/company-logos.mjs";
+import { MAX_HTML_BYTES, MAX_IMAGE_BYTES, getHomepage, judgeImage, safeGet } from "./lib/logo-image.mts";
+import { unlistedSlug } from "./lib/unlisted-routes.mjs";
+import { rankProfileRows } from "../supabase/functions/_shared/unlisted-profile.ts";
+import { headerLogoCandidates, isParkedDomain, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite } from "./lib/logo-quality.mjs";
 
 const REST_URL = process.env.REST_URL ?? "http://127.0.0.1:8000/rest/v1";
 const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
 const OUT_DIR = process.env.LOGO_DIR ?? "/var/www/sphpnp-data/logos";
+const REVIEW_DIR = process.env.REVIEW_DIR ?? "/var/www/sphpnp-data/logos-review";
 const STATE_FILE = process.env.LOGO_STATE ?? "/var/www/sphpnp-data/logos-state.json";
-const MAX_COMPANIES = Number(process.env.MAX_COMPANIES ?? 300);
-const PACE_MS = 800;
+const MAX_COMPANIES = Number(process.env.MAX_COMPANIES ?? 400);
+/** Companies worked on at once; each one's requests are strictly one after another. */
+const WORKERS = Math.max(1, Math.min(4, Number(process.env.WORKERS ?? 3)));
 const PAGE_ROWS = 1000; // PostgREST caps a read at 1,000 rows
-const MAX_HTML_BYTES = 1_500_000;
-const MAX_IMAGE_BYTES = 1_000_000;
-const MAX_REDIRECTS = 4;
-const MAX_ICON_TRIES = 4;
-const MIN_PX = 64;
-const OUT_PX = 128;
-const TIMEOUT_MS = 12_000;
-// A common desktop browser: many corporate sites refuse unknown clients outright.
-const USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const MAX_CANDIDATES = 7;
+const STEP_MS = 400;
+/** screener.in is asked at most once per this many ms, whatever the worker count. */
+const SCREENER_GAP_MS = 2_000;
+const WIKIDATA_UA = "sphpnp-logo-sync/1.0 (https://www.sphpnp.com)";
 
-type StateEntry = { at: string; ok: boolean; src?: string; error?: string };
+/** How much each kind of candidate is trusted, added to its measured quality score. */
+const SOURCE_WEIGHT: Record<string, number> = { jsonld: 20, header: 15, manifest: 12, icon: 8, favicon: 0 };
+
+type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string };
 type State = Record<string, StateEntry>;
+/** `websites`: every address known for the company, best first; each is tried until one answers. */
+type Entity = { key: string; name: string; websites: string[]; isin: string | null; priority: number; symbol?: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,120 +70,112 @@ async function restAll<T>(table: string, query: string): Promise<T[]> {
   }
 }
 
-async function assertPublic(url: URL): Promise<void> {
-  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("not http(s)");
-  if (url.port && url.port !== "80" && url.port !== "443") throw new Error("non-standard port");
-  const addresses = await lookup(url.hostname, { all: true });
-  if (addresses.length === 0 || addresses.some((a) => isPrivateAddress(a.address))) throw new Error("private address");
-}
+// ---------- finding a logo for one company ----------
 
-async function readCapped(res: Response, maxBytes: number): Promise<Buffer> {
-  const declared = Number(res.headers.get("content-length") ?? 0);
-  if (declared > maxBytes) throw new Error("too large");
-  const reader = res.body?.getReader();
-  if (!reader) return Buffer.alloc(0);
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel();
-      throw new Error("too large");
-    }
-    chunks.push(value);
+let lastScreener = 0;
+/** The company's website from its screener.in page; screener.in is asked politely, one page at a time. */
+async function screenerSite(symbol: string): Promise<string | null> {
+  const slot = Math.max(Date.now(), lastScreener + SCREENER_GAP_MS);
+  lastScreener = slot;
+  await sleep(slot - Date.now());
+  try {
+    const page = await safeGet(`https://www.screener.in/company/${encodeURIComponent(symbol)}/`, MAX_HTML_BYTES, "text/html");
+    return screenerWebsite(page.body.toString("utf8"));
+  } catch {
+    return null;
   }
-  return Buffer.concat(chunks);
 }
 
-/** GET with every redirect hop checked against private addresses. Returns the body and final URL. */
-async function safeGet(start: string, maxBytes: number, accept: string): Promise<{ body: Buffer; url: string; type: string }> {
-  let url = new URL(start);
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    await assertPublic(url);
-    const res = await fetch(url, {
-      redirect: "manual",
-      headers: { "User-Agent": USER_AGENT, Accept: accept },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (res.status >= 300 && res.status < 400) {
-      const next = res.headers.get("location");
-      await res.body?.cancel();
-      if (!next) throw new Error(`redirect ${res.status} without location`);
-      url = new URL(next, url);
+type Candidate = { url: string; kind: string };
+
+async function candidatesFor(e: Entity, html: string, pageUrl: string): Promise<Candidate[]> {
+  const tokens = nameTokens(e.name, pageUrl);
+  const list: Candidate[] = [
+    ...jsonLdLogos(html, pageUrl).map((url: string) => ({ url, kind: "jsonld" })),
+    ...headerLogoCandidates(html, pageUrl, tokens).map((url: string) => ({ url, kind: "header" })),
+  ];
+  const manifest = manifestHref(html, pageUrl);
+  if (manifest) {
+    try {
+      const m = await safeGet(manifest, 200_000, "application/manifest+json,application/json");
+      list.push(...manifestIcons(JSON.parse(m.body.toString("utf8")), m.url).map((url: string) => ({ url, kind: "manifest" })));
+    } catch {
+      /* no usable manifest: the other candidates stand */
+    }
+  }
+  list.push(...iconCandidates(html, pageUrl).map((url: string) => ({ url, kind: "icon" })));
+  const seen = new Set<string>();
+  return list.filter((c) => !seen.has(c.url) && seen.add(c.url)).slice(0, MAX_CANDIDATES);
+}
+
+type Best = { logo: Buffer; src: string; kind: string; score: number; review: boolean; dark: boolean };
+
+async function tryCandidate(c: Candidate): Promise<Best | { reason: string }> {
+  try {
+    const img = await safeGet(c.url, MAX_IMAGE_BYTES, "image/*");
+    const j = await judgeImage(img.body, img.type);
+    if ("reason" in j) return j;
+    return { ...j, src: c.url, kind: c.kind, score: j.score + (SOURCE_WEIGHT[c.kind] ?? 0) };
+  } catch (err) {
+    return { reason: (err as Error).message.slice(0, 60) };
+  }
+}
+
+/** Better = not marked for review, then the higher score. */
+const better = (a: Best, b: Best | null) => !b || (b.review && !a.review) || (a.review === b.review && a.score > b.score);
+
+async function findLogo(e: Entity): Promise<{ best: Best | null; website: string | null; error?: string }> {
+  // Every known address in turn (BSE filing, Wikidata), then screener.in's, until one answers.
+  const sites = [...e.websites];
+  let page: { body: Buffer; url: string } | null = null;
+  let website: string | null = null;
+  let homepageError = "";
+  for (let i = 0; i <= sites.length && !page; i++) {
+    if (i === sites.length) {
+      if (!e.symbol || i > 2) break;
+      const extra = await screenerSite(e.symbol);
+      if (!extra || sites.includes(extra)) break;
+      sites.push(extra);
+    }
+    website = website ?? sites[i];
+    try {
+      page = await getHomepage(sites[i]);
+      website = sites[i];
+    } catch (err) {
+      homepageError = `homepage: ${(err as Error).message.slice(0, 60)}`;
+    }
+  }
+  if (!website) return { best: null, website: null, error: "no website" };
+  const html = page?.body.toString("utf8") ?? "";
+  if (page && isParkedDomain(html)) return { best: null, website, error: "parked domain" };
+  // A homepage that refuses us (bot shields, a dead domain) still often serves its icons.
+  const pageUrl = page?.url ?? website;
+  const candidates = page ? await candidatesFor(e, html, page.url) : [
+    { url: new URL("/apple-touch-icon.png", website).href, kind: "icon" },
+    { url: new URL("/favicon.ico", website).href, kind: "icon" },
+  ];
+  let best: Best | null = null;
+  const reasons: string[] = homepageError ? [homepageError] : [];
+  for (const c of candidates) {
+    await sleep(STEP_MS);
+    const r = await tryCandidate(c);
+    if ("reason" in r) {
+      reasons.push(`${c.kind}:${r.reason}`);
       continue;
     }
-    if (!res.ok) {
-      await res.body?.cancel();
-      throw new Error(`HTTP ${res.status}`);
-    }
-    return { body: await readCapped(res, maxBytes), url: url.href, type: res.headers.get("content-type") ?? "" };
+    if (better(r, best)) best = r;
+    if (best && best.kind === "jsonld" && !best.review && best.score >= 100) break; // nothing beats a clean declared logo
   }
-  throw new Error("too many redirects");
+  if (!best || best.review) {
+    // Last resort: the favicon service, only when it has a real 128px icon.
+    await sleep(STEP_MS);
+    const r = await tryCandidate({ url: faviconServiceUrl(pageUrl), kind: "favicon" });
+    if (!("reason" in r) && better(r, best)) best = r;
+  }
+  return { best, website, error: best ? undefined : `no usable logo (${reasons.slice(0, 3).join("; ") || "no candidates"})` };
 }
 
-/** A 128px square WebP from an icon, or null if it is not an image we can use. */
-async function toLogo(raw: Buffer, type: string): Promise<Buffer | null> {
-  const isIco = /icon/i.test(type) || (raw.length > 4 && raw.readUInt16LE(0) === 0 && raw.readUInt16LE(2) === 1);
-  const png = isIco ? largestPngInIco(raw) : raw;
-  const bitmap = isIco && !png ? largestBitmapInIco(raw) : null;
-  if (!png && !bitmap) return null;
-  const image = bitmap
-    ? sharp(bitmap.data, { raw: { width: bitmap.width, height: bitmap.height, channels: 4 } })
-    : sharp(png as Buffer, { density: 300, limitInputPixels: 25_000_000, failOn: "error" });
-  const meta = await image.metadata();
-  const isVector = meta.format === "svg";
-  if (!isVector && Math.min(meta.width ?? 0, meta.height ?? 0) < MIN_PX) return null;
-  return image
-    .resize(OUT_PX, OUT_PX, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .webp({ quality: 88, effort: 5 })
-    .toBuffer();
-}
-
-/** The homepage; on a certificate, DNS or connection failure, the same site with "www." toggled. */
-async function getHomepage(website: string): Promise<{ body: Buffer; url: string; type: string }> {
-  try {
-    return await safeGet(website, MAX_HTML_BYTES, "text/html,application/xhtml+xml");
-  } catch (e) {
-    const other = alternateHost(website);
-    if (!other || /^HTTP \d/.test((e as Error).message)) throw e;
-    return safeGet(other, MAX_HTML_BYTES, "text/html,application/xhtml+xml");
-  }
-}
-
-/** The site's own icon first; if the site refuses us or has none big enough, the favicon service's. */
-async function fetchLogo(website: string): Promise<{ logo: Buffer; src: string }> {
-  try {
-    return await fetchSiteLogo(website);
-  } catch (e) {
-    const src = faviconServiceUrl(website);
-    try {
-      const icon = await safeGet(src, MAX_IMAGE_BYTES, "image/*");
-      const logo = await toLogo(icon.body, icon.type);
-      if (logo) return { logo, src };
-    } catch {
-      /* the service has nothing either: report the site's own failure */
-    }
-    throw e;
-  }
-}
-
-async function fetchSiteLogo(website: string): Promise<{ logo: Buffer; src: string }> {
-  const page = await getHomepage(website);
-  const candidates = iconCandidates(page.body.toString("utf8"), page.url).slice(0, MAX_ICON_TRIES);
-  for (const candidate of candidates) {
-    try {
-      const icon = await safeGet(candidate, MAX_IMAGE_BYTES, "image/*");
-      const logo = await toLogo(icon.body, icon.type);
-      if (logo) return { logo, src: candidate };
-    } catch {
-      /* this icon failed; try the next */
-    }
-    await sleep(PACE_MS / 2);
-  }
-  throw new Error("no usable icon");
-}
+// ---------- the run ----------
 
 async function writeAtomic(file: string, data: Buffer | string): Promise<void> {
   const tmp = `${file}.tmp`;
@@ -192,101 +192,115 @@ async function readState(): Promise<State> {
   }
 }
 
-await mkdir(OUT_DIR, { recursive: true });
-const state = await readState();
-const profiles = await restAll<{ symbol: string; website_url: string | null }>(
-  "company_profiles", "select=symbol,website_url&website_url=not.is.null&order=symbol",
-);
-// Stocks BSE's filings give no website for (TCS, Reliance and SBI among them): Wikidata's
-// official website by ISIN, asked only for those due, a batch at a time.
-const WIKIDATA_SPARQL = "https://query.wikidata.org/sparql";
-const WIKIDATA_BATCH = 150;
-const WIKIDATA_UA = "sphpnp-logo-sync/1.0 (https://www.sphpnp.com)";
 async function wikidataWebsites(isins: string[]): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  for (let i = 0; i < isins.length; i += WIKIDATA_BATCH) {
-    const query = wikidataWebsiteQuery(isins.slice(i, i + WIKIDATA_BATCH));
+  for (let i = 0; i < isins.length; i += 150) {
     try {
-      const res = await fetch(`${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(query)}`, {
-        headers: { "User-Agent": WIKIDATA_UA, Accept: "application/sparql-results+json" },
-        signal: AbortSignal.timeout(30_000),
+      const res = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(wikidataWebsiteQuery(isins.slice(i, i + 150)))}`, {
+        headers: { "User-Agent": WIKIDATA_UA, Accept: "application/sparql-results+json" }, signal: AbortSignal.timeout(30_000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      for (const [isin, site] of parseWikidataWebsites(await res.json())) found.set(isin, site);
-    } catch (e) {
-      console.log(`wikidata websites batch ${i / WIKIDATA_BATCH + 1} failed: ${(e as Error).message}`);
+      if (res.ok) for (const [isin, site] of parseWikidataWebsites(await res.json())) found.set(isin, site);
+    } catch {
+      /* one batch failing costs only its websites */
     }
-    await sleep(PACE_MS * 2);
+    await sleep(1_500);
   }
   return found;
 }
-const withSite = new Set(profiles.map((p) => p.symbol));
-const listed = await restAll<{ symbol: string; isin: string | null }>("nse_securities", "select=symbol,isin&isin=not.is.null&order=symbol");
-const noSite = listed.filter((s) => s.isin && safeSymbol(s.symbol) && !withSite.has(s.symbol) && isDue(state[s.symbol]));
-const sites = await wikidataWebsites(noSite.map((s) => s.isin as string));
-const fromWikidata = noSite.flatMap((s) => (sites.has(s.isin as string) ? [{ symbol: s.symbol, website_url: sites.get(s.isin as string) as string }] : []));
-console.log(`no website on file ${noSite.length}, found on Wikidata ${fromWikidata.length}`);
-const due = [...profiles, ...fromWikidata].filter((p) => safeSymbol(p.symbol) && p.website_url && isDue(state[p.symbol])).slice(0, MAX_COMPANIES);
 
-let saved = 0, missed = 0;
-for (const { symbol, website_url } of due) {
-  const at = new Date().toISOString();
-  try {
-    const { logo, src } = await fetchLogo(website_url as string);
-    await writeAtomic(path.join(OUT_DIR, `${symbol}.webp`), logo);
-    state[symbol] = { at, ok: true, src };
-    saved++;
-  } catch (e) {
-    // A refresh that fails keeps the logo we already have; only the date moves.
-    const had = state[symbol]?.ok === true;
-    state[symbol] = { at, ok: had, src: had ? state[symbol]?.src : undefined, error: String((e as Error).message).slice(0, 120) };
-    missed++;
-  }
-  await writeAtomic(STATE_FILE, JSON.stringify(state));
-  await sleep(PACE_MS);
+/** ONLY=KEY1,KEY2 runs just those companies, for trying the checks on known cases. */
+const ONLY = new Set((process.env.ONLY ?? "").split(",").map((k) => k.trim()).filter(Boolean));
+
+await mkdir(OUT_DIR, { recursive: true });
+await mkdir(REVIEW_DIR, { recursive: true });
+const state = await readState();
+
+const [profiles, securities, screener, ipos, unlisted] = await Promise.all([
+  restAll<{ symbol: string; website_url: string | null }>("company_profiles", "select=symbol,website_url&website_url=not.is.null&order=symbol"),
+  restAll<{ symbol: string; name: string; isin: string | null }>("nse_securities", "select=symbol,name,isin&order=symbol"),
+  restAll<{ symbol: string }>("screener_stocks", "select=symbol&order=symbol"),
+  restAll<{ slug: string; name: string; status: string; details: { sections?: { title: string; lines?: string[] }[] } | null }>("ipos", "select=slug,name,status,details&details=not.is.null&order=open_date.desc.nullslast"),
+  restAll<{ name_key: string; isin: string | null; profile: { facts?: { website?: string | null } } | null }>("unlisted_profiles", "select=name_key,isin,profile&fetched_at=not.is.null"),
+]);
+const quoteNames = await restAll<{ company_name: string }>("unlisted_market_quotes", "select=company_name");
+const siteOf = new Map(profiles.map((p) => [p.symbol, p.website_url as string]));
+const viewed = new Set(screener.map((s) => s.symbol));
+
+const stocks: Entity[] = securities
+  .filter((s) => safeSymbol(s.symbol))
+  .map((s) => ({ key: s.symbol, symbol: s.symbol, name: s.name, isin: s.isin, websites: siteOf.has(s.symbol) ? [siteOf.get(s.symbol) as string] : [], priority: viewed.has(s.symbol) ? 0 : 1 }));
+// Wikidata's address for every due stock with an ISIN: a second chance when BSE's is dead (SBI's moved to .bank.in).
+const needSite = stocks.filter((s) => s.isin && (ONLY.size ? ONLY.has(s.key) : isDue(state[s.key])));
+const wiki = await wikidataWebsites(needSite.map((s) => s.isin as string));
+for (const s of stocks) {
+  const extra = s.isin ? wiki.get(s.isin) : undefined;
+  if (extra && !s.websites.some((w) => new URL(w).hostname.replace(/^www\./, "") === new URL(extra).hostname.replace(/^www\./, ""))) s.websites.push(extra);
 }
 
-// Listed IPOs reuse their stock's logo: ipo slug -> symbol, for symbols that have a file.
-const stockFiles = new Set((await readdir(OUT_DIR)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)));
-const [ipos, securities] = await Promise.all([
-  restAll<{ slug: string; name: string }>("ipos", "select=slug,name&status=in.(listed,closed)"),
-  restAll<{ symbol: string; name: string }>("nse_securities", "select=symbol,name"),
-]);
-const listedMap = matchIposToSymbols(ipos, securities, stockFiles) as Record<string, string>;
+const ipoEntities: Entity[] = ipos.flatMap((i) => {
+  const key = ipoLogoName(i.slug);
+  const contact = i.details?.sections?.find((s) => /^Contact Details$/i.test(s.title))?.lines ?? [];
+  const website = ipoWebsite(contact);
+  return key && website ? [{ key, name: i.name, websites: [website], isin: null, priority: 2 }] : [];
+});
+// Unlisted companies by the site's own slugs (scripts/lib/unlisted-routes.mjs), each matched to
+// its stored profiles the way the page does (rankProfileRows), so the file the page asks for -
+// unlisted-<slug>.webp - is the one written here.
+const withSite = unlisted.filter((u) => u.profile?.facts?.website);
+const unlistedEntities: Entity[] = [...new Set(quoteNames.map((q) => unlistedSlug(q.company_name)).filter((s): s is string => !!s && /^[a-z0-9-]{2,80}$/.test(s)))]
+  .flatMap((slug) => {
+    const website = rankProfileRows(slug, null, withSite).map((u) => u.profile?.facts?.website).find(Boolean);
+    return website ? [{ key: `unlisted-${slug}`, name: slug.replace(/-/g, " "), websites: [website], isin: null, priority: 3 }] : [];
+  });
 
-// Every other IPO with details: its own logo from the company's site, on the same 30/7-day cycle.
-type IpoContact = { slug: string; details: { sections?: { title: string; lines?: string[] }[] } | null };
-const withDetails = await restAll<IpoContact>("ipos", "select=slug,details&details=not.is.null&order=open_date.desc.nullslast");
-const ipoDue = withDetails
-  .map(({ slug, details }) => {
-    const contact = details?.sections?.find((sec) => /^Contact Details$/i.test(sec.title))?.lines ?? [];
-    return { slug, name: ipoLogoName(slug), website: ipoWebsite(contact) };
-  })
-  .filter((i): i is { slug: string; name: string; website: string } => !listedMap[i.slug] && i.name !== null && i.website !== null && isDue(state[i.name]))
+const due = [...stocks, ...ipoEntities, ...unlistedEntities]
+  .filter((e) => (ONLY.size ? ONLY.has(e.key) : isDue(state[e.key])))
+  .sort((a, b) => a.priority - b.priority || a.key.localeCompare(b.key))
   .slice(0, MAX_COMPANIES);
 
-let ipoSaved = 0;
-for (const { name, website } of ipoDue) {
-  const at = new Date().toISOString();
-  try {
-    const { logo, src } = await fetchLogo(website);
-    await writeAtomic(path.join(OUT_DIR, `${name}.webp`), logo);
-    state[name] = { at, ok: true, src };
-    ipoSaved++;
-  } catch (e) {
-    const had = state[name]?.ok === true;
-    state[name] = { at, ok: had, src: had ? state[name]?.src : undefined, error: String((e as Error).message).slice(0, 120) };
+console.log(`due ${due.length} (stocks ${due.filter((e) => e.priority < 2).length}, ipos ${due.filter((e) => e.priority === 2).length}, unlisted ${due.filter((e) => e.priority === 3).length}); websites from Wikidata ${wiki.size}`);
+
+let next = 0, saved = 0, reviewed = 0, missed = 0, done = 0;
+const started = Date.now();
+async function worker(): Promise<void> {
+  while (next < due.length) {
+    const e = due[next++];
+    const at = new Date().toISOString();
+    const { best, website, error } = await findLogo(e);
+    if (best && !best.review) {
+      await writeAtomic(path.join(OUT_DIR, `${e.key}.webp`), best.logo);
+      state[e.key] = { at, ok: true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, dark: best.dark };
+      saved++;
+    } else if (best) {
+      await writeAtomic(path.join(REVIEW_DIR, `${e.key}.webp`), best.logo);
+      // A logo already published stays until a better one passes; only the date moves.
+      state[e.key] = { at, ok: state[e.key]?.ok === true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, review: true };
+      reviewed++;
+    } else {
+      state[e.key] = { at, ok: state[e.key]?.ok === true, src: state[e.key]?.src, website: website ?? undefined, error: error?.slice(0, 120) };
+      missed++;
+    }
+    done++;
+    if (done % 25 === 0 || done === due.length) {
+      await writeAtomic(STATE_FILE, JSON.stringify(state));
+      const mins = ((Date.now() - started) / 60_000).toFixed(1);
+      console.log(`progress ${done}/${due.length}: saved ${saved}, review ${reviewed}, missed ${missed}, ${mins} min`);
+    }
   }
-  await writeAtomic(STATE_FILE, JSON.stringify(state));
-  await sleep(PACE_MS);
 }
+await Promise.all(Array.from({ length: WORKERS }, worker));
+await writeAtomic(STATE_FILE, JSON.stringify(state));
 
+// IPO slug -> file: a listed IPO uses its stock's logo when there is one, else its own.
 const files = new Set((await readdir(OUT_DIR)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)));
-const ownMap = Object.fromEntries(
-  withDetails.map(({ slug }) => [slug, ipoLogoName(slug)] as const).filter((e): e is [string, string] => e[1] !== null && files.has(e[1])),
-);
-// A listing's stock logo wins over the logo saved while it was an IPO.
-const ipoMap = { ...ownMap, ...listedMap };
+const listedIpo = matchIposToSymbols(ipos.filter((i) => i.status === "listed" || i.status === "closed"), securities, files) as Record<string, string>;
+const ipoMap: Record<string, string> = {};
+for (const i of ipos) {
+  const own = ipoLogoName(i.slug);
+  if (listedIpo[i.slug]) ipoMap[i.slug] = listedIpo[i.slug];
+  else if (own && files.has(own)) ipoMap[i.slug] = own;
+}
 await writeAtomic(path.join(OUT_DIR, "ipo.json"), JSON.stringify(ipoMap));
-
-console.log(`profiles ${profiles.length}, due ${due.length}, saved ${saved}, missed ${missed}, logos on disk ${files.size}, ipo logos saved ${ipoSaved} of ${ipoDue.length} due, ipos mapped ${Object.keys(ipoMap).length}`);
+// Every key with a logo, so the site requests only files that exist (no 404s for the rest).
+await writeAtomic(path.join(OUT_DIR, "index.json"), JSON.stringify([...files].sort()));
+console.log(`done: saved ${saved}, review ${reviewed}, missed ${missed}; logos on disk ${files.size}; ipos mapped ${Object.keys(ipoMap).length}`);

@@ -30,7 +30,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
   return (
     <div className="group relative flex h-full flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <div className="flex items-start gap-3">
-        <CompanyLogo name={c.name} symbol={listed ?? undefined} size="sm" className="hidden min-[400px]:grid" />
+        <CompanyLogo name={c.name} symbol={listed ?? `unlisted-${c.slug}`} size="sm" className="hidden min-[400px]:grid" />
         <div className="min-w-0 flex-1">
           <Link to={href} className="line-clamp-2 text-sm font-medium leading-snug outline-none after:absolute after:inset-0 after:rounded-xl group-hover:text-secondary sm:text-base">{c.name}</Link>
           {c.sector && <p className="mt-0.5 truncate text-xs text-muted-foreground">{c.sector}</p>}

@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   faviconServiceUrl, parseWikidataWebsites, wikidataWebsiteQuery,
   alternateHost, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, normaliseCompanyName, safeSymbol,
 } from "../../scripts/lib/company-logos.mjs";
-import { companyInitials, logoUrl } from "@/components/CompanyLogo";
+import { companyInitials, fetchIpoLogoMap, fetchLogoIndex, logoUrl } from "@/components/CompanyLogo";
 
 const DAY = 86_400_000;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -220,5 +220,33 @@ describe("logo fallbacks", () => {
     ] } };
     expect(Object.fromEntries(parseWikidataWebsites(answer))).toEqual({ INE467B01029: "https://www.tcs.com/", INE002A01018: "https://www.ril.com/" });
     expect(parseWikidataWebsites(null).size).toBe(0);
+  });
+});
+
+describe("fetchIpoLogoMap", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("fails rather than returning an empty map when the file is missing, so a prerender never ships {} to visitors", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("not found", { status: 404 })));
+    await expect(fetchIpoLogoMap()).rejects.toThrow();
+  });
+
+  it("returns the slug to file map when the file is there", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ "deepa-jewellers": "DEEPA", bad: 1 }), { status: 200 })));
+    await expect(fetchIpoLogoMap()).resolves.toEqual({ "deepa-jewellers": "DEEPA" });
+  });
+});
+
+describe("fetchLogoIndex", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("lists the keys that have a logo, ignoring anything that is not a key", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(["RELIANCE", "unlisted-zepto", 7, "ipo-deepa-jewellers"]), { status: 200 })));
+    expect(await fetchLogoIndex()).toEqual(["RELIANCE", "unlisted-zepto", "ipo-deepa-jewellers"]);
+  });
+
+  it("fails when the index is missing, so a prerender never ships an empty one", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 404 })));
+    await expect(fetchLogoIndex()).rejects.toThrow();
   });
 });

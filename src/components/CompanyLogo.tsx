@@ -25,14 +25,33 @@ export function logoUrl(symbol: string): string {
   return `/logos/${encodeURIComponent(symbol)}.webp`;
 }
 
-/** Listed IPOs that share a stock's logo: { [ipo slug]: symbol }, written by the same job. */
-async function fetchIpoLogoMap(): Promise<Record<string, string>> {
+/**
+ * Each IPO's logo file: { [ipo slug]: file name }, written by the same job. A missing file is an
+ * error, not an empty map: the prerender captures pages against a local server with no /logos/,
+ * and an empty map stored as success was shipped in every IPO page and kept for 6 hours, so no
+ * IPO logo ever showed (Dec 2026). Failed queries are not shipped (src/lib/prerender.ts).
+ */
+export async function fetchIpoLogoMap(): Promise<Record<string, string>> {
   const res = await fetch("/logos/ipo.json");
-  if (!res.ok) return {};
+  if (!res.ok) throw new Error(`ipo logo map: HTTP ${res.status}`);
   const data: unknown = await res.json().catch(() => ({}));
   if (!data || typeof data !== "object" || Array.isArray(data)) return {};
   return Object.fromEntries(Object.entries(data).filter((e): e is [string, string] => typeof e[1] === "string"));
 }
+
+/**
+ * Every key with a logo file (stocks, ipo-<slug>, unlisted-<slug>), written by the logo job. With it
+ * a company without a logo never requests one, so there are no 404s in the console. Like the IPO
+ * map, a missing file is an error, so a prerender never ships an empty index.
+ */
+export async function fetchLogoIndex(): Promise<string[]> {
+  const res = await fetch("/logos/index.json");
+  if (!res.ok) throw new Error(`logo index: HTTP ${res.status}`);
+  const data: unknown = await res.json();
+  return Array.isArray(data) ? data.filter((k): k is string => typeof k === "string") : [];
+}
+
+const toSet = (keys: string[]) => new Set(keys);
 
 /** The stock symbol whose logo an IPO uses, once it has listed and been matched; else undefined. */
 export function useIpoLogoSymbol(slug: string): string | undefined {
@@ -56,7 +75,10 @@ interface CompanyLogoProps {
  */
 export function CompanyLogo({ name, symbol, size = "md", className }: CompanyLogoProps) {
   const [state, setState] = useState<"loading" | "loaded" | "missing">("loading");
-  const showImage = Boolean(symbol) && state !== "missing";
+  const { data: index, isError } = useQuery({ queryKey: ["logo-index"], queryFn: fetchLogoIndex, staleTime: 6 * 60 * 60_000, retry: false, select: toSet });
+  // Ask for the file only when the index lists it; without an index (it failed), try anyway.
+  const listed = symbol ? (index ? index.has(symbol) : isError) : false;
+  const showImage = listed && state !== "missing";
 
   return (
     <span aria-hidden className={cn("relative grid shrink-0 place-items-center overflow-hidden font-semibold", SIZES[size], className)}>
