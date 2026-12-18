@@ -96,7 +96,7 @@ function Shell({ name, noindex, ready, children }: { name: string; noindex?: boo
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={ready ? "ready" : "loading"}>{children}</main>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={ready ? "ready" : "loading"}>{children}</main>
       <Footer />
       <WhatsAppButton />
     </div>

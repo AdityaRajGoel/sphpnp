@@ -78,7 +78,7 @@ export default function WatchlistPage() {
     <PageTransition>
       <SEOHead title="My Watchlist | Rajat Finance" description="The stocks you follow, with prices, returns, valuation and quality in one table." noindex />
       <Header />
-      <main className="container mx-auto max-w-6xl px-4 py-8">
+      <main className="container mx-auto max-w-6xl px-4 py-8 max-sm:pt-4">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Stock Screener", url: "/screener" }, { name: "My Watchlist" }]} />
 
         <PageHeader

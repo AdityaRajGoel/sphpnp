@@ -497,7 +497,7 @@ const LearningCenterPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Learning Center" }]} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <section className="surface-hero mb-8 rounded-[1.75rem] px-6 py-10 text-white md:px-10 md:py-14">
           <p className="mb-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[hsl(222_90%_78%)]"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Learning Center</p>
           <h1 className="text-h1 max-w-2xl [text-wrap:balance]">{t("page.learn")}</h1>

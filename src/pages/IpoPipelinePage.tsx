@@ -141,7 +141,7 @@ export default function IpoPipelinePage() {
         breadcrumbs={breadcrumbs}
       />
       <Header />
-      <main className="container mx-auto max-w-5xl px-4 py-8 md:py-12">
+      <main className="container mx-auto max-w-5xl px-4 py-8 max-sm:pt-4 md:py-12">
         <VisibleBreadcrumbs items={breadcrumbs} />
         <PageHeader
           className="mt-6"

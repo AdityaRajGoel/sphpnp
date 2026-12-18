@@ -181,7 +181,7 @@ const InvestorCornerPage = () => {
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Investor Corner" }]} />
 
-        <main className="flex-1 py-8 md:py-16">
+        <main className="flex-1 py-8 max-sm:pt-4 md:py-16">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
               <div className="flex items-center gap-4">

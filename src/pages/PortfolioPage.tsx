@@ -73,7 +73,7 @@ export default function PortfolioPage() {
     <PageTransition>
       <SEOHead title="Portfolio Check | Rajat Finance" description="Upload your broker's holdings file and see exchange disclosures and insider moves across your stocks. The file stays in your browser." noindex />
       <Header />
-      <main className="container mx-auto max-w-6xl px-4 py-8">
+      <main className="container mx-auto max-w-6xl px-4 py-8 max-sm:pt-4">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "My Watchlist", url: "/watchlist" }, { name: "Portfolio check" }]} />
         <PageHeader
           eyebrow={<><Briefcase className="h-3.5 w-3.5" aria-hidden="true" /> Your holdings</>}

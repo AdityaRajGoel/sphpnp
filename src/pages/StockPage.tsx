@@ -190,7 +190,7 @@ export default function StockPage() {
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Stock Screener", url: "/screener" }, { name: breadcrumbLabel }]}
       />
       <Header />
-      <main id="main-content" className="container mx-auto px-4 py-8 max-w-7xl">
+      <main id="main-content" className="container mx-auto px-4 py-8 max-sm:pt-4 max-w-7xl">
         <VisibleBreadcrumbs
           items={[
             { name: "Home", url: "/" },

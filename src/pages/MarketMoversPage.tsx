@@ -110,7 +110,7 @@ const MarketMoversPage = () => {
       />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: list.label }]} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader className="mb-6" eyebrow="Market movers" title={list.title} description={list.description}>
           {asOf && <HeaderStat label="As of" value={asOf} />}
           {!snap.isLoading && <HeaderStat label="Stocks" value={movers.length} />}

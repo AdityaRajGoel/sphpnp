@@ -97,7 +97,7 @@ export default function GlossaryPage() {
       />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader eyebrow="Learn"
           title="Market glossary"
           description={`${GLOSSARY.length} terms from this site, in plain words. These are definitions for learning, not advice or a view on any stock.`}

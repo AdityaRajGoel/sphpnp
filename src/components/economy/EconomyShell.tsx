@@ -46,7 +46,7 @@ export default function EconomyShell({ seoTitle, seoDescription, title, descript
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader eyebrow="Economy" title={title} description={description} />
         {children}
       </main>

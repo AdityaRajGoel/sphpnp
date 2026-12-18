@@ -71,7 +71,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
       />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto max-w-5xl px-4 py-8">
+      <main className="container mx-auto max-w-5xl px-4 py-8 max-sm:pt-4">
         {loading || !s || !sec ? <div className="space-y-4" aria-busy="true"><LoadingNotice label={`Loading ${name}`} /><Skeleton className="h-96 w-full" /></div> : (
           <div className="space-y-8" data-stock-state="lite">
             <header className="flex flex-wrap items-start justify-between gap-4">

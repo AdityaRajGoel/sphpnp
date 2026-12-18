@@ -70,7 +70,7 @@ const GiftNiftyPage = () => {
       />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "GIFT Nifty" }]} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader
           className="mb-6"
           eyebrow="Before the open"

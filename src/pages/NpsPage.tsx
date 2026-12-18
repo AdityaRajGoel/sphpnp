@@ -94,7 +94,7 @@ export default function NpsPage() {
       />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={schemes.isLoading ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={schemes.isLoading ? "loading" : "ready"}>
         <PageHeader
           className="mb-8"
           eyebrow={<><Landmark className="h-3.5 w-3.5" aria-hidden /> National Pension System</>}

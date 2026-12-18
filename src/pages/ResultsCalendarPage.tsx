@@ -109,7 +109,7 @@ export default function ResultsCalendarPage() {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={loading ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : "ready"}>
         <PageHeader eyebrow="Calendar"
           title="Results and corporate events calendar"
           description="Board-meeting dates the exchanges have published for quarterly results, dividends, bonus issues, splits, buybacks, AGMs and fund raising. Pick a day to see the companies."

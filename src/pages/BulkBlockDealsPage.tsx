@@ -221,7 +221,7 @@ export default function BulkBlockDealsPage() {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={table.pending && live ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={table.pending && live ? "loading" : "ready"}>
         <PageHeader eyebrow="Big trades"
           title="Latest bulk and block deals from NSE"
           description="Large trades disclosed to NSE each trading day: who bought or sold, how many shares, at what price, and what the trade was worth. Short-selling quantities are included."

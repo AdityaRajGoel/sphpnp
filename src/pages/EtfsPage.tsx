@@ -55,7 +55,7 @@ export default function EtfsPage() {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={loading ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : "ready"}>
         <PageHeader eyebrow="Funds" title="ETFs on NSE" description="Each fund's traded price against its NAV, so a premium or discount is visible at a glance." />
 
         <div className="mt-6 flex flex-wrap items-end gap-x-5 gap-y-3">

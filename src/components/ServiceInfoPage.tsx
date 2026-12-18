@@ -38,7 +38,7 @@ const ServiceInfoPage = ({ seoTitle, seoDescription, crumb, eyebrow, title, intr
       <SEOHead title={seoTitle} description={seoDescription} breadcrumbs={[{ name: "Home", url: "/" }, { name: crumb }]} />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: crumb }]} />
-      <main className="container mx-auto max-w-4xl px-4 py-8">
+      <main className="container mx-auto max-w-4xl px-4 py-8 max-sm:pt-4">
         <PageHeader className="mb-8" eyebrow={eyebrow} title={title} description={intro}>
           <Button asChild className="bg-secondary font-semibold text-secondary-foreground hover:bg-secondary/90">
             <Link to={ctaHref}>{ctaLabel} <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden /></Link>

@@ -58,7 +58,7 @@ const ArticlePage = () => {
           ]}
         />
 
-        <main className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
+        <main className="container mx-auto px-4 py-8 max-sm:pt-4 md:py-12 max-w-3xl">
           {/* Article header */}
           <motion.header
             initial={{ opacity: 0, y: 24 }}

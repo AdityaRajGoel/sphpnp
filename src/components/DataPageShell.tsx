@@ -28,7 +28,7 @@ export default function DataPageShell({ seoTitle, seoDescription, path, title, d
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader className="mb-6" title={title} description={description}>{actions}</PageHeader>
         {children}
       </main>

@@ -142,7 +142,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
         />
         <Header />
         <VisibleBreadcrumbs items={crumbs} />
-        <main className="container mx-auto px-4 py-8" data-list-state={loading ? "loading" : rows.length ? "ready" : "empty"}>
+        <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : rows.length ? "ready" : "empty"}>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{heading}</h1>
           {loading ? <Skeleton className="mt-4 h-16 w-full max-w-3xl" /> : <p className="mt-4 max-w-3xl text-lg leading-relaxed">{answer}</p>}
           {(indexName === "NIFTY 50" || indexName === "NIFTY 500") && (

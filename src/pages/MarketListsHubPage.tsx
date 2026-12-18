@@ -40,7 +40,7 @@ export default function MarketListsHubPage() {
         />
         <Header />
         <VisibleBreadcrumbs items={crumbs} />
-        <main className="container mx-auto px-4 py-8" data-list-state={universe.isLoading || board.isLoading ? "loading" : "ready"}>
+        <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={universe.isLoading || board.isLoading ? "loading" : "ready"}>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">NSE indices today</h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed">
             Where 22 NSE indices closed, how far they moved on the day and over a year, and what they trade at. Open an index for its chart,

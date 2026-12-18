@@ -116,7 +116,7 @@ export default function FiiDiiPage() {
       />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto px-4 py-8" data-list-state={flows.isLoading ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={flows.isLoading ? "loading" : "ready"}>
         <PageHeader
           className="mb-6"
           eyebrow={<><Landmark className="h-3.5 w-3.5" aria-hidden /> Institutional flows</>}

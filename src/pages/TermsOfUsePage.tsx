@@ -26,7 +26,7 @@ const TermsOfUsePage = () => {
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Terms of Use" }]} />
 
-        <main className="flex-1 py-8 md:py-16">
+        <main className="flex-1 py-8 max-sm:pt-4 md:py-16">
           <div className="container mx-auto px-4 max-w-4xl">
             <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
               <div className="flex items-center gap-4">

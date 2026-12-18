@@ -241,7 +241,7 @@ const StockComparisonPage = () => {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Compare Stocks" }]} />
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4">
         <PageHeader
           className="mb-8"
           eyebrow={<><GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" /> Side by side</>}

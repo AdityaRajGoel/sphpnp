@@ -182,7 +182,7 @@ const BrokerageCalculatorPage = () => {
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Brokerage Calculator" }]} />
 
-      <main className="container mx-auto px-4 py-8 md:py-12 max-w-5xl">
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4 md:py-12 max-w-5xl">
         <PageHeader
           className="mb-10"
           eyebrow={<><Calculator className="h-3.5 w-3.5" aria-hidden="true" /> Calculator</>}

@@ -127,7 +127,7 @@ export default function UpdatesPage() {
       <Header />
       <StockTicker />
       <VisibleBreadcrumbs items={CRUMBS} />
-      <main className="container mx-auto px-4 py-8" data-list-state={!live || query.isPending ? "loading" : "ready"}>
+      <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={!live || query.isPending ? "loading" : "ready"}>
         <PageHeader eyebrow="Official notices" title="Updates" description="What the exchanges, SEBI and the RBI have published, newest first. Every row names its source and links to the original; links open in a new tab." />
 
         <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">

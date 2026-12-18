@@ -171,7 +171,7 @@ export default function HelpPage() {
         breadcrumbs={[{ name: "Home", url: "https://www.sphpnp.com/" }, { name: "Help & Docs", url: "https://www.sphpnp.com/help" }]}
       />
       <Header />
-      <main className="container mx-auto max-w-6xl px-4 py-8">
+      <main className="container mx-auto max-w-6xl px-4 py-8 max-sm:pt-4">
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Help & Docs" }]} />
 
         <ImageBanner
