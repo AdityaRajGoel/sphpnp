@@ -19,7 +19,10 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
   const peers = useMemo(() => sectorPeers(data, symbol), [data, symbol]);
   if (!peers) return null;
 
-  const columns = PEER_METRICS.map((id) => METRIC_BY_ID.get(id)!);
+  // A column that is a dash for every company and for the median says nothing: leave it out.
+  const columns = PEER_METRICS.map((id) => METRIC_BY_ID.get(id)!).filter(
+    (m) => peers.median[m.id] !== null || peers.rows.some((r) => displayMetric(m, r) !== "—"),
+  );
   const self = symbol.toUpperCase();
 
   return (

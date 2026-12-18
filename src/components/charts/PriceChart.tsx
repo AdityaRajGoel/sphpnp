@@ -190,7 +190,8 @@ const PriceChart = ({
         vertLines: { color: c.grid },
         horzLines: { color: c.grid },
       },
-      rightPriceScale: { borderColor: c.grid },
+      // Margins keep the first and last tick labels (and the last-price tag) off the pane edges, where they collided with the volume pane's labels.
+      rightPriceScale: { borderColor: c.grid, scaleMargins: { top: 0.1, bottom: 0.12 } },
       timeScale: {
         borderColor: c.grid,
         timeVisible: true,

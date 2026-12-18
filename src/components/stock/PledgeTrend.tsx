@@ -12,6 +12,7 @@ export default function PledgeTrend({ symbol }: { symbol: string }) {
   const { data } = useQuery({ queryKey: ["pledge-trend", symbol], queryFn: () => loadPledgeTrend(symbol), staleTime: 60 * 60_000, enabled: !isPrerender() });
   const sentence = data ? pledgeSentence(data, month) : null;
   if (!data || !sentence) return null;
+  const anyPledge = data.some((p) => p.pct > 0);
   return (
     <Card className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:p-5">
       <div className="min-w-0">
@@ -19,7 +20,7 @@ export default function PledgeTrend({ symbol }: { symbol: string }) {
         <p className="mt-1 text-sm text-muted-foreground">{sentence}</p>
         <p className="mt-1 text-xs text-muted-foreground">Percentage of the promoters&apos; own holding, from each quarter&apos;s shareholding filing with NSE.</p>
       </div>
-      <Sparkline values={data.map((p) => p.pct)} width={160} height={44} tone="neutral" label={`Pledged share of promoter holding over ${data.length} filings, from ${data[0].pct.toFixed(1)}% to ${data[data.length - 1].pct.toFixed(1)}%`} />
+      {anyPledge && <Sparkline values={data.map((p) => p.pct)} width={160} height={44} tone="neutral" label={`Pledged share of promoter holding over ${data.length} filings, from ${data[0].pct.toFixed(1)}% to ${data[data.length - 1].pct.toFixed(1)}%`} />}
     </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,13 @@ import { Card } from "@/components/ui/card";
 import { downloadText, statementFileName, statementToCsv } from "@/lib/statement-csv";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatStatementCell } from "@/lib/stock-statement-rows";
 import { revealSection } from "@/lib/motion";
 import { statementSourceLabel,
-  ABSENT, formatStatementValue, statementTabs, visibleColumns, type StatementGrid, type StatementKind,
+  ABSENT, statementTabs, visibleColumns, type StatementGrid, type StatementKind,
 } from "@/lib/statements";
 import { AutoTerm } from "@/components/ui/term";
+import { hasFinancingProfit, withComputedGrowth } from "@/lib/stock-statement-rows";
 
 
 /** Twelve columns keeps three years of quarters or a decade of years on screen. */
@@ -19,7 +21,8 @@ const MAX_COLUMNS = 12;
 /** Rows that are subtotals read in bold, the way a printed statement sets them. */
 const EMPHASISED = /^(Sales|Revenue|Operating Profit|Financing Profit|Net Profit|Total Liabilities|Total Assets|Net Cash Flow|Free Cash Flow)$/;
 
-function StatementTable({ grid, caption }: { grid: StatementGrid; caption: string }) {
+function StatementTable({ grid: rawGrid, caption }: { grid: StatementGrid; caption: string }) {
+  const grid = useMemo(() => withComputedGrowth(rawGrid), [rawGrid]);
   const columns = visibleColumns(grid, MAX_COLUMNS);
   const scroller = useRef<HTMLDivElement>(null);
   // Newest periods sit on the right, and when the grid is wider than the
@@ -62,7 +65,7 @@ function StatementTable({ grid, caption }: { grid: StatementGrid; caption: strin
                 </th>
                 {columns.map((i) => {
                   const value = row.values[i];
-                  const text = formatStatementValue(row.label, value);
+                  const text = formatStatementCell(row.label, value);
                   return (
                     <td
                       key={`${row.label}-${grid.periods[i]}`}
@@ -78,6 +81,11 @@ function StatementTable({ grid, caption }: { grid: StatementGrid; caption: strin
         </tbody>
       </table>
       </div>
+      {hasFinancingProfit(grid) && (
+        <p className="border-t px-3 py-2 text-xs text-muted-foreground">
+          For banks, Financing Profit is revenue less interest paid and operating expenses. Other income is reported separately, so it can be negative even when net profit is positive.
+        </p>
+      )}
     </Card>
   );
 }

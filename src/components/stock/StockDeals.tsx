@@ -23,7 +23,7 @@ export default function StockDeals({ symbol }: { symbol: string }) {
         {(bought > 0 || sold > 0) && <span className="text-sm text-muted-foreground">Bought <strong className="text-gain">{lakhs(bought)}</strong> · sold <strong className="text-destructive">{lakhs(sold)}</strong> shares</span>}
       </div>
       <Card tabIndex={0} className="p-0 overflow-x-auto">
-        <table className="data-table w-full text-sm min-w-[560px]">
+        <table className="data-table w-full text-sm min-w-[600px]">
           <caption className="sr-only">Large deals reported to NSE in this stock</caption>
           <thead><tr className="border-b text-left text-muted-foreground">
             <th className="p-3 font-medium">Date</th><th className="p-3 font-medium">Client</th><th className="p-3 font-medium">Type</th>
@@ -34,7 +34,7 @@ export default function StockDeals({ symbol }: { symbol: string }) {
               <tr key={d.deal_key} className="border-b last:border-0">
                 <td className="p-3 whitespace-nowrap text-muted-foreground">{shortDate(d.trade_date)}</td>
                 <td className="p-3">{d.client && d.kind !== "short" ? <Link to={partyPath(d.client)} className="hover:text-secondary hover:underline underline-offset-2">{d.client}</Link> : d.client ?? "—"}</td>
-                <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${d.side === "buy" ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive"}`}>{KIND[d.kind]}{d.kind !== "short" && d.side ? ` ${d.side}` : ""}</span></td>
+                <td className="p-3 whitespace-nowrap"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${d.side === "buy" ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive"}`}>{KIND[d.kind]}{d.kind !== "short" && d.side ? ` ${d.side}` : ""}</span></td>
                 <td className="p-3 text-right tabular-nums">{d.quantity?.toLocaleString("en-IN") ?? "—"}</td>
                 <td className="p-3 text-right tabular-nums">{d.price === null ? "—" : `₹${d.price.toLocaleString("en-IN")}`}</td>
               </tr>

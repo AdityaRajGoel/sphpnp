@@ -103,12 +103,14 @@ const PanelLabel = ({ children }: { children: ReactNode }) => (
  * own panel under the bars, on the same periods, with hover linked by syncId.
  */
 function PerformanceChart({ data }: { data: PerformancePoint[] }) {
+  // Banks report no operating margin: skip an empty sub-chart and its label.
+  const hasMargin = data.some((d) => d.margin !== null);
   return (
     <>
       <ResponsiveContainer width="100%" height={200}>
         <ComposedChart data={data} syncId="stock-performance" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={C.grid} vertical={false} />
-          <XAxis dataKey="period" hide />
+          <XAxis dataKey="period" hide={hasMargin} tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
           <YAxis {...roundTicks(data.flatMap((d) => [d.revenue, d.profit]))} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={shortCrore} width={64} />
           <Tooltip {...tooltipStyle} formatter={(v: unknown) => crore(v)} />
           <Legend {...legendProps} />
@@ -120,8 +122,8 @@ function PerformanceChart({ data }: { data: PerformancePoint[] }) {
           </Bar>
         </ComposedChart>
       </ResponsiveContainer>
-      <PanelLabel>Operating margin</PanelLabel>
-      <ResponsiveContainer width="100%" height={90}>
+      {hasMargin && <PanelLabel>Operating margin</PanelLabel>}
+      {hasMargin && <ResponsiveContainer width="100%" height={90}>
         <LineChart data={data} syncId="stock-performance" margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={C.grid} vertical={false} />
           <XAxis dataKey="period" tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
@@ -129,7 +131,7 @@ function PerformanceChart({ data }: { data: PerformancePoint[] }) {
           <Tooltip {...tooltipStyle} formatter={(v: unknown) => pct(v)} />
           <Line dataKey="margin" name="Operating margin" stroke={C.second} {...LINE} />
         </LineChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer>}
     </>
   );
 }
@@ -209,7 +211,7 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
             index={index++}
             className="lg:col-span-2"
             title={`Revenue, profit & margin - ${performance === quarterly ? "quarterly" : "annual"}`}
-            subtitle="₹ crore; a loss shows red. Operating margin below, same periods."
+            subtitle={performance.some((d) => d.margin !== null) ? "₹ crore; a loss shows red. Operating margin below, same periods." : "₹ crore; a loss shows red."}
           >
             <PerformanceChart data={performance} />
           </ChartCard>
