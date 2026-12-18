@@ -24,7 +24,7 @@ import {
 import { MAX_HTML_BYTES, MAX_IMAGE_BYTES, getHomepage, judgeImage, safeGet } from "./lib/logo-image.mts";
 import { unlistedSlug } from "./lib/unlisted-routes.mjs";
 import { rankProfileRows } from "../supabase/functions/_shared/unlisted-profile.ts";
-import { headerLogoCandidates, isParkedDomain, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite } from "./lib/logo-quality.mjs";
+import { headerLogoCandidates, isParkedDomain, isRefusedSource, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite } from "./lib/logo-quality.mjs";
 
 const REST_URL = process.env.REST_URL ?? "http://127.0.0.1:8000/rest/v1";
 const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
@@ -44,7 +44,8 @@ const WIKIDATA_UA = "sphpnp-logo-sync/1.0 (https://www.sphpnp.com)";
 /** How much each kind of candidate is trusted, added to its measured quality score. */
 const SOURCE_WEIGHT: Record<string, number> = { jsonld: 20, header: 15, manifest: 12, icon: 8, favicon: 0 };
 
-type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string };
+/** `rejected`: image addresses a person refused on review; never taken again for that company. */
+type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string; rejected?: string[] };
 type State = Record<string, StateEntry>;
 /** `websites`: every address known for the company, best first; each is tried until one answers. */
 type Entity = { key: string; name: string; websites: string[]; isin: string | null; priority: number; symbol?: string };
@@ -156,7 +157,12 @@ async function findLogo(e: Entity): Promise<{ best: Best | null; website: string
   ];
   let best: Best | null = null;
   const reasons: string[] = homepageError ? [homepageError] : [];
+  const refused = state[e.key];
   for (const c of candidates) {
+    if (isRefusedSource(c.url, refused)) {
+      reasons.push(`${c.kind}:refused on review`);
+      continue;
+    }
     await sleep(STEP_MS);
     const r = await tryCandidate(c);
     if ("reason" in r) {
@@ -169,7 +175,8 @@ async function findLogo(e: Entity): Promise<{ best: Best | null; website: string
   if (!best || best.review) {
     // Last resort: the favicon service, only when it has a real 128px icon.
     await sleep(STEP_MS);
-    const r = await tryCandidate({ url: faviconServiceUrl(pageUrl), kind: "favicon" });
+    const favicon = faviconServiceUrl(pageUrl);
+    const r = isRefusedSource(favicon, refused) ? { reason: "refused on review" } : await tryCandidate({ url: favicon, kind: "favicon" });
     if (!("reason" in r) && better(r, best)) best = r;
   }
   return { best, website, error: best ? undefined : `no usable logo (${reasons.slice(0, 3).join("; ") || "no candidates"})` };
@@ -269,15 +276,15 @@ async function worker(): Promise<void> {
     const { best, website, error } = await findLogo(e);
     if (best && !best.review) {
       await writeAtomic(path.join(OUT_DIR, `${e.key}.webp`), best.logo);
-      state[e.key] = { at, ok: true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, dark: best.dark };
+      state[e.key] = { at, ok: true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, dark: best.dark, rejected: state[e.key]?.rejected };
       saved++;
     } else if (best) {
       await writeAtomic(path.join(REVIEW_DIR, `${e.key}.webp`), best.logo);
       // A logo already published stays until a better one passes; only the date moves.
-      state[e.key] = { at, ok: state[e.key]?.ok === true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, review: true };
+      state[e.key] = { at, ok: state[e.key]?.ok === true, src: best.src, kind: best.kind, score: best.score, website: website ?? undefined, review: true, rejected: state[e.key]?.rejected };
       reviewed++;
     } else {
-      state[e.key] = { at, ok: state[e.key]?.ok === true, src: state[e.key]?.src, website: website ?? undefined, error: error?.slice(0, 120) };
+      state[e.key] = { at, ok: state[e.key]?.ok === true, src: state[e.key]?.src, website: website ?? undefined, error: error?.slice(0, 120), rejected: state[e.key]?.rejected };
       missed++;
     }
     done++;

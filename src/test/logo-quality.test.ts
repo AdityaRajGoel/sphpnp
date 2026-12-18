@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assessLogo, headerLogoCandidates, isGenericIcon, isParkedDomain, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite,
+  assessLogo, headerLogoCandidates, isGenericIcon, isParkedDomain, isRefusedSource, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite,
 } from "../../scripts/lib/logo-quality.mjs";
 
 const BASE = "https://www.acme.com/";
@@ -162,5 +162,16 @@ describe("assessLogo", () => {
 
   it("rejects a mark too thin to read once fitted into the tile", () => {
     expect(assessLogo({ ...good, width: 1200, height: 100, contentW: 1190, contentH: 60 })).toMatchObject({ ok: false, reason: "too thin" });
+  });
+});
+
+describe("sources refused on review", () => {
+  it("never takes again an image a person refused for that company", () => {
+    const entry = { rejected: ["https://www.acme.com/img/award-2024.png"] };
+    expect(isRefusedSource("https://www.acme.com/img/award-2024.png", entry)).toBe(true);
+    // The same file behind a cache-busting query is the same image.
+    expect(isRefusedSource("https://www.acme.com/img/award-2024.png?v=3", entry)).toBe(true);
+    expect(isRefusedSource("https://www.acme.com/img/logo.svg", entry)).toBe(false);
+    expect(isRefusedSource("https://www.acme.com/img/logo.svg", undefined)).toBe(false);
   });
 });

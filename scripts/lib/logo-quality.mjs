@@ -49,6 +49,29 @@ export function screenerWebsite(html) {
 const PARKED = /domain (is|may be) for sale|buy this domain|this domain has been registered|parked free|courtesy of namecheap|sedoparking|parkingcrew|bodis\.com|hugedomains|afternic|domain parking|is parked|\btogel\b|slot gacor|\bgacor\b|situs slot|judi online|casino online|sbobet|\bmaxwin\b/i;
 
 /** A parked or for-sale domain: its "logo" is the registrar's, never the company's. */
+/** Ignores the query string: sites add cache-busting versions to the same file. */
+function sourceKey(url) {
+  try {
+    const u = new URL(url);
+    return `${u.host}${u.pathname}`.toLowerCase();
+  } catch {
+    return String(url).toLowerCase();
+  }
+}
+
+/**
+ * Whether an image is one a person refused for this company on review (a partner's badge,
+ * an award, a default icon). The nightly job would otherwise fetch the same file again.
+ * @param {string} url
+ * @param {{ rejected?: string[] } | undefined} entry
+ */
+export function isRefusedSource(url, entry) {
+  const refused = entry?.rejected ?? [];
+  if (refused.length === 0) return false;
+  const key = sourceKey(url);
+  return refused.some((r) => sourceKey(r) === key);
+}
+
 export function isParkedDomain(html) {
   return PARKED.test(String(html).slice(0, 200_000));
 }
