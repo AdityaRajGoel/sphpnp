@@ -6,7 +6,7 @@
 import { lookup } from "node:dns/promises";
 import sharp from "sharp";
 import { alternateHost, isPrivateAddress, largestBitmapInIco, largestPngInIco } from "./company-logos.mjs";
-import { assessLogo } from "./logo-quality.mjs";
+import { assessLogo, isGenericIcon } from "./logo-quality.mjs";
 
 export const MAX_HTML_BYTES = 1_500_000;
 export const MAX_IMAGE_BYTES = 2_000_000;
@@ -169,5 +169,15 @@ export async function judgeImage(raw: Buffer, type: string): Promise<Judged | { 
   if (!m) return { reason: "not an image" };
   const verdict = assessLogo({ vector: m.vector, width: m.width, height: m.height, contentW: m.box.width, contentH: m.box.height, edges: m.edges, darkShare: m.darkShare, lightShare: m.lightShare, top8: m.top8, meanLum: m.meanLum });
   if (!verdict.ok) return { reason: verdict.reason };
-  return { logo: await draw(m, verdict.needsDark), score: verdict.score, review: verdict.review, dark: verdict.needsDark };
+  const logo = await draw(m, verdict.needsDark);
+  if (isGenericIcon(await dHash(logo))) return { reason: "generic icon" };
+  return { logo, score: verdict.score, review: verdict.review, dark: verdict.needsDark };
+}
+
+/** 64-bit difference hash of an image on white, as hex: near-identical pictures differ in few bits. */
+export async function dHash(image: Buffer): Promise<string> {
+  const { data } = await sharp(image).flatten({ background: "#ffffff" }).greyscale().resize(9, 8, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
+  let h = 0n;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) h = (h << 1n) | (data[y * 9 + x] > data[y * 9 + x + 1] ? 1n : 0n);
+  return h.toString(16).padStart(16, "0");
 }

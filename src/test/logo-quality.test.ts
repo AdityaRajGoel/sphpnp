@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assessLogo, headerLogoCandidates, isParkedDomain, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite,
+  assessLogo, headerLogoCandidates, isGenericIcon, isParkedDomain, jsonLdLogos, manifestHref, manifestIcons, nameTokens, screenerWebsite,
 } from "../../scripts/lib/logo-quality.mjs";
 
 const BASE = "https://www.acme.com/";
@@ -48,6 +48,25 @@ describe("logo candidates", () => {
       <img src="/img/20-years-logo.png" alt="20 Years logo"><img src="/img/azadi-ka-amrit-mahotsav-logo.png"><img src="/img/store-locator-logo.svg">
       <img src="/img/centralbank-logo.svg" alt="Central Bank of India logo"></header>`;
     expect(headerLogoCandidates(html, BASE, ["centralbank"])).toEqual(["https://www.acme.com/img/centralbank-logo.svg"]);
+  });
+
+  it("skips a partner's or supplier's mark, but keeps a company named after that brand", () => {
+    const html = `<header><img src="/img/microsoft-partner-logo.png" alt="Microsoft logo"><img src="/img/canarys-logo.svg" alt="Canarys logo"></header>`;
+    expect(headerLogoCandidates(html, BASE, nameTokens("Canarys Automations Limited", "https://www.ecanarys.com/"))).toEqual(["https://www.acme.com/img/canarys-logo.svg"]);
+    const oracle = `<header><img src="/img/oracle-logo.svg" alt="Oracle logo"></header>`;
+    expect(headerLogoCandidates(oracle, BASE, nameTokens("Oracle Financial Services Software Limited", "https://www.oracle.com/financial-services/"))).toEqual(["https://www.acme.com/img/oracle-logo.svg"]);
+  });
+
+  it("skips an exchange's logo on a listed company's site, but NSE keeps its own", () => {
+    const html = `<header><img src="/img/nse-logo.png" alt="NSE logo"><img src="/img/digikore-logo.png" alt="Digikore logo"></header>`;
+    expect(headerLogoCandidates(html, BASE, nameTokens("Digikore Studios Limited", "https://www.digikore.com/"))).toEqual(["https://www.acme.com/img/digikore-logo.png"]);
+    const nse = `<header><img src="/img/nse-logo.svg" alt="NSE logo"></header>`;
+    expect(headerLogoCandidates(nse, BASE, nameTokens("National Stock Exchange of India", "https://www.nseindia.com/"))).toEqual(["https://www.acme.com/img/nse-logo.svg"]);
+  });
+
+  it("does not refuse a company whose own name contains a refused word", () => {
+    const html = `<header><img src="/img/eco-recycling-logo.png" alt="Eco Recycling logo"></header>`;
+    expect(headerLogoCandidates(html, BASE, nameTokens("Eco Recycling Limited", "https://www.ecoreco.com/"))).toEqual(["https://www.acme.com/img/eco-recycling-logo.png"]);
   });
 
   it("skips award badges such as Forbes lists", () => {
@@ -111,7 +130,7 @@ describe("assessLogo", () => {
   });
 
   it("scores a long thin wordmark lower than a square mark", () => {
-    const wide = assessLogo({ ...good, width: 600, height: 120, contentW: 590, contentH: 90 });
+    const wide = assessLogo({ ...good, width: 600, height: 140, contentW: 500, contentH: 110 });
     expect(wide.ok).toBe(true);
     expect(wide.score).toBeLessThan(assessLogo(good).score);
   });
@@ -124,6 +143,14 @@ describe("assessLogo", () => {
 
   it("will not enlarge a small mark inside a bigger image", () => {
     expect(assessLogo({ ...good, width: 200, height: 200, contentW: 40, contentH: 38 })).toMatchObject({ ok: false, reason: "mark too small" });
+  });
+
+  it("recognises framework and placeholder icons by fingerprint, and nothing else", () => {
+    expect(isGenericIcon("f0e88ed496b2f870")).toBe(true); // Angular's default favicon
+    expect(isGenericIcon("f0e88ed496b2f871")).toBe(true); // one bit off still matches
+    expect(isGenericIcon("0101010101010101")).toBe(true); // an empty square frame
+    expect(isGenericIcon("e08c969696968ee0")).toBe(true); // Bootstrap's "B" icon
+    expect(isGenericIcon("123456789abcdef0")).toBe(false);
   });
 
   it("rejects a mark too thin to read once fitted into the tile", () => {

@@ -38,7 +38,7 @@ async function writeAtomic(file: string, data: Buffer | string): Promise<void> {
 /** Marks the best logo element in the page with data-sphpnp-logo and describes it; null if none. */
 async function findHeaderLogo(page: Page): Promise<{ src: string | null } | null> {
   return page.evaluate(() => {
-    const NOT = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|partner|award|badge|certif|gartner|forbes|play-?store|app-?store|rbi|reserve-?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|emblem|years?-|anniversary|jubilee|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai/i;
+    const NOT = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|partner|award|badge|certif|gartner|forbes|play-?store|app-?store|rbi|reserve-?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|emblem|years?-|anniversary|jubilee|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave/i;
     const nameOf = (el: Element | null, depth: number): string => {
       let text = "";
       for (let e = el, d = 0; e && d <= depth; e = e.parentElement, d++) text += ` ${e.getAttribute("class") ?? ""} ${e.id ?? ""} ${e.getAttribute("alt") ?? ""} ${e.getAttribute("aria-label") ?? ""} ${e.getAttribute("src") ?? ""}`;
@@ -89,7 +89,8 @@ async function captureLogo(page: Page): Promise<{ judged: Judged; src: string; k
 
 const state: State = JSON.parse(await readFile(STATE_FILE, "utf8"));
 const todo = Object.entries(state)
-  .filter(([key, v]) => (ONLY.size ? ONLY.has(key) : (!v.ok || v.review) && v.website && v.kind !== "browser-img" && v.kind !== "browser-shot"))
+  // Not yet tried in a browser: a browser result (kept or refused) is never retried in the same run.
+  .filter(([key, v]) => (ONLY.size ? ONLY.has(key) : (!v.ok || v.review) && v.website && !String(v.kind ?? "").startsWith("browser") && !String(v.error ?? "").startsWith("browser:")))
   .slice(0, MAX_COMPANIES);
 console.log(`browser pass: ${todo.length} companies`);
 

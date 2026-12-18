@@ -86,8 +86,10 @@ export function jsonLdLogos(html, base) {
 
 const NOISE = new Set(["the", "limited", "ltd", "pvt", "private", "company", "co", "corporation", "corp", "india", "inc", "and", "of"]);
 const BADGE = /partner|client|award|badge|certif|gartner|forbes|best[-_ ]?employer|great[-_ ]?place|gptw|ranking|recogni|iso[-_ ]?\d|accredit|member|sponsor|payment|visa|mastercard|rupay|google-play|app-store|appstore|playstore/i;
+/** Partners' and suppliers' marks seen in headers (Microsoft for an IT partner, Motorola for a phone retailer). */
+const OTHER_BRANDS = /\b(microsoft|motorola|google|amazon|aws|oracle|cisco|ibm|dell|samsung|apple|intel|nvidia|salesforce|sap|fiat|hyundai|toyota|honda|suzuki|tata|nse|bse|sebi|nsdl|cdsl)\b/;
 /** Header images that are never the logo: search, menu and arrow icons, banners and slides (a loan banner and a magnifier were picked once). */
-const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai/i;
+const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave/i;
 
 /** Words that name the company: from its name (4+ letters, no legal filler) and its domain. */
 export function nameTokens(name, website) {
@@ -117,7 +119,13 @@ export function headerLogoCandidates(html, base, tokens) {
       const src = a.src && !a.src.startsWith("data:") ? a.src : a["data-src"] ?? a["data-lazy-src"] ?? "";
       if (!src) continue;
       const hint = `${src} ${a.alt ?? ""} ${a.class ?? ""} ${a.id ?? ""}`.toLowerCase();
-      if (BADGE.test(hint) || NOT_LOGO.test(hint.replace(/logo/g, ""))) continue;
+      // Refusal words are looked for outside the company's own name ("Eco Recycling" is not a
+      // recycling badge), while a search icon under /infosys-web/ is still a search icon.
+      const bare = tokens.reduce((h, t) => h.split(t).join(" "), hint.replace(/logo/g, ""));
+      if (BADGE.test(bare) || NOT_LOGO.test(bare)) continue;
+      // Another company's mark (a partner, a brand it sells), unless it is this company's own name.
+      const brand = hint.match(OTHER_BRANDS)?.[1];
+      if (brand && !tokens.some((t) => t === brand || t.startsWith(brand))) continue;
       // An image must say it is the logo; a company name in its path alone (search.svg under
       // /infosys-web/) is not enough. Outside the header it must also name the company.
       if (!/logo/.test(hint)) continue;
@@ -152,7 +160,11 @@ export function manifestIcons(json, manifestUrl) {
 
 /** Tile geometry: 128px with 6px padding, so a mark has 116px each way. */
 const INNER = 116;
-/** Thinner than this once fitted, a wordmark cannot be read on the tile. */
+/**
+ * Thinner than this once fitted, a wordmark cannot be read on the tile. Height alone cannot tell a
+ * bold 18px wordmark (Lodha, fine) from small type beside an emblem (PTC, 28px, unreadable): those
+ * are caught in the visual review, not here (Dec 2026).
+ */
 const MIN_FITTED_HEIGHT = 14;
 
 /**
@@ -184,4 +196,38 @@ export function assessLogo(m) {
   score += (m.top8 ?? 0) >= 0.6 ? 10 : 0;
   if (review) score -= 20;
   return { ok: true, score, needsDark, review };
+}
+
+/**
+ * 64-bit difference hashes (scripts/lib/logo-image.mts dHash, taken of the drawn 128px tile) of
+ * icons that are never a company's logo: framework default favicons, a globe, an empty frame, a
+ * document glyph. Each was once saved as a company logo (Dec 2026).
+ */
+const GENERIC_ICON_HASHES = [
+  "f0e88ed496b2f870", // Angular default favicon
+  "68ccd4454dd4cc68", // a globe (CMS default)
+  "0101010101010101", // an empty square frame
+  "d8b4e2e2e2a2e260", // a document / checklist glyph
+  "cc336969696933cc", // Bootstrap's "B" icon, blue
+  "e08c969696968ee0", // Bootstrap's "B" icon, purple
+  "c8c1a4cc7c6a6abc", // stock "gears" clip art (two unrelated companies)
+  "8ad48a8e8e8ce28c", // Webflow's default favicon
+  "70e0aacc8696c070", // Vercel's default favicon (black circle, white triangle)
+];
+const MAX_HASH_DISTANCE = 6;
+
+function hammingHex(a, b) {
+  let x = BigInt(`0x${a}`) ^ BigInt(`0x${b}`);
+  let n = 0;
+  while (x) {
+    n += Number(x & 1n);
+    x >>= 1n;
+  }
+  return n;
+}
+
+/** True when a drawn tile's dHash is within a few bits of a known generic icon. */
+export function isGenericIcon(hashHex) {
+  if (!/^[0-9a-f]{16}$/i.test(String(hashHex))) return false;
+  return GENERIC_ICON_HASHES.some((g) => hammingHex(g, hashHex) <= MAX_HASH_DISTANCE);
 }
