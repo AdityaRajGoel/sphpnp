@@ -1,6 +1,7 @@
 /// <reference lib="deno.ns" />
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { clientIp } from "../_shared/client-ip.ts";
+import { normaliseSymbol, withServerQuote } from "../_shared/report-trust.ts";
 import { AI_DEADLINE_MS, AI_MIN_STEP_MS, runCascade, type CascadeStep } from "../_shared/ai-cascade.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchCompanyRecord, formatCompanyRecord } from "../_shared/company-record.ts";
@@ -1366,7 +1367,7 @@ serve(async (req) => {
   const requestStartedAt = Date.now();
   try {
     const payload = await req.json();
-    const { is_chat: rawIsChat, mode, route: rawRoute, chat_message: rawMessage, chat_history: rawHistory, context, use_web_search, web, debate, language: rawLanguage, ...stockData } = payload;
+    const { is_chat: rawIsChat, mode, route: rawRoute, chat_message: rawMessage, chat_history: rawHistory, context, use_web_search, web, debate, language: rawLanguage, ...clientStock } = payload;
     const isAssistant = mode === "assistant";
     const is_chat = !!rawIsChat || isAssistant;
     // Typed text is capped and the history trimmed before anything reads them.
@@ -1386,6 +1387,23 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    // A report reads the server's own figures, never the browser's: the result is cached for
+    // every visitor, so a forged price or P/E must not reach it (_shared/report-trust.ts).
+    // Only a report built on a server quote is written to the shared cache.
+    const symbol = normaliseSymbol(clientStock.symbol);
+    let stockData: Record<string, any> = symbol ? { ...clientStock, symbol } : { ...clientStock, symbol: undefined };
+    let trustedQuote = false;
+    if (!is_chat && symbol) {
+      try {
+        const [{ data: screenerRow }, { data: liteRow }] = await Promise.all([
+          sb.from("screener_stocks").select("name,sector,price,change,change_pct,market_cap,pe,high_52,low_52,volume,day_high,day_low,open_price,prev_close").eq("symbol", symbol).limit(1).maybeSingle(),
+          sb.from("stock_lite_metrics").select("close,prev_close,change_pct,volume,high_52,low_52,market_cap_cr,pe").eq("symbol", symbol).limit(1).maybeSingle(),
+        ]);
+        ({ data: stockData, trusted: trustedQuote } = withServerQuote(stockData, screenerRow, liteRow));
+      } catch (e) {
+        console.warn("Server quote read failed (report stays uncached):", e instanceof Error ? e.message : e);
+      }
+    }
     const currentPrice = parseFloat(String(stockData.price).replace(/[₹,]/g, "")) || 0;
 
     // ── Per-client rate limit (fails OPEN if the RPC/table isn't available,
@@ -1631,7 +1649,7 @@ serve(async (req) => {
     console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''}`);
 
     // Persist to cache so subsequent viewers of this symbol are served instantly
-    if (!is_chat && language === "en" && stockData.symbol && result.result && typeof result.result === "object") {
+    if (!is_chat && trustedQuote && language === "en" && stockData.symbol && result.result && typeof result.result === "object") {
       try {
         await sb.from("ai_stock_reports").upsert({
           symbol: cacheKey,

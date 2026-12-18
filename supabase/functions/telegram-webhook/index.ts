@@ -194,24 +194,14 @@ Deno.serve(async (req) => {
 
       // Handle photos - get the largest resolution
       let hasPhoto = false;
-      let photoUrl: string | null = null;
+      const photoUrl: string | null = null;
 
       if (post.photo && post.photo.length > 0) {
+        // The post is marked as having a photo, but no link is stored: Telegram's file URL
+        // carries the bot token, and telegram_updates is publicly readable, so storing it
+        // would hand the bot to anyone (security review, Dec 2026). Serve photos through a
+        // proxy that keeps the token server-side before showing them again.
         hasPhoto = true;
-        const largestPhoto = post.photo[post.photo.length - 1];
-        // Get file path from Telegram
-        const fileRes = await fetch(
-          `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getFile?file_id=${largestPhoto.file_id}`
-        );
-        const fileData = await fileRes.json();
-        if (fileData.ok && fileData.result.file_path) {
-          photoUrl = `https://api.telegram.org/file/bot${TELEGRAM_BOT_TOKEN}/${fileData.result.file_path}`;
-        } else {
-          // Not fatal: the post is still saved with hasPhoto true and a null
-          // photoUrl. Logged so a run of these doesn't go unnoticed - it means
-          // the channel post renders without its image.
-          console.error('Telegram getFile failed to resolve a photo URL:', fileRes.status, fileData);
-        }
       }
 
       // Skip if no text and no photo (e.g., stickers, polls, etc.)
