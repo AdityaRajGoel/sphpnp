@@ -21,6 +21,9 @@ describe("finding the website", () => {
     expect(isParkedDomain(`<title>acme.com</title><p>This domain is for sale</p>`)).toBe(true);
     expect(isParkedDomain(`<img src="https://img.namecheap.com/parking.png"><p>Parked free, courtesy of namecheap.com</p>`)).toBe(true);
     expect(isParkedDomain(`<title>Acme Ltd</title><p>We make pumps.</p>`)).toBe(false);
+    // A lapsed domain taken over by a betting site is no company's page either.
+    expect(isParkedDomain(`<title>SUPERTOGEL - Situs Togel Online Terpercaya</title>`)).toBe(true);
+    expect(isParkedDomain(`<p>Daftar slot gacor hari ini</p>`)).toBe(true);
   });
 });
 

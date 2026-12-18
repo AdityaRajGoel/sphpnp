@@ -46,7 +46,7 @@ export function screenerWebsite(html) {
   return null;
 }
 
-const PARKED = /domain (is|may be) for sale|buy this domain|this domain has been registered|parked free|courtesy of namecheap|sedoparking|parkingcrew|bodis\.com|hugedomains|afternic|domain parking|is parked/i;
+const PARKED = /domain (is|may be) for sale|buy this domain|this domain has been registered|parked free|courtesy of namecheap|sedoparking|parkingcrew|bodis\.com|hugedomains|afternic|domain parking|is parked|\btogel\b|slot gacor|\bgacor\b|situs slot|judi online|casino online|sbobet|\bmaxwin\b/i;
 
 /** A parked or for-sale domain: its "logo" is the registrar's, never the company's. */
 export function isParkedDomain(html) {
@@ -89,7 +89,7 @@ const BADGE = /partner|client|award|badge|certif|gartner|forbes|best[-_ ]?employ
 /** Partners' and suppliers' marks seen in headers (Microsoft for an IT partner, Motorola for a phone retailer). */
 const OTHER_BRANDS = /\b(microsoft|motorola|google|amazon|aws|oracle|cisco|ibm|dell|samsung|apple|intel|nvidia|salesforce|sap|fiat|hyundai|toyota|honda|suzuki|tata|reliance|adani|nse|bse|sebi|nsdl|cdsl)\b/;
 /** Header images that are never the logo: search, menu and arrow icons, banners and slides (a loan banner and a magnifier were picked once). */
-const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave|carbon-neutral|co2|apeda|network-?solutions|godaddy|hostinger|bigrock|wordpress|wix|squarespace|shopify|responsible-?care|army|placeholder|no-image|default-image|dummy/i;
+const NOT_LOGO = /search|magnif|arrow|chevron|caret|prev|next|close|menu|hamburger|toggle|banner|slide|carousel|hero|promo|offer|loan|advert|\bads?\b|popup|whatsapp|facebook|twitter|linkedin|instagram|youtube|flag|lang|rbi|reserve[-_ ]?bank|beti|bachao|azadi|amrit|mahotsav|g20|swachh|digital[-_ ]?india|make[-_ ]?in[-_ ]?india|emblem|tiranga|har[-_ ]?ghar|years?[-_ ]|anniversary|jubilee|celebrat|store|shop|cart|locator|dealer|foundation|csr|caution|warning|alert|fraud|beware|nhai|grievance|portal|avatar|user|profile|account|login|sign-?in|mockup|ministry|govt|government|satyamev|ashoka|nabh|brcgs|utz|fssai|haccp|nabl|aatmanirbhar|atmanirbhar|bis-logo|isi-mark|isi-logo|recycl|made-from|eco-friendly|green-badge|exhibition|expo-|event|webinar|summit|conclave|carbon-neutral|co2|apeda|network-?solutions|godaddy|hostinger|bigrock|wordpress|wix|squarespace|shopify|responsible-?care|army|placeholder|no-image|default-image|dummy|rohs|\bce-mark|compliant|accredited|ecovadis|\bcii\b|ficci|assocham|chamber/i;
 
 /** Words that name the company: from its name (4+ letters, no legal filler) and its domain. */
 export function nameTokens(name, website) {
@@ -216,6 +216,10 @@ const GENERIC_ICONS = [
   { hash: "28f0cc0e15c4be1a", rgb: [206, 206, 206], what: "a camera add-photo placeholder" },
   { hash: "c0828282828282c0", rgb: [67, 67, 67], what: "a hamburger menu icon" },
   { hash: "b2cc8eb2aab286c4", rgb: [19, 19, 19], what: "a generic home icon" },
+  { hash: "8090b6a6ae9ed482", rgb: [58, 58, 58], what: "a \"DEFAULT APP\" icon" },
+  { hash: "4c54d45554d4544c", rgb: [109, 223, 250], what: "React's atom (Create React App default)" },
+  { hash: "71e8cc9696cce871", rgb: [59, 59, 59], what: "a black ring placeholder" },
+  { hash: "a296ce2a320eb68a", rgb: [233, 115, 107], what: "Gmail's envelope icon" },
 ];
 /** Mean colour (of non-white pixels) within this distance counts as the same icon. */
 const MAX_COLOUR_DISTANCE = 90;
