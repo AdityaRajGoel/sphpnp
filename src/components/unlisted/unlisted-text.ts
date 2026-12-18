@@ -1,3 +1,5 @@
+import { dropPromoSentences } from "../../../supabase/functions/_shared/unlisted-text-clean";
+
 /** Small text cleaners for the unlisted company pages: sources send lowercase lists and stray tokens. */
 
 const MIN_STANDALONE = 12;
@@ -31,8 +33,25 @@ export function formatFounders(raw: string | null | undefined, max = 4): string 
 }
 
 /** About paragraphs that say something: a bare token such as "$16" is a parsing leftover, never shown. */
+/** Text already stored cut mid-word ("enable Pharm…"): end it at its last full sentence. */
+function endAtSentence(p: string): string {
+  if (!/\w…$/.test(p)) return p;
+  const end = Math.max(p.lastIndexOf(". "), p.lastIndexOf("! "), p.lastIndexOf("? "));
+  return end > 0 ? p.slice(0, end + 1) : p;
+}
+
+/** A dealer page's own heading at the start of a paragraph: "Pharmeasy Share Price Full Details About the Company". */
+const PAGE_HEADING = /^(?:[^.]{0,60}?\bshare price(?: full details)?\s+)?about the company\s*[:\-–]?\s*/i;
+
+/** Where page data (Next.js flight rows) starts inside a scraped paragraph. */
+const PAGE_DATA = /\s*(?:\.{3}|…)?\s*Read more\s*[0-9a-z]*:\[.*$|\[\s*"\$"\s*,.*$|\$L[0-9a-f]+.*$/is;
+
 export function realParagraphs(paragraphs: readonly string[]): string[] {
-  return paragraphs.map((p) => p.trim()).filter((p) => p.length >= MIN_STANDALONE || /\s/.test(p));
+  return paragraphs
+    .map((p) => p.replace(PAGE_DATA, "").replace(/\s*(?:\.{3}|…)\s*Read more\s*$/i, "").replace(PAGE_HEADING, "").trim())
+    .map(dropPromoSentences)
+    .map(endAtSentence)
+    .filter((p) => p.length >= MIN_STANDALONE || /\s/.test(p));
 }
 
 export type AboutBlock = { kind: "heading" | "text"; text: string };

@@ -18,3 +18,10 @@ export function formatCrore(n: number | null): string {
   const text = `₹${abs.toLocaleString("en-IN", { maximumFractionDigits: abs >= 100 ? 0 : 2 })} cr`;
   return n < 0 && text !== "₹0 cr" ? `-${text}` : text;
 }
+
+/** Earnings per share: always two decimals ("₹3.00"), so a row never mixes "₹3" with "₹3.91". */
+export function formatEps(n: number): string {
+  const r = Math.round(n * 100) / 100;
+  const text = `₹${Math.abs(r).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return r < 0 ? `-${text}` : text;
+}

@@ -28,7 +28,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
   const minimum = listed ? null : minimumInvestment(c);
   const href = listed ? `/stock/${encodeURIComponent(listed)}` : `/unlisted-space/${c.slug}`;
   return (
-    <div className="group relative flex h-full flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
+    <div className="group relative flex flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <div className="flex items-start gap-3">
         <CompanyLogo name={c.name} symbol={listed ?? `unlisted-${c.slug}`} size="sm" className="hidden min-[400px]:grid" />
         <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-secondary" aria-hidden="true" />
       </div>
-      <div className="mt-auto flex flex-col gap-1.5 border-t pt-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3">
+      <div className="flex flex-col gap-1.5 border-t pt-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3">
         {listed ? (
           <span className="max-w-full truncate rounded-pill border px-2 py-0.5 text-xs font-medium text-muted-foreground">Already listed · {listed}</span>
         ) : c.indicative ? (

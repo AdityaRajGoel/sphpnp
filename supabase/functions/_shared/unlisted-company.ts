@@ -7,6 +7,8 @@
  * Pure (no Deno or DOM APIs) so the site's tests exercise exactly what the sync runs.
  */
 
+import { capAtSentence, dropPromoSentences } from "./unlisted-text-clean.ts";
+
 export interface AnnualFinancials {
   year: number;
   /** ₹ crore. */
@@ -157,8 +159,10 @@ function about(text: string): string[] {
     .split(/<\/p>|<br\s*\/?>|<\/li>|<\/h\d>/i)
     .map((p) => p.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, (e) => ENTITIES[e] ?? " ").replace(/\s+/g, " ").trim())
     .filter((p) => p.length > 1 && !OFF_LIMITS.test(p))
+    .map(dropPromoSentences)
+    .filter((p) => p.length > 1)
     .slice(0, MAX_PARAGRAPHS)
-    .map((p) => (p.length > MAX_PARAGRAPH ? `${p.slice(0, MAX_PARAGRAPH - 1)}…` : p));
+    .map((p) => capAtSentence(p, MAX_PARAGRAPH));
 }
 
 function financials(text: string): AnnualFinancials[] {

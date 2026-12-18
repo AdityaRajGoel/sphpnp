@@ -62,6 +62,9 @@ function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
   ];
 }
 
+/** Identifiers are read character by character: they never wrap mid-code. */
+const IDENTIFIERS = new Set(["CIN", "ISIN"]);
+
 export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string | null }) {
   const rows = factRows(profile.facts, isin).filter((r) => r[1] !== null && r[1].trim() !== "");
   if (rows.length === 0) return null;
@@ -70,9 +73,9 @@ export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string
       <h2 id="facts-h" className="text-h3">Company facts</h2>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
         {rows.map(([label, value, href]) => (
-          <div key={label} className="min-w-0">
+          <div key={label} className={`min-w-0 ${IDENTIFIERS.has(label) ? "max-sm:col-span-2" : ""}`}>
             <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
-            <dd className="mt-1 break-words font-semibold tabular-nums">
+            <dd className={`mt-1 font-semibold tabular-nums ${IDENTIFIERS.has(label) ? "whitespace-nowrap text-[0.8125rem] sm:text-sm" : "break-words"}`}>
               {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-secondary hover:underline">{value}</a> : value}
             </dd>
           </div>

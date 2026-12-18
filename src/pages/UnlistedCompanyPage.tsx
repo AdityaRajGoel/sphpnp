@@ -27,7 +27,7 @@ import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size
 /** Recharts loads only on pages that have a price history to draw. */
 const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
 import type { UnlistedCompany } from "@/lib/unlisted";
-import { formatCrore, formatSharePrice } from "@/lib/unlisted-format";
+import { formatCrore, formatEps, formatSharePrice } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 
@@ -151,7 +151,7 @@ function Financials({ details }: { details: UnlistedDetails }) {
     ["Revenue", (y) => crore(y.revenue)],
     ["EBITDA", (y) => crore(y.ebitda)],
     ["Net profit", (y) => crore(y.pat)],
-    ["EPS", (y) => (y.eps === null ? "–" : inr(y.eps))],
+    ["EPS", (y) => (y.eps === null ? "–" : formatEps(y.eps))],
     ["Net worth", (y) => crore(y.net_worth)],
     ["Borrowings", (y) => crore(y.borrowings)],
     ["ROE", (y) => pct(y.roe)],
@@ -295,12 +295,6 @@ export default function UnlistedCompanyPage() {
             <p className="-mt-6 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               Information only, not a recommendation to buy or sell. Prices are estimates. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
             </p>
-            {listed && (
-              <Link to={`/stock/${encodeURIComponent(listed)}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-secondary/40 px-4 py-3 hover:bg-secondary/5">
-                <span><span className="font-semibold">Already listed on NSE as {listed}.</span> <span className="text-muted-foreground">See the stock page for the live price.</span></span>
-                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-              </Link>
-            )}
 
             <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
               <div className="order-2 min-w-0 space-y-10 lg:order-1">
@@ -310,7 +304,7 @@ export default function UnlistedCompanyPage() {
                   <section aria-labelledby="chart-h">
                     {/* Same height as the chart's heading, facts and plot, so the page does not move when it loads. */}
                     <Suspense fallback={<div className="rounded-xl bg-muted/40" style={{ height: UNLISTED_CHART_HEIGHT + 190 }} aria-hidden />}>
-                      <UnlistedPriceChart key={company.slug} series={series} companyName={company.name} />
+                      <UnlistedPriceChart key={company.slug} series={series} companyName={company.name} estimate={company.indicative ? { date: company.indicative.asOf, price: company.indicative.price } : null} />
                     </Suspense>
                   </section>
                 )}

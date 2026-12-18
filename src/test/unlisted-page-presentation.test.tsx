@@ -54,6 +54,14 @@ describe("formatting helpers", () => {
   });
   it("drops token paragraphs", () => {
     expect(realParagraphs(["$16", "Acme", "Acme makes widgets for factories."])).toEqual(["Acme makes widgets for factories."]);
+    // Page data that leaked into stored summaries (82 rows, Dec 2026) is never shown; the teaser ending goes too.
+    expect(realParagraphs(['PharmEasy is an online pharmacy. ... Read moreb:["$","div",null,{"className":"x"}]'])).toEqual(["PharmEasy is an online pharmacy."]);
+    // A dealer page's own heading run into the text is dropped.
+    expect(realParagraphs(["Pharmeasy Share Price Full Details About the Company PharmEasy is India's leading digital healthcare platform."])).toEqual(["PharmEasy is India's leading digital healthcare platform."]);
+    expect(realParagraphs(["About the Company Zepto runs quick commerce."])).toEqual(["Zepto runs quick commerce."]);
+    // Stored text cut mid-word ends at its last sentence; a directory's app plug is dropped.
+    expect(realParagraphs(["PharmEasy sells medicines online. These capabilities enable Pharm…"])).toEqual(["PharmEasy sells medicines online."]);
+    expect(realParagraphs(["For updated Pharmeasy unlisted share price, please consider downloading and installing our Android App. PharmEasy was founded in 2015."])).toEqual(["PharmEasy was founded in 2015."]);
   });
 });
 

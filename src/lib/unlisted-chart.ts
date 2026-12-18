@@ -46,3 +46,44 @@ export function rangeSummary(points: PricePoint[]): RangeSummary | null {
   const low = dated.reduce((a, b) => (b.price < a.price ? b : a));
   return { first, last, changePct: ((last.price - first.price) / first.price) * 100, high, low };
 }
+
+/**
+ * X-axis ticks: the first date of each month, at most `max` of them, never two in one month
+ * (a tick per date label repeated "Aug 26, Aug 26" when ticks were picked by pixel gap).
+ */
+export function uniqueMonthTicks(dates: string[], max: number): string[] {
+  const firsts = dates.filter((d, i) => i === 0 || d.slice(0, 7) !== dates[i - 1].slice(0, 7));
+  const step = Math.max(1, Math.ceil(firsts.length / Math.max(1, max)));
+  return firsts.filter((_, i) => i % step === 0);
+}
+
+/**
+ * Month ticks with room between them: no two closer than `minGap` of the width (a sixth by default),
+ * at most `max`. A partial first month ("Jul 26" two weeks before "Aug 26") gives way to the next label.
+ */
+export function spacedMonthTicks(dates: string[], max: number, minGap = 1 / 6): string[] {
+  if (dates.length === 0) return [];
+  const span = Math.max(1, dates.length - 1);
+  const kept: number[] = [];
+  dates.forEach((d, i) => {
+    if (i !== 0 && d.slice(0, 7) === dates[i - 1].slice(0, 7)) return;
+    const last = kept[kept.length - 1];
+    if (last === undefined) { kept.push(i); return; }
+    if ((i - last) / span >= minGap) { kept.push(i); return; }
+    if (last === 0) kept[0] = i; // the first label is only a partial month: the later one stays
+  });
+  const step = Math.max(1, Math.ceil(kept.length / Math.max(1, max)));
+  return kept.filter((_, n) => n % step === 0).map((i) => dates[i]);
+}
+
+/**
+ * The series ending at the page's current estimate: it replaces the last point on the same date
+ * and is appended when later, so the chart's "last" agrees with the price panel.
+ */
+export function endWithEstimate(series: PricePoint[], estimate: { date: string; price: number } | null): PricePoint[] {
+  if (!estimate || !ISO_DATE.test(estimate.date) || !(estimate.price > 0) || series.length === 0) return series;
+  const last = series[series.length - 1];
+  if (estimate.date === last[0]) return [...series.slice(0, -1), [estimate.date, estimate.price]];
+  if (estimate.date > last[0]) return [...series, [estimate.date, estimate.price]];
+  return series;
+}

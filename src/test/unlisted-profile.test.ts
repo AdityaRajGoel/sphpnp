@@ -15,8 +15,9 @@ import {
 
 const chunks = (...c: string[]) => c.map((x) => `<script>self.__next_f.push([1,${JSON.stringify(x)}])</script>`).join("\n");
 const pageA = (d: unknown) => chunks(`5:["$","$L1",null,{"initialStockDetails":${JSON.stringify(d)},"other":1}]`);
+/** As the directory ships it: the description is its own text row, "1a:T<UTF-8 byte length in hex>,<text>", with the next row straight after it. */
 const pageB = (stock: Record<string, unknown>, description: string) =>
-  chunks(`b:["$","$L19",null,{"stock":${JSON.stringify({ ...stock, description: "$1a" })}}]\n1a:T10,${description}\nc:["$","div",null,{}]`);
+  chunks(`b:["$","$L19",null,{"stock":${JSON.stringify({ ...stock, description: "$1a" })}}]\n1a:T${new TextEncoder().encode(description).length.toString(16)},${description}c:["$","div",null,{"className":"min-h-screen"}]`);
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- fixture edits reach into untyped JSON */
 const withA = (patch: (d: Record<string, any>) => void) => {
@@ -125,6 +126,13 @@ describe("parseProfileB", () => {
     expect(parsed.profile.summary.join(" ")).toContain("Chepauk");
     expect(JSON.stringify(parsed.profile)).not.toMatch(OFF_LIMITS);
   });
+  it("ends the description at its stated length, not at the next line break (82 summaries ran on into page data)", () => {
+    const text = "PharmEasy is an online pharmacy. ... Read more";
+    const out = parseProfileB(pageB(stock, text))!.profile.summary.join(" ");
+    expect(out).toContain("PharmEasy is an online pharmacy.");
+    expect(out).not.toMatch(/\["\$"|min-h-screen|className/);
+  });
+
   it("skips the description when the reference cannot be resolved", () => {
     const html = chunks(`b:["$","$L19",null,{"stock":${JSON.stringify({ ...stock, description: "$zz" })}}]`);
     expect(parseProfileB(html)!.profile.summary).toEqual([]);

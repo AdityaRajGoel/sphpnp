@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
-import { CHART_RANGES, priceRange, rangeSummary, type ChartRange, type PricePoint } from "@/lib/unlisted-chart";
+import { CHART_RANGES, endWithEstimate, priceRange, rangeSummary, spacedMonthTicks, type ChartRange, type PricePoint } from "@/lib/unlisted-chart";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { formatSharePrice } from "@/lib/unlisted-format";
 import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
@@ -30,7 +31,8 @@ function Fact({ label, value, note }: { label: string; value: string; note: stri
  * with the change, its high and low with their dates, and an area chart with a date axis,
  * a rupee axis and a hover read-out. Neutral colours only: an estimate is not a signal.
  */
-export default function UnlistedPriceChart({ series, companyName }: { series: PricePoint[]; companyName: string }) {
+export default function UnlistedPriceChart({ series: rawSeries, companyName, estimate = null }: { series: PricePoint[]; companyName: string; estimate?: { date: string; price: number } | null }) {
+  const series = useMemo(() => endWithEstimate(rawSeries, estimate), [rawSeries, estimate]);
   const [picked, setPicked] = useState<ChartRange>("1y");
   // Only offer the longer views when the history actually reaches further back.
   const ranges = useMemo(() => {
@@ -43,6 +45,8 @@ export default function UnlistedPriceChart({ series, companyName }: { series: Pr
   const points = useMemo(() => priceRange(series, range), [series, range]);
   const summary = useMemo(() => rangeSummary(points), [points]);
   const data = useMemo(() => points.map(([x, p]) => ({ x, p })), [points]);
+  const isMobile = useIsMobile();
+  const ticks = useMemo(() => spacedMonthTicks(data.map((d) => d.x), isMobile ? 4 : 6), [data, isMobile]);
   const multiYear = range !== "1y";
   // Wide enough for the longest rupee label ("₹1,25,000"), at about 7px a character.
   const axisWidth = Math.max(44, axisPrice(summary?.high.price ?? 0).length * 7 + 8);
@@ -93,7 +97,7 @@ export default function UnlistedPriceChart({ series, companyName }: { series: Pr
               </linearGradient>
             </defs>
             <CartesianGrid stroke={CHART.grid} strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="x" tick={axisTick} tickLine={false} axisLine={false} minTickGap={40} tickFormatter={(x: string) => tickDate(x, multiYear)} />
+            <XAxis dataKey="x" ticks={ticks} interval={0} padding={{ left: 24, right: 8 }} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(x: string) => tickDate(x, multiYear)} />
             <YAxis tick={axisTick} tickLine={false} axisLine={false} width={axisWidth} domain={["auto", "auto"]} tickFormatter={axisPrice} />
             <Tooltip
               {...tooltipStyle}

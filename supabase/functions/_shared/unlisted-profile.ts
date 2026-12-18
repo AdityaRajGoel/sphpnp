@@ -10,7 +10,8 @@
  *
  * Pure (no Deno or DOM APIs) so the site's tests exercise exactly what the sync runs.
  */
-import { decodeFlight, valueAfter } from "./unlisted-company.ts";
+import { decodeFlight, flightTextRow, valueAfter } from "./unlisted-company.ts";
+import { capAtSentence, dropPromoSentences } from "./unlisted-text-clean.ts";
 
 export interface ProfileFacts {
   isin: string | null;
@@ -144,9 +145,9 @@ function paragraphs(v: unknown): string[] {
   return v
     .split(/<\/p>|<br\s*\/?>|<\/li>|<\/h\d>|\n+/i)
     .map(plain)
-    .map((p) => p.split(/(?<=[.!?])\s+/).filter((s) => !OFF_LIMITS.test(s)).join(" ").trim())
+    .map((p) => dropPromoSentences(p.split(/(?<=[.!?])\s+/).filter((s) => !OFF_LIMITS.test(s)).join(" ").trim()))
     .filter((p) => p.length >= MIN_PARAGRAPH || /[.!?]$/.test(p))
-    .map((p) => (p.length > MAX_PARAGRAPH ? `${p.slice(0, MAX_PARAGRAPH - 1)}…` : p));
+    .map((p) => capAtSentence(p, MAX_PARAGRAPH));
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -302,14 +303,10 @@ export function parseProfileA(html: string): ParsedProfile | null {
 
 /** The text of a flight text chunk "id:T<hex length>,<text>", which a record refers to as "$id". */
 function flightText(text: string, ref: string): string | null {
+  // The row is "<id>:T<UTF-8 byte length>,<text>" with the next row straight after it, no line
+  // break: reading to the next line break ran 82 summaries on into page data (Dec 2026).
   const m = ref.match(/^\$([0-9a-f]+)$/);
-  if (!m) return null;
-  const start = text.search(new RegExp(`(?:^|\\n)${m[1]}:T[0-9a-f]+,`));
-  if (start < 0) return null;
-  const from = text.indexOf(",", start + 1) + 1;
-  const rest = text.slice(from);
-  const end = rest.search(/\n[0-9a-f]+:(?:[["I]|HL|T[0-9a-f]+,)/);
-  return end < 0 ? rest : rest.slice(0, end);
+  return m ? flightTextRow(text, m[1]) : null;
 }
 
 /** The stock record: the object under a "stock" key that carries "service_type". */
@@ -334,7 +331,9 @@ export function parseProfileB(html: string): ParsedProfile | null {
   const name = textOrNull(s.company_name, 160);
   if (!name) return null;
   const isin = validIsin(s.isin);
-  const description = typeof s.description === "string" && s.description.startsWith("$") ? flightText(text, s.description) : s.description;
+  const raw = typeof s.description === "string" && s.description.startsWith("$") ? flightText(text, s.description) : s.description;
+  // The page's teaser ends "... Read more": a link label, not part of the description.
+  const description = typeof raw === "string" ? raw.replace(/\s*(?:\.{3}|…)?\s*Read more\s*$/i, "") : raw;
   const profile: Profile = {
     rank: 2,
     summary: dedupeParagraphs(paragraphs(description)),
