@@ -57,6 +57,8 @@ J=/opt/sphpnp/jobs/sync.sh
 20 8  * * *     deploy flock -n /tmp/sync-unlisted-details.lock $J loop sync-unlisted-details 10
 # Unlisted company profiles (about, strengths and risks, board, valuation, statements): 12 pages a call; pages refresh weekly.
 40 8  * * *     deploy flock -n /tmp/sync-unlisted-profiles.lock $J loop sync-unlisted-profiles 30
+# Company facts from Wikidata and each company's own homepage (source "w", fills gaps; 30-day refresh):
+50 8  * * *     deploy flock -n /tmp/sync-unlisted-web.lock $J loop sync-unlisted-web 20
 # Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
 30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
 
