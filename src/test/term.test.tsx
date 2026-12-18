@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { act } from "@testing-library/react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Term, SectionExplainer } from "@/components/ui/term";
@@ -14,6 +15,38 @@ describe("<Term>", () => {
     fireEvent.focus(trigger);
     expect(screen.getByRole("note").textContent).toContain(getTerm("pe")!.short);
     expect(screen.getByRole("link", { name: "Learn more" }).getAttribute("href")).toBe("/learn/glossary#pe");
+  });
+
+  describe("on mouse hover", () => {
+    afterEach(() => vi.useRealTimers());
+    // jsdom has no PointerEvent: React derives enter/leave from pointerover/pointerout, which
+    // must carry pointerType "mouse" for the component to treat them as a hover.
+    const hover = (el: Element, type: "pointerEnter" | "pointerLeave") => {
+      const event = new MouseEvent(type === "pointerEnter" ? "pointerover" : "pointerout", { bubbles: true, relatedTarget: document.body });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      fireEvent(el, event);
+    };
+
+    it("does not open when the pointer only passes over it", () => {
+      vi.useFakeTimers();
+      wrap(<Term id="pe">P/E</Term>);
+      const trigger = screen.getByRole("button", { name: "P/E" });
+      hover(trigger, "pointerEnter");
+      act(() => vi.advanceTimersByTime(150));
+      expect(screen.queryByRole("note")).toBeNull();
+      hover(trigger, "pointerLeave");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByRole("note")).toBeNull();
+    });
+
+    it("opens once the pointer rests on it", () => {
+      vi.useFakeTimers();
+      wrap(<Term id="pe">P/E</Term>);
+      hover(screen.getByRole("button", { name: "P/E" }), "pointerEnter");
+      expect(screen.queryByRole("note")).toBeNull();
+      act(() => vi.advanceTimersByTime(400));
+      expect(screen.getByRole("note")).toBeTruthy();
+    });
   });
 
   it("opens on click (tap) and closes on Escape", () => {

@@ -6,6 +6,8 @@ import { getTerm } from "@/lib/glossary";
 import { termIdFor } from "@/lib/term-aliases";
 
 const HOVER_CLOSE_MS = 120;
+/** A mouse must rest this long before the definition opens, so passing over a word does not pop it open. */
+const HOVER_OPEN_MS = 350;
 
 type TermProps = {
   id: string;
@@ -24,16 +26,25 @@ export function Term({ id, children, icon = true }: TermProps) {
   const descId = useId();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const openTimer = useRef<ReturnType<typeof setTimeout>>();
   const content = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(() => () => { clearTimeout(closeTimer.current); clearTimeout(openTimer.current); }, []);
   if (!entry) return <>{children}</>;
 
   const show = () => {
     clearTimeout(closeTimer.current);
+    clearTimeout(openTimer.current);
     setOpen(true);
   };
+  // Hover opens only after the pointer rests; click, tap and keyboard (show) open at once.
+  const showAfterRest = () => {
+    clearTimeout(closeTimer.current);
+    clearTimeout(openTimer.current);
+    openTimer.current = setTimeout(() => setOpen(true), HOVER_OPEN_MS);
+  };
   const hideSoon = () => {
+    clearTimeout(openTimer.current);
     clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_MS);
   };
@@ -54,7 +65,7 @@ export function Term({ id, children, icon = true }: TermProps) {
             requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a")?.focus());
           }}
           onBlur={(e) => { if (!content.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}
-          onPointerEnter={(e) => { if (e.pointerType === "mouse") show(); }}
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") showAfterRest(); }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") hideSoon(); }}
           className="tap-area cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         >

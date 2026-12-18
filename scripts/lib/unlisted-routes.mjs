@@ -17,6 +17,8 @@ export const COMPANY_ALIASES = {
   "gfcl-ev": "gfcl-ev-products",
   "csk": "chennai-super-kings-cricket",
   "ncdex": "national-commodity-derivatives-exchange",
+  // The exchange's own listed name ("National Stock Exchange of India", BSE since 24 Sep 2026; "stock" is a filler word).
+  "national-exchange-of-india": "nse-india",
 };
 
 export function unlistedSlug(name) {

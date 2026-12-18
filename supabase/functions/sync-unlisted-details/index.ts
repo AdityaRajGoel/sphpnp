@@ -63,8 +63,16 @@ async function markListed(
   details: Array<{ match_key: unknown; isin: unknown }>,
 ): Promise<number | string> {
   try {
-    const securities = await allPages<ListedSecurity>((a, b) => supabase.from("nse_securities").select("symbol,name,isin").order("symbol").range(a, b));
-    if (securities.length < 1000) return `nse_securities has only ${securities.length} rows; skipped`;
+    const nse = await allPages<ListedSecurity>((a, b) => supabase.from("nse_securities").select("symbol,name,isin").order("symbol").range(a, b));
+    if (nse.length < 1000) return `nse_securities has only ${nse.length} rows; skipped`;
+    // The site's own stock list adds companies listed only on BSE (NSE itself, since 24 Sep 2026),
+    // which NSE's securities list can never hold. Their stock pages exist under the same symbol.
+    const site = await allPages<{ symbol: string; name: string | null }>((a, b) => supabase.from("screener_stocks").select("symbol,name").order("symbol").range(a, b));
+    const onNse = new Set(nse.map((s) => s.symbol));
+    const securities: ListedSecurity[] = [
+      ...nse,
+      ...site.filter((s) => s.name && !onNse.has(s.symbol)).map((s) => ({ symbol: s.symbol, name: String(s.name), isin: null })),
+    ];
     const isins = new Map(details.map((d) => [String(d.match_key), typeof d.isin === "string" ? d.isin : null]));
     const keys = [...new Set(names.map(companyKey).filter(Boolean))];
     const matches = findListed(keys.map((key) => ({ key, isin: isins.get(key) ?? null })), securities);
