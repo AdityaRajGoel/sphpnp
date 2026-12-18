@@ -27,6 +27,10 @@ export interface ProfileFacts {
   employees: number | null;
   roe: number | null;
   debt_to_equity: number | null;
+  /** Founder names, comma-separated (from the open company register). */
+  founders: string | null;
+  /** The parent organisation's name. */
+  parent: string | null;
 }
 
 export interface ProfileValuation {
@@ -53,9 +57,11 @@ export interface ProfileStatements {
 }
 
 export interface Profile {
-  /** 1 for the richer source, 2 for the gap-filler: lower wins when merging. */
+  /** 1 for the richer source, 2 for the gap-filler, 3 for the open register and the company's own site: lower wins when merging. */
   rank: number;
   summary: string[];
+  /** A short description from the company's own site or the open register: used only when no source has a summary. */
+  web_description?: string | null;
   strengths: string[];
   weaknesses: string[];
   board: Array<{ name: string; role: string }>;
@@ -94,10 +100,11 @@ const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">
 const EMPTY_FACTS: ProfileFacts = {
   isin: null, cin: null, sector: null, industry: null, face_value: null, book_value: null, shares_outstanding: null,
   drhp_status: null, website: null, headquarters: null, founded_year: null, employees: null, roe: null, debt_to_equity: null,
+  founders: null, parent: null,
 };
 
 /** Plain text: markup, entities and runs of whitespace removed, so nothing can inject into the page. */
-function plain(v: unknown): string {
+export function plain(v: unknown): string {
   if (typeof v !== "string") return "";
   return v
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
@@ -108,7 +115,7 @@ function plain(v: unknown): string {
 }
 
 /** A short text field, or null when empty, a placeholder, or touching an off-limits subject. */
-function textOrNull(v: unknown, max = 200): string | null {
+export function textOrNull(v: unknown, max = 200): string | null {
   const t = plain(v);
   if (t === "" || /^(-+|n\/?a|null|unknown|not available)$/i.test(t) || OFF_LIMITS.test(t)) return null;
   return t.length > max ? t.slice(0, max) : t;
@@ -255,7 +262,7 @@ function validIsin(v: unknown): string | null {
 function hasContent(p: Profile): boolean {
   const { isin: _isin, ...facts } = p.facts;
   return p.summary.length > 0 || p.strengths.length > 0 || p.weaknesses.length > 0 || p.board.length > 0
-    || p.management.length > 0 || p.shareholding.length > 0 || p.valuation !== null || p.statements !== null
+    || p.management.length > 0 || p.shareholding.length > 0 || p.valuation !== null || p.statements !== null || !!p.web_description
     || Object.values(facts).some((x) => x !== null);
 }
 
@@ -345,6 +352,8 @@ export function parseProfileB(html: string): ParsedProfile | null {
       employees: wholeNumber(s.employees),
       roe: parseNumber(s.roe),
       debt_to_equity: parseNumber(s.debt_to_equity),
+      founders: null,
+      parent: null,
     },
     valuation: null,
     statements: null,
@@ -368,6 +377,7 @@ export function mergeProfiles(profiles: Profile[]): Profile {
   return {
     rank: ranked[0]?.rank ?? 9,
     summary: dedupeParagraphs(ranked.flatMap((p) => p.summary ?? [])),
+    web_description: ranked.find((p) => p.web_description)?.web_description ?? null,
     strengths: firstFilled(ranked, (p) => p.strengths ?? []),
     weaknesses: firstFilled(ranked, (p) => p.weaknesses ?? []),
     board: firstFilled(ranked, (p) => p.board ?? []),
@@ -384,4 +394,53 @@ export const SLUG_PATTERN = /^[a-z0-9-]+$/;
 export function profileFilter(slug: string, isin?: string | null): string | null {
   if (!SLUG_PATTERN.test(slug)) return null;
   return `name_key.eq.${slug}${isin && ISIN.test(isin) ? `,isin.eq.${isin}` : ""}`;
+}
+
+/** Words that differ between spellings of one company name and carry no identity. */
+const FILLER = new Set(["and", "the", "of", "company", "co", "ltd", "limited", "pvt", "private"]);
+
+/** Hand-checked spellings no rule can join: slug -> the key a stored profile uses. */
+const KEY_ALIASES: Record<string, string> = { bira91: "bira" };
+
+const canonKey = (key: string): string => KEY_ALIASES[key] ?? key;
+
+/** A name or slug as lowercase words, filler removed: "Inox Leasing and Finance" -> [inox, leasing, finance]. */
+export function keyTokens(text: string): string[] {
+  return text.toLowerCase().replace(/&/g, " and ").split(/[^a-z0-9]+/).filter((t) => t !== "" && !FILLER.has(t));
+}
+
+/** How closely a stored key names the same company as a slug: 0 exact, 1 equal bar filler words and aliases, 2 a whole-word prefix, null no. */
+export function profileKeyRank(slug: string, nameKey: string): number | null {
+  if (slug === nameKey) return 0;
+  const a = keyTokens(canonKey(slug));
+  const b = keyTokens(canonKey(nameKey));
+  if (a.length === 0 || b.length === 0) return null;
+  if (a.join("-") === b.join("-")) return 1;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  const longEnough = short.length >= 2 || short[0].length >= 4;
+  return longEnough && short.every((t, i) => long[i] === t) ? 2 : null;
+}
+
+export const profileKeyMatches = (slug: string, nameKey: string): boolean => profileKeyRank(slug, nameKey) !== null;
+
+/**
+ * The PostgREST filter that fetches match candidates: stored keys starting with the slug's
+ * first meaningful word, plus the ISIN. profileKeyMatches narrows the result afterwards.
+ */
+export function profileCandidateFilter(slug: string, isin?: string | null): string | null {
+  if (!SLUG_PATTERN.test(slug)) return null;
+  const first = keyTokens(canonKey(slug))[0];
+  const clauses = [first ? `name_key.like.${first}*` : `name_key.eq.${slug}`];
+  if (isin && ISIN.test(isin)) clauses.push(`isin.eq.${isin}`);
+  return clauses.join(",");
+}
+
+/** The candidate rows that are this company, best match first (an ISIN match counts as exact). */
+export function rankProfileRows<T extends { isin: string | null; name_key: string }>(slug: string, isin: string | null | undefined, rows: T[]): T[] {
+  const scored: Array<{ row: T; rank: number }> = [];
+  for (const row of rows) {
+    const rank = isin && row.isin === isin ? 0 : profileKeyRank(slug, row.name_key);
+    if (rank !== null) scored.push({ row, rank });
+  }
+  return scored.sort((x, y) => x.rank - y.rank).map((x) => x.row);
 }

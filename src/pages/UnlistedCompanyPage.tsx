@@ -245,7 +245,9 @@ export default function UnlistedCompanyPage() {
   // Draw the chart only when its history has at least two valid points, so no placeholder appears and vanishes.
   const drawable = series.length > 20 && rangeSummary(priceRange(series, "all")) !== null;
   const baseAbout = company?.own?.description ? [company.own.description] : details?.about ?? [];
-  const about = profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout;
+  const fullAbout = profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout;
+  // The company's own one-line description only when nothing else says what it does.
+  const about = fullAbout.length > 0 || !profile?.web_description ? fullAbout : [profile.web_description];
   const holders = details?.shareholding
     ? { title: `Shareholding, ${details.shareholding.year}`, list: details.shareholding.holders }
     : { title: "Shareholding", list: (profile?.shareholding ?? []).map((h) => ({ name: h.holder, pct: h.pct })) };

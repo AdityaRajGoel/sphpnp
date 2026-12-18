@@ -51,11 +51,13 @@ function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
     ["Face value", f.face_value === null ? null : `₹${fmt(f.face_value)}`],
     ["Book value", f.book_value === null ? null : `₹${fmt(f.book_value)}`],
     ["DRHP status", f.drhp_status],
-    ["Industry", f.industry],
-    ["Founded", f.founded_year === null ? null : String(f.founded_year)],
-    ["Headquarters", f.headquarters],
-    ["Employees", f.employees === null ? null : f.employees.toLocaleString("en-IN")],
     ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
+    ["Founded", f.founded_year == null ? null : String(f.founded_year)],
+    ["Headquarters", f.headquarters ?? null],
+    ["Founders", f.founders ?? null],
+    ["Employees", f.employees == null ? null : f.employees.toLocaleString("en-IN")],
+    ["Industry", f.industry ?? null],
+    ["Parent company", f.parent ?? null],
   ];
 }
 
@@ -70,7 +72,7 @@ export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string
           <div key={label} className="min-w-0">
             <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
             <dd className="mt-1 break-words font-semibold tabular-nums">
-              {href ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-2 hover:text-secondary hover:underline">{value}</a> : value}
+              {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-secondary hover:underline">{value}</a> : value}
             </dd>
           </div>
         ))}

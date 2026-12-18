@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
 import type { NewsItem } from "../../supabase/functions/_shared/google-news";
-import { mergeProfiles, profileFilter, type Profile } from "../../supabase/functions/_shared/unlisted-profile";
+import { mergeProfiles, profileCandidateFilter, rankProfileRows, type Profile } from "../../supabase/functions/_shared/unlisted-profile";
 
 /** These tables post-date the generated types; same cast the bulk-deals hook uses. */
 const quotesTable = () => supabase.from("unlisted_market_quotes" as never) as ReturnType<typeof supabase.from>;
@@ -84,16 +84,19 @@ export function useUnlistedDetails(slug: string) {
 /**
  * One company's profile (about, strengths and risks, facts, reported valuation, statements),
  * merged across the rows stored for it; null when none has been collected yet. Rows match by
- * slug or ISIN, and the stored rank (not the hidden source) decides who wins a conflict.
+ * ISIN or a name the matcher accepts (stored keys differ a little from our slugs), best match
+ * first, and the stored rank (not the hidden source) decides who wins a conflict.
  */
 export function useUnlistedProfile(slug: string, isin: string | null | undefined) {
-  const filter = profileFilter(slug, isin);
+  const filter = profileCandidateFilter(slug, isin);
   return useQuery<Profile | null>({
     queryKey: ["unlisted-profile", slug, isin ?? null],
     queryFn: async () => {
       const { data, error } = await profilesTable().select("isin,name_key,profile,fetched_at").or(filter ?? "");
       if (error) throw new Error(`Company profile did not load: ${error.message}`);
-      const rows = ((data ?? []) as unknown as Array<{ profile: Profile | null; fetched_at: string | null }>).filter((r) => r.fetched_at && r.profile);
+      type Row = { isin: string | null; name_key: string; profile: Profile | null; fetched_at: string | null };
+      const found = ((data ?? []) as unknown as Row[]).filter((r) => r.fetched_at && r.profile);
+      const rows = rankProfileRows(slug, isin, found);
       return rows.length ? mergeProfiles(rows.map((r) => r.profile as Profile)) : null;
     },
     enabled: filter !== null,
