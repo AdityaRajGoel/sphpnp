@@ -71,7 +71,15 @@ export function unlistedDisplayName(raw: string): string {
     .replace(/\s+/g, " ")
     .trim();
   const letters = name.replace(/[^A-Za-z]/g, "");
-  if (!letters || letters !== letters.toUpperCase()) return name;
+  if (!letters) return name;
+  // Mixed case is the dealer's own spelling: keep it, but capitalise an all-lowercase word
+  // ("Ani technologies" -> "Ani Technologies"); "boAt" and "OLA" stay as written.
+  if (letters !== letters.toUpperCase()) {
+    return name
+      .split(" ")
+      .map((word, i) => (/^[a-z]{2,}$/.test(word) && (i === 0 || !SMALL_WORDS.has(word)) ? word.charAt(0).toUpperCase() + word.slice(1) : word))
+      .join(" ");
+  }
   return name
     .split(" ")
     .map((word, i) => {

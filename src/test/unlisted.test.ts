@@ -250,7 +250,9 @@ describe("unlisted company pages", () => {
   it("title-cases names a dealer wrote in capitals but keeps short acronyms", () => {
     expect(unlistedDisplayName("ORBIS FINANCIAL CORPORATION Unlisted Shares")).toBe("Orbis Financial Corporation");
     expect(unlistedDisplayName("HDB FINANCIAL SERVICES LIMITED")).toBe("HDB Financial Services");
-    expect(unlistedDisplayName("Ani technologies (OLA) Unlisted Share")).toBe("Ani technologies (OLA)");
+    expect(unlistedDisplayName("Ani technologies (OLA) Unlisted Share")).toBe("Ani Technologies (OLA)");
+    expect(unlistedDisplayName("boAt Lifestyle")).toBe("boAt Lifestyle");
+    expect(unlistedDisplayName("Bank of baroda")).toBe("Bank of Baroda");
   });
 });
 
