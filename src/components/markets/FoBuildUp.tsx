@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { BUILD_UP_LABEL, BUILD_UP_TONE, buildUpCounts, oiChangePct, pctChange, shortDate, type BuildUp, type FoSnapshot } from "@/lib/market-data";
 import { pressable } from "@/lib/pressable";
 import { Term, TermInfo } from "@/components/ui/term";
+import { fixed2 } from "@/lib/format-market";
 
 const FILTERS: BuildUp[] = ["long_buildup", "short_covering", "short_buildup", "long_unwinding"];
 const TONE_CLASS = { up: "text-gain", down: "text-destructive", flat: "text-muted-foreground" } as const;
@@ -101,7 +102,7 @@ export default function FoBuildUp({ snapshots, tracked, selected, onSelect }: Pr
                     ? <Link to={`/stock/${encodeURIComponent(s.symbol)}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary hover:underline">{s.symbol}</Link>
                     : <button type="button" onClick={() => onSelect(s.symbol)} className="hover:text-primary">{s.symbol}</button>}
                 </td>
-                <td className="py-1.5 px-2 text-right tabular-nums">{s.fut_close?.toLocaleString("en-IN", { maximumFractionDigits: 2 }) ?? "—"}</td>
+                <td className="py-1.5 px-2 text-right tabular-nums">{fixed2(s.fut_close)}</td>
                 <td className={`py-1.5 px-2 text-right tabular-nums ${tone(s.price)}`}>{signedPct(s.price)}</td>
                 <td className={`py-1.5 px-2 text-right tabular-nums ${tone(s.oi)}`}>{signedPct(s.oi)}</td>
                 <td className="py-1.5 px-2"><BuildUpBadge value={s.build_up} /></td>

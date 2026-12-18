@@ -132,13 +132,14 @@ function InvestAbroad() {
         </Card>
 
         <Card className="overflow-hidden p-0">
-          <table className="w-full text-sm">
-            <caption className="px-5 pb-1 pt-4 text-left font-semibold">Charges</caption>
-            <tbody>
+          {/* On phones each row stacks label over value, so a long charge wraps instead of clipping. */}
+          <table className="w-full text-sm max-sm:block">
+            <caption className="px-5 pb-1 pt-4 text-left font-semibold max-sm:block">Charges</caption>
+            <tbody className="max-sm:block">
               {INXGA_CHARGES.map((c) => (
-                <tr key={c.item} className="border-t first:border-t-0">
-                  <th scope="row" className="px-5 py-2.5 text-left font-normal text-muted-foreground"><AutoTerm>{c.item}</AutoTerm></th>
-                  <td className="px-5 py-2.5 text-right font-medium">{c.charge}</td>
+                <tr key={c.item} className="border-t first:border-t-0 max-sm:block max-sm:px-5 max-sm:py-3">
+                  <th scope="row" className="px-5 py-2.5 text-left font-normal text-muted-foreground max-sm:block max-sm:p-0"><AutoTerm>{c.item}</AutoTerm></th>
+                  <td className="px-5 py-2.5 text-right font-medium max-sm:mt-0.5 max-sm:block max-sm:whitespace-normal max-sm:break-words max-sm:p-0 max-sm:text-left">{c.charge}</td>
                 </tr>
               ))}
             </tbody>

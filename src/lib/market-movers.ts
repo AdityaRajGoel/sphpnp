@@ -75,6 +75,19 @@ export const MOVER_LISTS: MoverListConfig[] = [
 export const moverList = (slug: string | undefined): MoverListConfig | undefined =>
   MOVER_LISTS.find((list) => list.slug === slug);
 
+type MoverFigures = { volume?: number | null; value_cr?: number | null; volume_vs_week?: number | null };
+const FIGURE: Record<MoverColumn, keyof MoverFigures> = { volume: "volume", value: "value_cr", volume_vs_week: "volume_vs_week" };
+
+/** The configured columns minus any no row has a figure for, so a table never shows a column of dashes. */
+export const columnsWithData = (columns: MoverColumn[], movers: MoverFigures[]): MoverColumn[] =>
+  columns.filter((c) => movers.some((m) => m[FIGURE[c]] != null));
+
+/** The list's intro, without the volume and value promise when the data carries none. */
+export const moverDescription = (list: Pick<MoverListConfig, "description" | "columns">, movers: MoverFigures[]): string =>
+  movers.length > 0 && columnsWithData(list.columns, movers).length === 0
+    ? list.description.replace(/ and traded value\./, ".").replace(/price, volume/, "price and change").replace(/price and change\./, "price and change.")
+    : list.description;
+
 /** "28 Sep 2026, 4:00 pm" in IST, whatever the visitor's clock. */
 export const istDateTime = (iso: string | null): string | null =>
   iso
@@ -88,14 +101,16 @@ export const istDateTime = (iso: string | null): string | null =>
  */
 export function moverMetaDescription(
   list: Pick<MoverListConfig, "lead" | "columns" | "slug">,
-  movers: { symbol: string; change_pct: number | null }[],
+  movers: ({ symbol: string; change_pct: number | null } & MoverFigures)[],
   asOf: string | null,
 ): string | null {
   const day = istDay(asOf);
   const top = movers.filter((m) => m.change_pct !== null).slice(0, 3);
   if (!day || top.length < 3) return null;
   const rows = top.map((m) => `${m.symbol} ${signedPct(m.change_pct!)}`).join(", ");
-  const tail = list.slug === "top-gainers" || list.slug === "top-losers"
+  const withFigures = columnsWithData(list.columns, movers).includes("value");
+  const tail = !withFigures ? "Price and change for each stock."
+    : list.slug === "top-gainers" || list.slug === "top-losers"
     ? "Price, volume and traded value for the top 20."
     : list.columns.includes("value") ? "Price, volume and traded value for each stock." : "Price and change for each stock.";
   return firstInWindow([`${list.lead} on ${day}: ${rows}. ${tail}`, `${list.lead} on ${day}: ${rows}. Price, change and the full list.`]);

@@ -18,7 +18,7 @@ type RangeKey = (typeof RANGES)[number]["key"];
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
-const level = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const level = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const monthLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 
 function MoverList({ title, movers }: { title: string; movers: IndexMover[] }) {
@@ -137,14 +137,15 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
 
       <div className="grid gap-4 lg:grid-cols-3">
         {pe && (
-          <Card className="min-w-0 p-4 sm:p-5 lg:col-span-2">
+          <Card className="flex min-w-0 flex-col p-4 sm:p-5 lg:col-span-2">
             <h3 className="font-semibold">P/E ratio since {shortDate(days[0].trade_date)}</h3>
             <p className="text-sm text-muted-foreground">
               {pe.current.toFixed(2)} today, higher than on {pe.percentile.toFixed(0)}% of earlier trading days. Range {pe.min.toFixed(1)}–{pe.max.toFixed(1)}, average {pe.mean.toFixed(1)}.
             </p>
-            <div className="mt-4 h-48">
+            <div className="relative mt-4 min-h-48 flex-1">
+              <div className="absolute inset-0">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={days} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                <LineChart data={days} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                   <XAxis dataKey="trade_date" ticks={monthTicks(days.map((d) => d.trade_date))} tick={axisTick} tickFormatter={monthLabel} tickLine={false} axisLine={false} />
                   <YAxis domain={["auto", "auto"]} tick={axisTick} width={40} tickLine={false} axisLine={false} />
@@ -153,6 +154,7 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
                   <Line dataKey="pe" type="monotone" stroke={CHART.accent} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
+              </div>
             </div>
           </Card>
         )}

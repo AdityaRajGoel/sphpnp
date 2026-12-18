@@ -112,7 +112,7 @@ describe("index page meta", () => {
 
 describe("mover pages", () => {
   const rows = [
-    { symbol: "AAA", change_pct: 19.99 }, { symbol: "BBB", change_pct: 12.5 }, { symbol: "CCC", change_pct: 9.1 }, { symbol: "DDD", change_pct: 8 },
+    { symbol: "AAA", change_pct: 19.99, value_cr: 10 }, { symbol: "BBB", change_pct: 12.5, value_cr: 10 }, { symbol: "CCC", change_pct: 9.1, value_cr: 10 }, { symbol: "DDD", change_pct: 8, value_cr: 10 },
   ];
   const gainers = MOVER_LISTS.find((l) => l.slug === "top-gainers")!;
   it("keeps every SEO title within 60 characters and gainers as the spec says", () => {

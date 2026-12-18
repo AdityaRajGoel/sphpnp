@@ -47,7 +47,7 @@ describe("sectorPeers", () => {
 describe("buildKeyRatios", () => {
   it("lists each figure with its definition and skips what is missing", () => {
     const items = buildKeyRatios(row("X", "IT", 1, 10, { roe: 22, debt_to_equity: 2, opm: 10 }), 25);
-    expect(items.map((i) => [i.id, i.value])).toEqual([["roe", "22%"], ["opm", "10%"], ["de", "2.00"], ["pe", "10.0"]]);
+    expect(items.map((i) => [i.id, i.value])).toEqual([["roe", "22.0%"], ["opm", "10.0%"], ["de", "2.00"], ["pe", "10.0"]]);
     expect(items.find((i) => i.id === "pe")!.definition).toMatch(/Sector median: 25.0/);
     for (const i of items) expect(i).not.toHaveProperty("verdict");
   });

@@ -47,7 +47,7 @@ export default function FpiAssetClassSection() {
             <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} tickFormatter={crTick} />
             <Tooltip {...tooltipStyle} labelFormatter={monthLabel} formatter={(v: unknown) => [typeof v === "number" ? signedCrore(v) : "—", label]} />
             <ReferenceLine y={0} stroke={CHART.axis} />
-            <Bar dataKey="net_cr" name={label} fill={CHART.primary} maxBarSize={22} />
+            <Bar dataKey="net_cr" name={label} fill={CHART.primary} maxBarSize={22} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
         <div tabIndex={0} className="mt-4 overflow-x-auto">

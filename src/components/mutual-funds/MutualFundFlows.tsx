@@ -123,23 +123,23 @@ export default function MutualFundFlows() {
         <Card className="min-w-0 p-4">
           <h3 className="font-semibold">{group} categories, {monthLabel(latest)}</h3>
           <div tabIndex={0} className="mt-2 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-xs">
+            <table className="w-full text-xs sm:min-w-[420px]">
               <caption className="sr-only">Net flow and assets by {group} category</caption>
               <thead>
                 <tr className="border-b text-muted-foreground">
                   <th scope="col" className="py-1.5 text-left font-medium">Category</th>
                   <th scope="col" className="py-1.5 text-right font-medium">Net flow</th>
                   <th scope="col" className="py-1.5 text-right font-medium">Assets</th>
-                  <th scope="col" className="py-1.5 text-right font-medium">Schemes</th>
+                  <th scope="col" className="hidden py-1.5 text-right font-medium sm:table-cell">Schemes</th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((r) => (
                   <tr key={`${r.section}|${r.category}`} className="border-b last:border-0">
                     <th scope="row" className="py-1.5 text-left font-normal"><AutoTerm>{r.category}</AutoTerm></th>
-                    <td className="py-1.5 text-right tabular-nums">{r.net_cr === null ? "—" : signedCrore(r.net_cr)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{r.aum_cr === null ? "—" : lakhCrore(r.aum_cr)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{r.schemes ?? "—"}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{r.net_cr === null ? "—" : signedCrore(r.net_cr)}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{r.aum_cr === null ? "—" : lakhCrore(r.aum_cr)}</td>
+                    <td className="hidden py-1.5 text-right tabular-nums sm:table-cell">{r.schemes ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -19,6 +19,8 @@ export function SymbolLink({ symbol, tracked }: { symbol: string; tracked: Set<s
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 
 function MoverList({ title, note, movers, tracked, mode }: { title: string; note: string; movers: Mover[]; tracked?: Set<string>; mode: "value" | "volume" }) {
+  // The last column only appears when some row has a figure for it, under a header that says what it is.
+  const hasExtra = movers.slice(0, 10).some((m) => (mode === "value" ? m.value_cr : m.volume_vs_week) !== null);
   return (
     <Card className="min-w-0 p-0 overflow-hidden">
       <div className="p-4 pb-2">
@@ -27,15 +29,25 @@ function MoverList({ title, note, movers, tracked, mode }: { title: string; note
       </div>
       <table className="w-full text-sm">
         <caption className="sr-only">{title}</caption>
+        <thead>
+          <tr className="border-t text-xs text-muted-foreground">
+            <th scope="col" className="px-4 py-1.5 text-left font-medium">Stock</th>
+            <th scope="col" className="px-2 py-1.5 text-right font-medium">Price (₹)</th>
+            <th scope="col" className="px-2 py-1.5 text-right font-medium">Change</th>
+            {hasExtra && <th scope="col" className="px-4 py-1.5 text-right font-medium">{mode === "value" ? "Traded value" : "Volume vs 1-week avg"}</th>}
+          </tr>
+        </thead>
         <tbody>
           {movers.slice(0, 10).map((m) => (
             <tr key={m.symbol} className="border-t">
               <td className="px-4 py-2"><SymbolLink symbol={m.symbol} tracked={tracked} />{m.name && <div className="text-xs text-muted-foreground truncate max-w-[180px]">{m.name}</div>}</td>
               <td className="px-2 py-2 text-right tabular-nums">{m.price?.toLocaleString("en-IN") ?? "—"}</td>
               <td className={`px-2 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
-              <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                {mode === "value" ? (m.value_cr === null ? "—" : `₹${m.value_cr.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`) : (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(0)}× wk avg`)}
-              </td>
+              {hasExtra && (
+                <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                  {mode === "value" ? (m.value_cr === null ? "—" : `₹${m.value_cr.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`) : (m.volume_vs_week === null ? "—" : `${m.volume_vs_week.toFixed(0)}× wk avg`)}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -173,7 +185,7 @@ export default function ActivitySection() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <Card className="min-w-0 p-4">
           <h3 className="font-semibold">F&amp;O ban list</h3>
           <p className="text-xs text-muted-foreground mb-3">No fresh derivative positions allowed{ban[0]?.as_of ? ` for ${shortDate(ban[0].as_of)}` : ""}</p>

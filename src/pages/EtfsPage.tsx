@@ -11,6 +11,7 @@ import SEOHead from "@/components/SEOHead";
 import StockTicker from "@/components/StockTicker";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,11 +21,13 @@ import { shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 import { arrangeEtfs, ETF_SORTS, fetchEtfs, type EtfBoardRow, type EtfSort } from "@/lib/nse-filings";
 import { Term } from "@/components/ui/term";
+import { usableOneYear, usablePremium } from "@/lib/etf-display";
 
 const STALE_MS = 10 * 60_000;
 const CRORE = 1e7;
 const NO_ROWS: EtfBoardRow[] = [];
-const signed = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const PAGE = 50;
+const signed = (v: number | null) => (v === null ? "—" : <span className="whitespace-nowrap">{`${v > 0 ? "+" : ""}${v.toFixed(2)}%`}</span>);
 
 const FAQ_ITEMS = [
   { q: "What is an ETF's NAV?", a: "The net asset value is what one unit of the fund is worth, from the fund's holdings, as the fund house calculates it. NSE's board shows the previous day's NAV beside today's traded price." },
@@ -38,6 +41,7 @@ export default function EtfsPage() {
   const live = !isPrerender();
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<EtfSort>("value");
+  const [shown, setShown] = useState(PAGE);
   const etfs = useQuery({ queryKey: ["nse-etfs"], queryFn: fetchEtfs, staleTime: STALE_MS, enabled: live });
   const rows = useMemo(() => arrangeEtfs(etfs.data ?? NO_ROWS, term, sort), [etfs.data, term, sort]);
   const loading = !live || etfs.isPending;
@@ -63,13 +67,13 @@ export default function EtfsPage() {
             <span className="text-xs font-medium text-muted-foreground" aria-hidden="true">Sort by</span>
             <div role="group" aria-label="Sort by" className={`${segmentTrack} max-w-full overflow-x-auto`}>
               {ETF_SORTS.map((s) => (
-                <button key={s.id} type="button" aria-pressed={sort === s.id} onClick={() => setSort(s.id)} className={segmentItem(sort === s.id)}>{s.label}</button>
+                <button key={s.id} type="button" aria-pressed={sort === s.id} onClick={() => { setSort(s.id); setShown(PAGE); }} className={segmentItem(sort === s.id)}>{s.label}</button>
               ))}
             </div>
           </div>
           <div className="flex w-full flex-col gap-1 sm:w-64">
             <label htmlFor="etf-search" className="text-xs font-medium text-muted-foreground">Fund or index</label>
-            <Input id="etf-search" type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. GOLDBEES or Nifty 50" maxLength={60} autoComplete="off" className="h-11 md:h-10" />
+            <Input id="etf-search" type="search" value={term} onChange={(e) => { setTerm(e.target.value); setShown(PAGE); }} placeholder="e.g. GOLDBEES or Nifty 50" maxLength={60} autoComplete="off" className="h-11 md:h-10" />
           </div>
         </div>
 
@@ -85,7 +89,7 @@ export default function EtfsPage() {
           ) : rows.length === 0 ? (
             <EmptyState text="No fund matches that search." />
           ) : (
-            <Card className="max-h-[70vh] overflow-auto p-0 [contain:paint]">
+            <Card className="overflow-auto p-0 [contain:paint] sm:max-h-[70vh]">
               <table ref={stackRef} className="stack-table data-table w-full min-w-[56rem] text-sm tabular-nums">
                 <caption className="sr-only">ETFs on NSE with price, NAV and premium or discount</caption>
                 <thead className="sticky top-0 z-[2]">
@@ -101,7 +105,7 @@ export default function EtfsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((e) => (
+                  {rows.slice(0, shown).map((e) => (
                     <tr key={e.symbol}>
                       <th scope="row" className="sticky left-0 z-[1] bg-card px-3 text-left font-normal">
                         <Link to={`/stock/${encodeURIComponent(e.symbol)}`} className="font-semibold hover:text-secondary hover:underline underline-offset-2">{e.symbol}</Link>
@@ -110,14 +114,17 @@ export default function EtfsPage() {
                       <td className="px-3 text-right">{e.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td className="px-3 text-right">{signed(e.change_pct)}</td>
                       <td className="px-3 text-right">{e.nav === null ? "—" : e.nav.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="px-3 text-right font-medium">{signed(e.premium_pct)}</td>
+                      <td className="px-3 text-right font-medium">{signed(usablePremium(e.premium_pct, e.nav))}</td>
                       <td className="px-3 text-right">{e.value === null ? "—" : (e.value / CRORE).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="px-3 text-right">{signed(e.change_1y_pct)}</td>
+                      <td className="px-3 text-right">{signed(usableOneYear(e.change_1y_pct))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </Card>
+          )}
+          {rows.length > shown && (
+            <Button variant="outline" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>Show {Math.min(PAGE, rows.length - shown)} more of {rows.length}</Button>
           )}
         </section>
 

@@ -11,7 +11,7 @@ const GROUPS: GlobalTicker["group"][] = ["US", "Europe", "Asia", "Rates", "Curre
 
 const price = (v: number, unit: GlobalTicker["unit"]) =>
   unit === "percent" ? `${v.toFixed(2)}%` :
-  unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}` : v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 100 ? 2 : 0 })}` : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
@@ -43,7 +43,7 @@ export default function GlobalCuesSection() {
 
   return (
     <section id="global" aria-labelledby="global-heading" className="scroll-mt-28 space-y-4">
-      <SectionHeading id="global-heading" title="Global cues" subtitle={`How world markets, the rupee and commodities closed${latest ? ` · to ${shortDate(latest)}` : ""}. Click one to chart its year.`} />
+      <SectionHeading id="global-heading" title="Global cues" subtitle={`How world markets, the rupee and commodities closed${latest ? ` · to ${shortDate(latest)}` : ""}. Click one to chart its year. Closes can run a session behind the live World board above.`} />
       {isLoading ? <Skeleton className="h-64 w-full" /> : (data ?? []).length === 0 ? (
         <EmptyState text="Global markets are collected each weekday morning." />
       ) : (
@@ -63,6 +63,7 @@ export default function GlobalCuesSection() {
                           <div className="truncate text-xs font-semibold text-muted-foreground">{t.name}</div>
                           {s ? (
                             <>
+                              <div className="text-[0.6875rem] text-muted-foreground">Close {shortDate(s.date)}</div>
                               <div className="mt-0.5 flex items-baseline justify-between gap-2">
                                 <span className="truncate text-base font-bold tabular-nums">{price(s.close, t.unit)}</span>
                                 <span className={`text-xs font-semibold tabular-nums ${tone(s.day)}`}>{pct(s.day)}</span>
@@ -78,7 +79,7 @@ export default function GlobalCuesSection() {
               );
             })}
           </div>
-          <Card className="min-w-0 p-4">
+          <Card className="min-w-0 p-4 lg:sticky lg:top-28 lg:self-start">
             <h3 className="font-semibold">{pick.name}</h3>
             {chosen && (
               <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
@@ -94,7 +95,7 @@ export default function GlobalCuesSection() {
                   <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={false} minTickGap={40} tickFormatter={(d: string) => shortDate(d).replace(/^\d+ /, "")} />
                   <YAxis tick={axisTick} tickLine={false} axisLine={false} width={56} domain={["auto", "auto"]} tickFormatter={(v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 })} />
                   <Tooltip {...tooltipStyle} labelFormatter={(d: string) => shortDate(d)} formatter={(v: unknown) => (typeof v === "number" ? price(v, pick.unit) : "—")} />
-                  <Area dataKey="close" name={pick.name} stroke={(chosen?.year ?? 0) >= 0 ? CHART.up : CHART.down} fill={(chosen?.year ?? 0) >= 0 ? CHART.up : CHART.down} fillOpacity={0.1} strokeWidth={2} dot={false} />
+                  <Area dataKey="close" name={pick.name} stroke={(chosen?.year ?? 0) >= 0 ? CHART.up : CHART.down} fill={(chosen?.year ?? 0) >= 0 ? CHART.up : CHART.down} fillOpacity={0.1} strokeWidth={2} dot={false} isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             )}

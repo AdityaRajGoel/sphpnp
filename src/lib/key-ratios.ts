@@ -22,7 +22,7 @@ type Def = {
 };
 
 /** One decimal; a value that rounds to zero shows "0.0%", never "-0.0%". */
-const pct = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1).replace(/^-(0\.0)$/, "$1")}%`;
+const pct = (v: number) => `${v.toFixed(1).replace(/^-(0\.0)$/, "$1")}%`;
 const signedPct = (v: number) => `${v > 0 ? "+" : ""}${pct(v)}`;
 
 /**

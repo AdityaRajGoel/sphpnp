@@ -15,12 +15,16 @@ import NotFound from "@/pages/NotFound";
 import IndexOverview from "@/components/markets/IndexOverview";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib/screener-metrics";
+import { marketCapFormatter } from "@/lib/format-market";
 import { median } from "@/lib/stock-peers";
 import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, tally } from "@/lib/market-lists";
 import { AutoTerm } from "@/components/ui/term";
 import { indexMetaDescription, indexPageTitle } from "@/lib/seo-title";
 
 const COLUMNS = ["price", "market_cap", "pe", "pb", "roe", "sales_growth_yoy"].map((id) => METRIC_BY_ID.get(id)!);
+/** Phones keep price and market cap; the rest would push the table off the card. */
+const PHONE_COLUMNS = new Set(["price", "market_cap"]);
+const columnVisibility = (id: string) => (PHONE_COLUMNS.has(id) ? "" : "hidden sm:table-cell");
 const BASE = "https://www.sphpnp.com";
 
 type Row = { symbol: string; name: string; industry: string | null; metrics: MetricRow | undefined };
@@ -94,6 +98,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
   const industries = kind === "index" ? tally(rows, (r) => r.industry) : [];
   const v = valuation.data;
   const metricOf = (id: string) => rows.map((r) => (r.metrics ? METRIC_BY_ID.get(id)!.get(r.metrics) : null));
+  const formatCap = marketCapFormatter(metricOf("market_cap"));
   // Only a positive P/E is a multiple, the same rule as the peer medians.
   const medPe = median(metricOf("pe").filter((x) => x !== null && x > 0));
   const medRoe = median(metricOf("roe"));
@@ -179,11 +184,11 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                   <table className="w-full text-sm sm:min-w-[760px]">
                     <thead>
                       <tr className="border-b bg-muted/40">
-                        <th scope="col" className="p-3 text-left font-medium">#</th>
+                        <th scope="col" className="hidden p-3 text-left font-medium sm:table-cell">#</th>
                         <th scope="col" className="sticky left-0 z-10 bg-card p-3 text-left font-medium">Company</th>
                         {/* Industry is the widest column and the least needed on a phone. */}
                         {kind === "index" && <th scope="col" className="hidden p-3 text-left font-medium sm:table-cell">Industry</th>}
-                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>)}
+                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className={`whitespace-nowrap p-3 text-right font-medium ${columnVisibility(m.id)}`}><AutoTerm>{m.label}</AutoTerm></th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -191,16 +196,16 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                         // The whole row opens the stock page; the name stays a real link for
                         // keyboards, crawlers and opening in a new tab.
                         <tr key={r.symbol} onClick={r.metrics ? (e) => { if (!(e.target as HTMLElement).closest("a")) navigate(`/stock/${encodeURIComponent(r.symbol)}`); } : undefined} className={`group border-b last:border-0 ${r.metrics ? "cursor-pointer hover:bg-muted/40" : ""}`}>
-                          <td className="p-3 tabular-nums text-muted-foreground">{i + 1}</td>
+                          <td className="hidden p-3 tabular-nums text-muted-foreground sm:table-cell">{i + 1}</td>
                           <th scope="row" className="sticky left-0 z-10 bg-card p-3 text-left font-normal">
                             {r.metrics
                               ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="font-medium text-foreground underline-offset-4 group-hover:text-secondary group-hover:underline">{r.name}</Link>
                               : <span>{r.name}</span>}
                             <span className="ml-2 tabular-nums text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
-                            {r.metrics && <ChevronRight className="ml-1 inline h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary" aria-hidden />}
+                            {r.metrics && <ChevronRight className="ml-1 hidden sm:inline h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary" aria-hidden />}
                           </th>
                           {kind === "index" && <td className="hidden p-3 text-muted-foreground sm:table-cell">{r.industry ?? "—"}</td>}
-                          {COLUMNS.map((m) => <td key={m.id} className="whitespace-nowrap p-3 text-right tabular-nums">{r.metrics ? displayMetric(m, r.metrics) : formatMetric(null, m.unit)}</td>)}
+                          {COLUMNS.map((m) => <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${columnVisibility(m.id)}`}>{m.id === "market_cap" ? formatCap(r.metrics ? m.get(r.metrics) : null) : r.metrics ? displayMetric(m, r.metrics) : formatMetric(null, m.unit)}</td>)}
                         </tr>
                       ))}
                     </tbody>

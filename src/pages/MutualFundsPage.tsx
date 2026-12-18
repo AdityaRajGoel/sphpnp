@@ -184,7 +184,7 @@ export default function MutualFundsPage() {
                           <span className="font-medium">{s.name}</span>
                           <span className="block text-xs text-muted-foreground">{s.amc ?? ""}{query ? ` · ${s.cat.name}` : ""}</span>
                         </th>
-                        <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{s.nav.toLocaleString("en-IN", { maximumFractionDigits: 4 })}</td>
+                        <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{s.nav.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>
                         {SORTS.map((k) => <td key={k.key} className={`px-3 py-2.5 text-right tabular-nums ${tone(s[k.key])} ${sort === k.key ? "font-semibold" : "hidden sm:table-cell"}`}>{pct(s[k.key])}</td>)}
                       </tr>
                     ))}

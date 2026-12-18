@@ -1,3 +1,4 @@
+import { fpiFlowSentence } from "@/lib/format-market";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -115,7 +116,7 @@ export default function EconomyPage() {
       <Section id="flows" title="Foreign flows" subtitle={`Net equity bought or sold by foreign portfolio investors, last ${FLOW_DAYS} sessions.`} link={{ to: "/fii-dii-data", label: "FII and DII data" }}>
         <DataCard title="FPI net equity" measure="₹ crore a day, NSDL" source="NSDL" asOf={flows.length ? shortDate(flows[flows.length - 1].date) : null}>
           <Loaded live={live} query={fpi} empty={flows.length === 0} emptyText="FPI flows appear after the first daily collection from NSDL.">
-            <p className="mb-2 text-sm text-muted-foreground">Over these sessions foreign investors were net {flowTotal >= 0 ? "buyers" : "sellers"} of <span className="font-semibold tabular-nums text-foreground">₹{crore(Math.abs(flowTotal))} crore</span> of equity.</p>
+            <p className="mb-2 text-sm text-muted-foreground">{fpiFlowSentence(flowTotal)}</p>
             <TrendChart kind="bar" label="Daily FPI net equity flow in rupees crore" data={flows.map((f) => ({ x: f.date, net: f.net_cr }))} series={[{ key: "net", name: "Net equity (₹ cr)", color: CHART.primary }]} formatX={(x) => shortDate(x).replace(/ \d{4}$/, "")} formatY={(v) => v.toLocaleString("en-IN")} height={180} zeroLine />
           </Loaded>
         </DataCard>

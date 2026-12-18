@@ -58,7 +58,7 @@ export default function MarketListsHubPage() {
                       <th scope="col" className="sticky left-0 z-10 bg-muted p-3 text-left font-medium">Index</th>
                       <th scope="col" className="p-3 text-right font-medium">Close</th>
                       <th scope="col" className="p-3 text-right font-medium">Day</th>
-                      <th scope="col" className="p-3 text-right font-medium">1 year</th>
+                      <th scope="col" className="hidden p-3 text-right font-medium sm:table-cell">1 year</th>
                       <th scope="col" className="p-3 text-right font-medium"><AutoTerm>P/E</AutoTerm></th>
                     </tr>
                   </thead>
@@ -72,9 +72,9 @@ export default function MarketListsHubPage() {
                           </th>
                           {board.isLoading ? <td colSpan={4} className="p-3"><Skeleton className="h-4 w-full" /></td> : (
                             <>
-                              <td className="p-3 text-right tabular-nums">{r?.close ? r.close.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "—"}</td>
+                              <td className="p-3 text-right tabular-nums">{r?.close ? r.close.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}</td>
                               <td className={`p-3 text-right tabular-nums ${tone(r?.change_pct ?? null)}`}>{pct(r?.change_pct ?? null)}</td>
-                              <td className={`p-3 text-right tabular-nums ${tone(r?.year_pct ?? null)}`}>{pct(r?.year_pct ?? null)}</td>
+                              <td className={`hidden p-3 text-right tabular-nums sm:table-cell ${tone(r?.year_pct ?? null)}`}>{pct(r?.year_pct ?? null)}</td>
                               <td className="p-3 text-right tabular-nums">{r?.pe ? r.pe.toFixed(2) : "—"}</td>
                             </>
                           )}

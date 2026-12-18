@@ -350,11 +350,11 @@ const BrokerageCalculatorPage = () => {
               <dl>
                 {chargeRows.map((row) => (
                   <div key={row.label} className="flex items-center justify-between gap-4 py-3 border-b border-border/20 last:border-0">
-                    <dt className="flex flex-col">
+                    <dt className="flex min-w-0 flex-col">
                       <span className="text-sm text-foreground">{row.label}</span>
                       <span className="text-xs text-muted-foreground">{row.hint}</span>
                     </dt>
-                    <dd className="min-w-0 break-all text-right tabular-nums text-sm font-medium text-foreground tabular-nums">{fmt(row.value)}</dd>
+                    <dd className="shrink-0 whitespace-nowrap text-right tabular-nums text-sm font-medium text-foreground">{fmt(row.value)}</dd>
                   </div>
                 ))}
               </dl>

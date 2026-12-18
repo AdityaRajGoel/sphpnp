@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
+import { dayChip } from "@/lib/format-market";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
@@ -9,6 +10,7 @@ import LiveIndicator from "@/components/ui/live-indicator";
 import { getWorldBoard, type BoardGroup, type BoardRow } from "@/lib/world-markets";
 import { CHART, SectionHeading, EmptyState } from "./chart-kit";
 import { AutoTerm } from "@/components/ui/term";
+import { symbolsDidNotAnswer } from "@/lib/format-market";
 
 const TABS: { id: BoardGroup; label: string; note: string }[] = [
   { id: "world", label: "World indices", note: "Main index of 40 markets. Changes over 1, 5, 21 and 62 sessions." },
@@ -35,6 +37,8 @@ function Spark({ values }: { values: number[] }) {
 }
 
 /** Heat strip: the day's move per market, strongest first - a world map without the map. */
+const CHIP_FILL = { up: "--secondary", down: "--destructive", flat: "--muted-foreground" } as const;
+
 export function HeatStrip({ rows }: { rows: BoardRow[] }) {
   const stagger = useStagger();
   const sorted = [...rows].filter((r) => r.day !== null).sort((a, b) => b.day! - a.day!);
@@ -47,9 +51,11 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
   return (
     <motion.div className="flex flex-wrap gap-1" role="list" aria-label="Day's change by market" {...stagger.parent}>
       {sorted.map((r) => {
+        // A move that rounds to zero is unsigned and neutral ("Nifty -0.0" in red, Dec 2026).
+        const chip = dayChip(r.day!);
         // Capped at 0.5: stronger fills failed contrast with the text in both
         // themes (dark text on the light theme, light text on the dark one).
-        const alpha = 0.12 + 0.38 * Math.min(1, Math.abs(r.day!) / scale);
+        const alpha = chip.tone === "flat" ? 0.12 : 0.12 + 0.38 * Math.min(1, Math.abs(r.day!) / scale);
         return (
           <motion.span
             key={r.symbol}
@@ -57,9 +63,9 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
             role="listitem"
             title={`${r.name}: ${pct(r.day)}`}
             className="rounded px-1.5 py-1 text-xs font-semibold tabular-nums text-foreground"
-            style={{ background: `hsl(var(${r.day! >= 0 ? "--secondary" : "--destructive"}) / ${alpha})` }}
+            style={{ background: `hsl(var(${CHIP_FILL[chip.tone]}) / ${alpha})` }}
           >
-            {label(r)} {r.day! >= 0 ? "+" : ""}{r.day!.toFixed(1)}
+            {label(r)} {chip.text}
           </motion.span>
         );
       })}
@@ -91,7 +97,7 @@ export default function WorldMarketsSection() {
 
   return (
     <section id="world" aria-labelledby="world-heading" className="scroll-mt-28 space-y-4">
-      <SectionHeading id="world-heading" title="World board" subtitle="Global indices, Indian sectors and ETFs from their latest closes.">
+      <SectionHeading id="world-heading" title="World board" subtitle="Global indices, Indian sectors and ETFs, at their latest price. Global cues below show the previous close.">
         <div role="tablist" aria-label="Board" className="flex gap-1 rounded-lg bg-muted p-1">
           {TABS.map((t) => (
             <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${tab === t.id ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
@@ -164,7 +170,7 @@ export default function WorldMarketsSection() {
           </Card>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <LiveIndicator updatedAt={data.generated_at} />
-            <span>{active.note}{data.failed.length > 0 && ` ${data.failed.length} symbols did not answer.`}</span>
+            <span>{active.note}{data.failed.length > 0 && ` ${symbolsDidNotAnswer(data.failed.length)}`}</span>
           </p>
         </>
       )}

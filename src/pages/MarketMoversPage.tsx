@@ -13,8 +13,9 @@ import { SymbolLink } from "@/components/markets/ActivitySection";
 import { SectorPerformance } from "@/components/markets/SectorStrip";
 import NotFound from "@/pages/NotFound";
 import { lakhs, marketSnapshots, trackedSymbols, type Mover } from "@/lib/market-data";
-import { MOVER_LISTS, istDateTime, moverList, moverMetaDescription, type MoverColumn } from "@/lib/market-movers";
+import { MOVER_LISTS, columnsWithData, istDateTime, moverDescription, moverList, moverMetaDescription, type MoverColumn } from "@/lib/market-movers";
 import { AutoTerm } from "@/components/ui/term";
+import { fixed2 } from "@/lib/format-market";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const crore = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v >= 100 ? 0 : 2 })} Cr`);
@@ -55,6 +56,7 @@ export function MoverListNav({ current }: { current: string }) {
 }
 
 export function MoverTable({ movers, columns, caption, tracked }: { movers: Mover[]; columns: MoverColumn[]; caption: string; tracked: Set<string> | undefined }) {
+  const shown = columnsWithData(columns, movers);
   return (
     <Card className="overflow-x-auto p-0">
       <table className="w-full text-sm">
@@ -64,7 +66,7 @@ export function MoverTable({ movers, columns, caption, tracked }: { movers: Move
             <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Price (₹)</th>
             <th scope="col" className="px-3 py-2.5 text-right font-medium">Change</th>
-            {columns.map((c) => <th key={c} scope="col" className="px-3 py-2.5 text-right font-medium"><AutoTerm>{COLUMN[c].label}</AutoTerm></th>)}
+            {shown.map((c, i) => <th key={c} scope="col" className={`whitespace-nowrap px-3 py-2.5 text-right font-medium ${i > 0 ? "hidden sm:table-cell" : ""}`}><AutoTerm>{COLUMN[c].label}</AutoTerm></th>)}
           </tr>
         </thead>
         <tbody>
@@ -74,9 +76,9 @@ export function MoverTable({ movers, columns, caption, tracked }: { movers: Move
                 <SymbolLink symbol={m.symbol} tracked={tracked} />
                 {m.name && <div className="max-w-[220px] truncate text-xs text-muted-foreground">{m.name}</div>}
               </td>
-              <td className="px-3 py-2 text-right tabular-nums">{m.price?.toLocaleString("en-IN", { maximumFractionDigits: 2 }) ?? "—"}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{fixed2(m.price)}</td>
               <td className={`px-3 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
-              {columns.map((c) => <td key={c} className="px-3 py-2 text-right tabular-nums text-muted-foreground">{COLUMN[c].cell(m)}</td>)}
+              {shown.map((c, i) => <td key={c} className={`whitespace-nowrap px-3 py-2 text-right tabular-nums text-muted-foreground ${i > 0 ? "hidden sm:table-cell" : ""}`}>{COLUMN[c].cell(m)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -104,14 +106,14 @@ const MarketMoversPage = () => {
     <div className="min-h-svh bg-background">
       <SEOHead
         title={list.seoTitle}
-        description={moverMetaDescription(list, movers, snap.data?.as_of ?? null) ?? list.description}
+        description={moverMetaDescription(list, movers, snap.data?.as_of ?? null) ?? moverDescription(list, movers)}
         dateModified={snap.data?.as_of ?? undefined}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: list.label }]}
       />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: list.label }]} />
       <main className="container mx-auto px-4 py-8 max-sm:pt-4">
-        <PageHeader className="mb-6" eyebrow="Market movers" title={list.title} description={list.description}>
+        <PageHeader className="mb-6" eyebrow="Market movers" title={list.title} description={moverDescription(list, movers)}>
           {asOf && <HeaderStat label="As of" value={asOf} />}
           {!snap.isLoading && <HeaderStat label="Stocks" value={movers.length} />}
         </PageHeader>
