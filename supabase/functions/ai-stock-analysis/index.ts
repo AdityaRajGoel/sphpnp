@@ -1,5 +1,6 @@
 /// <reference lib="deno.ns" />
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { clientIp } from "../_shared/client-ip.ts";
 import { AI_DEADLINE_MS, AI_MIN_STEP_MS, runCascade, type CascadeStep } from "../_shared/ai-cascade.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fetchCompanyRecord, formatCompanyRecord } from "../_shared/company-record.ts";
@@ -1390,10 +1391,8 @@ serve(async (req) => {
     // ── Per-client rate limit (fails OPEN if the RPC/table isn't available,
     //    so a DB hiccup never blocks all users) ──
     try {
-      const clientId =
-        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        req.headers.get("x-real-ip") ||
-        "anon";
+      // The real visitor address: a forged first entry used to buy unlimited AI reports.
+      const clientId = clientIp(req);
       const bucket = `ai:${clientId}`;
       const { data: allowed, error: rlError } = await sb.rpc("check_ai_rate_limit", {
         p_bucket: bucket,

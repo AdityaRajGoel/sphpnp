@@ -2,6 +2,7 @@
 // /start handler (telegram-webhook) redeems the token and subscribes the chat.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp } from "../_shared/client-ip.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +27,7 @@ Deno.serve(async (req) => {
   if (symbols.length === 0) return json({ error: "Add stocks to your watchlist first" }, 400);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const client = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "anon";
+  const client = clientIp(req);
   const { data: allowed } = await sb.rpc("check_ai_rate_limit", { p_bucket: `tglink:${client}`, p_max: 10, p_window_seconds: 3600 });
   if (allowed === false) return json({ error: "Too many links requested; try again in an hour" }, 429);
 

@@ -1,4 +1,5 @@
 import { normaliseIndianMobile } from "../_shared/indian-mobile.ts";
+import { clientIp } from "../_shared/client-ip.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -10,8 +11,9 @@ const rateLimits = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 5;
 const RATE_WINDOW = 10 * 60 * 1000;
 
+// The real visitor address: a forged X-Forwarded-For no longer earns a fresh spam allowance.
 function getRateLimitKey(req: Request): string {
-  return req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || 'unknown';
+  return clientIp(req);
 }
 
 function checkRateLimit(ip: string): boolean {

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { clientIp as visitorIp, safeEqual } from '../_shared/client-ip.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -10,8 +11,9 @@ const MAX_ATTEMPTS = 5
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000
 const ATTEMPT_WINDOW_MS = 5 * 60 * 1000
 
+// The real visitor address: a forged X-Forwarded-For no longer earns a fresh lockout bucket.
 function getRateLimitKey(req: Request): string {
-  return req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || 'unknown'
+  return visitorIp(req)
 }
 
 function checkRateLimit(ip: string): { allowed: boolean; retryAfterSeconds?: number } {
@@ -73,7 +75,7 @@ Deno.serve(async (req) => {
       const shareId = formData.get('share_id') as string
 
       const ADMIN_PASSWORD = Deno.env.get('ADMIN_PASSWORD')
-      if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
+      if (!ADMIN_PASSWORD || !(await safeEqual(password ?? '', ADMIN_PASSWORD))) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
       clearAttempts(clientIp)
 
       if (!file) return safeErrorResponse(400, 'No file provided')
@@ -119,14 +121,14 @@ Deno.serve(async (req) => {
     if (action === 'verify') {
       const ADMIN_PASSWORD = Deno.env.get('ADMIN_PASSWORD')
       if (!ADMIN_PASSWORD) return safeErrorResponse(500, 'Server configuration error')
-      if (password !== ADMIN_PASSWORD) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
+      if (!(await safeEqual(password, ADMIN_PASSWORD))) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
       clearAttempts(clientIp)
       return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     const ADMIN_PASSWORD = Deno.env.get('ADMIN_PASSWORD')
     if (!ADMIN_PASSWORD) return safeErrorResponse(500, 'Server configuration error')
-    if (password !== ADMIN_PASSWORD) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
+    if (!(await safeEqual(password, ADMIN_PASSWORD))) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
     clearAttempts(clientIp)
 
     if (action === 'update') {

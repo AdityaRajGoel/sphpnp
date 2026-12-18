@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { clientIp as visitorIp, safeEqual } from "../_shared/client-ip.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,9 +15,8 @@ const MAX_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 const ATTEMPT_WINDOW_MS = 5 * 60 * 1000;
 
-function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("cf-connecting-ip") || "unknown";
-}
+// The real visitor address (see _shared/client-ip.ts): the first entry could be forged.
+const clientIp = visitorIp;
 
 function lockedFor(ip: string): number {
   const now = Date.now();
@@ -56,7 +56,7 @@ serve(async (req) => {
 
     // Verify admin password
     const adminPassword = Deno.env.get("ADMIN_PASSWORD");
-    if (!adminPassword || !password || password !== adminPassword) {
+    if (!adminPassword || typeof password !== "string" || !(await safeEqual(password, adminPassword))) {
       recordFailedAttempt(ip);
       return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
         status: 401,
