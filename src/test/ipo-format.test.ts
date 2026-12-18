@@ -144,3 +144,12 @@ describe("scraped section cells", () => {
     expect(signTone(-1)).toBe("text-destructive");
   });
 });
+
+describe("tidySectionCell spacing", () => {
+  it("joins the rupee sign to its figure and a multiple to its x", () => {
+    expect(tidySectionCell("₹ 10 per share")).toBe("₹10 per share");
+    expect(tidySectionCell("agg. up to ₹ 100.74 Cr")).toBe("agg. up to ₹100.74 Cr");
+    expect(tidySectionCell("71.47 x")).toBe("71.47x");
+    expect(tidySectionCell("Box x 2")).toBe("Box x 2");
+  });
+});

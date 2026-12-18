@@ -253,3 +253,16 @@ describe("unlisted company pages", () => {
     expect(unlistedDisplayName("Ani technologies (OLA) Unlisted Share")).toBe("Ani technologies (OLA)");
   });
 });
+
+describe("unlistedDisplayName, stacked legal endings", () => {
+  it("drops every trailing legal word, not just the last", () => {
+    expect(unlistedDisplayName("Airlife Gases Private Limited")).toBe("Airlife Gases");
+    expect(unlistedDisplayName("Frick India Pvt Ltd")).toBe("Frick India");
+    expect(unlistedDisplayName("Cultfit Healthcare Private Ltd.")).toBe("Cultfit Healthcare");
+  });
+
+  it("keeps a legal word inside brackets and in the middle of a name", () => {
+    expect(unlistedDisplayName("Bira91 (B9 Beverages Pvt Ltd)")).toBe("Bira91 (B9 Beverages Pvt Ltd)");
+    expect(unlistedDisplayName("Private Equity Partners Ltd")).toBe("Private Equity Partners");
+  });
+});

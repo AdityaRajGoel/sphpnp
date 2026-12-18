@@ -1,21 +1,9 @@
-import { Search, Phone, TrendingUp, TrendingDown, ShieldCheck, Handshake, Sparkles, Star, ChevronRight, BadgeCheck, Clock, AlertTriangle, Building2, MapPin, Calendar, BarChart3 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { TrendingUp, ShieldCheck, Handshake, Sparkles, Star, BadgeCheck, Clock, AlertTriangle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { IllustrationFrame } from "@/components/ui/illustration";
-import { motion, Variants, AnimatePresence } from "motion/react";
-import { useState, useEffect, useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { EASE_OUT, revealFade, revealSection } from "@/lib/motion";
-import { pressable } from "@/lib/pressable";
-import { Link } from "react-router-dom";
-import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
-
-type StockItem = {
-  name: string; short: string; tag: string; tagColor: string; price: string;
-  buyPrice?: string | null; sellPrice?: string | null; minQty: string; color: string;
-  imageUrl?: string | null; description?: string | null; sector?: string | null;
-  foundedYear?: string | null; headquarters?: string | null;
-};
+import { motion, Variants } from "motion/react";
+import { EASE_OUT, revealSection } from "@/lib/motion";
 
 const benefits = [
   { icon: TrendingUp, title: "High Growth Potential", desc: "Invest early in companies before they go public for maximum returns.", stat: "300%+", statLabel: "Avg. Pre-IPO Returns" },
@@ -26,116 +14,12 @@ const benefits = [
 const containerVariants: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
 const itemVariants: Variants = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } } };
 
-const UnlistedShares = () => {
-  const [stocks, setStocks] = useState<StockItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedStock, setSelectedStock] = useState<StockItem | null>(null);
-  const [query, setQuery] = useState("");
-  const [sector, setSector] = useState<string>("all");
-
-  useEffect(() => {
-    const fetchShares = async () => {
-      try {
-        const { data, error } = await supabase.functions.invoke("manage-unlisted-shares", {
-          body: { action: "list" }
-        });
-        
-        if (error) {
-          console.error('Error fetching unlisted shares:', error);
-          setStocks([]); // never serve stale hardcoded quotes as current
-          return;
-        }
-        
-        if (data && data.success && Array.isArray(data.data)) {
-          type ApiShare = { is_active?: boolean; name: string; short_code: string; tag?: string; tag_color?: string; price: string; buy_price?: string | null; sell_price?: string | null; min_qty?: string; gradient_color?: string; image_url?: string | null; company_description?: string | null; sector?: string | null; founded_year?: string | null; headquarters?: string | null };
-          const activeShares = (data.data as ApiShare[]).filter((s) => s.is_active !== false);
-          if (activeShares.length > 0) {
-            setStocks(activeShares.map((s) => ({
-              name: s.name,
-              short: s.short_code,
-              tag: s.tag || 'Popular',
-              tagColor: s.tag_color || 'bg-secondary/10 text-secondary',
-              price: s.price,
-              buyPrice: s.buy_price,
-              sellPrice: s.sell_price,
-              minQty: s.min_qty || '1 Share',
-              color: s.gradient_color || 'from-blue-600 to-blue-800',
-              imageUrl: s.image_url,
-              description: s.company_description,
-              sector: s.sector || 'General',
-              foundedYear: s.founded_year,
-              headquarters: s.headquarters,
-            })));
-          } else {
-            setStocks([]);
-          }
-        } else {
-          setStocks([]);
-        }
-      } catch (err) {
-        console.error('Failed to fetch unlisted shares:', err);
-        setStocks([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchShares();
-
-    // Re-fetch when tab becomes visible again (e.g. after being in background)
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchShares();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    // Also re-fetch on window focus as a fallback
-    const handleFocus = () => fetchShares();
-    window.addEventListener('focus', handleFocus);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
-    };
-  }, []);
-
-  const sectors = useMemo(
-    () => [...new Set(stocks.map((s) => s.sector || "General"))].sort(),
-    [stocks],
-  );
-
-  /**
-   * The catalogue runs to 50+ companies in one flat grid. Without a way to
-   * narrow it, finding a specific name means scrolling the whole list, which is
-   * the difference between a browsable catalogue and a wall.
-   */
-  const visibleStocks = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = stocks.filter((s) => {
-      const matchesSector = sector === "all" || (s.sector || "General") === sector;
-      const matchesQuery =
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.short.toLowerCase().includes(q) ||
-        (s.sector ?? "").toLowerCase().includes(q);
-      return matchesSector && matchesQuery;
-    });
-
-    // Copied before sorting: sort mutates, and mutating the state array in a
-    // memo would reorder `stocks` itself behind React's back.
-    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-  }, [stocks, query, sector]);
-
-  // Escape key to close stock detail modal
-  useEffect(() => {
-    if (!selectedStock) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedStock(null);
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [selectedStock]);
-
+/**
+ * The unlisted page's frame: the hero, then the company grid passed in as children
+ * (components/UnlistedCompanyIndex), then benefits and the risk disclaimer. The two
+ * hand-picked featured cards that used to sit here duplicated the full grid and are gone.
+ */
+const UnlistedShares = ({ children }: { children?: ReactNode }) => {
   return (
     <div>
       {/* Hero */}
@@ -158,7 +42,7 @@ const UnlistedShares = () => {
           <motion.p className="text-secondary font-semibold text-lg mb-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Get started with just 1 share.</motion.p>
           <motion.div className="flex flex-wrap justify-center lg:justify-start gap-6 text-primary-foreground/60 text-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
             <div className="flex items-center gap-2"><BadgeCheck className="w-4 h-4 text-secondary" /> Settled to your Demat</div>
-            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-brand-gold" /> Instant Transfer</div>
+            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-brand-gold" /> Off-market transfer to your demat</div>
             <div className="flex items-center gap-2"><Star className="w-4 h-4 text-brand-gold" /> 5-Star Rated</div>
           </motion.div>
           </div>
@@ -172,216 +56,7 @@ const UnlistedShares = () => {
         </div>
       </section>
 
-      {/* Stock Cards */}
-      <section className="py-8 md:py-16 bg-background relative">
-        <div className="container mx-auto px-4">
-          <motion.div className="text-center mb-10" {...revealSection}>
-            <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">Available Unlisted Shares</h2>
-            <p className="text-muted-foreground">Contact us for live pricing & availability</p>
-          </motion.div>
-
-          {/* Catalogue controls. Rendered only once there is something to
-              narrow: showing a disabled search box over a skeleton or over the
-              "quotes unavailable" state suggests the list is empty because of
-              a filter, which would be misleading. */}
-          {!isLoading && stocks.length > 0 && (
-            <div className="flex flex-col sm:flex-row gap-3 mb-6 max-w-3xl mx-auto">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search company or sector..."
-                  aria-label="Search unlisted shares"
-                  className="w-full h-10 pl-10 pr-3 rounded-lg bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
-                />
-              </div>
-              <select
-                value={sector}
-                onChange={(e) => setSector(e.target.value)}
-                aria-label="Filter by sector"
-                className="h-10 px-3 rounded-lg bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-secondary/40"
-              >
-                <option value="all">All sectors</option>
-                {sectors.map((sec) => (
-                  <option key={sec} value={sec}>{sec}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {!isLoading && stocks.length > 0 && (
-            <p className="text-center text-xs text-muted-foreground mb-6" aria-live="polite">
-              Showing {visibleStocks.length} of {stocks.length} companies
-            </p>
-          )}
-
-          {isLoading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <Card key={i} className="border-border/50 animate-pulse">
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 bg-muted rounded-xl shrink-0" />
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-muted rounded w-3/4" />
-                        <div className="h-3 bg-muted rounded w-1/2" />
-                        <div className="h-3 bg-muted rounded w-1/3" />
-                      </div>
-                    </div>
-                    <div className="mt-3 h-16 bg-muted rounded" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : stocks.length === 0 ? (
-            /* The hardcoded quote table that used to back this case held prices
-               from whenever it was last edited. Unlisted quotes move, and a
-               stale number presented as current is the same problem as an
-               invented one. */
-            <div className="py-10 text-center">
-              <p className="text-sm font-medium text-foreground">Live quotes are temporarily unavailable</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Unlisted share prices change frequently. Please call us for current buy and sell levels.
-              </p>
-            </div>
-          ) : (
-            visibleStocks.length === 0 ? (
-              <div className="py-10 text-center">
-                <p className="text-sm font-medium text-foreground">No companies match your filters</p>
-                <button
-                  type="button"
-                  onClick={() => { setQuery(""); setSector("all"); }}
-                  className="text-xs text-secondary font-semibold hover:underline mt-1"
-                >
-                  Clear filters
-                </button>
-              </div>
-            ) : (
-            <motion.div key={`${sector}-${visibleStocks.length}`} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }}>
-              {visibleStocks.map((stock, index) => (
-                <motion.div key={stock.name} variants={itemVariants}>
-                  <Card className="group cursor-pointer transition-[color,background-color,border-color,box-shadow] duration-base border-border/50 hover:border-secondary/50 "
-                    onClick={() => setSelectedStock(stock)} {...pressable(() => setSelectedStock(stock))}>
-                    <CardContent className="p-5">
-                      <div className="flex items-start gap-4">
-                        {stock.imageUrl ? (
-                          <img src={stock.imageUrl} alt={stock.short} width={56} height={56} className="w-14 h-14 rounded-xl object-contain bg-white shrink-0" />
-                        ) : (
-                          <div className={`w-14 h-14 bg-gradient-to-br ${stock.color} rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 `}>{stock.short}</div>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-heading font-semibold text-foreground text-sm leading-tight group-hover:text-secondary transition-colors line-clamp-2">{stock.name}</h3>
-                          {/* Our price is never published: rates are quoted per enquiry. */}
-                          <p className="mt-2 text-sm font-semibold text-foreground">Contact for price and availability</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${stock.tagColor}`}>{stock.tag}</span>
-                            {stock.sector && stock.sector !== "General" && <span className="text-xs text-muted-foreground">{stock.sector}</span>}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-1">Min: {stock.minQty}</p>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-secondary transition-colors shrink-0 mt-4" />
-                      </div>
-                      {/* A price chart used to sit here. It was a Math.random()
-                          walk whose direction came from `index % 3`, so every
-                          third card trended down regardless of the scrip. The
-                          quoted price is real and admin-maintained; there is no
-                          price history behind it to plot. */}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </motion.div>
-            )
-          )}
-
-          <motion.p className="text-center text-muted-foreground mt-8 text-base" {...revealFade}>
-            ...and many more! <span className="text-secondary font-semibold">Contact us for pricing & availability.</span>
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Stock Detail Modal */}
-      <AnimatePresence>
-        {selectedStock && (
-          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 " initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedStock(null)}>
-            <motion.div className="bg-card rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }} onClick={(e) => e.stopPropagation()}>
-              <div className="p-6">
-                <div className="flex items-start gap-4 mb-5">
-                  {selectedStock.imageUrl ? (
-                    <img src={selectedStock.imageUrl} alt={selectedStock.short} width={64} height={64} className="w-16 h-16 rounded-xl object-contain bg-white" />
-                  ) : (
-                    <div className={`w-16 h-16 bg-gradient-to-br ${selectedStock.color} rounded-xl flex items-center justify-center text-sm font-bold text-white`}>{selectedStock.short}</div>
-                  )}
-                  <div className="flex-1">
-                    <h3 className="font-heading text-lg font-bold text-foreground">{selectedStock.name}</h3>
-                    <div className="flex gap-2 mt-1">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${selectedStock.tagColor}`}>{selectedStock.tag}</span>
-                      {selectedStock.sector && <span className="text-xs text-muted-foreground">{selectedStock.sector}</span>}
-                    </div>
-                  </div>
-                  <button onClick={() => setSelectedStock(null)} className="text-muted-foreground hover:text-foreground text-xl">×</button>
-                </div>
-
-                {/* No published price: the desk quotes live pricing and availability on request. */}
-                <div className="mb-5 rounded-xl bg-secondary/5 p-4">
-                  <div className="text-sm font-semibold text-foreground">Contact us for the live price and availability</div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Unlisted rates move with demand.{" "}
-                    <Link to={`/unlisted-space/${companyKey(selectedStock.name)}`} className="font-semibold text-secondary hover:underline">See the company page</Link>{" "}
-                    for its estimated market price, financials and shareholding.
-                  </p>
-                </div>
-
-                {/* Price Chart */}
-                <div className="bg-muted/30 rounded-xl p-4 mb-5">
-                  <div className="flex items-center gap-2 mb-2">
-                    <BarChart3 className="w-4 h-4 text-secondary" />
-                    <span className="text-sm font-semibold text-foreground">Price History</span>
-                  </div>
-                  {/* The "indicative" chart here was a random walk hardcoded to
-                      trend upward. A disclaimer under an invented rising line
-                      still leaves the impression of a rising price. */}
-                  <p className="text-xs text-muted-foreground">
-                    Unlisted shares trade off-exchange, so there is no public price history to chart.
-                    Contact us for indicative pricing and past transaction levels.
-                  </p>
-                </div>
-
-                {/* Company Info */}
-                {(selectedStock.description || selectedStock.foundedYear || selectedStock.headquarters) && (
-                  <div className="mb-5">
-                    <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2"><Building2 className="w-4 h-4 text-secondary" /> Company Information</h4>
-                    {selectedStock.description && <p className="text-sm text-muted-foreground mb-3">{selectedStock.description}</p>}
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      {selectedStock.foundedYear && <div className="flex items-center gap-1.5 text-muted-foreground"><Calendar className="w-3.5 h-3.5" /> Founded: {selectedStock.foundedYear}</div>}
-                      {selectedStock.headquarters && <div className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="w-3.5 h-3.5" /> {selectedStock.headquarters}</div>}
-                      <div className="flex items-center gap-1.5 text-muted-foreground">Min Qty: {selectedStock.minQty}</div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex gap-3">
-                  <Button asChild className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-                    <a
-                      href={`https://wa.me/919416400314?text=${encodeURIComponent(
-                        `Hi, I'm interested in buying *${selectedStock.name}* (${selectedStock.short}) unlisted shares.\n\nPlease share live pricing and availability.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.387 0-4.597-.826-6.337-2.207l-.446-.355-2.624.879.879-2.624-.355-.446A9.935 9.935 0 012 12C2 6.486 6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
-                      WhatsApp Inquiry
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" className="flex-1"><a href="tel:+919416400314"><Phone className="w-4 h-4 mr-2" /> Call Now</a></Button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {children}
 
       {/* Benefits */}
       <section className="py-8 md:py-16 bg-muted/30">
@@ -409,7 +84,7 @@ const UnlistedShares = () => {
       {/* Disclaimer */}
       <section className="py-8 bg-muted/20">
         <div className="container mx-auto px-4">
-          <motion.div className="bg-destructive/5 border-destructive/20 rounded-2xl p-6 md:p-8" {...revealSection}>
+          <motion.div className="border bg-destructive/5 border-destructive/20 rounded-2xl p-6 md:p-8" {...revealSection}>
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 bg-destructive/10 rounded-xl flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6 text-destructive" />

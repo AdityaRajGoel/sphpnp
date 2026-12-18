@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ExternalLink, MessageCircle, Phone, Rocket } from "lucide-react";
@@ -8,7 +9,6 @@ import PageTransition from "@/components/PageTransition";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
-import DrawLine from "@/components/ui/DrawLine";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { AutoTerm } from "@/components/ui/term";
@@ -21,9 +21,16 @@ import type { Profile } from "../../supabase/functions/_shared/unlisted-profile"
 import { unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos } from "@/lib/ipo";
 import { canonicalKey, companyKey } from "../../supabase/functions/_shared/unlisted-sources";
-import type { UnlistedCompany } from "@/lib/unlisted";
+import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
 
-const inr = (n: number, digits = 2) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`;
+/** Recharts loads only on pages that have a price history to draw. */
+const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
+import type { UnlistedCompany } from "@/lib/unlisted";
+import { formatSharePrice } from "@/lib/unlisted-format";
+import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
+
+/** A share price (₹50.40); with digits 0, a whole-rupee amount such as a minimum investment. */
+const inr = (n: number, digits = 2) => (digits === 2 ? formatSharePrice(n) : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`);
 const crore = (n: number | null) => (n === null ? "–" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: n >= 100 ? 0 : 2 })} cr`);
 const pct = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)}%`);
 const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -225,7 +232,9 @@ export default function UnlistedCompanyPage() {
   // The company shows once prices load; details (about, financials, news) fill in after.
   const loading = companies.isLoading;
   const state = loading ? "loading" : company ? "ready" : "missing";
-  const series = (details?.price_series ?? []).slice(-365).map(([, v]) => v);
+  const series = details?.price_series ?? [];
+  // Draw the chart only when its history has at least two valid points, so no placeholder appears and vanishes.
+  const drawable = series.length > 20 && rangeSummary(priceRange(series, "all")) !== null;
   const baseAbout = company?.own?.description ? [company.own.description] : details?.about ?? [];
   const about = profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout;
   const holders = details?.shareholding
@@ -277,10 +286,12 @@ export default function UnlistedCompanyPage() {
               <div className="min-w-0 space-y-10">
                 <IpoLink slug={company.slug} />
                 <KeyFigures company={company} details={details} profile={profile} />
-                {series.length > 20 && (
-                  <section aria-labelledby="chart-h" className="space-y-2">
-                    <h2 id="chart-h" className="text-h3">Estimated market price, past year</h2>
-                    <DrawLine values={series} className="h-40" label={`${company.name} estimated market price over the past year, from ${inr(Math.min(...series))} to ${inr(Math.max(...series))}`} />
+                {drawable && company && (
+                  <section aria-labelledby="chart-h">
+                    {/* Same height as the chart's heading, facts and plot, so the page does not move when it loads. */}
+                    <Suspense fallback={<div className="rounded-xl bg-muted/40" style={{ height: UNLISTED_CHART_HEIGHT + 190 }} aria-hidden />}>
+                      <UnlistedPriceChart key={company.slug} series={series} companyName={company.name} />
+                    </Suspense>
                   </section>
                 )}
                 <section aria-labelledby="about-h" className="space-y-3">

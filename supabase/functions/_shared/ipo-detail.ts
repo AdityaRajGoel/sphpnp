@@ -66,8 +66,17 @@ const decodeOnce = (text: string): string =>
 /** Entities decoded, twice over: Chittorgarh encodes some twice ("&amp;minus;"). */
 const decode = (text: string): string => decodeOnce(decodeOnce(text));
 
-/** Visible text of an HTML fragment, whitespace collapsed. */
-const text = (html: string): string => decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+/**
+ * Visible text of an HTML fragment, whitespace collapsed. React's empty "<!-- -->" markers
+ * render as nothing in a browser, so they go before tags become spaces ("₹<!-- -->14,742"
+ * is "₹14,742", not "₹ 14,742").
+ */
+const text = (html: string): string =>
+  decode(html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .replace(/₹\s+(?=\d)/g, "₹")
+    .replace(/\s+([.,;:])(?=\s|$)/g, "$1")
+    .trim();
 
 /** "Wed, Sep 16, 2026" (optionally trailed by the site's "T" marker) -> "2026-09-16". */
 export function parseIndianDate(value: string): string | null {
@@ -95,23 +104,193 @@ const STOP_SECTION = /^(IPO FAQs|Compare:?|IPO Message Board)$/i;
  * Lines a text section carries that are the site's own navigation - links to
  * its reports, "Visit Website", "Read More" - rather than facts.
  */
-const BOILERPLATE = /^(IPOs Timetable|Lead Manager Reports|Lead Manager Performance (Summary|Tracker)|Visit Website|\+ Read More|Read More|Updated on .*)$/i;
+const BOILERPLATE = /^(IPOs Timetable|Lead Manager Reports|Lead Manager Performance (Summary|Tracker)|Visit Website|\+ Read More|Read More|Updated on .*|Reload|Check IPO Peer Comparison here\.?|IPO Anchor Investors List|\W*Anchor Investors Letter \(PDF\)|Show issue size, P\/E and all figures in a table|What is the issue date\?)$/i;
+
+/** A link the site appends to a sentence: "... in the NII category. Check Day by Day Subscription Details (Live Status)". */
+const TRAILING_LINK = /\s*Check Day by Day Subscription Details(?: \(Live Status\))?\s*$/i;
+
+/** Where a section turns into the site's own news feed: nothing from here on is about the issue's facts. */
+const NEWS_FEED = /^News Updates$/i;
+
+/** The site's peer-performance widget: its table is kept, with its summary (peerSummary); its cards were charts. */
+export const PEER_WIDGET = /^Recently Listed IPOs\b/i;
+
+const PEER_STAT = /^(IPOs compared|Median [a-z -]{3,40})$/i;
+const PEER_VALUE = /^[+\-−]?[\d,]+(?:\.\d+)?%?$/;
+
+export type PeerSummary = {
+  summary: string | null;
+  stats: [string, string][];
+  pe: string | null;
+  note: string | null;
+  /** The section's other tables (the peer table itself), without the one the figures came from. */
+  tables: string[][][];
+};
+
+const isStatsTable = (rows: string[][]) =>
+  rows.length > 0 && rows.every((row) => row.length === 2 && PEER_STAT.test(row[0]) && PEER_VALUE.test(row[1]));
+
+/**
+ * What the peer widget says in words: its summary sentence, its headline figures ("IPOs
+ * compared 26", "Median listing-day gain +16.63%"), its P/E comparison and its caveat. The
+ * per-company "price journey" cards were drawings and are left out: the peer table holds
+ * each company's issue, listing-day and current price. The figures are a <dl> on the page,
+ * so a fresh parse has them as a two-column table; a section stored before that has them as
+ * label/value lines. Either reads the same.
+ */
+export function peerSummary(section: Pick<DetailSection, "lines" | "tables">): PeerSummary {
+  const { lines } = section;
+  const statsTable = section.tables.find(isStatsTable);
+  const stats: [string, string][] = statsTable ? statsTable.map(([label, value]) => [label, value]) : [];
+  if (!statsTable) {
+    lines.forEach((line, i) => {
+      const value = lines[i + 1];
+      if (PEER_STAT.test(line) && value !== undefined && PEER_VALUE.test(value)) stats.push([line, value]);
+    });
+  }
+  const multiple = (line: string) => line.replace(/(\d)\s+x\b/g, "$1x");
+  const pe = lines.find((line) => /^P\/E at issue\b/i.test(line));
+  const caveat = lines.find((line) => /^Returns are not adjusted/i.test(line));
+  const note = caveat
+    ?.replace(/\s*Showing \d+ of \d+;[^.]*\.\s*/i, " ")
+    .replace(/\s*All [A-Za-z0-9 &,-]+ IPOs\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const summary = lines[0] && /\bIPOs?\b/.test(lines[0]) && !PEER_STAT.test(lines[0]) ? lines[0] : null;
+  return { summary, stats, pe: pe ? multiple(pe) : null, note: note || null, tables: section.tables.filter((t) => t !== statsTable) };
+}
+
+/** The labels of the issue's facts (December 2026 layout), as the page prints them. */
+const FACT_LABELS = [
+  "Price Band", "Lot Size", "Min. Investment", "Issue Size", "Total Issue Size", "Market Cap", "Face Value", "Issue Price", "Sale Type", "Issue Type",
+  "Listing At", "Fresh Issue", "Offer for Sale", "Share Holding Pre Issue", "Share Holding Post Issue", "Employee Discount", "Retail Discount",
+  "Reserved for Market Maker", "Net Offered to Public",
+];
+/** The group headings between them ("Issue", "Size & structure"), which say nothing on their own. */
+const FACT_GROUP = /^(Issue|Size & structure|Structure|Pricing|Size)$/i;
+/** A headline figure followed by its note: "₹14,742 1 lot at upper price ₹819" -> "₹14,742 (1 lot at upper price ₹819)". */
+const FIGURE_THEN_NOTE = /^(₹\s?[\d,]+(?:\.\d+)?(?:\s*Cr)?)\s+(?!\()(.+)$/;
+
+const tidyFact = (value: string) => {
+  const joined = value.replace(/₹\s+(?=\d)/g, "₹").trim();
+  const note = FIGURE_THEN_NOTE.exec(joined);
+  if (!note || /^(to|per|each)\b/i.test(note[2])) return joined;
+  return `${note[1]} (${note[2].replace(/^on Upper Price$/i, "on upper price")})`;
+};
+
+/**
+ * An "IPO Details" section stored as loose lines (parsed before the stats-list layout was
+ * read): "Price Band ₹774 to ₹819" on one line, or "Face Value" then "₹ 10 per share" on two,
+ * with group headings between. Returns label/value rows and any line it did not recognise.
+ */
+export function factRowsFromLines(lines: string[]): { rows: [string, string][]; rest: string[] } {
+  const rows: [string, string][] = [];
+  const rest: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (FACT_GROUP.test(line)) continue;
+    const exact = FACT_LABELS.find((label) => label.toLowerCase() === line.toLowerCase());
+    const next = lines[i + 1]?.trim();
+    if (exact && next && !FACT_LABELS.some((label) => label.toLowerCase() === next.toLowerCase())) {
+      rows.push([exact, tidyFact(next)]);
+      i++;
+      continue;
+    }
+    const prefix = FACT_LABELS.find((label) => line.toLowerCase().startsWith(`${label.toLowerCase()} `));
+    if (prefix) rows.push([prefix, tidyFact(line.slice(prefix.length))]);
+    else rest.push(line);
+  }
+  return { rows, rest };
+}
+
+/** The peer widget's text as stored: the lines peerSummary reads, in order, and nothing else. */
+function peerLines(lines: string[]): string[] {
+  const { summary, stats, pe, note } = peerSummary({ lines, tables: [] });
+  return [summary, ...stats.flat(), pe, note].filter((line): line is string => Boolean(line));
+}
+
+const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Timeline keys -> the labels the timetable has always used (timetableDates and the page read these). */
+const STEP_LABEL: Record<string, string> = { open: "IPO Open", close: "IPO Close", allotment: "Allotment", refund: "Refund", credit: "Credit of Shares", listing: "Listing" };
+
+/** "2026-12-17" -> "Thu, Dec 17, 2026", the timetable's long-standing form. */
+function stepDate(iso: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return `${WEEKDAY[d.getUTCDay()]}, ${MONTH_NAME[d.getUTCMonth()]} ${Number(m[3])}, ${m[1]}`;
+}
+
+/**
+ * Markup that never carries facts, removed before parsing: styles and scripts (their text
+ * leaked in as "...{ display: none; }"), icons, and the December 2026 timeline's relative
+ * status lines ("In 3 days", "Bidding is open...") which are stale the moment they are read.
+ * Each timeline step becomes one "<label> <date>" line from its machine-readable date.
+ */
+function normaliseMarkup(html: string): string {
+  return html
+    .replace(/<(style|script|noscript|svg)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<p[^>]*class="[^"]*\bipo-timeline__(?:message|foot)\b[^"]*"[^>]*>[\s\S]*?<\/p>/gi, " ")
+    .replace(/<li[^>]*class="[^"]*\bipo-tl__item\b[^"]*"[^>]*data-key="(\w+)"[^>]*>([\s\S]*?)<\/li>/gi, (whole, key: string, body: string) => {
+      const iso = /<time[^>]*dateTime="(\d{4}-\d{2}-\d{2})"/i.exec(body)?.[1];
+      const date = iso ? stepDate(iso) : null;
+      const label = STEP_LABEL[key.toLowerCase()];
+      return label && date ? `<p>${label} ${date}</p>` : " ";
+    });
+}
+
+/**
+ * Since December 2026 the page prints its headline facts as a stats list
+ * (<ul class="ipo-stats">: label, value, optional note) and the rest as <dl> groups of
+ * <dt>/<dd> pairs, not tables. Both become label/value tables, a note in brackets after
+ * the value, so the facts and the page read them like any table.
+ */
+const STATS_LIST = /<ul[^>]*class="[^"]*\bipo-stats\b[^"]*"[^>]*>([\s\S]*?)<\/ul>/gi;
+const DEF_LIST = /<dl[^>]*>([\s\S]*?)<\/dl>/gi;
+const GROUP_TITLE = /<h3[^>]*class="[^"]*\bipo-group-title\b[^"]*"[^>]*>[\s\S]*?<\/h3>/gi;
+
+const withNote = (value: string, note: string) => (note ? `${value} (${note.replace(/^\((.*)\)$/, "$1")})` : value);
+
+function factListsIn(html: string): string[][][] {
+  const stats = [...html.matchAll(STATS_LIST)].map((list) =>
+    [...list[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((item) => {
+      const part = (name: string) => text(new RegExp(`<span[^>]*class="[^"]*ipo-stat__${name}[^"]*"[^>]*>([\\s\\S]*?)</span>(?=<span[^>]*class="[^"]*ipo-stat__|$)`, "i").exec(item[1])?.[1] ?? "");
+      return [part("label"), withNote(part("value"), part("sub"))];
+    }).filter(([label, value]) => label && value),
+  );
+  const groups = [...html.matchAll(DEF_LIST)].map((list) =>
+    [...list[1].matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi)].map((pair) => {
+      const note = /<span[^>]*class="[^"]*ipo-fact__sub[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(pair[2]);
+      const value = note ? pair[2].replace(note[0], "") : pair[2];
+      return [text(pair[1]), withNote(text(value), note ? text(note[1]) : "")];
+    }).filter(([label, value]) => label && value),
+  );
+  return [...stats, ...groups].filter((rows) => rows.length > 0);
+}
 
 function tablesIn(html: string): string[][][] {
-  return [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)].map((table) =>
+  const tables = [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)].map((table) =>
     [...table[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)]
       .map((row) => [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) => text(cell[1])))
       .filter((cells) => cells.some(Boolean)),
   ).filter((rows) => rows.length > 0);
+  return [...factListsIn(html), ...tables];
 }
 
 /** The text of a section outside its tables, one line per block element. */
 function linesIn(html: string): string[] {
-  const withoutTables = html.replace(/<table[\s\S]*?<\/table>/gi, " ");
-  return withoutTables
+  const withoutTables = html
+    .replace(/<table[\s\S]*?<\/table>/gi, " ")
+    .replace(STATS_LIST, " ")
+    .replace(DEF_LIST, " ")
+    .replace(GROUP_TITLE, " ");
+  const lines = withoutTables
     .split(/<\/?(?:p|li|div|br|dt|dd|h3|h4|h5|ul|ol|tr)[^>]*>/i)
-    .map(text)
+    .map((piece) => text(piece).replace(TRAILING_LINK, ""))
     .filter((line) => line && !BOILERPLATE.test(line));
+  const news = lines.findIndex((line) => NEWS_FEED.test(line));
+  return news === -1 ? lines : lines.slice(0, news);
 }
 
 /**
@@ -138,8 +317,9 @@ function sectionChunks(html: string): { title: string; body: string }[] {
 /** Every section of the issue page, in page order, as tables and lines of text. */
 export function detailSections(html: string): DetailSection[] {
   const sections: DetailSection[] = [];
-  for (const { title, body } of sectionChunks(html)) {
-    const section = { title, tables: tablesIn(body), lines: linesIn(body) };
+  for (const { title, body } of sectionChunks(normaliseMarkup(html))) {
+    const lines = linesIn(body);
+    const section = { title, tables: tablesIn(body), lines: PEER_WIDGET.test(title) ? peerLines(lines) : lines };
     // The page splits "IPO Details" across two headings, the second untitled.
     const previous = sections[sections.length - 1];
     if (!title && previous) {
@@ -279,7 +459,7 @@ export function parseChittorgarhDetail(html: string): IpoDetail {
       issue_type: detail("Issue Type"),
       sale_type: detail("Sale Type"),
       listing_exchanges: detail("Listing At"),
-      issue_size_crore: crore("Total Issue Size"),
+      issue_size_crore: crore("Total Issue Size") ?? crore("Issue Size"),
       fresh_issue_crore: crore("Fresh Issue"),
       ofs_crore: crore("Offer for Sale"),
       open_date: dateOf("IPO Open"),

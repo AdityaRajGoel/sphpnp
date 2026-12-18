@@ -9,14 +9,16 @@
 //
 // Safety: the website comes from BSE's filing, not from us, so every request (and every
 // redirect hop) must resolve to a public address; responses are size-capped and time-limited.
-// Then writes logos/ipo.json, mapping listed IPOs to the stock whose logo they share.
+// Then IPOs: a listed IPO shares its stock's logo; any other IPO with a company website in
+// its issue page's contact details (scripts/lib/company-logos.mjs ipoWebsite) gets its own,
+// saved as ipo-<slug>.webp. logos/ipo.json maps each IPO slug to the file name it uses.
 
 import { lookup } from "node:dns/promises";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import {
-  alternateHost, iconCandidates, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, safeSymbol,
+  alternateHost, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, safeSymbol,
 } from "./lib/company-logos.mjs";
 
 const REST_URL = process.env.REST_URL ?? "http://127.0.0.1:8000/rest/v1";
@@ -199,12 +201,46 @@ for (const { symbol, website_url } of due) {
 }
 
 // Listed IPOs reuse their stock's logo: ipo slug -> symbol, for symbols that have a file.
-const files = new Set((await readdir(OUT_DIR)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)));
+const stockFiles = new Set((await readdir(OUT_DIR)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)));
 const [ipos, securities] = await Promise.all([
   restAll<{ slug: string; name: string }>("ipos", "select=slug,name&status=in.(listed,closed)"),
   restAll<{ symbol: string; name: string }>("nse_securities", "select=symbol,name"),
 ]);
-const ipoMap = matchIposToSymbols(ipos, securities, files);
+const listedMap = matchIposToSymbols(ipos, securities, stockFiles) as Record<string, string>;
+
+// Every other IPO with details: its own logo from the company's site, on the same 30/7-day cycle.
+type IpoContact = { slug: string; details: { sections?: { title: string; lines?: string[] }[] } | null };
+const withDetails = await restAll<IpoContact>("ipos", "select=slug,details&details=not.is.null&order=open_date.desc.nullslast");
+const ipoDue = withDetails
+  .map(({ slug, details }) => {
+    const contact = details?.sections?.find((sec) => /^Contact Details$/i.test(sec.title))?.lines ?? [];
+    return { slug, name: ipoLogoName(slug), website: ipoWebsite(contact) };
+  })
+  .filter((i): i is { slug: string; name: string; website: string } => !listedMap[i.slug] && i.name !== null && i.website !== null && isDue(state[i.name]))
+  .slice(0, MAX_COMPANIES);
+
+let ipoSaved = 0;
+for (const { name, website } of ipoDue) {
+  const at = new Date().toISOString();
+  try {
+    const { logo, src } = await fetchLogo(website);
+    await writeAtomic(path.join(OUT_DIR, `${name}.webp`), logo);
+    state[name] = { at, ok: true, src };
+    ipoSaved++;
+  } catch (e) {
+    const had = state[name]?.ok === true;
+    state[name] = { at, ok: had, src: had ? state[name]?.src : undefined, error: String((e as Error).message).slice(0, 120) };
+  }
+  await writeAtomic(STATE_FILE, JSON.stringify(state));
+  await sleep(PACE_MS);
+}
+
+const files = new Set((await readdir(OUT_DIR)).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)));
+const ownMap = Object.fromEntries(
+  withDetails.map(({ slug }) => [slug, ipoLogoName(slug)] as const).filter((e): e is [string, string] => e[1] !== null && files.has(e[1])),
+);
+// A listing's stock logo wins over the logo saved while it was an IPO.
+const ipoMap = { ...ownMap, ...listedMap };
 await writeAtomic(path.join(OUT_DIR, "ipo.json"), JSON.stringify(ipoMap));
 
-console.log(`profiles ${profiles.length}, due ${due.length}, saved ${saved}, missed ${missed}, logos on disk ${files.size}, ipos matched ${Object.keys(ipoMap).length}`);
+console.log(`profiles ${profiles.length}, due ${due.length}, saved ${saved}, missed ${missed}, logos on disk ${files.size}, ipo logos saved ${ipoSaved} of ${ipoDue.length} due, ipos mapped ${Object.keys(ipoMap).length}`);

@@ -166,7 +166,12 @@ export const isSectionFigure = (cell: string): boolean => cell === "" || cell ==
 
 /** Decode, mark a trailing "T" as tentative, and group bare share counts ("1600" -> "1,600"); years are left alone. */
 export function tidySectionCell(raw: string): string {
-  const cell = decodeEntities(raw).trim().replace(/\s+T$/, " (tentative)");
+  const cell = decodeEntities(raw)
+    .trim()
+    .replace(/\s+T$/, " (tentative)")
+    // Rows stored before the parser joined them: "₹ 10" and "71.47 x" read as "₹10" and "71.47x".
+    .replace(/₹\s+(?=\d)/g, "₹")
+    .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x");
   if (!/^\d{4,}$/.test(cell)) return cell;
   const n = Number(cell);
   return n >= 1900 && n <= 2100 ? cell : n.toLocaleString("en-IN");

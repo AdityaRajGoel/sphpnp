@@ -41,7 +41,6 @@ async function loadOwnShares(): Promise<OwnUnlistedShare[]> {
     }));
 }
 
-/** Every unlisted company with a page: the price feeds and our own list, merged by company. */
 /** Companies that have since listed on NSE (sync-unlisted-details keeps this current). Optional: a failure means no labels, never no page. */
 async function loadListedMatches(): Promise<Map<string, string>> {
   const { data, error } = await (supabase.from("unlisted_listed_matches" as never) as ReturnType<typeof supabase.from>).select("match_key,symbol").limit(1000);
@@ -49,6 +48,7 @@ async function loadListedMatches(): Promise<Map<string, string>> {
   return new Map((data ?? []).map((r) => [String((r as { match_key: string }).match_key), String((r as { symbol: string }).symbol)]));
 }
 
+/** Every unlisted company with a page: the price feeds and our own list, merged by company. */
 export function useUnlistedCompanies() {
   return useQuery<UnlistedCompany[]>({
     queryKey: ["unlisted-companies"],

@@ -15,6 +15,8 @@ export const COMPANY_ALIASES = {
   "polymatech": "polymatech-electronics",
   "metropolitan-exchange-of-india": "metropolitan-exchange",
   "gfcl-ev": "gfcl-ev-products",
+  "csk": "chennai-super-kings-cricket",
+  "ncdex": "national-commodity-derivatives-exchange",
 };
 
 export function unlistedSlug(name) {

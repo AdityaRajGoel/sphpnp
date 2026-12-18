@@ -235,3 +235,36 @@ export function alternateHost(url) {
 export function safeSymbol(symbol) {
   return /^[A-Z0-9&_.-]{1,20}$/.test(symbol) && !symbol.startsWith(".") ? symbol : null;
 }
+
+/** Mail hosts and IPO registrars: an address at one of these says nothing about the company's own site. */
+const NOT_COMPANY_DOMAINS = /(^|\.)(gmail|googlemail|yahoo|ymail|rediffmail|rediff|hotmail|outlook|live|msn|icloud|me|aol|zoho|protonmail|proton|yandex|mail|inbox|bigshareonline|linkintime|in\.mpms\.mufg|kfintech|karvy|skylinerta|cameoindia|purvashare|maashitla|integratedregistry|beetalfinancial|mufg)\.[a-z.]+$/i;
+
+/**
+ * The website of an IPO's company, read from the issue page's "Contact Details" lines: a
+ * website line if there is one, else the domain of its email, as https://<host>/. Null for a
+ * free-mail or registrar address, which would fetch someone else's logo.
+ * @param {string[]} lines
+ * @returns {string | null}
+ */
+export function ipoWebsite(lines) {
+  const url = lines.map((l) => /\bhttps?:\/\/[^\s/]+/i.exec(l)?.[0] ?? /\bwww\.[a-z0-9-]+(\.[a-z0-9-]+)+/i.exec(l)?.[0]).find(Boolean);
+  if (url) {
+    const host = url.replace(/^https?:\/\//i, "").toLowerCase();
+    return NOT_COMPANY_DOMAINS.test(host) ? null : `https://${host}/`;
+  }
+  for (const line of lines) {
+    const domain = /[\w.+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i.exec(line)?.[1]?.toLowerCase();
+    if (domain && !NOT_COMPANY_DOMAINS.test(domain)) return `https://${domain}/`;
+  }
+  return null;
+}
+
+/**
+ * The file name (without .webp) of an IPO's own logo: "ipo-<slug>", so it can never collide
+ * with an NSE symbol's file. Null for a slug that is not plain lowercase words and dashes.
+ * @param {string} slug
+ * @returns {string | null}
+ */
+export function ipoLogoName(slug) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? `ipo-${slug}` : null;
+}

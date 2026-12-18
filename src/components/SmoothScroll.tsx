@@ -8,6 +8,9 @@ import { setSmoothScrollSource } from "@/lib/smooth-scroll";
 /** Loaded once the page is idle, so smooth scrolling never competes with the first paint. */
 const IDLE_FALLBACK_MS = 2500;
 
+/** How far the page closes on its target each frame (Lenis default 0.1). */
+const SMOOTH_LERP = 0.2;
+
 /** Elements that scroll on their own or own the scroll while open: Lenis leaves them alone. */
 const NATIVE_SCROLL_SELECTOR = [
   "[role='dialog']",
@@ -54,6 +57,9 @@ export default function SmoothScroll() {
           if (cancelled) return;
           const lenis = new LenisCtor({
             autoRaf: true,
+            // Lenis's default lerp (0.1) trails the wheel by ~400 ms, which reads as lag on a
+            // data site; 0.2 still smooths a mouse wheel's steps but settles in about half the time.
+            lerp: SMOOTH_LERP,
             anchors: true,
             allowNestedScroll: true,
             stopInertiaOnNavigate: true,

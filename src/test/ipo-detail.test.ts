@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { detailDocuments, parseChittorgarhDetail, parseChittorgarhSubscription, parseIndianDate, parseCroreAmount, subscriptionUrl } from "../../supabase/functions/_shared/ipo-detail";
+import { detailDocuments, factRowsFromLines, parseChittorgarhDetail, peerSummary, parseChittorgarhSubscription, parseIndianDate, parseCroreAmount, subscriptionUrl } from "../../supabase/functions/_shared/ipo-detail";
 import { parseChittorgarh } from "../../supabase/functions/_shared/ipo-parse";
 
 /*
@@ -202,5 +202,96 @@ describe("detailDocuments", () => {
   it("leaves out broker affiliate links and other sites' GMP pages", () => {
     const urls = detailDocuments(page("jindal-supreme")).map((d) => d.url);
     expect(urls.some((u) => /tinyurl|investorgain/.test(u))).toBe(false);
+  });
+});
+
+describe("parseChittorgarhDetail, December 2026 facts layout (stats list and dt/dd groups)", () => {
+  const html = readFileSync("src/test/fixtures/ipo/chittorgarh-facts-appl-containers.html", "utf-8");
+  const parsed = parseChittorgarhDetail(html);
+  const details = parsed.sections.find((s) => s.title === "IPO Details")!;
+
+  it("reads the facts as label/value rows, not loose lines", () => {
+    const rows = details.tables.flat();
+    expect(rows).toContainEqual(["Price Band", "₹774 to ₹819"]);
+    expect(rows).toContainEqual(["Min. Investment", "₹14,742 (1 lot at upper price ₹819)"]);
+    expect(rows).toContainEqual(["Face Value", "₹10 per share"]);
+    expect(rows).toContainEqual(["Issue Type", "Bookbuilding IPO"]);
+    expect(rows).toContainEqual(["Fresh Issue", "12,30,000 shares (agg. up to ₹100.74 Cr)"]);
+    expect(details.lines).toEqual([]);
+  });
+
+  it("fills the facts from the new layout", () => {
+    expect(parsed.facts).toMatchObject({
+      price_band_min: 774, price_band_max: 819, lot_size: 18, face_value: 10,
+      issue_type: "Bookbuilding IPO", sale_type: "Fresh capital cum OFS", listing_exchanges: "BSE, NSE",
+      issue_size_crore: 306.72, fresh_issue_crore: 100.74, ofs_crore: 205.98,
+    });
+  });
+
+  it("never prints a space where the page had an empty React comment", () => {
+    expect(JSON.stringify(parsed.sections)).not.toMatch(/₹ \d/);
+  });
+});
+
+describe("parseChittorgarhDetail, the whole December 2026 page", () => {
+  const parsed = parseChittorgarhDetail(page("appl-containers"));
+  const section = (pattern: RegExp) => parsed.sections.find((s) => pattern.test(s.title))!;
+
+  it("rebuilds the timeline as dated steps and fills the dates", () => {
+    expect(section(/^IPO Timetable/).lines).toEqual([
+      "IPO Open Thu, Dec 17, 2026", "IPO Close Mon, Dec 21, 2026", "Allotment Tue, Dec 22, 2026",
+      "Refund Wed, Dec 23, 2026", "Credit of Shares Wed, Dec 23, 2026", "Listing Thu, Dec 24, 2026",
+    ]);
+    expect(parsed.facts).toMatchObject({ open_date: "2026-12-17", close_date: "2026-12-21", allotment_date: "2026-12-22", listing_date: "2026-12-24" });
+  });
+
+  it("keeps styles, link text, relative dates and the news feed out of the text", () => {
+    const all = JSON.stringify(parsed.sections);
+    expect(all).not.toMatch(/display:\s*none|nth-child|In \d+ days|Bidding is open|Check Day by Day|Reload|News Updates|Peer Comparison here|₹ \d| \./);
+  });
+
+  it("keeps the peer table and the widget's summary, figures, P/E and caveat, not its price-journey cards", () => {
+    const peers = section(/^Recently Listed IPOs/);
+    expect(peers.tables.length).toBeGreaterThan(0);
+    const summary = peerSummary(peers);
+    expect(summary.summary).toMatch(/^26 Industrial Products IPOs opened/);
+    expect(summary.stats).toEqual([["IPOs compared", "26"], ["Median listing-day gain", "+16.63%"], ["Median return from issue price", "+41.33%"]]);
+    expect(summary.pe).toBe("P/E at issue: Appl Containers Ltd. is at 71.47x, against a median of 13.11x for these companies.");
+    expect(summary.note).toBe("Returns are not adjusted for splits or bonus issues. Past performance of other IPOs does not predict how Appl Containers Ltd. will list.");
+    expect(peers.lines.join(" ")).not.toMatch(/Price journey|Listing day|Held or grew|Showing 8 of 26/);
+    expect(summary.tables).toHaveLength(peers.tables.length - 1);
+  });
+
+  it("reads the same summary from a section stored before the parser trimmed it", () => {
+    const old = ["26 Industrial Products IPOs opened in the year up to the X IPO and have since listed.", "IPOs compared", "26", "Median listing-day gain", "+16.63%",
+      "Median return from issue price", "+41.33%", "P/E at issue: X is at 71.47 x, against a median of 13.11 x for these companies.", "Price journey: issue price to today",
+      "Indo-MIM Ltd. +219.67%", "Issue", "₹485", "Show issue size, P/E and all figures in a table",
+      "Returns are not adjusted for splits or bonus issues. Showing 8 of 26; the summary figures use all of them. Past performance of other IPOs does not predict how X will list. All Industrial Products IPOs"];
+    const summary = peerSummary({ lines: old, tables: [] });
+    expect(summary.stats).toHaveLength(3);
+    expect(summary.pe).toBe("P/E at issue: X is at 71.47x, against a median of 13.11x for these companies.");
+    expect(summary.note).toBe("Returns are not adjusted for splits or bonus issues. Past performance of other IPOs does not predict how X will list.");
+  });
+});
+
+describe("factRowsFromLines, an IPO Details section stored before the parser read the new layout", () => {
+  const stored = ["Price Band ₹774 to ₹819", "Lot Size 18 Shares", "Min. Investment ₹ 14,742 1 lot at upper price ₹819", "Issue Size ₹ 306.72 Cr 37,45,000 shares",
+    "Market Cap ₹1,225.11 Cr on Upper Price", "Issue", "Face Value", "₹ 10 per share", "Sale Type", "Fresh capital cum OFS", "Issue Type", "Bookbuilding IPO",
+    "Listing At", "BSE, NSE", "Size & structure", "Fresh Issue", "12,30,000 shares (agg. up to ₹ 100.74 Cr)", "Offer for Sale",
+    "25,15,000 shares of ₹10 (agg. up to ₹ 205.98 Cr)", "Share Holding Pre Issue", "1,37,28,570 shares", "Share Holding Post Issue", "1,49,58,570 shares"];
+
+  it("turns label lines, label/value pairs and group headings into label/value rows", () => {
+    const { rows, rest } = factRowsFromLines(stored);
+    expect(rows).toEqual([
+      ["Price Band", "₹774 to ₹819"], ["Lot Size", "18 Shares"], ["Min. Investment", "₹14,742 (1 lot at upper price ₹819)"], ["Issue Size", "₹306.72 Cr (37,45,000 shares)"],
+      ["Market Cap", "₹1,225.11 Cr (on upper price)"], ["Face Value", "₹10 per share"], ["Sale Type", "Fresh capital cum OFS"], ["Issue Type", "Bookbuilding IPO"],
+      ["Listing At", "BSE, NSE"], ["Fresh Issue", "12,30,000 shares (agg. up to ₹100.74 Cr)"], ["Offer for Sale", "25,15,000 shares of ₹10 (agg. up to ₹205.98 Cr)"],
+      ["Share Holding Pre Issue", "1,37,28,570 shares"], ["Share Holding Post Issue", "1,49,58,570 shares"],
+    ]);
+    expect(rest).toEqual([]);
+  });
+
+  it("leaves lines it does not recognise as text", () => {
+    expect(factRowsFromLines(["Some note about the issue."])).toEqual({ rows: [], rest: ["Some note about the issue."] });
   });
 });

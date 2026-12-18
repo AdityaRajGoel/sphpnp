@@ -41,7 +41,9 @@ export const SORTS: ReadonlyArray<{ id: UnlistedSort; label: string }> = [
 ];
 
 const inBand = (value: number, band: { min?: number; max?: number }) => (band.min === undefined || value >= band.min) && (band.max === undefined || value < band.max);
-const minimumOf = (c: UnlistedCompany) => (c.indicative && c.lotSize ? c.indicative.price * c.lotSize : null);
+/** One lot at the estimated price, the smallest usual purchase; null without both. */
+export const minimumInvestment = (c: UnlistedCompany): number | null => (c.indicative && c.lotSize ? c.indicative.price * c.lotSize : null);
+const minimumOf = minimumInvestment;
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
 function matchesQuery(c: UnlistedCompany, query: string): boolean {

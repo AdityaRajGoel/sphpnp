@@ -75,8 +75,11 @@ export interface ParsedProfile {
 const MAX_PARAGRAPH = 1500;
 const MAX_PARAGRAPHS = 6;
 const MAX_LIST_ITEMS = 8;
-/** A short line without closing punctuation is a heading, not a paragraph. */
-const MIN_PARAGRAPH = 60;
+/**
+ * A line without closing punctuation is a heading unless it runs this long: source B's
+ * "Overview of Chennai Super Kings and CSK Unlisted Share Price" is 61 characters.
+ */
+const MIN_PARAGRAPH = 120;
 const MAX_PEOPLE = 20;
 const MAX_HOLDERS = 15;
 /** A paragraph left after stripping text already shown must still say something. */

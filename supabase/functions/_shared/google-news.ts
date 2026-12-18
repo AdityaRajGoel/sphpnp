@@ -42,6 +42,16 @@ export function unlistedNewsQuery(name: string): string {
   return `"${core}" (shares OR IPO OR results OR valuation OR funding) when:90d`;
 }
 
+/**
+ * Pages Google News lists that are not stories. A site's topic page carries the search term
+ * as its whole title, in lowercase ("chennai super kings - Cricbuzz"). Unlisted-share dealers
+ * publish price and listing pages for every company ("... Latest Shareholding & Valuation",
+ * "... Unlisted Share Price Today"): those are another seller's catalogue, never shown here.
+ */
+const DEALER_PAGE = /\b(latest shareholding|unlisted shares? price|pre-?ipo shares? price|buy .{0,60}\b(unlisted|pre-?ipo) shares?|(unlisted|pre-?ipo) shares? (of|price|today)|share price today.{0,20}unlisted)\b/i;
+const DEALER_SOURCE = /\b(unlisted|pre-?ipo|planify|precize|sharescart|share ?scart|incred ?money|altius|wwipl)\b/i;
+const isTopicPage = (title: string) => title === title.toLowerCase();
+
 /** Every story in the RSS, as published: headline without its " - Publisher" suffix. */
 export function rssItems(xml: string): NewsItem[] {
   const items: NewsItem[] = [];
@@ -54,6 +64,7 @@ export function rssItems(xml: string): NewsItem[] {
     if (!title || !/^https:\/\//.test(url) || Number.isNaN(published)) continue;
     // Stories published by the sites our IPO data is collected from are not shown.
     if (/chittorgarh|ipo ?watch|investorgain/i.test(source)) continue;
+    if (isTopicPage(title) || DEALER_PAGE.test(title) || DEALER_SOURCE.test(source)) continue;
     items.push({ title, source, url, published_at: new Date(published).toISOString() });
   }
   return items;

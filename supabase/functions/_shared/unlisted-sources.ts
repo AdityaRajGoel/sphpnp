@@ -69,6 +69,8 @@ export const COMPANY_ALIASES: Readonly<Record<string, string>> = {
   "polymatech": "polymatech-electronics",
   "metropolitan-exchange-of-india": "metropolitan-exchange",
   "gfcl-ev": "gfcl-ev-products",
+  "csk": "chennai-super-kings-cricket",
+  "ncdex": "national-commodity-derivatives-exchange",
 };
 
 /** A key resolved through COMPANY_ALIASES: the same company always gets one page. */

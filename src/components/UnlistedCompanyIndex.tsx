@@ -1,6 +1,6 @@
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ChevronRight, Search, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,6 +10,11 @@ import {
 } from "@/lib/unlisted-filters";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { useUnlistedCompanies } from "@/hooks/use-unlisted-companies";
+import { UnlistedCompanyCard } from "@/components/unlisted/UnlistedCompanyCard";
+import { isPrerender } from "@/lib/prerender";
+
+/** Cards shown before "Show all": six rows of four on a wide screen, twelve rows of two on a phone. */
+const FIRST_CARDS = 24;
 
 /**
  * Every unlisted company with its own page, with its estimated price where one is current:
@@ -24,15 +29,18 @@ export default function UnlistedCompanyIndex() {
   const sectors = useMemo(() => sectorOptions(all), [all]);
   const shown = useMemo(() => filterUnlisted(all, filters), [all, filters]);
   const filtered = unlistedFiltersToParams({ ...filters, sort: "az" }).toString() !== "";
+  const [expanded, setExpanded] = useState(false);
+  // A search or filter shows every match; the prerender keeps every card so each company page is linked.
+  const visible = filtered || expanded || isPrerender() ? shown : shown.slice(0, FIRST_CARDS);
   // Filters live in the URL, so a filtered list can be shared; replace keeps Back meaning "leave the page".
   const update = (next: Partial<UnlistedFilters>) => setParams(unlistedFiltersToParams({ ...filters, ...next }), { replace: true, preventScrollReset: true });
   const narrow = "h-10 w-full text-sm sm:w-auto sm:min-w-[11rem]";
 
   return (
-    <section id="companies" aria-labelledby="unlisted-index-h" className="container mx-auto px-4 py-10 md:py-16">
+    <section id="companies" aria-labelledby="unlisted-index-h" className="container mx-auto px-4 py-8 md:py-14">
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 id="unlisted-index-h" className="text-h2">All unlisted companies</h2>
+          <h2 id="unlisted-index-h" className="text-h2">Unlisted shares</h2>
           <p className="mt-2 max-w-[60ch] text-muted-foreground">
             Estimated market prices per share. Open a company for its financials, shareholding and price history; contact us for the live price and availability.
           </p>
@@ -73,25 +81,20 @@ export default function UnlistedCompanyIndex() {
       ) : shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">No company matches these filters. Clear a filter, or contact us: we may deal in companies not listed here.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((c) => (
-            <li key={c.slug} className="border-b">
-              {/* A company that has listed links to its stock page, labelled, with no unlisted price. */}
-              <Link to={c.listedSymbol ? `/stock/${encodeURIComponent(c.listedSymbol)}` : `/unlisted-space/${c.slug}`} className="group flex min-h-12 items-center justify-between gap-3 py-2.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium group-hover:text-secondary">{c.name}</span>
-                  {c.sector && <span className="block truncate text-xs text-muted-foreground">{c.sector}</span>}
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  {c.listedSymbol
-                    ? <span className="rounded-pill border px-2 py-0.5 text-xs font-medium text-muted-foreground">Already listed · {c.listedSymbol}</span>
-                    : c.indicative && <span className="font-mono text-sm tabular-nums">₹{c.indicative.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>}
-                  <ChevronRight className="size-4 text-muted-foreground group-hover:text-secondary" aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((c) => (
+              <li key={c.slug}><UnlistedCompanyCard company={c} /></li>
+            ))}
+          </ul>
+          {visible.length < shown.length && (
+            <div className="mt-6 flex justify-center">
+              <Button variant="outline" className="h-11 min-w-[12rem]" onClick={() => setExpanded(true)}>
+                Show all {shown.length} companies
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

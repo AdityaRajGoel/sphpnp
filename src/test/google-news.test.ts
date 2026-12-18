@@ -106,3 +106,23 @@ describe("unlistedNewsQuery", () => {
     expect(unlistedNewsQuery("Ani technologies (OLA) Unlisted Share")).toBe('"Ani technologies" (shares OR IPO OR results OR valuation OR funding) when:90d');
   });
 });
+
+describe("rssItems drops pages that are not news stories", () => {
+  const rss = (items: [string, string][]) =>
+    `<rss><channel>${items.map(([title, source], i) => `<item><title>${title} - ${source}</title><link>https://news.google.com/rss/articles/x${i}</link><pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate><source url="https://x">${source}</source></item>`).join("")}</channel></rss>`;
+
+  it("drops a site's topic page, whose title is just the lowercase search term", () => {
+    const items = parseGoogleNewsRss(rss([["chennai super kings", "Cricbuzz"], ["Chennai Super Kings post record revenue in FY26", "Mint"]]), "Chennai Super Kings Cricket Ltd");
+    expect(items.map((i) => i.title)).toEqual(["Chennai Super Kings post record revenue in FY26"]);
+  });
+
+  it("drops unlisted-share dealers' price and listing pages", () => {
+    const items = parseGoogleNewsRss(rss([
+      ["Polymatech Electronics - 2026 Latest Shareholding & Valuation", "Planify"],
+      ["Polymatech Electronics Unlisted Share Price Today", "Unlisted Arena"],
+      ["Buy Polymatech Electronics Pre-IPO Shares", "Precize"],
+      ["Polymatech Electronics files DRHP with SEBI", "Business Standard"],
+    ]), "Polymatech Electronics");
+    expect(items.map((i) => i.title)).toEqual(["Polymatech Electronics files DRHP with SEBI"]);
+  });
+});

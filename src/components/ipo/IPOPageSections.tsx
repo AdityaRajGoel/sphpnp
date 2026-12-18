@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { factRowsFromLines, PEER_WIDGET, peerSummary } from "../../../supabase/functions/_shared/ipo-detail";
 import { decodeEntities, isSectionFigure as isFigure, sectionTableHasHeader, tidySectionCell as tidyCell, type IpoPageSection } from "@/lib/ipo";
 import { deriveSectionInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
@@ -70,6 +71,43 @@ function SectionTable({ rows }: { rows: string[][] }) {
 const ORPHAN_LINK = /^(view more|ipo .{3,40} (details|list))\W*$/i;
 
 /**
+ * An "IPO Details" section stored as loose lines, before the parser read the December 2026
+ * layout, reads as the label/value table a fresh parse gives. Every other section is as stored.
+ */
+function displaySection(section: IpoPageSection): IpoPageSection {
+  if (!/^IPO Details$/i.test(section.title) || section.tables.length > 0) return section;
+  const { rows, rest } = factRowsFromLines(section.lines);
+  return rows.length > 0 ? { ...section, tables: [rows], lines: rest } : section;
+}
+
+/**
+ * "Recently listed IPOs in <industry>": the summary sentence, its three figures as a stat
+ * row, the peer table, the P/E comparison and the caveat. The source's per-company "price
+ * journey" cards are left out (peerSummary): the table holds the same prices.
+ */
+function PeerSection({ section, showTable }: { section: IpoPageSection; showTable: boolean }) {
+  const peer = peerSummary(section);
+  return (
+    <>
+      {peer.summary && <p className="text-sm text-muted-foreground leading-relaxed">{tidyCell(peer.summary)}</p>}
+      {peer.stats.length > 0 && (
+        <dl className="grid grid-cols-1 gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3">
+          {peer.stats.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
+              <dd className="font-mono text-lg font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {showTable && peer.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
+      {peer.pe && <p className="text-sm leading-relaxed"><AutoTerm>{tidyCell(peer.pe)}</AutoTerm></p>}
+      {peer.note && <p className="text-xs text-muted-foreground leading-relaxed">{peer.note}</p>}
+    </>
+  );
+}
+
+/**
  * Every section of the issue's Chittorgarh page, as the page published it:
  * lot sizes per category, timetable, reservation, anchor investors, company
  * financials, objects of the issue, KPIs, valuation, shareholding, selling
@@ -129,7 +167,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
         {/* Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too. */}
-        {sections.filter((section) => !/recommendation/i.test(section.title)).map((section) => {
+        {sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).map((section) => {
           // A chart for the handful of sections that have an honest one; the
           // rest (registrar, lead managers, contact details) are unchanged.
           // It sits ABOVE the table rather than replacing any of it - the
@@ -145,6 +183,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
             <CardContent className="p-4 md:p-5 space-y-3">
               <h3 className="font-heading text-base font-bold">{decodeEntities(section.title)}</h3>
               {showChart && chart && <IPOSectionInfographic chart={chart} title={decodeEntities(section.title)} />}
+              {PEER_WIDGET.test(section.title) && peerSummary(section).stats.length > 0 ? <PeerSection section={section} showTable={showTable} /> : <>
               {showTable && section.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
               {section.lines.length > 0 && section.lines.every((line) => DATED_STEP.test(line)) ? (
                 <dl className="text-sm divide-y divide-border rounded-lg bg-card">
@@ -160,9 +199,10 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
                 </dl>
               ) : section.lines.length > 0 && (
                 <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
-                  {section.lines.map((line) => decodeEntities(line).trim()).filter((line) => !ORPHAN_LINK.test(line)).map((line, i) => <p key={i} className="break-words">{line}</p>)}
+                  {section.lines.map((line) => tidyCell(line)).filter((line) => !ORPHAN_LINK.test(line)).map((line, i) => <p key={i} className="break-words">{line}</p>)}
                 </div>
               )}
+              </>}
             </CardContent>
           </Card>
           );

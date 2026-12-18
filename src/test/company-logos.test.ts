@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  alternateHost, iconCandidates, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, normaliseCompanyName, safeSymbol,
+  alternateHost, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, normaliseCompanyName, safeSymbol,
 } from "../../scripts/lib/company-logos.mjs";
 import { companyInitials, logoUrl } from "@/components/CompanyLogo";
 
@@ -167,5 +167,32 @@ describe("logo fallbacks for sites the first run missed", () => {
     expect(alternateHost("https://www.gencon.example/")).toBe("https://gencon.example/");
     expect(alternateHost("https://gencon.example/about")).toBe("https://www.gencon.example/about");
     expect(alternateHost("https://shop.gencon.example/")).toBeNull();
+  });
+});
+
+describe("ipoWebsite", () => {
+  it("takes the company's site from its contact email", () => {
+    expect(ipoWebsite(["Appl Containers Ltd.", "Bhavnagar, Gujarat , 364060", "+ 91 2846359240", "info@applcontainers.com"])).toBe("https://applcontainers.com/");
+    expect(ipoWebsite(["cs@hotelpolotowers.co"])).toBe("https://hotelpolotowers.co/");
+  });
+
+  it("prefers a website line over an email", () => {
+    expect(ipoWebsite(["investors@abc.co.in", "https://www.abcgroup.in/investors"])).toBe("https://www.abcgroup.in/");
+  });
+
+  it("ignores free mail and registrar domains, which are not the company's", () => {
+    expect(ipoWebsite(["xyzltd@gmail.com", "ipo@bigshareonline.com", "abc@yahoo.co.in", "a@rediffmail.com"])).toBeNull();
+  });
+
+  it("returns null without any contact", () => {
+    expect(ipoWebsite([])).toBeNull();
+    expect(ipoWebsite(["Mumbai, Maharashtra , 400064"])).toBeNull();
+  });
+});
+
+describe("ipoLogoName", () => {
+  it("names an IPO's own logo file so it never collides with an NSE symbol", () => {
+    expect(ipoLogoName("appl-containers")).toBe("ipo-appl-containers");
+    expect(ipoLogoName("../etc")).toBeNull();
   });
 });

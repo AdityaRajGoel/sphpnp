@@ -68,8 +68,9 @@ const UnlistedSpacePage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Unlisted Space" }]} />
-      <UnlistedShares />
-      <UnlistedCompanyIndex />
+      <UnlistedShares>
+        <UnlistedCompanyIndex />
+      </UnlistedShares>
 
       {/* How unlisted investing works - scrollytelling */}
       <section className="py-10 md:py-20 bg-background relative overflow-hidden" aria-labelledby="unlisted-how-heading">

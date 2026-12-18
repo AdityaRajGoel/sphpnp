@@ -31,7 +31,18 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-const Loading = () => <span className="block h-10 skeleton rounded" aria-hidden />;
+/**
+ * A placeholder as tall as what replaces it: one bar for a headline figure, or one
+ * line per row of a list, so the section does not grow (and push the page) on arrival.
+ */
+const Loading = ({ rows = 0 }: { rows?: number }) =>
+  rows === 0 ? (
+    <span className="block h-10 skeleton rounded" aria-hidden />
+  ) : (
+    <span className="flex flex-col gap-1" aria-hidden>
+      {Array.from({ length: rows }, (_, i) => <span key={i} className="block h-5 skeleton rounded" />)}
+    </span>
+  );
 const Missing = () => <span className="font-sans text-sm text-muted-foreground">Not available right now</span>;
 
 /** Today's scheduled results and events, as a count and the first few companies. */
@@ -115,7 +126,7 @@ export default function BeforeTheBell() {
               ) : <Missing />}
             </Block>
             <Block title="How markets last closed">
-              {board.isError ? <Missing /> : !board.data ? <Loading /> : (
+              {board.isError ? <Missing /> : !board.data ? <Loading rows={WORLD_SYMBOLS.length} /> : (
                 <ul className="flex flex-col gap-1 font-sans text-sm">
                   {world.map((r) => (
                     <li key={r.symbol} className="flex justify-between gap-3"><span>{r.name}</span><span className={`font-semibold tabular-nums ${tone(r.day)}`}>{pct(r.day)}</span></li>
@@ -124,7 +135,7 @@ export default function BeforeTheBell() {
               )}
             </Block>
             <Block title={lastFlow ? `Cash flows, ${shortDate(lastFlow.date)}` : "Cash flows, last session"}>
-              {flows.isError ? <Missing /> : !flows.data ? <Loading /> : lastFlow ? (
+              {flows.isError ? <Missing /> : !flows.data ? <Loading rows={2} /> : lastFlow ? (
                 <ul className="flex flex-col gap-1 font-sans text-sm">
                   {lastFlow.fii && <li className="flex justify-between gap-3"><span>FII</span><span className="font-semibold tabular-nums">{crore(lastFlow.fii.net)}</span></li>}
                   {lastFlow.dii && <li className="flex justify-between gap-3"><span>DII</span><span className="font-semibold tabular-nums">{crore(lastFlow.dii.net)}</span></li>}
@@ -146,7 +157,7 @@ export default function BeforeTheBell() {
         {mode === "week-ahead" && (
           <div className="grid divide-y divide-border/60 md:grid-cols-2 md:divide-y-0 md:divide-x">
             <Block title="Results and events, next five sessions">
-              {weekEvents.isError ? <Missing /> : !weekEvents.data ? <Loading /> : (
+              {weekEvents.isError ? <Missing /> : !weekEvents.data ? <Loading rows={days.length} /> : (
                 <ul className="flex flex-col gap-1 font-sans text-sm">
                   {perDay.map((d) => (
                     <li key={d.date} className="flex justify-between gap-3"><span>{dayLabel(d.date)}</span><span className="font-semibold tabular-nums">{companies(d.count)}</span></li>

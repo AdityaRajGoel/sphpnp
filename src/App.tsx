@@ -299,7 +299,17 @@ const AnimatedRoutes = () => {
   );
 };
 
-export const queryClient = new QueryClient();
+/**
+ * Market data changes by the minute at most, so a query with no staleTime of its own is
+ * fresh for a minute: moving between pages reuses it instead of refetching on every mount,
+ * and returning to the tab does not refetch everything at once. Live panels set their own
+ * staleTime or refetchInterval.
+ */
+const DEFAULT_STALE_MS = 60_000;
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: DEFAULT_STALE_MS, refetchOnWindowFocus: false } },
+});
 
 // scripts/prerender.js waits on this until no query is in flight, so a panel
 // that loads after the page's own data is captured with its content, never

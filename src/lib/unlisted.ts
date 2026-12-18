@@ -66,7 +66,8 @@ export function unlistedDisplayName(raw: string): string {
   const name = raw
     .replace(/&amp;/g, "&")
     .replace(/\b(unlisted|pre-?ipo)\b.*$/i, "")
-    .replace(/\b(limited|ltd\.?|private|pvt\.?)\s*$/i, "")
+    // Every trailing legal word: "Private Limited" and "Pvt Ltd" stack, and one pass left "Private".
+    .replace(/(?:\s+(?:limited|ltd\.?|private|pvt\.?))+\s*$/i, "")
     .replace(/\s+/g, " ")
     .trim();
   const letters = name.replace(/[^A-Za-z]/g, "");

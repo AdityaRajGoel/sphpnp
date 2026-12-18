@@ -129,6 +129,11 @@ describe("parseProfileB", () => {
     const html = chunks(`b:["$","$L19",null,{"stock":${JSON.stringify({ ...stock, description: "$zz" })}}]`);
     expect(parseProfileB(html)!.profile.summary).toEqual([]);
   });
+  it("drops a heading line even when it runs past 60 characters", () => {
+    const withHeading = "Overview of Chennai Super Kings and CSK Unlisted Share Price\nIt plays at Chepauk.";
+    const summary = parseProfileB(pageB(stock, withHeading))!.profile.summary;
+    expect(summary).toEqual(["It plays at Chepauk."]);
+  });
   it("returns null without a stock record", () => {
     expect(parseProfileB(chunks('b:["$","div",null,{"stock":{"id":1}}]'))).toBeNull();
   });
