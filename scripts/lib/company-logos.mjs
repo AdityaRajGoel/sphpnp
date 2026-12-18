@@ -268,3 +268,32 @@ export function ipoWebsite(lines) {
 export function ipoLogoName(slug) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? `ipo-${slug}` : null;
 }
+
+/** Google's public favicon service for a site, at the size we keep: the fallback when the site
+ *  refuses us (HTTP 403 from bot shields) or has no icon of at least MIN_PX. */
+export function faviconServiceUrl(website) {
+  const host = new URL(website).hostname.replace(/^www\./, "");
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+}
+
+const ISIN = /^IN[A-Z0-9]{10}$/;
+
+/** SPARQL for companies' official websites (Wikidata P856) by ISIN (P946). Only well-formed
+ *  Indian ISINs go into the query, so nothing from the database can change its shape. */
+export function wikidataWebsiteQuery(isins) {
+  const values = isins.filter((i) => ISIN.test(i)).map((i) => `"${i}"`).join(" ");
+  return `SELECT ?isin ?site WHERE { VALUES ?isin { ${values} } ?c wdt:P946 ?isin; wdt:P856 ?site. }`;
+}
+
+/** isin -> website from a SPARQL JSON answer: web links only, https preferred. */
+export function parseWikidataWebsites(json) {
+  const out = new Map();
+  for (const b of json?.results?.bindings ?? []) {
+    const isin = b?.isin?.value;
+    const site = b?.site?.value;
+    if (!isin || typeof site !== "string" || !/^https?:\/\//i.test(site)) continue;
+    const prior = out.get(isin);
+    if (!prior || (!prior.startsWith("https:") && site.startsWith("https:"))) out.set(isin, site);
+  }
+  return out;
+}

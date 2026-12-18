@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  faviconServiceUrl, parseWikidataWebsites, wikidataWebsiteQuery,
   alternateHost, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, normaliseCompanyName, safeSymbol,
 } from "../../scripts/lib/company-logos.mjs";
 import { companyInitials, logoUrl } from "@/components/CompanyLogo";
@@ -194,5 +195,30 @@ describe("ipoLogoName", () => {
   it("names an IPO's own logo file so it never collides with an NSE symbol", () => {
     expect(ipoLogoName("appl-containers")).toBe("ipo-appl-containers");
     expect(ipoLogoName("../etc")).toBeNull();
+  });
+});
+
+describe("logo fallbacks", () => {
+  it("asks the favicon service for the bare host at 128px", () => {
+    expect(faviconServiceUrl("https://www.hdfcbank.com/personal")).toBe("https://www.google.com/s2/favicons?domain=hdfcbank.com&sz=128");
+  });
+
+  it("builds a SPARQL query from valid ISINs only", () => {
+    const q = wikidataWebsiteQuery(["INE467B01029", "bad\" } DROP", "INE002A01018"]);
+    expect(q).toContain('VALUES ?isin { "INE467B01029" "INE002A01018" }');
+    expect(q).not.toContain("DROP");
+    expect(q).toContain("wdt:P946 ?isin");
+    expect(q).toContain("wdt:P856 ?site");
+  });
+
+  it("reads one website per ISIN, https preferred, skipping non-web links", () => {
+    const answer = { results: { bindings: [
+      { isin: { value: "INE467B01029" }, site: { value: "http://www.tcs.com/" } },
+      { isin: { value: "INE467B01029" }, site: { value: "https://www.tcs.com/" } },
+      { isin: { value: "INE002A01018" }, site: { value: "https://www.ril.com/" } },
+      { isin: { value: "INE062A01020" }, site: { value: "ftp://example.org" } },
+    ] } };
+    expect(Object.fromEntries(parseWikidataWebsites(answer))).toEqual({ INE467B01029: "https://www.tcs.com/", INE002A01018: "https://www.ril.com/" });
+    expect(parseWikidataWebsites(null).size).toBe(0);
   });
 });

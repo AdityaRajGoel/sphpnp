@@ -18,7 +18,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import {
-  alternateHost, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, safeSymbol,
+  alternateHost, faviconServiceUrl, iconCandidates, ipoLogoName, ipoWebsite, isDue, isPrivateAddress, largestBitmapInIco, largestPngInIco, matchIposToSymbols, parseWikidataWebsites, safeSymbol, wikidataWebsiteQuery,
 } from "./lib/company-logos.mjs";
 
 const REST_URL = process.env.REST_URL ?? "http://127.0.0.1:8000/rest/v1";
@@ -144,7 +144,24 @@ async function getHomepage(website: string): Promise<{ body: Buffer; url: string
   }
 }
 
+/** The site's own icon first; if the site refuses us or has none big enough, the favicon service's. */
 async function fetchLogo(website: string): Promise<{ logo: Buffer; src: string }> {
+  try {
+    return await fetchSiteLogo(website);
+  } catch (e) {
+    const src = faviconServiceUrl(website);
+    try {
+      const icon = await safeGet(src, MAX_IMAGE_BYTES, "image/*");
+      const logo = await toLogo(icon.body, icon.type);
+      if (logo) return { logo, src };
+    } catch {
+      /* the service has nothing either: report the site's own failure */
+    }
+    throw e;
+  }
+}
+
+async function fetchSiteLogo(website: string): Promise<{ logo: Buffer; src: string }> {
   const page = await getHomepage(website);
   const candidates = iconCandidates(page.body.toString("utf8"), page.url).slice(0, MAX_ICON_TRIES);
   for (const candidate of candidates) {
@@ -180,7 +197,36 @@ const state = await readState();
 const profiles = await restAll<{ symbol: string; website_url: string | null }>(
   "company_profiles", "select=symbol,website_url&website_url=not.is.null&order=symbol",
 );
-const due = profiles.filter((p) => safeSymbol(p.symbol) && p.website_url && isDue(state[p.symbol])).slice(0, MAX_COMPANIES);
+// Stocks BSE's filings give no website for (TCS, Reliance and SBI among them): Wikidata's
+// official website by ISIN, asked only for those due, a batch at a time.
+const WIKIDATA_SPARQL = "https://query.wikidata.org/sparql";
+const WIKIDATA_BATCH = 150;
+const WIKIDATA_UA = "sphpnp-logo-sync/1.0 (https://www.sphpnp.com)";
+async function wikidataWebsites(isins: string[]): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  for (let i = 0; i < isins.length; i += WIKIDATA_BATCH) {
+    const query = wikidataWebsiteQuery(isins.slice(i, i + WIKIDATA_BATCH));
+    try {
+      const res = await fetch(`${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(query)}`, {
+        headers: { "User-Agent": WIKIDATA_UA, Accept: "application/sparql-results+json" },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      for (const [isin, site] of parseWikidataWebsites(await res.json())) found.set(isin, site);
+    } catch (e) {
+      console.log(`wikidata websites batch ${i / WIKIDATA_BATCH + 1} failed: ${(e as Error).message}`);
+    }
+    await sleep(PACE_MS * 2);
+  }
+  return found;
+}
+const withSite = new Set(profiles.map((p) => p.symbol));
+const listed = await restAll<{ symbol: string; isin: string | null }>("nse_securities", "select=symbol,isin&isin=not.is.null&order=symbol");
+const noSite = listed.filter((s) => s.isin && safeSymbol(s.symbol) && !withSite.has(s.symbol) && isDue(state[s.symbol]));
+const sites = await wikidataWebsites(noSite.map((s) => s.isin as string));
+const fromWikidata = noSite.flatMap((s) => (sites.has(s.isin as string) ? [{ symbol: s.symbol, website_url: sites.get(s.isin as string) as string }] : []));
+console.log(`no website on file ${noSite.length}, found on Wikidata ${fromWikidata.length}`);
+const due = [...profiles, ...fromWikidata].filter((p) => safeSymbol(p.symbol) && p.website_url && isDue(state[p.symbol])).slice(0, MAX_COMPANIES);
 
 let saved = 0, missed = 0;
 for (const { symbol, website_url } of due) {
