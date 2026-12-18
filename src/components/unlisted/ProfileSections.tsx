@@ -1,4 +1,5 @@
 import { AutoTerm } from "@/components/ui/term";
+import { formatFounders, formatIndustry } from "@/components/unlisted/unlisted-text";
 import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
 
 /** The profile's paragraphs not already said by `existing`, so the About section never repeats itself. */
@@ -54,15 +55,15 @@ function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
     ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
     ["Founded", f.founded_year == null ? null : String(f.founded_year)],
     ["Headquarters", f.headquarters ?? null],
-    ["Founders", f.founders ?? null],
+    ["Founders", formatFounders(f.founders)],
     ["Employees", f.employees == null ? null : f.employees.toLocaleString("en-IN")],
-    ["Industry", f.industry ?? null],
+    ["Industry", formatIndustry(f.industry)],
     ["Parent company", f.parent ?? null],
   ];
 }
 
 export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string | null }) {
-  const rows = factRows(profile.facts, isin).filter((r) => r[1] !== null);
+  const rows = factRows(profile.facts, isin).filter((r) => r[1] !== null && r[1].trim() !== "");
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="facts-h" className="space-y-3">
@@ -88,7 +89,7 @@ function StatementTable({ id, title, years, rows }: { id: string; title: string;
       <h2 id={id} className="text-h3">{title}</h2>
       <p className="text-sm text-muted-foreground">₹ crore, financial years ending March.</p>
       <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>

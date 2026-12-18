@@ -42,6 +42,22 @@ describe("parseCompanyPage", () => {
     expect(d.about).toEqual(["Chennai Super Kings (CSK), founded in 2008, plays in the IPL.", "Second & last paragraph."]);
   });
 
+  it("follows the about text when the page sends it as a reference to a separate text row", () => {
+    // Next.js ships long HTML as its own row, "16:T<byte length>,<html>", and the prop holds "$16".
+    const html = "<p>Zepto runs 10-minute grocery delivery in Indian cities — dark stores, ₹ prices.</p><p>Founded in 2021.</p>";
+    const bytes = new TextEncoder().encode(html).length.toString(16);
+    const d2 = parseCompanyPage(page(
+      `4:["$","h2",null,{"children":"About the company"}]`,
+      `5:["$","$L15",null,{"html":"$16"}]`,
+      `16:T${bytes},${html}17:["$","div",null,{}]`,
+    ));
+    expect(d2.about).toEqual(["Zepto runs 10-minute grocery delivery in Indian cities — dark stores, ₹ prices.", "Founded in 2021."]);
+  });
+
+  it("drops a reference it cannot follow rather than showing it", () => {
+    expect(parseCompanyPage(page(`4:["$","h2",null,{"children":"About the company"}]`, `5:["$","$L15",null,{"html":"$2f"}]`)).about).toEqual([]);
+  });
+
   it("keeps annual financials in rupees crore, newest first", () => {
     expect(d.financials[0]).toEqual({
       year: 2026, revenue: 697.14, ebitda: 166.91, pat: 113.79, eps: 3, net_worth: 776.69, borrowings: 0.16, roe: 14.65, roce: 22,

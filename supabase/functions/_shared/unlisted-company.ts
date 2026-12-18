@@ -116,6 +116,28 @@ const OFF_LIMITS = /unlisted\s*zone|stockify|in stock|out of stock|availab/i;
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
 
+/**
+ * A Next.js text row, "<id>:T<hex byte length>,<text>": long HTML is shipped on its own row and the
+ * prop that uses it holds "$<id>". The length counts UTF-8 bytes, so the text is cut by bytes.
+ * 19 of 28 company pages sent their about text this way, and "$16" was shown as the text (Dec 2026).
+ */
+export function flightTextRow(text: string, id: string): string | null {
+  const m = new RegExp(`(?:^|[\\n\\]}])${id}:T([0-9a-f]+),`, "i").exec(text);
+  if (!m) return null;
+  const length = parseInt(m[1], 16);
+  const start = m.index + m[0].length;
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  let end = start;
+  while (end < text.length && bytes < length) {
+    const cp = text.codePointAt(end)!;
+    const ch = String.fromCodePoint(cp);
+    bytes += encoder.encode(ch).length;
+    end += ch.length;
+  }
+  return bytes === length ? text.slice(start, end) : null;
+}
+
 /** The about HTML as plain paragraphs: no markup reaches the site, so nothing can inject into it. */
 function about(text: string): string[] {
   // The description is the first "html" prop after the "About the company" heading.
@@ -128,6 +150,8 @@ function about(text: string): string[] {
   } catch {
     decoded = "";
   }
+  const ref = /^\$([0-9a-f]+)$/i.exec(decoded.trim());
+  if (ref) decoded = flightTextRow(text, ref[1]) ?? "";
   return decoded
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
     .split(/<\/p>|<br\s*\/?>|<\/li>|<\/h\d>/i)

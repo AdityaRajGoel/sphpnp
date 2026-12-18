@@ -11,7 +11,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { LoadingNotice } from "@/components/ui/loading-notice";
-import { AutoTerm } from "@/components/ui/term";
+import { AutoTerm, Term } from "@/components/ui/term";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BRAND } from "@/config/brand";
@@ -21,6 +21,7 @@ import type { Profile } from "../../supabase/functions/_shared/unlisted-profile"
 import { unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos } from "@/lib/ipo";
 import { canonicalKey, companyKey } from "../../supabase/functions/_shared/unlisted-sources";
+import { realParagraphs } from "@/components/unlisted/unlisted-text";
 import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
 
 /** Recharts loads only on pages that have a price history to draw. */
@@ -77,7 +78,7 @@ function PricePanel({ company, details }: { company: UnlistedCompany; details: U
           <p className="text-sm text-muted-foreground">No estimated price at the moment. Contact us for the live price.</p>
         )}
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div><dt className="text-xs text-muted-foreground"><AutoTerm>Lot size</AutoTerm></dt><dd className="mt-0.5 font-semibold">{company.lotSize ? `${company.lotSize.toLocaleString("en-IN")} shares` : "On request"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground"><Term id="unlisted-lot-size">Lot size</Term></dt><dd className="mt-0.5 font-semibold">{company.lotSize ? `${company.lotSize.toLocaleString("en-IN")} shares` : "On request"}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Minimum investment</dt><dd className="mt-0.5 font-semibold">{f.minInvestment === null ? "On request" : inr(f.minInvestment, 0)}</dd></div>
         </dl>
         <div className="flex flex-col gap-2">
@@ -110,23 +111,26 @@ function figureItems(company: UnlistedCompany, details: UnlistedDetails | null, 
   const f = unlistedFigures(company, details);
   const v = profile?.valuation ?? null;
   const pf = profile?.facts;
+  const sector = company.sector ?? pf?.sector ?? null;
+  const isin = details?.isin ?? pf?.isin ?? null;
   const num = (n: number | null | undefined, digits = 1) => (n == null ? null : n.toFixed(digits));
   const items: Array<Figure | null> = [
-    ["Sector", company.sector ?? pf?.sector ?? "Not stated"],
-    f.marketCapCr !== null ? ["Market cap", crore(f.marketCapCr)] : ["Market cap", v?.market_cap_cr == null ? "–" : crore(v.market_cap_cr), v?.market_cap_cr != null],
-    f.pe !== null ? ["P/E ratio", f.pe.toFixed(1)] : ["P/E ratio", num(v?.pe) ?? "–", v?.pe != null],
+    sector ? ["Sector", sector] : null,
+    f.marketCapCr !== null ? ["Market cap", crore(f.marketCapCr)] : v?.market_cap_cr != null ? ["Market cap", crore(v.market_cap_cr), true] : null,
+    f.pe !== null ? ["P/E ratio", f.pe.toFixed(1)] : v?.pe != null ? ["P/E ratio", v.pe.toFixed(1), true] : null,
     num(v?.pb) ? ["P/B ratio", num(v?.pb) as string, true] : null,
     pf?.roe != null ? ["ROE", pct(pf.roe), true] : null,
     pf?.debt_to_equity != null ? ["Debt to equity", pf.debt_to_equity.toFixed(2), true] : null,
-    ["52W High", f.high52 === null ? "–" : inr(f.high52)],
-    ["52W Low", f.low52 === null ? "–" : inr(f.low52)],
-    ["ISIN", details?.isin ?? pf?.isin ?? "–"],
+    f.high52 !== null ? ["52W High", inr(f.high52)] : null,
+    f.low52 !== null ? ["52W Low", inr(f.low52)] : null,
+    isin ? ["ISIN", isin] : null,
   ];
   return items.filter((i): i is Figure => i !== null);
 }
 
 function KeyFigures({ company, details, profile }: { company: UnlistedCompany; details: UnlistedDetails | null; profile: Profile | null }) {
   const items = figureItems(company, details, profile);
+  if (items.length === 0) return null;
   return (
     <div className="space-y-2">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
@@ -156,13 +160,13 @@ function Financials({ details }: { details: UnlistedDetails }) {
       <h2 id="fin-h" className="text-h3">Financials</h2>
       <p className="text-sm text-muted-foreground">Annual figures from the company's filed accounts, financial years ending March.</p>
       <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>{details.financials.map((y) => <th key={y.year} scope="col" className="px-4 py-2.5 text-right font-medium">FY{String(y.year).slice(2)}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {rows.map(([label, cell]) => (
-              <tr key={label}><th scope="row" className="px-4 py-2.5 text-left font-medium"><AutoTerm>{label}</AutoTerm></th>{details.financials.map((y) => <td key={y.year} className="px-4 py-2.5 text-right tabular-nums">{cell(y)}</td>)}</tr>
+              <tr key={label}><th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{label}</AutoTerm></th>{details.financials.map((y) => <td key={y.year} className="px-4 py-2.5 text-right tabular-nums">{cell(y)}</td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -245,9 +249,9 @@ export default function UnlistedCompanyPage() {
   // Draw the chart only when its history has at least two valid points, so no placeholder appears and vanishes.
   const drawable = series.length > 20 && rangeSummary(priceRange(series, "all")) !== null;
   const baseAbout = company?.own?.description ? [company.own.description] : details?.about ?? [];
-  const fullAbout = profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout;
+  const fullAbout = realParagraphs(profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout);
   // The company's own one-line description only when nothing else says what it does.
-  const about = fullAbout.length > 0 || !profile?.web_description ? fullAbout : [profile.web_description];
+  const about = fullAbout.length > 0 ? fullAbout : realParagraphs(profile?.web_description ? [profile.web_description] : []);
   const holders = details?.shareholding
     ? { title: `Shareholding, ${details.shareholding.year}`, list: details.shareholding.holders }
     : { title: "Shareholding", list: (profile?.shareholding ?? []).map((h) => ({ name: h.holder, pct: h.pct })) };
@@ -297,7 +301,7 @@ export default function UnlistedCompanyPage() {
             )}
 
             <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-              <div className="min-w-0 space-y-10">
+              <div className="order-2 min-w-0 space-y-10 lg:order-1">
                 <IpoLink slug={company.slug} />
                 <KeyFigures company={company} details={details} profile={profile} />
                 {drawable && company && (
@@ -308,21 +312,31 @@ export default function UnlistedCompanyPage() {
                     </Suspense>
                   </section>
                 )}
-                <section aria-labelledby="about-h" className="space-y-3">
-                  <h2 id="about-h" className="text-h3">About the company</h2>
-                  {about.length > 0
-                    ? about.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)
-                    : <p className="text-muted-foreground">{company.name} is a company whose shares are not listed on NSE or BSE. They change hands off-market, into your demat account.</p>}
-                </section>
-                {profile && <StrengthsRisks profile={profile} />}
+                {about.length > 0 && (
+                  <section aria-labelledby="about-h" className="space-y-3">
+                    <h2 id="about-h" className="text-h3">About the company</h2>
+                    {about.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)}
+                    {/* Wikipedia text is CC BY-SA: credited and linked whenever it is shown. */}
+                    {profile?.about_source && about.some((p) => profile.summary.includes(p)) && (
+                      <p className="text-xs text-muted-foreground">
+                        Part of this text is from{" "}
+                        <a href={profile.about_source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                          {profile.about_source.name}
+                        </a>
+                        , {profile.about_source.licence}.
+                      </p>
+                    )}
+                  </section>
+                )}
                 {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} />}
+                {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
                 {profile && <ProfileStatements profile={profile} />}
                 {profile && <BoardAndManagement profile={profile} />}
                 <Shareholding title={holders.title} holders={holders.list} />
                 {details && <News details={details} />}
               </div>
-              <aside className="lg:sticky lg:top-24 lg:self-start">{listed ? <ListedPanel company={company} symbol={listed} /> : <PricePanel company={company} details={details} />}</aside>
+              <aside className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">{listed ? <ListedPanel company={company} symbol={listed} /> : <PricePanel company={company} details={details} />}</aside>
             </div>
 
             {!listed && <FAQ title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />}

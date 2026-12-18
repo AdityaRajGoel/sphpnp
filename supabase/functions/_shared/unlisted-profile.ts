@@ -62,6 +62,8 @@ export interface Profile {
   summary: string[];
   /** A short description from the company's own site or the open register: used only when no source has a summary. */
   web_description?: string | null;
+  /** Where a summary paragraph came from when its licence asks for credit (Wikipedia: CC BY-SA). */
+  about_source?: { name: string; url: string; licence: string } | null;
   strengths: string[];
   weaknesses: string[];
   board: Array<{ name: string; role: string }>;
@@ -378,6 +380,7 @@ export function mergeProfiles(profiles: Profile[]): Profile {
     rank: ranked[0]?.rank ?? 9,
     summary: dedupeParagraphs(ranked.flatMap((p) => p.summary ?? [])),
     web_description: ranked.find((p) => p.web_description)?.web_description ?? null,
+    about_source: ranked.find((p) => p.about_source)?.about_source ?? null,
     strengths: firstFilled(ranked, (p) => p.strengths ?? []),
     weaknesses: firstFilled(ranked, (p) => p.weaknesses ?? []),
     board: firstFilled(ranked, (p) => p.board ?? []),

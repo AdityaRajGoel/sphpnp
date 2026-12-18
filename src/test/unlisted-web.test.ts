@@ -9,7 +9,7 @@ import labelsJson from "./fixtures/unlisted-web/labels.json";
 import tataHome from "./fixtures/unlisted-web/homepage-tata-capital.html?raw";
 import {
   buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, usableDescription, wikidataFacts, wikidataLabelIds, wikidataLabels,
-  wikidataSearchNames,
+  wikidataSearchNames, wikipediaSummary, wikipediaTitle,
 } from "../../supabase/functions/_shared/unlisted-web";
 import { mergeProfiles } from "../../supabase/functions/_shared/unlisted-profile";
 
@@ -148,5 +148,64 @@ describe("wikidataSearchNames", () => {
     expect(wikidataSearchNames("Ani technologies (OLA) Unlisted Share")[0]).toBe("Ani technologies");
     expect(wikidataSearchNames("Amrut Dredging And Shipping Limited")[0]).toBe("Amrut Dredging And Shipping");
     expect(wikidataSearchNames("HDB Financial Services Pre-IPO Shares")[0]).toBe("HDB Financial Services");
+  });
+});
+
+
+describe("Wikipedia summary", () => {
+  const sitelinks = { entities: { Q19059388: { id: "Q19059388", sitelinks: { enwiki: { site: "enwiki", title: "Ola Consumer" } } } } };
+  const summary = {
+    type: "standard", title: "Ola Consumer",
+    extract: "Ola Consumer, formerly Ola Cabs, is an Indian transportation company that provides ride-hailing services. It is headquartered in Bangalore and operates in 250+ Indian cities.",
+    content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/Ola_Consumer" } },
+  };
+
+  it("reads the English article title from the entity's sitelinks", () => {
+    expect(wikipediaTitle(sitelinks)).toBe("Ola Consumer");
+    expect(wikipediaTitle({ entities: { Q1: { id: "Q1", sitelinks: {} } } })).toBeNull();
+  });
+
+  it("keeps a standard article's extract and its page address", () => {
+    expect(wikipediaSummary(summary)).toEqual({ text: summary.extract, url: "https://en.wikipedia.org/wiki/Ola_Consumer" });
+  });
+
+  it("skips disambiguation pages, empty extracts and addresses off Wikipedia", () => {
+    expect(wikipediaSummary({ ...summary, type: "disambiguation" })).toBeNull();
+    expect(wikipediaSummary({ ...summary, extract: "" })).toBeNull();
+    expect(wikipediaSummary({ ...summary, content_urls: { desktop: { page: "https://evil.example/x" } } })).toBeNull();
+  });
+
+  it("cuts a long extract at a sentence end", () => {
+    const long = { ...summary, extract: `${"A sentence that goes on. ".repeat(60)}` };
+    const text = wikipediaSummary(long)!.text;
+    expect(text.length).toBeLessThanOrEqual(900);
+    expect(text.endsWith(".")).toBe(true);
+  });
+
+  it("puts the extract in the web profile with its attribution, and the merge keeps it", () => {
+    const profile = buildWebProfile(null, null, null, wikipediaSummary(summary))!;
+    expect(profile.summary).toEqual([summary.extract]);
+    expect(profile.about_source).toEqual({ name: "Wikipedia", url: "https://en.wikipedia.org/wiki/Ola_Consumer", licence: "CC BY-SA 4.0" });
+    expect(mergeProfiles([profile]).about_source?.name).toBe("Wikipedia");
+  });
+});
+
+describe("legal facts from Wikidata", () => {
+  const claim = (prop: string, value: unknown) => ({ mainsnak: { property: prop, datavalue: { value } } });
+  const entity = (claims: Record<string, unknown[]>) => ({ entities: { Q1: { id: "Q1", claims: { P31: [claim("P31", { id: "Q4830453" })], ...claims } } } });
+
+  it("reads a well-formed CIN and ignores a malformed one", () => {
+    expect(wikidataFacts(entity({ P10183: [claim("P10183", "U72900KA2010PTC086596")] }))?.facts.cin).toBe("U72900KA2010PTC086596");
+    expect(wikidataFacts(entity({ P10183: [claim("P10183", "not-a-cin")] }))?.facts.cin).toBeNull();
+  });
+
+  it("names the chief executive and chairperson, and asks for their labels", () => {
+    const e = entity({ P169: [claim("P169", { id: "Q10" })], P488: [claim("P488", { id: "Q11" })] });
+    expect(wikidataLabelIds(e)).toEqual(expect.arrayContaining(["Q10", "Q11"]));
+    const r = wikidataFacts(e, { Q10: "Bhavish Aggarwal", Q11: "A. Chair" })!;
+    expect(r.people).toEqual({ management: [{ name: "Bhavish Aggarwal", role: "Chief executive" }], board: [{ name: "A. Chair", role: "Chairperson" }] });
+    const profile = buildWebProfile(r, null, null)!;
+    expect(profile.management).toEqual([{ name: "Bhavish Aggarwal", role: "Chief executive" }]);
+    expect(profile.board).toEqual([{ name: "A. Chair", role: "Chairperson" }]);
   });
 });

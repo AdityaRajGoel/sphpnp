@@ -119,7 +119,10 @@ export function isCompanyEntity(entityJson: unknown): boolean {
 /** The Wikidata ids whose labels wikidataFacts needs (headquarters, founders, industry, parent). */
 export function wikidataLabelIds(entityJson: unknown): string[] {
   const entity = entityOf(entityJson);
-  const ids = [...entityIds(entity, "P159").slice(0, 1), ...entityIds(entity, "P112").slice(0, MAX_LIST), ...entityIds(entity, "P452").slice(0, MAX_LIST), ...entityIds(entity, "P749").slice(0, 1)];
+  const ids = [
+    ...entityIds(entity, "P159").slice(0, 1), ...entityIds(entity, "P112").slice(0, MAX_LIST), ...entityIds(entity, "P452").slice(0, MAX_LIST),
+    ...entityIds(entity, "P749").slice(0, 1), ...entityIds(entity, "P169").slice(0, 1), ...entityIds(entity, "P488").slice(0, 1),
+  ];
   return [...new Set(ids)];
 }
 
@@ -161,7 +164,9 @@ const names = (ids: string[], labels: Record<string, string>): string[] => ids.m
 
 export interface WikidataFacts {
   /** Facts in the profile's own shape; every field not read stays null. */
-  facts: Pick<ProfileFacts, "isin" | "industry" | "website" | "headquarters" | "founded_year" | "employees" | "founders" | "parent">;
+  facts: Pick<ProfileFacts, "isin" | "cin" | "industry" | "website" | "headquarters" | "founded_year" | "employees" | "founders" | "parent">;
+  /** The chief executive (P169) and chairperson (P488), when Wikidata names them. */
+  people: { management: Array<{ name: string; role: string }>; board: Array<{ name: string; role: string }> };
   /** The English one-line description, e.g. "Indian financial services company". */
   description: string | null;
 }
@@ -170,6 +175,8 @@ export interface WikidataFacts {
  * Facts from a wbgetentities answer, or null when the entity is not a company or
  * organisation. `labels` names the ids wikidataLabelIds listed.
  */
+const CIN = /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/;
+
 export function wikidataFacts(entityJson: unknown, labels: Record<string, string> = {}, now = new Date().getUTCFullYear()): WikidataFacts | null {
   if (!isCompanyEntity(entityJson)) return null;
   const entity = entityOf(entityJson);
@@ -178,9 +185,18 @@ export function wikidataFacts(entityJson: unknown, labels: Record<string, string
   const description = textOrNull(obj(obj(entity.descriptions).en).value, 200);
   const founders = names(entityIds(entity, "P112").slice(0, MAX_LIST), labels);
   const industry = names(entityIds(entity, "P452").slice(0, MAX_LIST), labels);
+  // Corporate Identification Number (P10183), checked against the MCA format: L/U, industry, state, year, class, number.
+  const cin = stringValues(entity, "P10183").map((v) => v.trim().toUpperCase()).find((v) => CIN.test(v));
+  const ceo = names(entityIds(entity, "P169").slice(0, 1), labels)[0];
+  const chair = names(entityIds(entity, "P488").slice(0, 1), labels)[0];
   return {
+    people: {
+      management: ceo ? [{ name: ceo, role: "Chief executive" }] : [],
+      board: chair ? [{ name: chair, role: "Chairperson" }] : [],
+    },
     facts: {
       isin: isin ?? null,
+      cin: cin ?? null,
       industry: industry.length ? industry.join(", ") : null,
       website: safeWebsite(website),
       headquarters: names(entityIds(entity, "P159").slice(0, 1), labels)[0] ?? null,
@@ -305,20 +321,53 @@ export function isPublicHttpsUrl(value: string): boolean {
 /** Rank of this source: below both directories, so they win conflicts and this fills gaps. */
 export const WEB_RANK = 3;
 
-/** One rank-3 profile from Wikidata and the homepage (the register leads on facts, the site fills in); null when neither said anything. */
-export function buildWebProfile(wiki: WikidataFacts | null, home: HomepageInfo | null, siteUrl: string | null): Profile | null {
+/** The English Wikipedia article linked from a wbgetentities answer (props=sitelinks), or null. */
+export function wikipediaTitle(entityJson: unknown): string | null {
+  const entities = obj(obj(entityJson).entities);
+  for (const entity of Object.values(entities)) {
+    const title = obj(obj(obj(entity).sitelinks).enwiki).title;
+    if (typeof title === "string" && title.trim()) return title.trim();
+  }
+  return null;
+}
+
+export interface WikipediaSummary { text: string; url: string }
+
+/** Longest Wikipedia extract kept, cut back to the last full sentence. */
+const MAX_WIKIPEDIA_CHARS = 900;
+
+/** A standard article's lead from the REST summary endpoint; null for disambiguation or empty pages. */
+export function wikipediaSummary(json: unknown): WikipediaSummary | null {
+  const page = obj(json);
+  const extract = typeof page.extract === "string" ? page.extract.replace(/\s+/g, " ").trim() : "";
+  const url = obj(obj(page.content_urls).desktop).page;
+  if (page.type !== "standard" || extract.length < 40 || typeof url !== "string" || !url.startsWith("https://en.wikipedia.org/wiki/")) return null;
+  let text = extract;
+  if (text.length > MAX_WIKIPEDIA_CHARS) {
+    const cut = text.slice(0, MAX_WIKIPEDIA_CHARS);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    text = end > 0 ? cut.slice(0, end + 1) : `${cut.slice(0, MAX_WIKIPEDIA_CHARS - 1)}…`;
+  }
+  return { text, url };
+}
+
+/** One rank-3 profile from Wikidata, Wikipedia and the homepage (the register leads on facts, the site fills in); null when none said anything. */
+export function buildWebProfile(wiki: WikidataFacts | null, home: HomepageInfo | null, siteUrl: string | null, article: WikipediaSummary | null = null): Profile | null {
   const wf = wiki?.facts;
   const description = home?.description ?? (wiki?.description ? `${wiki.description.charAt(0).toUpperCase()}${wiki.description.slice(1)}.` : null);
   const facts: ProfileFacts = {
-    isin: wf?.isin ?? null, cin: null, sector: null, industry: wf?.industry ?? null, face_value: null, book_value: null, shares_outstanding: null,
+    isin: wf?.isin ?? null, cin: wf?.cin ?? null, sector: null, industry: wf?.industry ?? null, face_value: null, book_value: null, shares_outstanding: null,
     drhp_status: null, website: wf?.website ?? safeWebsite(siteUrl), headquarters: wf?.headquarters ?? home?.headquarters ?? null,
     founded_year: wf?.founded_year ?? home?.founded_year ?? null, employees: wf?.employees ?? home?.employees ?? null, roe: null, debt_to_equity: null,
     founders: wf?.founders ?? (home?.founders.length ? home.founders.join(", ") : null), parent: wf?.parent ?? null,
   };
   const profile: Profile = {
-    rank: WEB_RANK, summary: [], web_description: description, strengths: [], weaknesses: [], board: [], management: [], shareholding: [],
+    rank: WEB_RANK, summary: article ? [article.text] : [], web_description: description, strengths: [], weaknesses: [],
+    board: wiki?.people.board ?? [], management: wiki?.people.management ?? [], shareholding: [],
     facts, valuation: null, statements: null,
+    about_source: article ? { name: "Wikipedia", url: article.url, licence: "CC BY-SA 4.0" } : null,
   };
   const hasFact = Object.entries(facts).some(([k, v]) => k !== "isin" && v !== null);
-  return hasFact || description ? profile : null;
+  const hasPeople = profile.board.length > 0 || profile.management.length > 0;
+  return hasFact || description || article || hasPeople ? profile : null;
 }

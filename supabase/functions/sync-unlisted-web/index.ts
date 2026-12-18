@@ -11,6 +11,7 @@ import { companyKey } from "../_shared/unlisted-sources.ts";
 import { safeWebsite, type Profile } from "../_shared/unlisted-profile.ts";
 import {
   buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, wikidataFacts, wikidataLabelIds, wikidataLabels, wikidataSearchNames,
+  wikipediaSummary, wikipediaTitle, type WikipediaSummary,
   type HomepageInfo, type WikidataFacts,
 } from "../_shared/unlisted-web.ts";
 
@@ -62,6 +63,8 @@ async function wikidata(params: Record<string, string>): Promise<unknown> {
 interface Found {
   qid: string;
   facts: WikidataFacts;
+  /** The English Wikipedia article the entry links to, if any. */
+  article: string | null;
 }
 
 /** The company's Wikidata entry with its facts, or null when no entry is the company beyond doubt. */
@@ -74,7 +77,7 @@ async function lookupWikidata(name: string): Promise<Found | null> {
   }
   if (!hit) return null;
   await sleep(SPACING_MS);
-  const entity = await wikidata({ action: "wbgetentities", ids: hit.id, props: "claims|descriptions", languages: "en" });
+  const entity = await wikidata({ action: "wbgetentities", ids: hit.id, props: "claims|descriptions|sitelinks", sitefilter: "enwiki", languages: "en" });
   const ids = wikidataLabelIds(entity);
   let labels: Record<string, string> = {};
   if (ids.length > 0) {
@@ -82,7 +85,19 @@ async function lookupWikidata(name: string): Promise<Found | null> {
     labels = wikidataLabels(await wikidata({ action: "wbgetentities", ids: ids.join("|"), props: "labels", languages: "en" }));
   }
   const facts = wikidataFacts(entity, labels);
-  return facts ? { qid: hit.id, facts } : null;
+  return facts ? { qid: hit.id, facts, article: wikipediaTitle(entity) } : null;
+}
+
+/** The lead of the company's Wikipedia article (CC BY-SA, credited on the page); a miss costs only this part. */
+async function lookupWikipedia(title: string | null): Promise<WikipediaSummary | null> {
+  if (!title) return null;
+  try {
+    const res = await get(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`, "application/json");
+    return wikipediaSummary(await res.json());
+  } catch (err) {
+    console.error(`wikipedia ${title} failed: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
 }
 
 /** What the company's own homepage says; a site that will not answer costs only this part. */
@@ -148,7 +163,8 @@ Deno.serve(async (req) => {
       const dirSite = ((stored.data ?? []) as Array<{ profile: Profile | null }>).map((r) => safeWebsite(r.profile?.facts?.website)).find((u) => u !== null) ?? null;
       const site = found?.facts.facts.website ?? dirSite;
       const home = await lookupHomepage(site);
-      const profile = buildWebProfile(found?.facts ?? null, home, site);
+      const article = await lookupWikipedia(found?.article ?? null);
+      const profile = buildWebProfile(found?.facts ?? null, home, site, article);
       const now = new Date().toISOString();
       const pageUrl = found ? `https://www.wikidata.org/wiki/${found.qid}` : site ?? `w:${slug}`;
       // The company's one "w" row: older ones (a stamp from before a match) are removed.
