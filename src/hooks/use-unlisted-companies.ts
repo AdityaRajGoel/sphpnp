@@ -3,9 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
 import type { NewsItem } from "../../supabase/functions/_shared/google-news";
+import { mergeProfiles, profileFilter, type Profile } from "../../supabase/functions/_shared/unlisted-profile";
 
 /** These tables post-date the generated types; same cast the bulk-deals hook uses. */
 const quotesTable = () => supabase.from("unlisted_market_quotes" as never) as ReturnType<typeof supabase.from>;
+const profilesTable = () => supabase.from("unlisted_profiles" as never) as ReturnType<typeof supabase.from>;
 const detailsTable = () => supabase.from("unlisted_company_details" as never) as ReturnType<typeof supabase.from>;
 
 const QUOTE_FIELDS = "company_name,price,fetched_at,sector,lot_size,as_of";
@@ -40,12 +42,19 @@ async function loadOwnShares(): Promise<OwnUnlistedShare[]> {
 }
 
 /** Every unlisted company with a page: the price feeds and our own list, merged by company. */
+/** Companies that have since listed on NSE (sync-unlisted-details keeps this current). Optional: a failure means no labels, never no page. */
+async function loadListedMatches(): Promise<Map<string, string>> {
+  const { data, error } = await (supabase.from("unlisted_listed_matches" as never) as ReturnType<typeof supabase.from>).select("match_key,symbol").limit(1000);
+  if (error) return new Map();
+  return new Map((data ?? []).map((r) => [String((r as { match_key: string }).match_key), String((r as { symbol: string }).symbol)]));
+}
+
 export function useUnlistedCompanies() {
   return useQuery<UnlistedCompany[]>({
     queryKey: ["unlisted-companies"],
     queryFn: async () => {
-      const [quotes, own] = await Promise.all([loadDealerQuotes(), loadOwnShares()]);
-      return groupUnlistedCompanies(quotes, own);
+      const [quotes, own, listed] = await Promise.all([loadDealerQuotes(), loadOwnShares(), loadListedMatches()]);
+      return groupUnlistedCompanies(quotes, own, Date.now(), listed);
     },
     staleTime: 30 * 60_000,
   });
@@ -68,6 +77,27 @@ export function useUnlistedDetails(slug: string) {
     enabled: slug !== "",
     staleTime: 60 * 60_000,
     // Details are extra: one retry, then the page carries on without them.
+    retry: 1,
+  });
+}
+
+/**
+ * One company's profile (about, strengths and risks, facts, reported valuation, statements),
+ * merged across the rows stored for it; null when none has been collected yet. Rows match by
+ * slug or ISIN, and the stored rank (not the hidden source) decides who wins a conflict.
+ */
+export function useUnlistedProfile(slug: string, isin: string | null | undefined) {
+  const filter = profileFilter(slug, isin);
+  return useQuery<Profile | null>({
+    queryKey: ["unlisted-profile", slug, isin ?? null],
+    queryFn: async () => {
+      const { data, error } = await profilesTable().select("isin,name_key,profile,fetched_at").or(filter ?? "");
+      if (error) throw new Error(`Company profile did not load: ${error.message}`);
+      const rows = ((data ?? []) as unknown as Array<{ profile: Profile | null; fetched_at: string | null }>).filter((r) => r.fetched_at && r.profile);
+      return rows.length ? mergeProfiles(rows.map((r) => r.profile as Profile)) : null;
+    },
+    enabled: filter !== null,
+    staleTime: 60 * 60_000,
     retry: 1,
   });
 }

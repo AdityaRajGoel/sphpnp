@@ -233,7 +233,7 @@ describe("unlisted company pages", () => {
       { name: "NSE India Ltd", sector: "Stock exchange", description: "India's largest exchange.", foundedYear: "1992", headquarters: "Mumbai", minQty: "25 shares" },
       { name: "Metropolitan Stock Exchange of India Ltd", sector: "Exchange", description: null, foundedYear: null, headquarters: null, minQty: null },
     ], now);
-    expect(companies.map((c) => c.slug)).toEqual(["metropolitan-exchange-of-india", "nse-india"]);
+    expect(companies.map((c) => c.slug)).toEqual(["metropolitan-exchange", "nse-india"]);
     expect(companies[1].own?.description).toBe("India's largest exchange.");
     expect(companies[1].sector).toBe("Stock exchange");
     expect(companies[0].indicative).toBeNull();

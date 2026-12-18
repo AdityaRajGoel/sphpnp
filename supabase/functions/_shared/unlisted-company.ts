@@ -56,7 +56,7 @@ export function decodeFlight(html: string): string {
 }
 
 /** The JSON value that follows `"key":` (an array or object), parsed; null when absent or malformed. */
-function valueAfter(text: string, key: string, from = 0): unknown {
+export function valueAfter(text: string, key: string, from = 0): unknown {
   const marker = `"${key}":`;
   const at = text.indexOf(marker, from);
   if (at < 0) return null;

@@ -6,7 +6,23 @@ import { readSupabaseConfig } from './stock-routes.mjs';
  * matchKey (supabase/functions/_shared/unlisted-sources.ts) is held to it by a test,
  * because the build runs in plain Node and cannot import the TypeScript original.
  */
+/** Copy of COMPANY_ALIASES in supabase/functions/_shared/unlisted-sources.ts (parity-tested). */
+export const COMPANY_ALIASES = {
+  "orbis-financials": "orbis-financial",
+  "chennai-super-kings": "chennai-super-kings-cricket",
+  "care-health-insurance-religare": "care-health-insurance",
+  "religare-health-insurance": "care-health-insurance",
+  "polymatech": "polymatech-electronics",
+  "metropolitan-exchange-of-india": "metropolitan-exchange",
+  "gfcl-ev": "gfcl-ev-products",
+};
+
 export function unlistedSlug(name) {
+  const key = rawKey(name);
+  return COMPANY_ALIASES[key] ?? key;
+}
+
+function rawKey(name) {
   return String(name)
     .toLowerCase()
     .replace(/&amp;/g, '&')

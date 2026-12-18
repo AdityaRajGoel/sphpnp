@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  COMPANY_ALIASES,
+  canonicalKey,
+  companyKey,
   extractEmbeddedArray,
   matchKey,
   parseStockify,
@@ -169,6 +172,26 @@ describe("build-time unlisted slugs", () => {
     for (const name of [
       "NSE India Limited Unlisted Shares", "Airtel Payments Bank Unlisted Share Price", "Ani technologies (OLA) Unlisted Share",
       "A V Thomas &amp; Co. Limited Unlisted Shares", "Metropolitan Stock Exchange of India Ltd", "CHENNAI SUPER KINGS CRICKET LIMITED",
-    ]) expect(unlistedSlug(name)).toBe(matchKey(name));
+      "Chennai Super Kings (CSK) Unlisted Shares", "Religare Health Insurance Unlisted Shares", "GFCL EV Unlisted Shares",
+    ]) expect(unlistedSlug(name)).toBe(companyKey(name));
+  });
+
+  it("keep the same alias list as the site", async () => {
+    const { COMPANY_ALIASES: copy } = await import("../../scripts/lib/unlisted-routes.mjs");
+    expect(copy).toEqual(COMPANY_ALIASES);
+  });
+});
+
+describe("companyKey", () => {
+  it("gives both feeds' spellings of one company the same page", () => {
+    expect(companyKey("Chennai Super Kings (CSK) Unlisted Shares")).toBe(companyKey("CHENNAI SUPER KINGS CRICKET LIMITED"));
+    expect(companyKey("Care Health Insurance Ltd  Religare Unlisted Shares")).toBe(companyKey("Religare Health Insurance Unlisted Shares"));
+    expect(companyKey("Metropolitan Stock Exchange (MSEI) Unlisted Shares")).toBe(companyKey("Metropolitan Stock Exchange of India Ltd"));
+    expect(companyKey("Orbis Financials Corporation Unlisted Shares")).toBe(companyKey("Orbis Financial Corporation Ltd Unlisted Shares"));
+  });
+
+  it("leaves different companies apart, and every alias points at a key no alias renames again", () => {
+    expect(companyKey("Cochin International Airport Limited")).not.toBe(companyKey("Kannur International Airport Limited"));
+    for (const target of Object.values(COMPANY_ALIASES)) expect(canonicalKey(target)).toBe(target);
   });
 });

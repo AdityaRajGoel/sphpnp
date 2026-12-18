@@ -1,7 +1,11 @@
 // Finds SEBI enforcement orders and corporate-action filings for each tracked
 // stock and stores them in sebi_actions.
 //
-// Trigger: GitHub Actions (.github/workflows/sebi-actions-sync.yml).
+// Trigger: the VPS. Since mid-December 2026 SEBI's listing answers the edge runtime's
+// Deno fetch with HTTP 530 while Node's fetch from the same host gets 200 (the BSE
+// pattern), so scripts/host-sebi-actions.mts asks this function for a "plan", fetches
+// the searches itself, and posts the pages back ("ingest"); parsing, matching and the
+// upsert stay here. A body without a mode still runs the old all-in-one fetch.
 // Protected by SYNC_SECRET; writes use the service-role key.
 //
 // Four searches per stock - orders, buybacks, open offers, rights issues - on a
@@ -11,13 +15,13 @@
 // names the company.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { actionsForStock, parseSebiRows, searchName, type SebiAction, type SebiActionCategory } from "../_shared/sebi-actions.ts";
+import { SEBI_LISTING_URL, actionsForStock, parseSebiRows, searchName, sebiSearchRequest, type SebiAction, type SebiActionCategory } from "../_shared/sebi-actions.ts";
 
 const JOB = "sebi-actions";
 const STOCKS_PER_RUN = Number(Deno.env.get("SEBI_ACTIONS_PER_RUN") ?? "20");
 const RUN_BUDGET_MS = 110_000;
 const PACING_MS = 300;
-const LISTING_URL = "https://www.sebi.gov.in/sebiweb/ajax/home/getnewslistinfo.jsp";
+const LISTING_URL = SEBI_LISTING_URL;
 
 const SEARCHES: { category: SebiActionCategory; sid: number; ssid: number }[] = [
   { category: "order", sid: 2, ssid: 9 },
@@ -35,23 +39,73 @@ const json = (body: unknown, status = 200) =>
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function search(sid: number, ssid: number, query: string): Promise<string> {
-  const form = new URLSearchParams({
-    nextValue: "1", next: "s", search: query, fromDate: "", toDate: "", fromYear: "", toYear: "",
-    deptId: "", sid: String(sid), ssid: String(ssid), smid: "0", ssidhidden: String(ssid), intmid: "-1",
-    sText: "", ssText: "", smText: "", doDirect: "-1",
-  });
-  const response = await fetch(LISTING_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-      Referer: `https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=${sid}&ssid=${ssid}&smid=0`,
-    },
-    body: form,
-    signal: AbortSignal.timeout(25_000),
-  });
+  const { body, headers } = sebiSearchRequest(sid, ssid, query);
+  const response = await fetch(LISTING_URL, { method: "POST", headers, body, signal: AbortSignal.timeout(25_000) });
   if (!response.ok) throw new Error(`SEBI search sid=${sid} ssid=${ssid}: HTTP ${response.status}`);
   return response.text();
+}
+
+type Stock = { symbol: string; name: string };
+type Found = SebiAction & { symbol: string };
+type Client = ReturnType<typeof createClient>;
+
+/** The universe with SEBI-style legal names, and where the cursor left off. */
+async function loadUniverse(supabase: Client): Promise<{ stocks: Stock[]; start: number }> {
+  const [{ data: universe, error: uErr }, { data: profiles }, { data: cursorRow }] = await Promise.all([
+    supabase.from("screener_stocks").select("symbol,name").order("symbol"),
+    supabase.from("stock_profiles").select("symbol,company_name"),
+    supabase.from("sync_cursors").select("cursor").eq("job", JOB).maybeSingle(),
+  ]);
+  if (uErr) throw new Error(uErr.message);
+  // IndianAPI's full legal name where we have it: the screener's is often
+  // abbreviated ("Life Insurance Corp"), and SEBI titles use the legal name.
+  const fullName = new Map((profiles ?? []).filter((p) => p.company_name).map((p) => [p.symbol, p.company_name as string]));
+  const stocks = (universe ?? []).map((r: { symbol: string; name: string }) => ({ symbol: r.symbol, name: fullName.get(r.symbol) ?? r.name }));
+  const start = cursorRow?.cursor ? stocks.findIndex((s) => s.symbol === cursorRow.cursor) + 1 : 0;
+  return { stocks, start };
+}
+
+async function store(supabase: Client, found: Found[]): Promise<string | null> {
+  if (found.length === 0) return null;
+  const now = new Date().toISOString();
+  const rows = [...new Map(found.map((a) => [`${a.symbol}|${a.url}`, a])).values()]
+    .map((a) => ({ symbol: a.symbol, category: a.category, kind: a.kind, title: a.title, filed_on: a.filed_on, url: a.url, fetched_at: now }));
+  const { error } = await supabase.from("sebi_actions").upsert(rows, { onConflict: "symbol,url" });
+  return error ? `write: ${error.message}` : null;
+}
+
+/** Move the cursor past the last stock fully searched; the end of the universe starts the next pass from the top. */
+async function advance(supabase: Client, stocks: Stock[], lastDone: string | null): Promise<boolean> {
+  const atEnd = lastDone !== null && stocks.findIndex((s) => s.symbol === lastDone) === stocks.length - 1;
+  if (lastDone) {
+    await supabase.from("sync_cursors").upsert({ job: JOB, cursor: atEnd ? null : lastDone, updated_at: new Date().toISOString() }, { onConflict: "job" });
+  }
+  return atEnd;
+}
+
+const countByCategory = (found: Found[]) => found.reduce<Record<string, number>>((acc, a) => ({ ...acc, [a.category]: (acc[a.category] ?? 0) + 1 }), {});
+
+/** Pages the host fetched: [{ symbol, category, html }] for whole stocks, in universe order. */
+async function ingest(supabase: Client, payload: { pages?: unknown }): Promise<Response> {
+  const pages = Array.isArray(payload.pages) ? payload.pages : [];
+  const { stocks } = await loadUniverse(supabase);
+  const names = new Map(stocks.map((s) => [s.symbol, s.name]));
+  const categories = new Set(SEARCHES.map((x) => x.category as string));
+  const found: Found[] = [];
+  const done: string[] = [];
+  for (const page of pages as Array<{ symbol?: unknown; category?: unknown; html?: unknown }>) {
+    const symbol = String(page.symbol ?? "");
+    const name = names.get(symbol);
+    if (!name || !categories.has(String(page.category)) || typeof page.html !== "string") continue;
+    for (const action of actionsForStock(parseSebiRows(page.html), page.category as SebiActionCategory, name)) found.push({ ...action, symbol });
+    if (!done.includes(symbol)) done.push(symbol);
+  }
+  const writeError = await store(supabase, found);
+  if (writeError) return json({ error: writeError }, 500);
+  // The cursor follows universe order, so it moves to the furthest stock the host completed.
+  const lastDone = done.sort((a, b) => stocks.findIndex((s) => s.symbol === a) - stocks.findIndex((s) => s.symbol === b)).at(-1) ?? null;
+  const atEnd = await advance(supabase, stocks, lastDone);
+  return json({ ok: true, stocks: done.length, found: found.length, byCategory: countByCategory(found), cursor: atEnd ? null : lastDone });
 }
 
 Deno.serve(async (req) => {
@@ -60,23 +114,25 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const payload = await req.json().catch(() => ({})) as { mode?: string; pages?: unknown };
 
-  const [{ data: universe, error: uErr }, { data: profiles }, { data: cursorRow }] = await Promise.all([
-    supabase.from("screener_stocks").select("symbol,name").order("symbol"),
-    supabase.from("stock_profiles").select("symbol,company_name"),
-    supabase.from("sync_cursors").select("cursor").eq("job", JOB).maybeSingle(),
-  ]);
-  if (uErr) return json({ error: uErr.message }, 500);
-
-  // IndianAPI's full legal name where we have it: the screener's is often
-  // abbreviated ("Life Insurance Corp"), and SEBI titles use the legal name.
-  const fullName = new Map((profiles ?? []).filter((p) => p.company_name).map((p) => [p.symbol, p.company_name as string]));
-  const stocks = (universe ?? []).map((r: { symbol: string; name: string }) => ({ symbol: r.symbol, name: fullName.get(r.symbol) ?? r.name }));
-  const start = cursorRow?.cursor ? stocks.findIndex((s) => s.symbol === cursorRow.cursor) + 1 : 0;
+  let universe: { stocks: Stock[]; start: number };
+  try {
+    if (payload.mode === "ingest") return await ingest(supabase, payload);
+    universe = await loadUniverse(supabase);
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : String(error) }, 500);
+  }
+  const { stocks, start } = universe;
   const batch = stocks.slice(start, start + STOCKS_PER_RUN);
 
+  // The host fetches these: each stock's search text and the listing URL's form fields.
+  if (payload.mode === "plan") {
+    return json({ url: LISTING_URL, searches: SEARCHES, stocks: batch.map((s) => ({ symbol: s.symbol, query: searchName(s.name) })) });
+  }
+
   const started = Date.now();
-  const found: (SebiAction & { symbol: string })[] = [];
+  const found: Found[] = [];
   const failures: { symbol: string; category: string; reason: string }[] = [];
   let lastDone: string | null = null;
 
@@ -98,24 +154,9 @@ Deno.serve(async (req) => {
     lastDone = stock.symbol;
   }
 
-  if (found.length > 0) {
-    const now = new Date().toISOString();
-    const rows = [...new Map(found.map((a) => [`${a.symbol}|${a.url}`, a])).values()]
-      .map((a) => ({ symbol: a.symbol, category: a.category, kind: a.kind, title: a.title, filed_on: a.filed_on, url: a.url, fetched_at: now }));
-    const { error } = await supabase.from("sebi_actions").upsert(rows, { onConflict: "symbol,url" });
-    if (error) return json({ error: `write: ${error.message}` }, 500);
-  }
-
-  // The end of the universe starts the next pass from the top.
-  const atEnd = lastDone !== null && stocks.findIndex((s) => s.symbol === lastDone) === stocks.length - 1;
-  if (lastDone) {
-    await supabase.from("sync_cursors").upsert(
-      { job: JOB, cursor: atEnd ? null : lastDone, updated_at: new Date().toISOString() },
-      { onConflict: "job" },
-    );
-  }
-
+  const writeError = await store(supabase, found);
+  if (writeError) return json({ error: writeError }, 500);
+  const atEnd = await advance(supabase, stocks, lastDone);
   const status = batch.length > 0 && lastDone === null ? 500 : 200;
-  const byCategory = found.reduce<Record<string, number>>((acc, a) => ({ ...acc, [a.category]: (acc[a.category] ?? 0) + 1 }), {});
-  return json({ ok: status === 200, stocks: batch.map((s) => s.symbol), found: found.length, byCategory, failures: failures.slice(0, 10), cursor: atEnd ? null : lastDone }, status);
+  return json({ ok: status === 200, stocks: batch.map((s) => s.symbol), found: found.length, byCategory: countByCategory(found), failures: failures.slice(0, 10), cursor: atEnd ? null : lastDone }, status);
 });

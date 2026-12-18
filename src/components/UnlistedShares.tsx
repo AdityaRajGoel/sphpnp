@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EASE_OUT, revealFade, revealSection } from "@/lib/motion";
 import { pressable } from "@/lib/pressable";
 import { Link } from "react-router-dom";
-import { matchKey } from "../../supabase/functions/_shared/unlisted-sources";
+import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 
 type StockItem = {
   name: string; short: string; tag: string; tagColor: string; price: string;
@@ -329,8 +329,8 @@ const UnlistedShares = () => {
                   <div className="text-sm font-semibold text-foreground">Contact us for the live price and availability</div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Unlisted rates move with demand.{" "}
-                    <Link to={`/unlisted-space/${matchKey(selectedStock.name)}`} className="font-semibold text-secondary hover:underline">See the company page</Link>{" "}
-                    for its indicative price, financials and shareholding.
+                    <Link to={`/unlisted-space/${companyKey(selectedStock.name)}`} className="font-semibold text-secondary hover:underline">See the company page</Link>{" "}
+                    for its estimated market price, financials and shareholding.
                   </p>
                 </div>
 

@@ -9,7 +9,7 @@
  * client no longer needs its own copy of that logic.
  */
 
-import { matchKey } from "../../supabase/functions/_shared/unlisted-sources";
+import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 
 /** How old a collected quote may be before the UI stops treating it as current. */
 export const QUOTE_STALE_AFTER_DAYS = 3;
@@ -54,6 +54,8 @@ export interface UnlistedCompany {
   lotSize: number | null;
   /** The latest current, real price from the feeds, with the date it is for; null when none is current. */
   indicative: { price: number; asOf: string } | null;
+  /** The NSE symbol once the company has listed; its page then links to the stock page. */
+  listedSymbol?: string | null;
   own: OwnUnlistedShare | null;
 }
 
@@ -88,10 +90,16 @@ const isRealPrice = (q: DealerQuote) => Number.isFinite(q.price) && q.price >= P
 /**
  * One record per company from the price feeds and our own list, for /unlisted-space/:slug.
  * Both feeds are the firm's own dealing services and are never named on the site. Spellings
- * collapse on matchKey; a stale or placeholder quote keeps the company's page but is never
+ * collapse on companyKey (matchKey plus hand-checked aliases); a stale or placeholder quote keeps the company's page but is never
  * offered as the indicative price.
  */
-export function groupUnlistedCompanies(quotes: DealerQuote[], own: OwnUnlistedShare[], now = Date.now()): UnlistedCompany[] {
+export function groupUnlistedCompanies(
+  quotes: DealerQuote[],
+  own: OwnUnlistedShare[],
+  now = Date.now(),
+  /** Company key -> NSE symbol, for companies that have since listed. */
+  listed: ReadonlyMap<string, string> = new Map(),
+): UnlistedCompany[] {
   const bySlug = new Map<string, { names: string[]; all: DealerQuote[]; own: OwnUnlistedShare | null }>();
   const entry = (slug: string) => {
     const found = bySlug.get(slug) ?? { names: [], all: [], own: null };
@@ -99,14 +107,14 @@ export function groupUnlistedCompanies(quotes: DealerQuote[], own: OwnUnlistedSh
     return found;
   };
   for (const q of quotes) {
-    const slug = matchKey(q.company_name);
+    const slug = companyKey(q.company_name);
     if (!slug) continue;
     const e = entry(slug);
     e.all.push(q);
     e.names.push(unlistedDisplayName(q.company_name));
   }
   for (const share of own) {
-    const slug = matchKey(share.name);
+    const slug = companyKey(share.name);
     if (slug) entry(slug).own = share;
   }
   return [...bySlug]
@@ -123,7 +131,9 @@ export function groupUnlistedCompanies(quotes: DealerQuote[], own: OwnUnlistedSh
         name: e.own ? unlistedDisplayName(e.own.name) : dealerName ?? slug,
         sector: e.own?.sector ?? e.all.find((q) => q.sector)?.sector ?? null,
         lotSize: e.all.find((q) => q.lot_size)?.lot_size ?? null,
-        indicative: dated[0] ?? null,
+        // A listed company trades on the exchange: no unlisted price is shown for it.
+        indicative: listed.has(slug) ? null : dated[0] ?? null,
+        listedSymbol: listed.get(slug) ?? null,
         own: e.own,
       };
     })

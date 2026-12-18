@@ -1,0 +1,294 @@
+{
+ "ISIN": "INE852S01026",
+ "boardOfDirectors": [
+  {
+   "fullName": "Sri R. Srinivasan",
+   "designation": "Chairman"
+  },
+  {
+   "fullName": "Sri K.S.Viswanathan",
+   "designation": "Whole-time Director & CEO"
+  },
+  {
+   "fullName": "Sri. L Sabaretnam",
+   "designation": "Director"
+  }
+ ],
+ "bookValue": "₹21.50",
+ "category": "live",
+ "company": {
+  "description": "Chennai Super Kings (CSK) is one of the most successful and popular franchises in the Indian Premier League (IPL). Established in 2008, the team is based in Chennai, Tamil Nadu, and is owned by Chennai Super Kings Cricket Ltd., with India Cements being a key stakeholder.",
+  "overview": "CSK has been one of the most successful teams in IPL winning the trophy 5 times (2010, 2011, 2018, 2021 and 2023) and being a runner-up another 5 times. The team's home ground is the M. A. Chidambaram Stadium in Chennai, commonly referred to as \"The Chepauk.\" CSK has one of the most loyal fan bases amongst other IPL teams with Mahendra Singh Dhoni (MSD) popularity and longevity contributing significantly to the fan base.",
+  "sector": "Sports",
+  "whyInvest": "Chennai Super Kings (CSK) is one of the most successful and popular franchises in the Indian Premier League (IPL). Established in 2008, the team is based in Chennai, Tamil Nadu, and is owned by Chennai Super Kings Cricket Ltd., with India Cements being a key stakeholder. CSK has been one of the most successful teams in IPL winning the trophy 5 times (2010, 2011, 2018, 2021 and 2023) and being a runner-up another 5 times. The team's home ground is the M. A. Chidambaram Stadium in Chennai, commonly referred to as \"The Chepauk.\" CSK has one of the most loyal fan bases amongst other IPL teams with Mahendra Singh Dhoni (MSD) popularity and longevity contributing significantly to the fan base. The franchise earns from central rights, sponsorship and gate receipts.",
+  "displayName": "Chennai Super Kings Cricket Ltd (CSK)",
+  "shareHoldingPattern": [
+   {
+    "shareHolder": "EWS Finance & Investments Private Ltd",
+    "percentage": "47.08"
+   },
+   {
+    "shareHolder": "Others",
+    "percentage": "52.92"
+   }
+  ],
+  "companyPanNumber": "AAFCC8730K"
+ },
+ "companyFinancials": {
+  "fiscalYears": [
+   "FY26",
+   "FY25",
+   "FY24"
+  ],
+  "data": [
+   {
+    "title": "Equity Capital",
+    "values": [
+     "3.79",
+     "3.79",
+     "3.8"
+    ]
+   },
+   {
+    "title": "Reserves",
+    "values": [
+     "811.2",
+     "710.79",
+     "524.2"
+    ]
+   },
+   {
+    "title": "Total Equity",
+    "values": [
+     "815.1",
+     "714.58",
+     "528.0"
+    ]
+   },
+   {
+    "title": "Borrowings",
+    "values": [
+     "0.0",
+     "0.0",
+     "0.0"
+    ]
+   },
+   {
+    "title": "Other Non-Current Liabilities",
+    "values": [
+     "12.9",
+     "7.49",
+     "4.5"
+    ]
+   },
+   {
+    "title": "Total NC Liabilities",
+    "values": [
+     "12.9",
+     "7.49",
+     "4.5"
+    ]
+   },
+   {
+    "title": "Borrowings",
+    "values": [
+     "0.2",
+     "5.13",
+     "0"
+    ]
+   },
+   {
+    "title": "Other Current Liabilities",
+    "values": [
+     "232.1",
+     "405.22",
+     "306.6"
+    ]
+   },
+   {
+    "title": "Total Current Liabilities",
+    "values": [
+     "232.2",
+     "410.35",
+     "306.6"
+    ]
+   },
+   {
+    "title": "Equity + Liabilities",
+    "values": [
+     "1060.2",
+     "1132.4",
+     "839.1"
+    ]
+   },
+   {
+    "title": "Fixed Assets (incl. WIP)",
+    "values": [
+     "340.0",
+     "321.92",
+     "255.5"
+    ]
+   },
+   {
+    "title": "Other Non Current Assets",
+    "values": [
+     "96.8",
+     "78.18",
+     "12.0"
+    ]
+   }
+  ]
+ },
+ "debtToEquityRatio": "0",
+ "distribution": {
+  "faceValue": 0.1,
+  "profitAfterTax": "₹113.80 Cr",
+  "earningsPerShare": "₹3.47",
+  "shareCapital": "₹3.80 Cr",
+  "sales": "₹697.10 Cr",
+  "marketCap": "₹9,485.63 Cr",
+  "dividendYield": "0",
+  "priceToEarningsRatio": "72.05",
+  "priceToSalesRatio": "0",
+  "priceToBookRatio": "11.63",
+  "industryPE": "0"
+ },
+ "isActive": true,
+ "listingType": "unlisted",
+ "maxAmt": 100000000,
+ "maxPriceDeviation": 2,
+ "maxUnits": 100000,
+ "minPriceDeviation": 5,
+ "minUnits": 12,
+ "order": 5,
+ "priceStepSize": 1,
+ "profitAndLossTable": {
+  "fiscalYears": [
+   "FY26",
+   "FY25",
+   "FY24"
+  ],
+  "data": [
+   {
+    "title": "Revenue from Operations",
+    "values": [
+     "697.1",
+     "673.8",
+     "695.5"
+    ]
+   },
+   {
+    "title": "Growth %",
+    "values": [
+     "3%",
+     "-3%",
+     "127%"
+    ]
+   },
+   {
+    "title": "Operating Expenses",
+    "values": [
+     "530.2",
+     "482.42",
+     "431.8"
+    ]
+   },
+   {
+    "title": "Growth %",
+    "values": [
+     "10%",
+     "12%",
+     "55%"
+    ]
+   },
+   {
+    "title": "Operating Profit",
+    "values": [
+     "166.9",
+     "191.4",
+     "263.6"
+    ]
+   },
+   {
+    "title": "PBT",
+    "values": [
+     "169.6",
+     "209.5",
+     "279.2"
+    ]
+   },
+   {
+    "title": "PAT",
+    "values": [
+     "113.8",
+     "148.3",
+     "201.5"
+    ]
+   },
+   {
+    "title": "Growth",
+    "values": [
+     "-23.3%",
+     "-26.4%",
+     "1365.4%"
+    ]
+   },
+   {
+    "title": "PAT %",
+    "values": [
+     "16%",
+     "22%",
+     "29%"
+    ]
+   }
+  ]
+ },
+ "seniorManagement": [
+  {
+   "fullName": "-",
+   "designation": "-"
+  }
+ ],
+ "showOnBrowse": true,
+ "showOnMobile": true,
+ "stepSize": 1,
+ "txnAllowed": true,
+ "updatedAt": 1797341566676,
+ "strengths": [
+  "Strong Fan Base: CSK boasts one of the most loyal and passionate fan bases in the IPL, which significantly boosts their brand value and attracts better team sponsorships.",
+  "Consistent Team Performance: They have won the IPL title 5 times (2010, 2011, 2018, 2021 and 2023), and competed in 5 more finals. They are able to boost their revenues by getting a higher share of the prize money."
+ ],
+ "weaknesses": [
+  "Retirement of MS Dhoni: MS Dhoni has been the biggest ambassador of CSK and his impending retirement can impact the brand loyalty of the franchisee."
+ ],
+ "shareOutstanding": 379425004,
+ "settlementDays": {
+  "isShow": true,
+  "value": 5
+ },
+ "staggeredPrice": [],
+ "ccpsDisclaimer": {},
+ "displayISIN": "INE852S01026",
+ "isBasket": false,
+ "shareState": "unlisted",
+ "productTagline": "Hot Right Now",
+ "riskCategory": {
+  "category": "low",
+  "consentRequired": false
+ },
+ "_p": 1,
+ "estimatedSettlementDate": "12/25/2026",
+ "isProductAvailable": true,
+ "price": {
+  "ISIN": "INE852S01026",
+  "units": 1,
+  "tradeDate": "12/18/2026",
+  "issueDate": "12/18/2026",
+  "maturitDate": "12/18/2026",
+  "price": 250,
+  "amount": 250,
+  "productType": "unlistedEquities",
+  "settlementDate": "12/18/2026"
+ },
+ "enableInvestButton": true
+}

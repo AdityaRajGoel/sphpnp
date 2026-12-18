@@ -20,6 +20,9 @@ mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 # CDSL's site answers every host with a 403 (VPS and GitHub alike) and no other open source gives
 # the count, so the table is empty: coalesce() keeps those two rows from showing NO DATA forever.
 # Once the first row lands they go stale like any other dataset.
+# FBIL's public (unauthenticated) feed releases each day's rates seven days late, at the same
+# hour (11 Dec's 17:30 T-bill rates appeared 18 Dec 17:30, measured 18 Dec 2026): 7 days old
+# is current there, so the two FBIL rows allow 10 (the delay plus a weekend and a holiday).
 CHECKS=$(cat <<'EOF'
 Equity EOD bars (NSE/BSE)|select max(trade_date) from eq_eod|4
 Currency derivatives (NSE)|select max(trade_date) from cd_futures_daily|4
@@ -64,8 +67,8 @@ FPI by asset class (NSDL monthly) - sync|select max(fetched_at) from fpi_monthly
 Demat accounts (CDSL) - sync|select coalesce(max(fetched_at), now()) from depository_accounts|3
 Demat accounts (CDSL) - month|select coalesce(max(as_of), current_date) from depository_accounts|75
 RBI reference rates|select max(rate_date) from rbi_reference_rates|6
-FBIL T-bill curve|select max(as_of) from fbil_tbill_curve|6
-FBIL MIBOR|select max(rate_date) from fbil_mibor|6
+FBIL T-bill curve|select max(as_of) from fbil_tbill_curve|10
+FBIL MIBOR|select max(rate_date) from fbil_mibor|10
 Regulatory updates - RBI|select max(published_at) from regulatory_updates where source = 'rbi'|6
 Regulatory updates - SEBI|select max(published_at) from regulatory_updates where source = 'sebi'|6
 Regulatory updates - NSE|select max(published_at) from regulatory_updates where source = 'nse'|6

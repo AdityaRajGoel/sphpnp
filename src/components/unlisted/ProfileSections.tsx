@@ -1,0 +1,149 @@
+import { AutoTerm } from "@/components/ui/term";
+import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
+
+/** The profile's paragraphs not already said by `existing`, so the About section never repeats itself. */
+export function extraAbout(existing: string[], summary: string[]): string[] {
+  return dedupeParagraphs([...existing, ...summary]).filter((p) => !existing.includes(p));
+}
+
+const fmt = (n: number | null) => (n === null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
+
+/** The link's host only: the full URL (path, query) is never shown. */
+export function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function BulletList({ id, title, items }: { id: string; title: string; items: string[] }) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <h3 id={id} className="font-semibold">{title}</h3>
+      <ul aria-labelledby={id} className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+        {items.map((s) => <li key={s}>{s}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+/** Strengths and risks side by side, neutral in colour: no verdict is implied. */
+export function StrengthsRisks({ profile }: { profile: Profile }) {
+  if (profile.strengths.length === 0 && profile.weaknesses.length === 0) return null;
+  return (
+    <section aria-labelledby="sr-h" className="space-y-3">
+      <h2 id="sr-h" className="text-h3">Strengths and risks</h2>
+      <div className="grid gap-6 md:grid-cols-2">
+        {profile.strengths.length > 0 && <BulletList id="sr-s" title="Strengths" items={profile.strengths} />}
+        {profile.weaknesses.length > 0 && <BulletList id="sr-r" title="Risks" items={profile.weaknesses} />}
+      </div>
+    </section>
+  );
+}
+
+type FactRow = [label: string, value: string | null, href?: string];
+
+function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
+  return [
+    ["CIN", f.cin],
+    ["ISIN", isin ?? f.isin],
+    ["Face value", f.face_value === null ? null : `₹${fmt(f.face_value)}`],
+    ["Book value", f.book_value === null ? null : `₹${fmt(f.book_value)}`],
+    ["DRHP status", f.drhp_status],
+    ["Industry", f.industry],
+    ["Founded", f.founded_year === null ? null : String(f.founded_year)],
+    ["Headquarters", f.headquarters],
+    ["Employees", f.employees === null ? null : f.employees.toLocaleString("en-IN")],
+    ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
+  ];
+}
+
+export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string | null }) {
+  const rows = factRows(profile.facts, isin).filter((r) => r[1] !== null);
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby="facts-h" className="space-y-3">
+      <h2 id="facts-h" className="text-h3">Company facts</h2>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
+        {rows.map(([label, value, href]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
+            <dd className="mt-1 break-words font-semibold tabular-nums">
+              {href ? <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-2 hover:text-secondary hover:underline">{value}</a> : value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function StatementTable({ id, title, years, rows }: { id: string; title: string; years: string[]; rows: StatementRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby={id} className="min-w-0 space-y-3">
+      <h2 id={id} className="text-h3">{title}</h2>
+      <p className="text-sm text-muted-foreground">₹ crore, financial years ending March.</p>
+      <div className="overflow-x-auto rounded-xl border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50 text-xs text-muted-foreground">
+            <tr>
+              <th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>
+              {years.map((y) => <th key={y} scope="col" className="px-4 py-2.5 text-right font-medium">{y}</th>)}
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {rows.map((r) => (
+              <tr key={r.title}>
+                <th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{r.title}</AutoTerm></th>
+                {years.map((y, i) => <td key={y} className="px-4 py-2.5 text-right tabular-nums">{fmt(r.values[i] ?? null)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+export function ProfileStatements({ profile }: { profile: Profile }) {
+  const s = profile.statements;
+  if (!s) return null;
+  return (
+    <>
+      <StatementTable id="pl-h" title="Profit and loss" years={s.years} rows={s.profit_loss} />
+      <StatementTable id="bs-h" title="Balance sheet" years={s.years} rows={s.balance_sheet} />
+    </>
+  );
+}
+
+function PeopleList({ title, people }: { title: string; people: Profile["board"] }) {
+  if (people.length === 0) return null;
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-2 font-semibold">{title}</h3>
+      <ul className="divide-y rounded-xl border text-sm">
+        {people.map((p) => (
+          <li key={`${p.name}-${p.role}`} className="flex justify-between gap-4 px-4 py-2.5">
+            <span className="min-w-0 break-words">{p.name}</span>
+            <span className="shrink-0 text-right text-muted-foreground">{p.role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function BoardAndManagement({ profile }: { profile: Profile }) {
+  if (profile.board.length === 0 && profile.management.length === 0) return null;
+  return (
+    <section aria-labelledby="board-h" className="space-y-3">
+      <h2 id="board-h" className="text-h3">Board and management</h2>
+      <div className="grid gap-6 md:grid-cols-2">
+        <PeopleList title="Board of directors" people={profile.board} />
+        <PeopleList title="Senior management" people={profile.management} />
+      </div>
+    </section>
+  );
+}

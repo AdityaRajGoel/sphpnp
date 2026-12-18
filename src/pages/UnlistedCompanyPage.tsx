@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ExternalLink, MessageCircle, Phone, Rocket } from "lucide-react";
 import Header from "@/components/Header";
@@ -15,10 +15,12 @@ import { AutoTerm } from "@/components/ui/term";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BRAND } from "@/config/brand";
-import { useUnlistedCompanies, useUnlistedDetails, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
+import { useUnlistedCompanies, useUnlistedDetails, useUnlistedProfile, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
+import { BoardAndManagement, CompanyFacts, extraAbout, ProfileStatements, StrengthsRisks } from "@/components/unlisted/ProfileSections";
+import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
 import { unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos } from "@/lib/ipo";
-import { matchKey } from "../../supabase/functions/_shared/unlisted-sources";
+import { canonicalKey, companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 import type { UnlistedCompany } from "@/lib/unlisted";
 
 const inr = (n: number, digits = 2) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`;
@@ -29,11 +31,26 @@ const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateStrin
 function faqFor(c: UnlistedCompany): { q: string; a: string }[] {
   return [
     { q: `How do I buy ${c.name} unlisted shares?`, a: `Call or WhatsApp our desk with the quantity you want. We confirm the live price and availability, you pay, and the shares are transferred to your CDSL or NSDL demat account off-market, usually within a few working days.` },
-    { q: `What is the price of ${c.name} unlisted shares?`, a: `Unlisted shares have no exchange price. The figure on this page is indicative, as of the date shown, and moves with demand. Contact us for the live price and availability.` },
+    { q: `What is the price of ${c.name} unlisted shares?`, a: `Unlisted shares have no exchange price. The figure on this page is an estimate, as of the date shown, and moves with demand. Contact us for the live price and availability.` },
     { q: `What is the minimum quantity?`, a: c.own?.minQty ? `Our desk usually deals from ${c.own.minQty}. Confirm when you call.` : c.lotSize ? `Usually a lot of ${c.lotSize.toLocaleString("en-IN")} shares. Our desk confirms the minimum when you call.` : `It depends on availability. Our desk confirms the minimum when you call.` },
     { q: `How are gains on unlisted shares taxed?`, a: `Held for 24 months or less, gains are short-term and taxed at your slab rate. Held longer, they are long-term and taxed at 12.5% without indexation (for transfers on or after 23 July 2024). If the company lists, the holding period counts from your purchase.` },
     { q: `What are the risks?`, a: `Unlisted shares are not traded on an exchange: prices are set by dealers, selling can take time, company disclosures are limited, and an IPO may never happen. Invest only money you can leave untouched for years.` },
   ];
+}
+
+/** In place of the price panel once the company trades on NSE: no unlisted price, a link to the stock page. */
+function ListedPanel({ company, symbol }: { company: UnlistedCompany; symbol: string }) {
+  return (
+    <Card className="border-secondary/40">
+      <CardContent className="space-y-3 p-5 md:p-6">
+        <p className="text-sm font-semibold">Already listed</p>
+        <p className="text-sm text-muted-foreground">{company.name} now trades on NSE as {symbol}. Its live price, charts and filings are on the stock page.</p>
+        <Button asChild className="min-h-11 w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
+          <Link to={`/stock/${encodeURIComponent(symbol)}`}>Open the {symbol} stock page <ArrowRight className="size-4" aria-hidden="true" /></Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
 }
 
 function PricePanel({ company, details }: { company: UnlistedCompany; details: UnlistedDetails | null }) {
@@ -70,22 +87,39 @@ function PricePanel({ company, details }: { company: UnlistedCompany; details: U
   );
 }
 
-function KeyFigures({ company, details }: { company: UnlistedCompany; details: UnlistedDetails | null }) {
+type Figure = [label: string, value: string, reported?: boolean];
+
+/** Our own market cap and P/E when computable; otherwise (and for the other ratios) the figures as reported. */
+function figureItems(company: UnlistedCompany, details: UnlistedDetails | null, profile: Profile | null): Figure[] {
   const f = unlistedFigures(company, details);
-  const items: Array<[string, string]> = [
-    ["Sector", company.sector ?? "Not stated"],
-    ["Market cap", f.marketCapCr === null ? "–" : crore(f.marketCapCr)],
-    ["P/E ratio", f.pe === null ? "–" : f.pe.toFixed(1)],
+  const v = profile?.valuation ?? null;
+  const pf = profile?.facts;
+  const num = (n: number | null | undefined, digits = 1) => (n == null ? null : n.toFixed(digits));
+  const items: Array<Figure | null> = [
+    ["Sector", company.sector ?? pf?.sector ?? "Not stated"],
+    f.marketCapCr !== null ? ["Market cap", crore(f.marketCapCr)] : ["Market cap", v?.market_cap_cr == null ? "–" : crore(v.market_cap_cr), v?.market_cap_cr != null],
+    f.pe !== null ? ["P/E ratio", f.pe.toFixed(1)] : ["P/E ratio", num(v?.pe) ?? "–", v?.pe != null],
+    num(v?.pb) ? ["P/B ratio", num(v?.pb) as string, true] : null,
+    pf?.roe != null ? ["ROE", pct(pf.roe), true] : null,
+    pf?.debt_to_equity != null ? ["Debt to equity", pf.debt_to_equity.toFixed(2), true] : null,
     ["52W High", f.high52 === null ? "–" : inr(f.high52)],
     ["52W Low", f.low52 === null ? "–" : inr(f.low52)],
-    ["ISIN", details?.isin ?? "–"],
+    ["ISIN", details?.isin ?? pf?.isin ?? "–"],
   ];
+  return items.filter((i): i is Figure => i !== null);
+}
+
+function KeyFigures({ company, details, profile }: { company: UnlistedCompany; details: UnlistedDetails | null; profile: Profile | null }) {
+  const items = figureItems(company, details, profile);
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
-      {items.map(([label, value]) => (
-        <div key={label}><dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt><dd className="mt-1 font-semibold tabular-nums break-words">{value}</dd></div>
-      ))}
-    </dl>
+    <div className="space-y-2">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
+        {items.map(([label, value, reported]) => (
+          <div key={label}><dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm>{reported ? " *" : ""}</dt><dd className="mt-1 font-semibold tabular-nums break-words">{value}</dd></div>
+        ))}
+      </dl>
+      {items.some((i) => i[2]) && <p className="text-xs text-muted-foreground">Figures marked * are as reported in the company's latest filings.</p>}
+    </div>
   );
 }
 
@@ -121,13 +155,13 @@ function Financials({ details }: { details: UnlistedDetails }) {
   );
 }
 
-function Shareholding({ details }: { details: UnlistedDetails }) {
-  if (!details.shareholding) return null;
+function Shareholding({ title, holders }: { title: string; holders: Array<{ name: string; pct: number }> }) {
+  if (holders.length === 0) return null;
   return (
     <section aria-labelledby="sh-h" className="space-y-3">
-      <h2 id="sh-h" className="text-h3">Shareholding, {details.shareholding.year}</h2>
+      <h2 id="sh-h" className="text-h3">{title}</h2>
       <ul className="space-y-2.5">
-        {details.shareholding.holders.map((h) => (
+        {holders.map((h) => (
           <li key={h.name} className="text-sm">
             <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{h.name}</span><span className="shrink-0 tabular-nums font-semibold">{h.pct.toFixed(2)}%</span></div>
             <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-pill bg-muted"><span className="block h-full rounded-pill bg-secondary" style={{ width: `${Math.min(100, h.pct)}%` }} /></span>
@@ -163,7 +197,7 @@ function News({ details }: { details: UnlistedDetails }) {
 /** The company's IPO page, once it has filed: the same company, now with a prospectus and dates. */
 function IpoLink({ slug }: { slug: string }) {
   const ipos = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
-  const ipo = ipos.data?.find((i) => matchKey(i.name) === slug);
+  const ipo = ipos.data?.find((i) => companyKey(i.name) === slug);
   if (!ipo) return null;
   return (
     <Link to={`/ipo/${ipo.slug}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-secondary/40 px-4 py-3 hover:bg-secondary/5">
@@ -174,7 +208,7 @@ function IpoLink({ slug }: { slug: string }) {
 }
 
 /**
- * One unlisted company: indicative price and its date, key figures, price history,
+ * One unlisted company: estimated market price and its date (or, once listed, a link to its stock page), key figures, price history,
  * financials, shareholding and how to deal. Prices come from the firm's own unlisted
  * dealing services, which the site deliberately does not name; availability is never
  * shown: the desk confirms the live price and availability on request.
@@ -185,20 +219,32 @@ export default function UnlistedCompanyPage() {
   const detailsQuery = useUnlistedDetails(slug);
   const company = companies.data?.find((c) => c.slug === slug) ?? null;
   const details = detailsQuery.data ?? null;
+  const profile = useUnlistedProfile(slug, details?.isin).data ?? null;
+  // Two spellings of one company share a page: an alias slug moves to the merged one.
+  const canonical = canonicalKey(slug);
   // The company shows once prices load; details (about, financials, news) fill in after.
   const loading = companies.isLoading;
   const state = loading ? "loading" : company ? "ready" : "missing";
   const series = (details?.price_series ?? []).slice(-365).map(([, v]) => v);
-  const about = company?.own?.description ? [company.own.description] : details?.about ?? [];
-  const title = company ? `${company.name} Unlisted Shares: Price, Financials & How to Buy` : "Unlisted share";
-  const description = company
-    ? `${company.name} unlisted (pre-IPO) shares${company.sector ? `, ${company.sector}` : ""}: indicative price, lot size, financials, shareholding, tax and risks. Contact Rajat Finance for the live price and availability.`
-    : "Unlisted and pre-IPO shares: indicative prices, financials and how to buy.";
+  const baseAbout = company?.own?.description ? [company.own.description] : details?.about ?? [];
+  const about = profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout;
+  const holders = details?.shareholding
+    ? { title: `Shareholding, ${details.shareholding.year}`, list: details.shareholding.holders }
+    : { title: "Shareholding", list: (profile?.shareholding ?? []).map((h) => ({ name: h.holder, pct: h.pct })) };
+  const listed = company?.listedSymbol ?? null;
+  const title = !company ? "Unlisted share" : listed ? `${company.name}: Now Listed on NSE (${listed})` : `${company.name} Unlisted Shares: Price, Financials & How to Buy`;
+  const description = company && listed
+    ? `${company.name} is now listed on NSE as ${listed}. Company background, financials and shareholding from its unlisted years; see the stock page for the live price.`
+    : company
+    ? `${company.name} unlisted (pre-IPO) shares${company.sector ? `, ${company.sector}` : ""}: estimated market price, lot size, financials, shareholding, tax and risks. Contact Rajat Finance for the live price and availability.`
+    : "Unlisted and pre-IPO shares: estimated prices, financials and how to buy.";
   const crumbs = [{ name: "Home", url: "/" }, { name: "Unlisted Space", url: "/unlisted-space" }, { name: company?.name ?? "Company" }];
+
+  if (canonical !== slug) return <Navigate to={`/unlisted-space/${canonical}`} replace />;
 
   return (
     <PageTransition>
-      <SEOHead title={title} description={description} noindex={!company} breadcrumbs={crumbs} faqItems={company ? faqFor(company).map((f) => ({ question: f.q, answer: f.a })) : undefined} />
+      <SEOHead title={title} description={description} noindex={!company} breadcrumbs={crumbs} faqItems={company && !company.listedSymbol ? faqFor(company).map((f) => ({ question: f.q, answer: f.a })) : undefined} />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
       {/* "ready" only once the company has rendered: the prerender waits for it (scripts/lib/unlisted-routes.mjs). */}
@@ -220,15 +266,21 @@ export default function UnlistedCompanyPage() {
                 <h1 className="text-h2 break-words">{company.name}</h1>
               </div>
             </header>
+            {listed && (
+              <Link to={`/stock/${encodeURIComponent(listed)}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-secondary/40 px-4 py-3 hover:bg-secondary/5">
+                <span><span className="font-semibold">Already listed on NSE as {listed}.</span> <span className="text-muted-foreground">See the stock page for the live price.</span></span>
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+              </Link>
+            )}
 
             <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
               <div className="min-w-0 space-y-10">
                 <IpoLink slug={company.slug} />
-                <KeyFigures company={company} details={details} />
+                <KeyFigures company={company} details={details} profile={profile} />
                 {series.length > 20 && (
                   <section aria-labelledby="chart-h" className="space-y-2">
                     <h2 id="chart-h" className="text-h3">Estimated market price, past year</h2>
-                    <DrawLine values={series} className="h-40" label={`${company.name} indicative price over the past year, from ${inr(Math.min(...series))} to ${inr(Math.max(...series))}`} />
+                    <DrawLine values={series} className="h-40" label={`${company.name} estimated market price over the past year, from ${inr(Math.min(...series))} to ${inr(Math.max(...series))}`} />
                   </section>
                 )}
                 <section aria-labelledby="about-h" className="space-y-3">
@@ -237,16 +289,20 @@ export default function UnlistedCompanyPage() {
                     ? about.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)
                     : <p className="text-muted-foreground">{company.name} is a company whose shares are not listed on NSE or BSE. They change hands off-market, into your demat account.</p>}
                 </section>
+                {profile && <StrengthsRisks profile={profile} />}
+                {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} />}
                 {details && <Financials details={details} />}
-                {details && <Shareholding details={details} />}
+                {profile && <ProfileStatements profile={profile} />}
+                {profile && <BoardAndManagement profile={profile} />}
+                <Shareholding title={holders.title} holders={holders.list} />
                 {details && <News details={details} />}
               </div>
-              <aside className="lg:sticky lg:top-24 lg:self-start"><PricePanel company={company} details={details} /></aside>
+              <aside className="lg:sticky lg:top-24 lg:self-start">{listed ? <ListedPanel company={company} symbol={listed} /> : <PricePanel company={company} details={details} />}</aside>
             </div>
 
-            <FAQ title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />
+            {!listed && <FAQ title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />}
             <p className="text-xs text-muted-foreground">
-              Information only, not a recommendation to buy or sell. Prices are indicative. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
+              Information only, not a recommendation to buy or sell. Prices are estimates. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
             </p>
           </div>
         )}

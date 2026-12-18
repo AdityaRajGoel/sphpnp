@@ -127,3 +127,22 @@ export function actionsForStock(rows: SebiRow[], category: SebiActionCategory, c
   }
   return actions;
 }
+
+/** SEBI's listing search (an AJAX form post), used by the function and by the VPS host fetch. */
+export const SEBI_LISTING_URL = "https://www.sebi.gov.in/sebiweb/ajax/home/getnewslistinfo.jsp";
+
+export function sebiSearchRequest(sid: number, ssid: number, query: string): { body: string; headers: Record<string, string> } {
+  const form = new URLSearchParams({
+    nextValue: "1", next: "s", search: query, fromDate: "", toDate: "", fromYear: "", toYear: "",
+    deptId: "", sid: String(sid), ssid: String(ssid), smid: "0", ssidhidden: String(ssid), intmid: "-1",
+    sText: "", ssText: "", smText: "", doDirect: "-1",
+  });
+  return {
+    body: form.toString(),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+      Referer: `https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=${sid}&ssid=${ssid}&smid=0`,
+    },
+  };
+}

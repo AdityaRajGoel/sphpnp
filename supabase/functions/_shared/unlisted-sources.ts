@@ -57,6 +57,35 @@ export function matchKey(name: string): string {
 }
 
 /**
+ * One company spelled two ways by the feeds, mapped to a single key. Checked by hand:
+ * Care Health Insurance is the renamed Religare Health Insurance; MSEI is the
+ * Metropolitan Stock Exchange of India. scripts/lib/unlisted-routes.mjs keeps a copy.
+ */
+export const COMPANY_ALIASES: Readonly<Record<string, string>> = {
+  "orbis-financials": "orbis-financial",
+  "chennai-super-kings": "chennai-super-kings-cricket",
+  "care-health-insurance-religare": "care-health-insurance",
+  "religare-health-insurance": "care-health-insurance",
+  "polymatech": "polymatech-electronics",
+  "metropolitan-exchange-of-india": "metropolitan-exchange",
+  "gfcl-ev": "gfcl-ev-products",
+};
+
+/** A key resolved through COMPANY_ALIASES: the same company always gets one page. */
+export function canonicalKey(key: string): string {
+  return COMPANY_ALIASES[key] ?? key;
+}
+
+/**
+ * The key a company's page and details live under. Only the site groups by this; the
+ * quotes table keeps the raw matchKey, since one feed can list both spellings and
+ * aliasing there would collide two rows on (source, match_key).
+ */
+export function companyKey(name: string): string {
+  return canonicalKey(matchKey(name));
+}
+
+/**
  * Pull one escaped JSON array out of a Next.js RSC flight payload by its key.
  *
  * Both dealers are Next.js apps that ship their lists as escaped JSON inside

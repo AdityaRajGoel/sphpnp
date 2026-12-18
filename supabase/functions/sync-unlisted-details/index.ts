@@ -6,9 +6,11 @@
 // loop (jobs/sync.sh loop) until a call reports `wrapped`, meaning every company has been
 // refreshed within REFRESH_HOURS.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { matchKey } from "../_shared/unlisted-sources.ts";
+import { companyKey } from "../_shared/unlisted-sources.ts";
 import { parseCompanyPage } from "../_shared/unlisted-company.ts";
 import { parseGoogleNewsRss, unlistedNewsQuery, type NewsItem } from "../_shared/google-news.ts";
+import { findListed, type ListedSecurity } from "../_shared/unlisted-listed.ts";
+import { allPages } from "../_shared/paging.ts";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; sphpnp-price-monitor/1.0; +https://www.sphpnp.com)";
 /** Companies fetched per call: about 15 pages keeps a call well inside the runner's timeout. */
@@ -50,6 +52,34 @@ async function fetchNews(name: string): Promise<NewsItem[]> {
   }
 }
 
+/**
+ * Record which companies already trade on NSE (the site then shows "Already listed" and links
+ * to the stock page instead of a price). Every call rewrites the whole set: a match that no
+ * longer holds is removed. Returns the count, or an error message; it never fails the call.
+ */
+async function markListed(
+  supabase: ReturnType<typeof createClient>,
+  names: string[],
+  details: Array<{ match_key: unknown; isin: unknown }>,
+): Promise<number | string> {
+  try {
+    const securities = await allPages<ListedSecurity>((a, b) => supabase.from("nse_securities").select("symbol,name,isin").order("symbol").range(a, b));
+    if (securities.length < 1000) return `nse_securities has only ${securities.length} rows; skipped`;
+    const isins = new Map(details.map((d) => [String(d.match_key), typeof d.isin === "string" ? d.isin : null]));
+    const keys = [...new Set(names.map(companyKey).filter(Boolean))];
+    const matches = findListed(keys.map((key) => ({ key, isin: isins.get(key) ?? null })), securities);
+    const now = new Date().toISOString();
+    if (matches.length) {
+      const { error } = await supabase.from("unlisted_listed_matches").upsert(matches.map((m) => ({ ...m, checked_at: now })), { onConflict: "match_key" });
+      if (error) return `upsert: ${error.message}`;
+    }
+    const { error } = await supabase.from("unlisted_listed_matches").delete().lt("checked_at", now);
+    return error ? `cleanup: ${error.message}` : matches.length;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   // Writes with the service-role key: a missing SYNC_SECRET locks the endpoint rather than opening it.
@@ -60,7 +90,7 @@ Deno.serve(async (req) => {
 
   const [quotes, details] = await Promise.all([
     supabase.from("unlisted_market_quotes").select("company_name,quote_url").not("quote_url", "is", null).limit(1000),
-    supabase.from("unlisted_company_details").select("match_key,attempted_at").limit(1000),
+    supabase.from("unlisted_company_details").select("match_key,attempted_at,isin").limit(1000),
   ]);
   if (quotes.error) return json({ error: `quotes read failed: ${quotes.error.message}` }, 500);
   if (details.error) return json({ error: `details read failed: ${details.error.message}` }, 500);
@@ -71,7 +101,7 @@ Deno.serve(async (req) => {
   for (const q of quotes.data ?? []) {
     const url = String(q.quote_url ?? "");
     if (!url.startsWith(`https://${DETAIL_HOST}/`)) continue;
-    const key = matchKey(String(q.company_name));
+    const key = companyKey(String(q.company_name));
     const last = refreshed.get(key) ?? 0;
     if (key && last < cutoff && !due.has(key)) due.set(key, { name: String(q.company_name), url, last });
   }
@@ -101,8 +131,10 @@ Deno.serve(async (req) => {
     await sleep(SPACING_MS);
   }
 
+  const listed = await markListed(supabase, (quotes.data ?? []).map((q) => String(q.company_name)), details.data ?? []);
+
   const remaining = due.size - batch.length;
-  const body = { saved, failed: failures.length, remaining, wrapped: remaining === 0, failures: failures.slice(0, 5) };
+  const body = { saved, failed: failures.length, remaining, wrapped: remaining === 0, listed, failures: failures.slice(0, 5) };
   // Every page in a non-empty batch failing is what a blocked or changed site looks like: fail loudly.
   return json(body, batch.length > 0 && saved === 0 ? 502 : 200);
 });
