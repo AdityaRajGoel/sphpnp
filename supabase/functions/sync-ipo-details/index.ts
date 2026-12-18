@@ -17,6 +17,9 @@ import { detailDocuments, parseChittorgarhDetail, parseChittorgarhSubscription, 
 import { ipoNewsQuery, parseGoogleNewsRss, type NewsItem } from "../_shared/google-news.ts";
 import { CHITTORGARH_ISSUE_URL } from "../_shared/ipo-parse.ts";
 import { deriveIpoStatus, istDate } from "../_shared/ipo-status.ts";
+import { listingFigures, peerListings } from "../_shared/ipo-listing-day.ts";
+import type { DetailSection } from "../_shared/ipo-detail.ts";
+import { allPages } from "../_shared/paging.ts";
 
 /** Pages per run. Each direct fetch is ~1s plus pacing; an Apify fallback ~10s. */
 const BATCH_SIZE = Number(Deno.env.get("IPO_DETAILS_BATCH_SIZE") ?? "20");
@@ -31,6 +34,10 @@ const LIVE_REFRESH_HOURS = 12;
 const OPEN_REFRESH_HOURS = 3;
 /** Listed issues stay in scope this long for their final details. */
 const LISTED_WINDOW_DAYS = 30;
+/** A page read on or before its listing day is read once more after it, for the listing-day table. */
+const LISTING_REREAD_DAYS = 120;
+/** How far back listing figures are worked out: a year of listings, and the pages naming them. */
+const LISTING_FIGURES_DAYS = 400;
 const RUN_BUDGET_MS = 110_000;
 const PACING_MS = 800;
 
@@ -199,6 +206,11 @@ Deno.serve(async (req) => {
 
   const today = istDate();
   const listedCutoff = new Date(Date.now() - LISTED_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const rereadCutoff = new Date(Date.now() - LISTING_REREAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+  // Read on or before listing day, so without the listing-day table: due once more from the next day.
+  const readBeforeListing = (row: Row) =>
+    Boolean(row.listing_date && row.details_fetched_at && row.listing_date < today && row.listing_date >= rereadCutoff &&
+      istDate(new Date(row.details_fetched_at)) <= row.listing_date);
   const liveCutoff = force ? Infinity : Date.now() - LIVE_REFRESH_HOURS * 3_600_000;
   const openCutoff = force ? Infinity : Date.now() - OPEN_REFRESH_HOURS * 3_600_000;
 
@@ -213,6 +225,7 @@ Deno.serve(async (req) => {
         const listedOn = row.listing_date ?? row.close_date;
         // Read until the page, its final subscription and its news are stored.
         const incomplete = !row.details_fetched_at || !row.subscription_as_of || !row.news_fetched_at;
+        if (readBeforeListing(row)) return attempted < liveCutoff;
         return incomplete && attempted < liveCutoff && (!listedOn || listedOn >= listedCutoff);
       }
       return attempted < (status === "open" ? openCutoff : liveCutoff);
@@ -289,6 +302,11 @@ Deno.serve(async (req) => {
   // Only what the direct fetch could not read goes to Apify, and only so many.
   for (const [index, row] of failedDirect.entries()) {
     const directReason = (row as Row & { details_error?: string }).details_error ?? "direct fetch failed";
+    // A re-read for the listing-day table is not worth a paid fetch: the stored page stays, and peers tables fill in.
+    if (readBeforeListing(row)) {
+      await recordFailure(row, `${directReason}; listing re-read, no Apify`);
+      continue;
+    }
     if (!apifyToken || index >= APIFY_MAX_PER_RUN || Date.now() - started > RUN_BUDGET_MS) {
       await recordFailure(row, `${directReason}${apifyToken ? "; Apify fallback deferred to a later run" : "; no APIFY_API_KEY"}`);
       continue;
@@ -302,8 +320,40 @@ Deno.serve(async (req) => {
     }
   }
 
+  const listing = await refreshListingFigures(supabase, today);
+
   // Nothing readable at all from a non-empty batch is an outage; a few pages
   // failing is not, and is reported per slug.
   const status = (due.length > 0 && fetched === 0) || writeErrors > 0 ? 500 : 200;
-  return json({ ok: status === 200, due: due.length, fetched, viaApify, subscriptions, news: newsStored, failed: failures }, status);
+  return json({ ok: status === 200, due: due.length, fetched, viaApify, subscriptions, news: newsStored, failed: failures, listing }, status);
 });
+
+type ListedPage = { id: string; name: string; listing_date: string | null; price_band_max: number | null; details: { sections?: DetailSection[] } | null; details_fetched_at: string | null; listing_figures: unknown };
+
+/**
+ * Listing-day figures for every issue listed in the last year, from its own page or from the
+ * "Recently Listed" tables on later pages (see _shared/ipo-listing-day.ts). Only changed rows
+ * are written. Returns the count written, or the error; it never fails the call.
+ */
+async function refreshListingFigures(supabase: ReturnType<typeof createClient>, today: string): Promise<number | string> {
+  try {
+    const since = new Date(Date.now() - LISTING_FIGURES_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const pages = await allPages<ListedPage>((a, b) =>
+      supabase.from("ipos").select("id,name,listing_date,price_band_max,details,details_fetched_at,listing_figures")
+        .gte("listing_date", since).order("listing_date").order("id").range(a, b), 200);
+    const peers = peerListings(pages.flatMap((p) =>
+      p.details?.sections && p.details_fetched_at ? [{ sections: p.details.sections, read_on: istDate(new Date(p.details_fetched_at)) }] : []));
+    let written = 0;
+    for (const page of pages) {
+      if (!page.listing_date || page.listing_date > today) continue;
+      const figures = listingFigures({ name: page.name, sections: page.details?.sections ?? null, issue_price: page.price_band_max }, peers);
+      if (!figures || JSON.stringify(figures) === JSON.stringify(page.listing_figures)) continue;
+      const { error } = await supabase.from("ipos").update({ listing_figures: figures }).eq("id", page.id);
+      if (error) return `write: ${error.message}`;
+      written++;
+    }
+    return written;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}

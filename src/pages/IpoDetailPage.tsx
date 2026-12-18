@@ -81,11 +81,11 @@ export default function IpoDetailPage() {
           <SummaryCard label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(ipo.est_listing_price)} note={<GmpNote />} />
           <SummaryCard label="Issue size" value={ipo.size} />
         </section>
-        {ipo.listing_gain_pct !== null && (
+        {(ipo.listing_gain_pct !== null || ipo.listing_day_close != null) && (
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-3" aria-label="Listing performance">
-            <SummaryCard label="Listing price" value={formatRupees(ipo.listing_price, 2)} note={ipo.nse_symbol ? `NSE ${ipo.nse_symbol}, special pre-open price` : undefined} />
-            <SummaryCard label="Listing gain" value={signedPct(ipo.listing_gain_pct)} note="Listing price against the issue price" tone={ipo.listing_gain_pct >= 0 ? "up" : "down"} />
-            <SummaryCard label="First-day close" value={formatRupees(ipo.listing_day_close ?? null, 2)} />
+            <SummaryCard label="Listing price" value={formatRupees(ipo.listing_price, 2)} note={listingPriceNote(ipo)} />
+            <SummaryCard label="Listing gain" value={signedPct(ipo.listing_gain_pct)} note="Listing price against the issue price" tone={ipo.listing_gain_pct == null ? undefined : ipo.listing_gain_pct >= 0 ? "up" : "down"} />
+            <SummaryCard label="First-day close" value={formatRupees(ipo.listing_day_close ?? null, 2)} note={ipo.listing_day_close_gain_pct == null ? undefined : `${signedPct(ipo.listing_day_close_gain_pct)} on the issue price`} />
             <SummaryCard
               label="Since issue"
               value={signedPct(ipo.gain_since_issue_pct ?? null)}
@@ -127,6 +127,14 @@ export default function IpoDetailPage() {
 }
 
 const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+
+/** Where the listing price comes from: NSE's special pre-open price, or the exchange's opening price on a BSE-only listing. */
+function listingPriceNote(ipo: Ipo): string | undefined {
+  if (ipo.nse_symbol) return `NSE ${ipo.nse_symbol}, special pre-open price`;
+  if (ipo.listing_exchange && ipo.listing_price !== null) return `${ipo.listing_exchange} opening price`;
+  if (ipo.listing_day_close != null) return "Not published; first-day close below";
+  return undefined;
+}
 
 const Message = ({ text }: { text: string }) => <Card className="mt-6"><CardContent className="p-8 text-center"><h1 className="font-heading text-2xl font-bold">IPO details unavailable</h1><p className="text-muted-foreground mt-2">{text}</p><Link className="text-secondary text-sm font-semibold inline-block mt-3" to="/ipo">Browse the IPO tracker</Link></CardContent></Card>;
 const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof BarChart3; title: string; subtitle?: string }) => <div className="flex items-center gap-2"><Icon className="w-5 h-5 text-secondary" /><div><h2 className="text-h3">{title}</h2>{subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}</div></div>;

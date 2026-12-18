@@ -71,8 +71,8 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
             <Detail label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(ipo.est_listing_price)} />
             <GmpNote className="mt-1 block text-right" />
           </div>
-          <Detail label="Listing price" value={ipo.listing_price === null ? "Awaited" : formatRupees(ipo.listing_price)} />
-          <Detail label="Listing gain" value={formatListingGain(ipo.listing_gain_pct) ?? "Awaited"} />
+          <Detail label="Listing price" value={ipo.listing_price !== null ? formatRupees(ipo.listing_price) : ipo.listing_day_close != null ? "Not published" : "Awaited"} />
+          <Detail label="Listing gain" value={formatListingGain(ipo.listing_gain_pct) ?? (ipo.listing_day_close != null ? "Not published" : "Awaited")} />
           <Detail label="Registrar" value={formatRegistrar(ipo.registrar)} />
           {pageFacts.filter((fact): fact is [string, string] => fact[1] !== null).map(([label, value]) => (
             <Detail key={label} label={label} value={value} />

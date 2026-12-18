@@ -2,7 +2,7 @@ import type { UnlistedCompany } from "@/lib/unlisted";
 
 export type PriceBand = "all" | "under-100" | "100-500" | "500-2000" | "over-2000" | "on-request";
 export type MinimumBand = "all" | "under-25k" | "25k-1l" | "1l-5l" | "over-5l";
-export type UnlistedSort = "az" | "price-asc" | "price-desc" | "minimum-asc";
+export type UnlistedSort = "popular" | "az" | "za" | "price-asc" | "price-desc" | "minimum-asc" | "minimum-desc" | "updated";
 
 export interface UnlistedFilters {
   query: string;
@@ -13,7 +13,7 @@ export interface UnlistedFilters {
   sort: UnlistedSort;
 }
 
-export const DEFAULT_UNLISTED_FILTERS: UnlistedFilters = { query: "", sector: "", price: "all", minimum: "all", sort: "az" };
+export const DEFAULT_UNLISTED_FILTERS: UnlistedFilters = { query: "", sector: "", price: "all", minimum: "all", sort: "popular" };
 const MAX_QUERY = 60;
 
 export const PRICE_BANDS: ReadonlyArray<{ id: PriceBand; label: string; min?: number; max?: number }> = [
@@ -34,11 +34,30 @@ export const MINIMUM_BANDS: ReadonlyArray<{ id: MinimumBand; label: string; min?
 ];
 
 export const SORTS: ReadonlyArray<{ id: UnlistedSort; label: string }> = [
+  { id: "popular", label: "Most popular" },
   { id: "az", label: "Name, A to Z" },
+  { id: "za", label: "Name, Z to A" },
   { id: "price-asc", label: "Price, low to high" },
   { id: "price-desc", label: "Price, high to low" },
   { id: "minimum-asc", label: "Lowest minimum investment" },
+  { id: "minimum-desc", label: "Highest minimum investment" },
+  { id: "updated", label: "Recently priced" },
 ];
+
+/**
+ * The names investors ask about most, best known first: household brands, the exchanges and
+ * the big financial names. Chosen by hand: the site's own page views are still too few to rank
+ * by (8 unlisted page views in 60 days, Dec 2026). Slugs are UnlistedCompany slugs.
+ */
+export const POPULAR_UNLISTED: readonly string[] = [
+  "chennai-super-kings-cricket", "national-commodity-derivatives-exchange", "oravel-stays", "pharmeasy", "zepto",
+  "bigbasket", "boat", "flipkart-india", "ani-technologies", "bharatpe", "bookmyshow", "car-dekho", "blinkit",
+  "metropolitan-exchange", "sbi-fund-management", "hdfc-securities", "sbi-general-insurance", "hero-fincorp",
+  "nayara-energy", "cochin-international-airport", "airtel-payments-bank", "motilal-oswal-home-finance",
+  "parag-parikh-financial-advisory-services", "hinduja-leyland-finance", "care-health-insurance", "capgemini-technology-services-india",
+  "philips-india", "bira91", "lava-international", "incred-holdings", "mohan-meakin", "indofil-industries",
+];
+const POPULAR_RANK = new Map(POPULAR_UNLISTED.map((slug, i) => [slug, i]));
 
 const inBand = (value: number, band: { min?: number; max?: number }) => (band.min === undefined || value >= band.min) && (band.max === undefined || value < band.max);
 /** One lot at the estimated price, the smallest usual purchase; null without both. */
@@ -74,11 +93,30 @@ const byValue = (value: (c: UnlistedCompany) => number | null, direction: 1 | -1
   return (x - y) * direction || a.name.localeCompare(b.name);
 };
 
+/**
+ * Popular first, in POPULAR_UNLISTED order; then companies with a current estimated price, then
+ * the rest, each A to Z. A company that has since listed goes last: it is no longer unlisted.
+ */
+const byPopularity = (a: UnlistedCompany, b: UnlistedCompany) => {
+  const tier = (c: UnlistedCompany) => (c.listedSymbol ? 2 : 0) + (c.indicative ? 0 : 1);
+  const rank = (c: UnlistedCompany) => POPULAR_RANK.get(c.slug) ?? Infinity;
+  const listed = Number(Boolean(a.listedSymbol)) - Number(Boolean(b.listedSymbol));
+  if (listed) return listed;
+  const x = rank(a), y = rank(b);
+  if (x !== y) return x === Infinity ? 1 : y === Infinity ? -1 : x - y;
+  return tier(a) - tier(b) || a.name.localeCompare(b.name);
+};
+
 const SORTERS: Record<UnlistedSort, (a: UnlistedCompany, b: UnlistedCompany) => number> = {
+  popular: byPopularity,
   az: (a, b) => a.name.localeCompare(b.name),
+  za: (a, b) => b.name.localeCompare(a.name),
   "price-asc": byValue((c) => c.indicative?.price ?? null, 1),
   "price-desc": byValue((c) => c.indicative?.price ?? null, -1),
   "minimum-asc": byValue(minimumOf, 1),
+  "minimum-desc": byValue(minimumOf, -1),
+  // ISO dates compare as text; newest first, unpriced last.
+  updated: (a, b) => (b.indicative?.asOf ?? "").localeCompare(a.indicative?.asOf ?? "") || a.name.localeCompare(b.name),
 };
 
 export function filterUnlisted(companies: readonly UnlistedCompany[], f: UnlistedFilters): UnlistedCompany[] {
@@ -103,7 +141,7 @@ export function unlistedFiltersFromParams(p: URLSearchParams): UnlistedFilters {
     sector: (p.get("sector") ?? "").slice(0, MAX_QUERY),
     price: oneOf(p.get("price"), PRICE_BANDS, "all"),
     minimum: oneOf(p.get("minimum"), MINIMUM_BANDS, "all"),
-    sort: oneOf(p.get("sort"), SORTS, "az"),
+    sort: oneOf(p.get("sort"), SORTS, "popular"),
   };
 }
 
@@ -114,6 +152,6 @@ export function unlistedFiltersToParams(f: UnlistedFilters): URLSearchParams {
   if (f.sector) p.set("sector", f.sector);
   if (f.price !== "all") p.set("price", f.price);
   if (f.minimum !== "all") p.set("minimum", f.minimum);
-  if (f.sort !== "az") p.set("sort", f.sort);
+  if (f.sort !== "popular") p.set("sort", f.sort);
   return p;
 }

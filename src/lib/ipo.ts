@@ -42,8 +42,14 @@ export type Ipo = {
   subscription_retail: number | null;
   listing_price: number | null;
   listing_gain_pct: number | null;
-  /** Derived by fetch-ipos from NSE bars when the catalogue has no listing price; null otherwise. */
+  /**
+   * Derived by fetch-ipos from NSE bars when the catalogue has no listing price, else from the
+   * issue pages (BSE-only listings); null otherwise.
+   */
   listing_day_close?: number | null;
+  listing_day_close_gain_pct?: number | null;
+  /** The exchange the listing figures are from: "NSE", "BSE", "BSE SME"... */
+  listing_exchange?: string | null;
   latest_close?: number | null;
   latest_close_date?: string | null;
   gain_since_issue_pct?: number | null;

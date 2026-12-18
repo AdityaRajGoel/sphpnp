@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deriveIpoStatus, isOrphanIpo, istDate } from "../_shared/ipo-status.ts";
 import { performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink } from "../_shared/ipo-listing.ts";
+import { listingFields, type ListingFigures } from "../_shared/ipo-listing-day.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,7 @@ type IpoRow = {
   subscription_retail: number | null;
   listing_price: number | null;
   listing_gain_pct: number | null;
+  listing_figures: ListingFigures | null;
   source: string;
   source_url: string | null;
   data_as_of: string;
@@ -121,14 +123,19 @@ Deno.serve(async (req) => {
       const history = snapshotMap.get(ipo.id) ?? [];
       const latest = history.at(-1) ?? null;
       const perf = performance.get(ipo.slug) ?? null;
+      // BSE-only listings have no NSE bars: the figures read from the issue pages stand in.
+      const page = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
+      const { listing_figures: _figures, ...row } = ipo;
       return {
-        ...ipo,
-        listing_price: ipo.listing_price ?? perf?.listing_price ?? null,
-        listing_gain_pct: ipo.listing_gain_pct ?? perf?.listing_gain_pct ?? null,
-        listing_day_close: perf?.listing_day_close ?? null,
-        latest_close: perf?.latest_close ?? null,
-        latest_close_date: perf?.latest_close_date ?? null,
-        gain_since_issue_pct: perf?.gain_since_issue_pct ?? null,
+        ...row,
+        listing_price: ipo.listing_price ?? perf?.listing_price ?? page?.listing_price ?? null,
+        listing_gain_pct: ipo.listing_gain_pct ?? perf?.listing_gain_pct ?? page?.listing_gain_pct ?? null,
+        listing_day_close: perf?.listing_day_close ?? page?.listing_day_close ?? null,
+        listing_day_close_gain_pct: perf?.listing_day_close_gain_pct ?? page?.listing_day_close_gain_pct ?? null,
+        latest_close: perf?.latest_close ?? page?.latest_close ?? null,
+        latest_close_date: perf?.latest_close_date ?? page?.latest_close_date ?? null,
+        gain_since_issue_pct: perf?.gain_since_issue_pct ?? page?.gain_since_issue_pct ?? null,
+        listing_exchange: perf ? "NSE" : page?.listing_exchange ?? null,
         nse_symbol: perf?.nse_symbol ?? null,
         status: deriveIpoStatus(ipo, ipo.status, today),
         type: ipo.board === "sme" ? "SME" : "Mainboard",
