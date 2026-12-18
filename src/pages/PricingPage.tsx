@@ -305,7 +305,7 @@ const PricingPage = () => {
               Open your free Demat account today, or call us to discuss a plan that fits your trading style.
             </p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
-              <a href="tel:+919416400314" className="inline-flex items-center gap-2 hover:text-secondary rounded-xl px-5 py-3 text-sm font-semibold transition-colors bg-card">
+              <a href="tel:+919416400314" className="inline-flex items-center gap-2 text-foreground hover:text-secondary rounded-xl px-5 py-3 text-sm font-semibold transition-colors bg-card">
                 <Phone className="w-4 h-4" /> +91 9416400314
               </a>
               <Link

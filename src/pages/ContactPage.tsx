@@ -53,7 +53,7 @@ const ContactPage = () => {
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Contact" }]} />
 
       {/* Hero banner */}
-      <section className="py-8 md:py-20 bg-hero text-primary-foreground relative overflow-hidden">
+      <section className="pt-8 pb-14 md:py-20 bg-hero text-primary-foreground relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10 text-center">
           <motion.div
             className="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 mb-6"
@@ -172,8 +172,14 @@ const ContactPage = () => {
             {...revealSection}
           >
             {/* An iframe never matches :focus-visible (focus moves into its document),
-                so the ring goes on a wrapper that sees it through :focus-within. */}
-            <div className="rounded-sm focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-secondary">
+                so the ring goes on a wrapper that sees it through :focus-within. The map is
+                lazy-loaded: it only paints once scrolled into view (verified live, Dec 2026). */}
+            <div className="relative rounded-sm bg-muted focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-secondary">
+              {/* Behind the lazy iframe, so the 350px area is never a blank white card while the map loads. */}
+              <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+                <MapPin className="h-6 w-6" />
+                Loading map…
+              </div>
               <iframe
                 src="https://maps.google.com/maps?q=29.394309972550538,76.96980579867602&t=m&z=17&output=embed&iwloc=near"
                 width="100%"
@@ -183,7 +189,7 @@ const ContactPage = () => {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title="Rajat Finance Office Location"
-                className="w-full"
+                className="relative w-full"
               />
             </div>
             <div className="bg-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">

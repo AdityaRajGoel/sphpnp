@@ -37,7 +37,7 @@ const NotFound = () => {
             </motion.h1>
             <motion.p className="mt-8 max-w-[46ch] font-sans text-xl leading-relaxed" {...revealItem(1)}>
               The link may be old or the address mistyped:{" "}
-              <code className="break-all bg-muted px-1.5 py-0.5 font-sans text-lg">{location.pathname}</code>. These are the pages
+              <code className="break-words bg-muted py-0.5 pl-1.5 pr-0.5 font-sans text-lg">{location.pathname}</code>. These are the pages
               most people come for.
             </motion.p>
             <motion.div className="mt-10 flex flex-wrap items-center gap-6" {...revealItem(2)}>
