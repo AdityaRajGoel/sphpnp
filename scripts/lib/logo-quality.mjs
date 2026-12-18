@@ -46,7 +46,7 @@ export function screenerWebsite(html) {
   return null;
 }
 
-const PARKED = /domain (is|may be) for sale|buy this domain|this domain has been registered|parked free|courtesy of namecheap|sedoparking|parkingcrew|bodis\.com|hugedomains|afternic|domain parking|is parked|\btogel\b|slot gacor|\bgacor\b|situs slot|judi online|casino online|sbobet|\bmaxwin\b/i;
+const PARKED = /domain (is|may be) for sale|buy this domain|this domain has been registered|parked free|courtesy of namecheap|sedoparking|parkingcrew|bodis\.com|hugedomains|afternic|domain parking|is parked|\bnamecheap\b|godaddy\.com\/domains|\btogel\b|slot gacor|\bgacor\b|situs slot|judi online|casino online|sbobet|\bmaxwin\b/i;
 
 /** A parked or for-sale domain: its "logo" is the registrar's, never the company's. */
 /** Ignores the query string: sites add cache-busting versions to the same file. */

@@ -24,6 +24,7 @@ describe("finding the website", () => {
     // A lapsed domain taken over by a betting site is no company's page either.
     expect(isParkedDomain(`<title>SUPERTOGEL - Situs Togel Online Terpercaya</title>`)).toBe(true);
     expect(isParkedDomain(`<p>Daftar slot gacor hari ini</p>`)).toBe(true);
+    expect(isParkedDomain(`<header><img alt="Namecheap" src="/nc.svg"></header><h1>lakpre.com</h1>`)).toBe(true);
   });
 });
 
