@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -6,8 +6,23 @@ import { getTerm } from "@/lib/glossary";
 import { termIdFor } from "@/lib/term-aliases";
 
 const HOVER_CLOSE_MS = 120;
-/** A mouse must rest this long before the definition opens, so passing over a word does not pop it open. */
+/** A mouse must stop moving on the word this long before the definition opens. */
 const HOVER_OPEN_MS = 350;
+/** Moves this soon after a scroll are the page sliding under a still mouse, not the reader aiming. */
+const SCROLL_QUIET_MS = 300;
+
+// One listener for every Term. Capture catches scrolling inside panels too; Lenis scrolls the window.
+let lastScrollAt = -Infinity;
+if (typeof window !== "undefined") {
+  window.addEventListener("scroll", () => { lastScrollAt = Date.now(); }, { capture: true, passive: true });
+}
+const justScrolled = () => Date.now() - lastScrollAt < SCROLL_QUIET_MS;
+// Where the mouse was at its previous move. Window listeners run after React's own (which sit on
+// the app root), so a Term's handler still sees the position from before the current move.
+let lastPointer = { x: Number.NaN, y: Number.NaN };
+if (typeof window !== "undefined") {
+  window.addEventListener("pointermove", (e) => { lastPointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+}
 
 type TermProps = {
   id: string;
@@ -37,11 +52,18 @@ export function Term({ id, children, icon = true }: TermProps) {
     clearTimeout(openTimer.current);
     setOpen(true);
   };
-  // Hover opens only after the pointer rests; click, tap and keyboard (show) open at once.
-  const showAfterRest = () => {
+  // Hover opens only once the mouse has moved onto the word and then stopped: every real move
+  // restarts the wait, so sweeping across (however slowly) or scrolling past never opens it.
+  // Click, tap and keyboard (show) open at once.
+  const showAfterRest = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse" || open) return;
     clearTimeout(closeTimer.current);
     clearTimeout(openTimer.current);
-    openTimer.current = setTimeout(() => setOpen(true), HOVER_OPEN_MS);
+    // A move to the same spot is the browser's own, sent when the page scrolls under the pointer.
+    // (Position, not movementX: some browsers and automation report movement as 0 for real moves.)
+    const still = e.clientX === lastPointer.x && e.clientY === lastPointer.y;
+    if (still || justScrolled()) return;
+    openTimer.current = setTimeout(() => { if (!justScrolled()) setOpen(true); }, HOVER_OPEN_MS);
   };
   const hideSoon = () => {
     clearTimeout(openTimer.current);
@@ -65,7 +87,7 @@ export function Term({ id, children, icon = true }: TermProps) {
             requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a")?.focus());
           }}
           onBlur={(e) => { if (!content.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}
-          onPointerEnter={(e) => { if (e.pointerType === "mouse") showAfterRest(); }}
+          onPointerMove={showAfterRest}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") hideSoon(); }}
           className="tap-area cursor-help rounded-sm bg-transparent p-0 text-inherit underline decoration-dotted decoration-muted-foreground/70 underline-offset-4 hover:decoration-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         >

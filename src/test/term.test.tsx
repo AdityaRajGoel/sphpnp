@@ -19,33 +19,61 @@ describe("<Term>", () => {
 
   describe("on mouse hover", () => {
     afterEach(() => vi.useRealTimers());
-    // jsdom has no PointerEvent: React derives enter/leave from pointerover/pointerout, which
-    // must carry pointerType "mouse" for the component to treat them as a hover.
-    const hover = (el: Element, type: "pointerEnter" | "pointerLeave") => {
-      const event = new MouseEvent(type === "pointerEnter" ? "pointerover" : "pointerout", { bubbles: true, relatedTarget: document.body });
+    // jsdom has no PointerEvent: React derives enter/leave from pointerover/pointerout and
+    // move from pointermove; each must carry pointerType "mouse" and a screen position.
+    let x = 100;
+    const pointer = (el: Element, type: "pointerover" | "pointerout" | "pointermove", step = 4) => {
+      if (type === "pointermove") x += step;
+      const event = new MouseEvent(type, { bubbles: true, relatedTarget: document.body, clientX: x, clientY: 50 });
       Object.defineProperty(event, "pointerType", { value: "mouse" });
       fireEvent(el, event);
     };
-
-    it("does not open when the pointer only passes over it", () => {
+    const setup = () => {
       vi.useFakeTimers();
       wrap(<Term id="pe">P/E</Term>);
-      const trigger = screen.getByRole("button", { name: "P/E" });
-      hover(trigger, "pointerEnter");
-      act(() => vi.advanceTimersByTime(150));
+      return screen.getByRole("button", { name: "P/E" });
+    };
+
+    it("does not open while the pointer keeps moving across it, however slowly", () => {
+      const trigger = setup();
+      pointer(trigger, "pointerover");
+      for (let i = 0; i < 6; i++) {
+        pointer(trigger, "pointermove");
+        act(() => vi.advanceTimersByTime(150));
+      }
       expect(screen.queryByRole("note")).toBeNull();
-      hover(trigger, "pointerLeave");
+      pointer(trigger, "pointerout");
       act(() => vi.advanceTimersByTime(1000));
       expect(screen.queryByRole("note")).toBeNull();
     });
 
-    it("opens once the pointer rests on it", () => {
-      vi.useFakeTimers();
-      wrap(<Term id="pe">P/E</Term>);
-      hover(screen.getByRole("button", { name: "P/E" }), "pointerEnter");
+    it("opens once the moving pointer stops on it", () => {
+      const trigger = setup();
+      pointer(trigger, "pointerover");
+      pointer(trigger, "pointermove");
+      act(() => vi.advanceTimersByTime(200));
       expect(screen.queryByRole("note")).toBeNull();
-      act(() => vi.advanceTimersByTime(400));
+      act(() => vi.advanceTimersByTime(250));
       expect(screen.getByRole("note")).toBeTruthy();
+    });
+
+    it("does not open when the page scrolls under a still pointer", () => {
+      const trigger = setup();
+      fireEvent.scroll(window);
+      pointer(trigger, "pointerover");
+      pointer(trigger, "pointermove"); // the pointer was here before the page moved
+      pointer(trigger, "pointermove", 0); // the browser's own move after a scroll: same position
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByRole("note")).toBeNull();
+    });
+
+    it("ignores a move that comes straight after a scroll", () => {
+      const trigger = setup();
+      pointer(trigger, "pointerover");
+      fireEvent.scroll(window);
+      pointer(trigger, "pointermove");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.queryByRole("note")).toBeNull();
     });
   });
 
