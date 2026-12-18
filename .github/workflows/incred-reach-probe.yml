@@ -1,6 +1,8 @@
 # Manual check: can a GitHub runner read the company-information directory (source A in
 # supabase/functions/_shared/unlisted-profile.ts) that refuses the VPS? On 18 Dec 2026 its
 # sitemap answered the VPS (Contabo, France) with 404 and an Indian home connection with 200.
+# First run (18 Dec 2026, runner 52.183.7.213, US): the same 404 page, so it blocks
+# data-centre networks, not just France; a GitHub runner is no way round it.
 # Run from the Actions tab; it only reads a handful of pages and stores nothing.
 name: Unlisted directory reach probe
 
