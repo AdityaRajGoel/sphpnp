@@ -14,8 +14,16 @@ const PROMO = /\b(download(?:ing)?|install(?:ing)?|android app|ios app|our app|p
 /** Sentences split on ., ! or ? followed by a space; abbreviations may split early, which only costs a merge. */
 const SENTENCES = /(?<=[.!?])\s+/;
 
+/**
+ * Where a directory's FAQ starts ("Ques. Is Lava a listed company? Ans. ... Where can I buy
+ * unlisted stocks?"): its questions are about buying from them, so the text ends there.
+ */
+const FAQ_START = /(?:^|\s)(?:Ques\.|Ques:|Q\.\s|Q:\s|FAQs?\b|Frequently asked questions)/i;
+
 export function dropPromoSentences(text: string): string {
-  return text.split(SENTENCES).filter((s) => !PROMO.test(s)).join(" ").replace(/\s+/g, " ").trim();
+  const faq = text.search(FAQ_START);
+  const body = faq >= 0 ? text.slice(0, faq) : text;
+  return body.split(SENTENCES).filter((s) => !PROMO.test(s)).join(" ").replace(/\s+/g, " ").trim();
 }
 
 /** At most `max` characters, ending at the last full sentence; failing that, at a word boundary with an ellipsis. */

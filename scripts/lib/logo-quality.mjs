@@ -220,6 +220,9 @@ const GENERIC_ICONS = [
   { hash: "4c54d45554d4544c", rgb: [109, 223, 250], what: "React's atom (Create React App default)" },
   { hash: "71e8cc9696cce871", rgb: [59, 59, 59], what: "a black ring placeholder" },
   { hash: "a296ce2a320eb68a", rgb: [233, 115, 107], what: "Gmail's envelope icon" },
+  { hash: "f0e8696da4b6d2f0", rgb: [100, 99, 98], what: "WordPress default icon, grey" },
+  { hash: "f0e8696da4b692f0", rgb: [43, 136, 173], what: "WordPress default icon, blue" },
+  { hash: "9878ecc088e8c0ec", rgb: [13, 13, 13], what: "Apple's logo (a default touch icon)" },
 ];
 /** Mean colour (of non-white pixels) within this distance counts as the same icon. */
 const MAX_COLOUR_DISTANCE = 90;

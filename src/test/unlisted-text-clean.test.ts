@@ -15,6 +15,18 @@ describe("dropPromoSentences", () => {
     const t = "The company sells medicines and diagnostics across India. Its app has 10 crore downloads.";
     expect(dropPromoSentences(t)).toBe(t);
   });
+
+  it("drops a directory FAQ (Ques./Ans.) and everything after it", () => {
+    const t = "Lava makes phones with quality innovative products. Ques.Is Lava a listed company? Ans. No, Lava is not a listed company. Where can I buy unlisted stocks in India? Ans. Ques. What is the revenue of lava?";
+    expect(dropPromoSentences(t)).toBe("Lava makes phones with quality innovative products.");
+    expect(dropPromoSentences("Q. Is Acme listed? A. No.")).toBe("");
+    expect(dropPromoSentences("FAQs Acme is unlisted.")).toBe("");
+  });
+
+  it("keeps a sentence that merely contains the letters q and a", () => {
+    const t = "Quality and quantity matter at Acme. Answers come quickly.";
+    expect(dropPromoSentences(t)).toBe(t);
+  });
 });
 
 describe("capAtSentence", () => {
