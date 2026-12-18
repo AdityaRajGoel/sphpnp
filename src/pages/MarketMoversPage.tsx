@@ -13,7 +13,7 @@ import { SymbolLink } from "@/components/markets/ActivitySection";
 import { SectorPerformance } from "@/components/markets/SectorStrip";
 import NotFound from "@/pages/NotFound";
 import { lakhs, marketSnapshots, trackedSymbols, type Mover } from "@/lib/market-data";
-import { MOVER_LISTS, istDateTime, moverList, type MoverColumn } from "@/lib/market-movers";
+import { MOVER_LISTS, istDateTime, moverList, moverMetaDescription, type MoverColumn } from "@/lib/market-movers";
 import { AutoTerm } from "@/components/ui/term";
 
 const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
@@ -103,8 +103,9 @@ const MarketMoversPage = () => {
   return (
     <div className="min-h-svh bg-background">
       <SEOHead
-        title={`${list.title}`}
-        description={list.description}
+        title={list.seoTitle}
+        description={moverMetaDescription(list, movers, snap.data?.as_of ?? null) ?? list.description}
+        dateModified={snap.data?.as_of ?? undefined}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: list.label }]}
       />
       <Header />

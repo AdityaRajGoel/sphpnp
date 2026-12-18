@@ -7,7 +7,8 @@
  * listed gets no listing answer rather than an empty one.
  */
 import type { Ipo } from "@/lib/ipo";
-import { formatDate, formatRupees } from "@/lib/ipo";
+import { formatDate, formatRupees, gmpPercent } from "@/lib/ipo";
+import { istDay, signedPct } from "@/lib/seo-title";
 
 export type FaqItem = { question: string; answer: string };
 
@@ -68,7 +69,26 @@ export function ipoFaqItems(ipo: Ipo | null): FaqItem[] {
     });
   }
 
+  if (ipo.gmp != null) {
+    const pctOfBand = gmpPercent(ipo);
+    const on = istDay(ipo.data_as_of);
+    items.push({
+      question: `What is the unofficial GMP of the ${ipo.name} IPO?`,
+      answer: `The unofficial GMP of the ${ipo.name} IPO was ${gmpAmount(ipo.gmp)}${pctOfBand !== null ? `, ${signedPct(pctOfBand, 1)} of the upper band` : ""}${on ? ` on ${on}` : ""}. GMP is unregulated and is not a guide to the listing price.`,
+    });
+  }
+
   return items;
+}
+
+const gmpAmount = (v: number) => `${v < 0 ? "-" : ""}₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+/** "Unofficial GMP ₹12 (+11.4% of the upper band) on 19 Dec." for an issue that has not listed; else null. */
+export function ipoGmpLead(ipo: Ipo): string | null {
+  if (ipo.gmp == null || ipo.status === "listed") return null;
+  const pctOfBand = gmpPercent(ipo);
+  const on = istDay(ipo.data_as_of);
+  return `Unofficial GMP ${gmpAmount(ipo.gmp)}${pctOfBand !== null ? ` (${signedPct(pctOfBand, 1)} of the upper band)` : ""}${on ? ` on ${on}` : ""}.`;
 }
 
 /** Dataset markup for the issue's own record: dates, band, subscription, listing. */
@@ -137,6 +157,18 @@ export function ipoMetaDescription(ipo: Ipo): string {
   const timing = listedOn
     ? `listed ${listedOn}${gain !== null ? ` at ${gain >= 0 ? "+" : ""}${gain.toFixed(1)}% vs issue` : ""}`
     : open && close ? `bidding ${open} to ${close}` : null;
+  const gmpLead = ipoGmpLead(ipo);
+  if (gmpLead) {
+    // Lower-priority facts go first; the band, the GMP lead and the disclaimer stay.
+    const tail = "Information only, not advice.";
+    const band = b && `price band ${b}`;
+    for (const facts of [[band, lot, timing], [band, timing], [band, lot], [band], []]) {
+      const f = facts.filter(Boolean);
+      const s = `${gmpLead} ${head}${f.length ? `: ${f.join(", ")}` : ""}. ${tail}`;
+      if (s.length <= DESC_MAX) return s;
+    }
+    return `${gmpLead} ${tail}`.slice(0, DESC_MAX);
+  }
   const facts = [b && `price band ${b}`, lot, timing].filter(Boolean);
 
   let s = facts.length ? `${head}: ${facts.join(", ")}.` : `${head}: dates, price band and lot size.`;

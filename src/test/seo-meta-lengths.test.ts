@@ -72,3 +72,10 @@ describe("pageTitle", () => {
     expect(pageTitle("About Rajat Finance")).toBe("About Rajat Finance");
   });
 });
+
+describe("data-driven SEO strings", () => {
+  it("keeps the mover list titles within the title limit", async () => {
+    const { MOVER_LISTS } = await import("@/lib/market-movers");
+    expect(MOVER_LISTS.filter((l) => l.seoTitle.length > TITLE_MAX).map((l) => l.slug)).toEqual([]);
+  });
+});

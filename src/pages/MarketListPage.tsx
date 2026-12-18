@@ -18,6 +18,7 @@ import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib
 import { median } from "@/lib/stock-peers";
 import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, tally } from "@/lib/market-lists";
 import { AutoTerm } from "@/components/ui/term";
+import { indexMetaDescription, indexPageTitle } from "@/lib/seo-title";
 
 const COLUMNS = ["price", "market_cap", "pe", "pb", "roe", "sales_growth_yoy"].map((id) => METRIC_BY_ID.get(id)!);
 const BASE = "https://www.sphpnp.com";
@@ -120,14 +121,15 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
     ...(industries.length > 1 ? [{ q: `Which industries make up the ${title}?`, a: industries.slice(0, 5).map((i) => `${i.name} (${i.count})`).join(", ") + "." }] : []),
   ];
 
+  const indexFacts = { title, count: rows.length, close: v?.close ?? null, changePct: v?.change_pct ?? null, pe: v?.pe ?? null, tradeDate: v?.trade_date ?? asOf ?? null };
   const crumbs = [{ name: "Home", url: "/" }, { name: "Indices & sectors", url: "/indices" }, { name: title }];
 
   return (
     <PageTransition>
       <div className="min-h-svh bg-background">
         <SEOHead
-          title={kind === "index" ? `${title} Stocks List ${new Date().getFullYear()}: ${rows.length || ""} Companies` : `${sectorName ?? "Sector"} Stocks in India: List, P/E, Market Cap`}
-          description={clip(answer) || `Constituents of the ${title} with price, market cap, P/E, P/B and ROE.`}
+          title={kind === "index" ? indexPageTitle(indexFacts) : `${sectorName ?? "Sector"} Stocks in India: List, P/E, Market Cap`}
+          description={(kind === "index" ? indexMetaDescription(indexFacts) : null) ?? (clip(answer) || `Constituents of the ${title} with price, market cap, P/E, P/B and ROE.`)}
           breadcrumbs={crumbs}
           faqItems={faq.map((f) => ({ question: f.q, answer: f.a }))}
           dateModified={asOf ?? v?.trade_date ?? undefined}
@@ -143,6 +145,11 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
         <main className="container mx-auto px-4 py-8" data-list-state={loading ? "loading" : rows.length ? "ready" : "empty"}>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{heading}</h1>
           {loading ? <Skeleton className="mt-4 h-16 w-full max-w-3xl" /> : <p className="mt-4 max-w-3xl text-lg leading-relaxed">{answer}</p>}
+          {(indexName === "NIFTY 50" || indexName === "NIFTY 500") && (
+            <p className="mt-2 text-sm">
+              <Link to="/markets/gift-nifty" className="text-primary underline underline-offset-4">GIFT Nifty today</Link>{" "}shows the futures level and its gap to the Nifty 50's last close.
+            </p>
+          )}
 
           {kind === "index" && (
             <IndexOverview

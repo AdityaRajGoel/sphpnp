@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { priceEvents } from "@/lib/chart-data";
-import { stockPageTitle } from "@/lib/seo-title";
+import { stockMetaDescription, stockPageTitle } from "@/lib/seo-title";
 import { stockDataset, stockFaqItems } from "@/lib/stock-structured-data";
 import FAQ from "@/components/FAQ";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
@@ -182,10 +182,12 @@ export default function StockPage() {
         jsonLd={stockDataset(s.header) ?? undefined}
         title={stockPageTitle(s.header?.name ?? null, symbol?.toUpperCase() ?? "")}
         description={
-          s.header
+          stockMetaDescription(s.header) ??
+          (s.header
             ? `Quarterly results, profit & loss, balance sheet, cash flow, ratios and shareholding for ${s.header.name} (${s.header.symbol}).`
-            : `Quarterly financial results and corporate actions.`
+            : `Quarterly financial results and corporate actions.`)
         }
+        breadcrumbs={[{ name: "Home", url: "/" }, { name: "Stock Screener", url: "/screener" }, { name: breadcrumbLabel }]}
       />
       <Header />
       <main id="main-content" className="container mx-auto px-4 py-8 max-w-7xl">

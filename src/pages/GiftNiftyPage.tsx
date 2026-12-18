@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MoverListNav, MoverTable } from "@/pages/MarketMoversPage";
 import { marketSnapshots, shortDate, trackedSymbols, type MarketStatus, type PreOpen, type Snapshot } from "@/lib/market-data";
 import { istDateTime } from "@/lib/market-movers";
+import { giftNiftyDescription, giftNiftyLead, giftNiftyTitle } from "@/lib/seo-title";
 
 const points = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const pct = (v: number | null) => (v === null ? "" : ` (${v >= 0 ? "+" : ""}${v.toFixed(2)}%)`);
@@ -61,8 +62,9 @@ const GiftNiftyPage = () => {
   return (
     <div className="min-h-svh bg-background">
       <SEOHead
-        title="GIFT Nifty Today Live: Price, Change, Nifty 50 Gap"
-        description="GIFT Nifty live today: the latest price and change, its gap to the Nifty 50's last close, and how F&O stocks priced in NSE's 9:00 am pre-open."
+        title={giftNiftyTitle(gift) ?? "GIFT Nifty Today Live: Price, Change, Nifty 50 Gap"}
+        description={giftNiftyDescription(gift, nifty?.last ?? null) ?? "GIFT Nifty live today: the latest price and change, its gap to the Nifty 50's last close, and how F&O stocks priced in NSE's 9:00 am pre-open."}
+        dateModified={gift?.as_of ?? undefined}
         faqItems={faq.map((f) => ({ question: f.q, answer: f.a }))}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "GIFT Nifty" }]}
       />
@@ -73,7 +75,7 @@ const GiftNiftyPage = () => {
           className="mb-6"
           eyebrow="Before the open"
           title="GIFT Nifty today, live"
-          description="GIFT Nifty's latest price against the Nifty 50's last close, and how F&O stocks priced in NSE's pre-open session."
+          description={<>{giftNiftyLead(gift)}{" "}{"GIFT Nifty's latest price against the Nifty 50's last close, and how F&O stocks priced in NSE's pre-open session."}</>}
         >
           {gift?.as_of && <HeaderStat label="GIFT Nifty as of" value={istDateTime(gift.as_of)} />}
         </PageHeader>
