@@ -28,7 +28,10 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 let cache: { at: number; body: string } | null = null;
 
 async function fetchOne(symbol: string): Promise<unknown | null> {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d&includePrePost=false`;
+  // Six months, not three: the 3M change needs 63 sessions, and markets with more holidays
+  // (Japan, Korea, China, Taiwan, India) have fewer than that in three calendar months, so
+  // their 3M column was always blank (Dec 2026).
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=6mo&interval=1d&includePrePost=false`;
   try {
     const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8_000) });
     if (!res.ok) { await res.body?.cancel(); return null; }
