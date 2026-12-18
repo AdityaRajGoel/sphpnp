@@ -27,13 +27,13 @@ import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size
 /** Recharts loads only on pages that have a price history to draw. */
 const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
 import type { UnlistedCompany } from "@/lib/unlisted";
-import { formatSharePrice } from "@/lib/unlisted-format";
+import { formatCrore, formatSharePrice } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 
 /** A share price (₹50.40); with digits 0, a whole-rupee amount such as a minimum investment. */
 const inr = (n: number, digits = 2) => (digits === 2 ? formatSharePrice(n) : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`);
-const crore = (n: number | null) => (n === null ? "–" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: n >= 100 ? 0 : 2 })} cr`);
+const crore = formatCrore;
 const pct = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)}%`);
 const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -120,7 +120,8 @@ function figureItems(company: UnlistedCompany, details: UnlistedDetails | null, 
     f.marketCapCr !== null ? ["Market cap", crore(f.marketCapCr)] : v?.market_cap_cr != null ? ["Market cap", crore(v.market_cap_cr), true] : null,
     f.pe !== null ? ["P/E ratio", f.pe.toFixed(1)] : v?.pe != null ? ["P/E ratio", v.pe.toFixed(1), true] : null,
     num(v?.pb) ? ["P/B ratio", num(v?.pb) as string, true] : null,
-    pf?.roe != null ? ["ROE", pct(pf.roe), true] : null,
+    // The directories write 0 for "not available": a 0.0% ROE beside a -98% one in the accounts misleads.
+    pf?.roe != null && pf.roe !== 0 ? ["ROE", pct(pf.roe), true] : null,
     pf?.debt_to_equity != null ? ["Debt to equity", pf.debt_to_equity.toFixed(2), true] : null,
     f.high52 !== null ? ["52W High", inr(f.high52)] : null,
     f.low52 !== null ? ["52W Low", inr(f.low52)] : null,
@@ -285,7 +286,7 @@ export default function UnlistedCompanyPage() {
         ) : (
           <div className="space-y-10">
             <header className="flex items-start gap-4">
-              <CompanyLogo name={company.name} size="lg" />
+              <CompanyLogo name={company.name} symbol={company.listedSymbol ?? `unlisted-${company.slug}`} size="lg" />
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Unlisted share{company.sector ? ` · ${company.sector}` : ""}</p>
                 <h1 className="text-h2 break-words">{company.name}</h1>

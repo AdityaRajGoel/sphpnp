@@ -404,6 +404,8 @@ const FILLER = new Set(["and", "the", "of", "company", "co", "ltd", "limited", "
 
 /** Hand-checked spellings no rule can join: slug -> the key a stored profile uses. */
 const KEY_ALIASES: Record<string, string> = { bira91: "bira" };
+/** A company stored under its legal name, which shares no word with the slug: slug -> those keys. */
+const LEGAL_NAMES: Record<string, string[]> = { bira91: ["b9-beverages"] };
 
 const canonKey = (key: string): string => KEY_ALIASES[key] ?? key;
 
@@ -415,6 +417,7 @@ export function keyTokens(text: string): string[] {
 /** How closely a stored key names the same company as a slug: 0 exact, 1 equal bar filler words and aliases, 2 a whole-word prefix, null no. */
 export function profileKeyRank(slug: string, nameKey: string): number | null {
   if (slug === nameKey) return 0;
+  if (LEGAL_NAMES[slug]?.includes(nameKey) || LEGAL_NAMES[nameKey]?.includes(slug)) return 1;
   const a = keyTokens(canonKey(slug));
   const b = keyTokens(canonKey(nameKey));
   if (a.length === 0 || b.length === 0) return null;
@@ -433,7 +436,7 @@ export const profileKeyMatches = (slug: string, nameKey: string): boolean => pro
 export function profileCandidateFilter(slug: string, isin?: string | null): string | null {
   if (!SLUG_PATTERN.test(slug)) return null;
   const first = keyTokens(canonKey(slug))[0];
-  const clauses = [first ? `name_key.like.${first}*` : `name_key.eq.${slug}`];
+  const clauses = [first ? `name_key.like.${first}*` : `name_key.eq.${slug}`, ...(LEGAL_NAMES[slug] ?? []).map((k) => `name_key.eq.${k}`)];
   if (isin && ISIN.test(isin)) clauses.push(`isin.eq.${isin}`);
   return clauses.join(",");
 }

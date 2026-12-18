@@ -7,6 +7,7 @@ describe("profileKeyMatches", () => {
     ["esds-software-solutions", "esds"],
     ["inox-leasing-finance", "inox-leasing-and-finance"],
     ["bira91", "bira"],
+    ["bira91", "b9-beverages"],
     ["tata-capital", "tata-capital"],
     ["tata-capital-financial-services", "tata-capital"],
   ])("matches %s with %s", (slug, key) => {
@@ -45,7 +46,7 @@ describe("rankProfileRows", () => {
 describe("profileCandidateFilter", () => {
   it("queries by the first meaningful word and the ISIN", () => {
     expect(profileCandidateFilter("the-esds-software", "INE000A01010")).toBe("name_key.like.esds*,isin.eq.INE000A01010");
-    expect(profileCandidateFilter("bira91", null)).toBe("name_key.like.bira*");
+    expect(profileCandidateFilter("bira91", null)).toBe("name_key.like.bira*,name_key.eq.b9-beverages");
   });
   it("refuses a slug that is not plain", () => {
     expect(profileCandidateFilter("a,b)", null)).toBeNull();

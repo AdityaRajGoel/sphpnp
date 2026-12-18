@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
-import { formatSharePrice } from "@/lib/unlisted-format";
+import { formatCrore, formatSharePrice } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 
 const series: [string, number][] = [
@@ -63,5 +63,16 @@ describe("dealLink", () => {
     const sell = decodeURIComponent(dealLink("Tata Capital", "sell"));
     expect(buy).toMatch(/^https:\/\/wa\.me\/\d+\?text=Hello, I would like to buy Tata Capital unlisted shares\. Please share the live price and availability\.$/);
     expect(sell).toContain("sell my Tata Capital unlisted shares");
+  });
+});
+
+describe("negative amounts put the sign before the rupee", () => {
+  it("formats losses as -₹5,243 cr and a loss per share as -₹46.30", () => {
+    expect(formatCrore(-5243.4)).toBe("-₹5,243 cr");
+    expect(formatCrore(-1.5)).toBe("-₹1.5 cr");
+    expect(formatCrore(22624)).toBe("₹22,624 cr");
+    expect(formatCrore(null)).toBe("–");
+    expect(formatSharePrice(-46.3)).toBe("-₹46.30");
+    expect(formatSharePrice(-0.001)).toBe("₹0");
   });
 });
