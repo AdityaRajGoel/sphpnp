@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 import { formatSharePrice } from "@/lib/unlisted-format";
+import { dealLink } from "@/components/unlisted/unlisted-contact";
 
 const series: [string, number][] = [
   ["2021-08-12", 98], ["2024-01-05", 180], ["2025-12-17", 200], ["2026-03-01", 312], ["2026-06-01", 202], ["2026-12-18", 244],
@@ -53,5 +54,14 @@ describe("priceRange on a short history", () => {
 
   it("counts a year back from 29 February without failing", () => {
     expect(priceRange([["2023-03-01", 5], ["2024-02-29", 6]], "1y").map(([d]) => d)).toEqual(["2023-03-01", "2024-02-29"]);
+  });
+});
+
+describe("dealLink", () => {
+  it("writes a buy or sell message to the desk", () => {
+    const buy = decodeURIComponent(dealLink("Tata Capital", "buy"));
+    const sell = decodeURIComponent(dealLink("Tata Capital", "sell"));
+    expect(buy).toMatch(/^https:\/\/wa\.me\/\d+\?text=Hello, I would like to buy Tata Capital unlisted shares\. Please share the live price and availability\.$/);
+    expect(sell).toContain("sell my Tata Capital unlisted shares");
   });
 });

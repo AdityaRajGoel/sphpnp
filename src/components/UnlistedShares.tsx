@@ -6,7 +6,7 @@ import { motion, Variants } from "motion/react";
 import { EASE_OUT, revealSection } from "@/lib/motion";
 
 const benefits = [
-  { icon: TrendingUp, title: "High Growth Potential", desc: "Invest early in companies before they go public for maximum returns.", stat: "300%+", statLabel: "Avg. Pre-IPO Returns" },
+  { icon: TrendingUp, title: "Early Access", desc: "Buy shares in companies before they list on a stock exchange. Prices can fall as well as rise.", stat: "Pre-IPO", statLabel: "Before listing" },
   { icon: ShieldCheck, title: "100% Verified", desc: "We deal only in thoroughly vetted and verified unlisted companies.", stat: "50+", statLabel: "Companies Listed" },
   { icon: Handshake, title: "Expert Guidance", desc: "Our team helps you choose the right unlisted shares based on your goals.", stat: "35+", statLabel: "Years Experience" },
 ];
@@ -16,7 +16,7 @@ const itemVariants: Variants = { hidden: { opacity: 0, y: 8 }, visible: { opacit
 
 /**
  * The unlisted page's frame: the hero, then the company grid passed in as children
- * (components/UnlistedCompanyIndex), then benefits and the risk disclaimer. The two
+ * (components/UnlistedCompanyIndex), then benefits; the risk disclaimer comes first, under the hero. The two
  * hand-picked featured cards that used to sit here duplicated the full grid and are gone.
  */
 const UnlistedShares = ({ children }: { children?: ReactNode }) => {
@@ -56,6 +56,35 @@ const UnlistedShares = ({ children }: { children?: ReactNode }) => {
         </div>
       </section>
 
+      {/* Disclaimer: at the top, read before the companies and prices (user request, Dec 2026). */}
+      <section aria-label="Disclaimer" className="py-5 md:py-6">
+        <div className="container mx-auto px-4">
+          <div className="border bg-destructive/5 border-destructive/20 rounded-2xl p-4 md:p-6">
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex w-10 h-10 bg-destructive/10 rounded-xl items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-destructive" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-heading text-base md:text-lg font-bold text-foreground mb-2">Important Disclaimer – Unlisted Shares</h2>
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <p><strong>Unlisted shares are NOT regulated by SEBI or any recognized stock exchange.</strong> Trading in unlisted securities carries significant risks including but not limited to:</p>
+                  <ul className="list-disc list-inside grid gap-x-6 gap-y-1 ml-1 sm:grid-cols-2">
+                    <li>No regulatory oversight or investor protection from SEBI, NSE, BSE, or any exchange</li>
+                    <li>Limited liquidity – you may not be able to sell when you want</li>
+                    <li>Prices are not standardized and may vary between dealers</li>
+                    <li>Limited or no publicly available financial information</li>
+                    <li>No guarantee of listing or IPO – the company may never go public</li>
+                    <li>Risk of total loss of investment</li>
+                  </ul>
+                  <p className="pt-2"><strong>Rajat Finance acts only as a facilitator</strong> for unlisted share transactions. We do not guarantee returns, listing timelines, or the accuracy of company information. Investors are advised to perform their own due diligence and consult a qualified financial advisor before investing.</p>
+                  <p className="text-xs text-foreground/80 pt-2">By proceeding, you acknowledge that you understand the risks involved in trading unlisted securities and that such investments are made at your own risk.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {children}
 
       {/* Benefits */}
@@ -81,34 +110,6 @@ const UnlistedShares = ({ children }: { children?: ReactNode }) => {
         </div>
       </section>
 
-      {/* Disclaimer */}
-      <section className="py-8 bg-muted/20">
-        <div className="container mx-auto px-4">
-          <motion.div className="border bg-destructive/5 border-destructive/20 rounded-2xl p-6 md:p-8" {...revealSection}>
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-destructive/10 rounded-xl flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-6 h-6 text-destructive" />
-              </div>
-              <div>
-                <h3 className="font-heading text-lg font-bold text-foreground mb-2">Important Disclaimer – Unlisted Shares</h3>
-                <div className="space-y-2 text-sm text-muted-foreground">
-                  <p><strong>Unlisted shares are NOT regulated by SEBI or any recognized stock exchange.</strong> Trading in unlisted securities carries significant risks including but not limited to:</p>
-                  <ul className="list-disc list-inside space-y-1 ml-2">
-                    <li>No regulatory oversight or investor protection from SEBI, NSE, BSE, or any exchange</li>
-                    <li>Limited liquidity – you may not be able to sell when you want</li>
-                    <li>Prices are not standardized and may vary between dealers</li>
-                    <li>Limited or no publicly available financial information</li>
-                    <li>No guarantee of listing or IPO – the company may never go public</li>
-                    <li>Risk of total loss of investment</li>
-                  </ul>
-                  <p className="pt-2"><strong>Rajat Finance acts only as a facilitator</strong> for unlisted share transactions. We do not guarantee returns, listing timelines, or the accuracy of company information. Investors are advised to perform their own due diligence and consult a qualified financial advisor before investing.</p>
-                  <p className="text-xs text-foreground/80 pt-2">By proceeding, you acknowledge that you understand the risks involved in trading unlisted securities and that such investments are made at your own risk.</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
     </div>
   );

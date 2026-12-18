@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { minimumInvestment } from "@/lib/unlisted-filters";
 import { formatSharePrice } from "@/lib/unlisted-format";
+import { dealLink } from "@/components/unlisted/unlisted-contact";
 import type { UnlistedCompany } from "@/lib/unlisted";
 
 const rupees = (n: number, digits = 2) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`;
@@ -16,23 +17,22 @@ function compactRupees(n: number): string {
 }
 
 /**
- * One unlisted company in the grid: mark, name, sector, estimated price per share, lot and
- * one-lot minimum. A company that now trades on NSE shows "Already listed" and links to its
- * stock page instead of an unlisted price.
+ * One unlisted company in the grid: mark, name, sector, estimated price per share, lot,
+ * one-lot minimum, and Buy / Sell buttons that open WhatsApp to our desk. The name is the
+ * card's link, stretched over the whole card; the buttons sit above it, so no link is nested
+ * in another. A company that now trades on NSE shows "Already listed", links to its stock
+ * page and has no Buy / Sell.
  */
 export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }) {
   const listed = c.listedSymbol ?? null;
   const minimum = listed ? null : minimumInvestment(c);
   const href = listed ? `/stock/${encodeURIComponent(listed)}` : `/unlisted-space/${c.slug}`;
   return (
-    <Link
-      to={href}
-      className="group flex h-full flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <div className="group relative flex h-full flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <div className="flex items-start gap-3">
         <CompanyLogo name={c.name} symbol={listed ?? undefined} size="sm" className="hidden min-[400px]:grid" />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-sm font-medium leading-snug group-hover:text-secondary sm:text-base">{c.name}</p>
+          <Link to={href} className="line-clamp-2 text-sm font-medium leading-snug outline-none after:absolute after:inset-0 after:rounded-xl group-hover:text-secondary sm:text-base">{c.name}</Link>
           {c.sector && <p className="mt-0.5 truncate text-xs text-muted-foreground">{c.sector}</p>}
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-secondary" aria-hidden="true" />
@@ -55,6 +55,17 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
           </div>
         )}
       </div>
-    </Link>
+      {!listed && (
+        <div className="relative z-10 space-y-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
+            <a href={dealLink(c.name, "buy")} target="_blank" rel="noopener noreferrer" aria-label={`Buy ${c.name} unlisted shares on WhatsApp`}
+              className="inline-flex min-h-9 items-center justify-center rounded-md bg-secondary px-2 text-xs font-semibold text-secondary-foreground hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Buy</a>
+            <a href={dealLink(c.name, "sell")} target="_blank" rel="noopener noreferrer" aria-label={`Sell ${c.name} unlisted shares on WhatsApp`}
+              className="inline-flex min-h-9 items-center justify-center rounded-md border px-2 text-xs font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Sell</a>
+          </div>
+          <p className="text-center text-[0.6875rem] leading-snug text-muted-foreground">Contact for live price and availability</p>
+        </div>
+      )}
+    </div>
   );
 }

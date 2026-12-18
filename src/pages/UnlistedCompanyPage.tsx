@@ -27,6 +27,7 @@ import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size
 const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
 import type { UnlistedCompany } from "@/lib/unlisted";
 import { formatSharePrice } from "@/lib/unlisted-format";
+import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 
 /** A share price (₹50.40); with digits 0, a whole-rupee amount such as a minimum investment. */
@@ -80,7 +81,15 @@ function PricePanel({ company, details }: { company: UnlistedCompany; details: U
           <div><dt className="text-xs text-muted-foreground">Minimum investment</dt><dd className="mt-0.5 font-semibold">{f.minInvestment === null ? "On request" : inr(f.minInvestment, 0)}</dd></div>
         </dl>
         <div className="flex flex-col gap-2">
-          <Button asChild className="min-h-11 bg-secondary text-secondary-foreground hover:bg-secondary/90">
+          <div className="grid grid-cols-2 gap-2">
+            <Button asChild className="min-h-11 bg-secondary text-secondary-foreground hover:bg-secondary/90">
+              <a href={dealLink(company.name, "buy")} target="_blank" rel="noopener noreferrer">Buy</a>
+            </Button>
+            <Button asChild variant="outline" className="min-h-11">
+              <a href={dealLink(company.name, "sell")} target="_blank" rel="noopener noreferrer">Sell</a>
+            </Button>
+          </div>
+          <Button asChild variant="outline" className="min-h-11">
             <a href={`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="size-4" aria-hidden="true" /> Contact for live price and availability
             </a>
@@ -275,6 +284,9 @@ export default function UnlistedCompanyPage() {
                 <h1 className="text-h2 break-words">{company.name}</h1>
               </div>
             </header>
+            <p className="-mt-6 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+              Information only, not a recommendation to buy or sell. Prices are estimates. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
+            </p>
             {listed && (
               <Link to={`/stock/${encodeURIComponent(listed)}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-secondary/40 px-4 py-3 hover:bg-secondary/5">
                 <span><span className="font-semibold">Already listed on NSE as {listed}.</span> <span className="text-muted-foreground">See the stock page for the live price.</span></span>
@@ -312,9 +324,6 @@ export default function UnlistedCompanyPage() {
             </div>
 
             {!listed && <FAQ title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />}
-            <p className="text-xs text-muted-foreground">
-              Information only, not a recommendation to buy or sell. Prices are estimates. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
-            </p>
           </div>
         )}
       </main>
