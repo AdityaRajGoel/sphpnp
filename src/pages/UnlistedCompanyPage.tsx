@@ -83,10 +83,11 @@ function PricePanel({ company, details }: { company: UnlistedCompany; details: U
         </dl>
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-2">
-            <Button asChild className="min-h-11 bg-secondary text-secondary-foreground hover:bg-secondary/90">
+            {/* Green to buy, red to sell: the broker convention the user asked for (Dec 2026). Actions, not ratings. */}
+            <Button asChild className="min-h-11 bg-gain text-white hover:bg-gain/90 dark:text-black">
               <a href={dealLink(company.name, "buy")} target="_blank" rel="noopener noreferrer">Buy</a>
             </Button>
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild className="min-h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90">
               <a href={dealLink(company.name, "sell")} target="_blank" rel="noopener noreferrer">Sell</a>
             </Button>
           </div>

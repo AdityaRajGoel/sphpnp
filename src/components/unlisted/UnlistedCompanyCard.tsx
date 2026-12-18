@@ -59,9 +59,9 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
         <div className="relative z-10 space-y-1.5">
           <div className="grid grid-cols-2 gap-1.5">
             <a href={dealLink(c.name, "buy")} target="_blank" rel="noopener noreferrer" aria-label={`Buy ${c.name} unlisted shares on WhatsApp`}
-              className="inline-flex min-h-9 items-center justify-center rounded-md bg-secondary px-2 text-xs font-semibold text-secondary-foreground hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Buy</a>
+              className="inline-flex min-h-9 items-center justify-center rounded-md px-2 text-xs font-semibold bg-gain text-white hover:bg-gain/90 dark:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Buy</a>
             <a href={dealLink(c.name, "sell")} target="_blank" rel="noopener noreferrer" aria-label={`Sell ${c.name} unlisted shares on WhatsApp`}
-              className="inline-flex min-h-9 items-center justify-center rounded-md border px-2 text-xs font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Sell</a>
+              className="inline-flex min-h-9 items-center justify-center rounded-md px-2 text-xs font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Sell</a>
           </div>
           <p className="text-center text-[0.6875rem] leading-snug text-muted-foreground">Contact for live price and availability</p>
         </div>
