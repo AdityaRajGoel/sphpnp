@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 /** Words that say nothing about which company it is, skipped when picking initials. */
 const FILLER_WORDS = new Set(["the", "ltd", "ltd.", "limited", "pvt", "pvt.", "private", "&", "and", "of", "india", "(india)"]);
 
+/** Tile size and corner, plus the image's inner padding (kept small so the mark fills the tile). */
 const SIZES = {
-  sm: "size-9 rounded-xl text-sm",
-  md: "size-12 rounded-2xl text-lg",
-  lg: "size-12 rounded-2xl text-xl sm:size-16 sm:text-2xl",
+  sm: { tile: "size-11 rounded-xl text-base", pad: "p-1" },
+  md: { tile: "size-14 rounded-2xl text-lg", pad: "p-1.5" },
+  lg: { tile: "size-14 rounded-2xl text-xl sm:size-20 sm:text-2xl", pad: "p-1.5 sm:p-2" },
 } as const;
 
 type LogoSize = keyof typeof SIZES;
@@ -84,7 +85,7 @@ export function CompanyLogo({ name, symbol, size = "md", className }: CompanyLog
   const showImage = listed && state !== "missing";
 
   return (
-    <span aria-hidden className={cn("relative grid shrink-0 place-items-center overflow-hidden font-semibold", SIZES[size], className)}>
+    <span aria-hidden className={cn("relative grid shrink-0 place-items-center overflow-hidden font-semibold", SIZES[size].tile, className)}>
       <span className={cn("absolute inset-0 grid place-items-center bg-secondary/10 text-secondary transition-opacity duration-base", state === "loaded" && "opacity-0")}>
         {companyInitials(name)}
       </span>
@@ -99,7 +100,8 @@ export function CompanyLogo({ name, symbol, size = "md", className }: CompanyLog
           onLoad={() => setState("loaded")}
           onError={() => setState("missing")}
           className={cn(
-            "relative size-full bg-white object-contain p-1.5 ring-1 ring-inset ring-border transition-opacity duration-base",
+            "relative size-full bg-white object-contain ring-1 ring-inset ring-border transition-opacity duration-base",
+            SIZES[size].pad,
             state === "loaded" ? "opacity-100" : "opacity-0",
           )}
         />
