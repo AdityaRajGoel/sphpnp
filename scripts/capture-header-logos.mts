@@ -25,7 +25,7 @@ const GAP_MS = 1_500;
 /** A header logo found in a real page is as trustworthy as the site's own header image. */
 const BROWSER_WEIGHT = 15;
 
-type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string };
+type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string; reviewed?: boolean };
 type State = Record<string, StateEntry>;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -90,7 +90,7 @@ async function captureLogo(page: Page): Promise<{ judged: Judged; src: string; k
 const state: State = JSON.parse(await readFile(STATE_FILE, "utf8"));
 const todo = Object.entries(state)
   // Not yet tried in a browser: a browser result (kept or refused) is never retried in the same run.
-  .filter(([key, v]) => (ONLY.size ? ONLY.has(key) : (!v.ok || v.review) && v.website && !String(v.kind ?? "").startsWith("browser") && !String(v.error ?? "").startsWith("browser:")))
+  .filter(([key, v]) => (ONLY.size ? ONLY.has(key) : !v.reviewed && (!v.ok || v.review) && v.website && !String(v.kind ?? "").startsWith("browser") && !String(v.error ?? "").startsWith("browser:")))
   .slice(0, MAX_COMPANIES);
 console.log(`browser pass: ${todo.length} companies`);
 

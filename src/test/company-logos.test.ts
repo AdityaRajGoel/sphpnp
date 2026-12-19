@@ -111,6 +111,10 @@ describe("isDue", () => {
     expect(isDue({ at: ago(8), ok: false }, now)).toBe(true);
     expect(isDue({ at: "not a date", ok: true }, now)).toBe(true);
   });
+  it("never refetches a logo a person reviewed, so the nightly job cannot undo the review", () => {
+    expect(isDue({ at: ago(400), ok: true, reviewed: true }, now)).toBe(false);
+    expect(isDue({ at: ago(400), ok: false, reviewed: true }, now)).toBe(false);
+  });
 });
 
 describe("file names", () => {

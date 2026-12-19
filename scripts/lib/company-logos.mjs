@@ -41,8 +41,13 @@ export function matchIposToSymbols(ipos, securities, symbolsWithLogos) {
   return out;
 }
 
-/** Due for a fetch: never tried, a logo older than REFRESH_DAYS, or a miss older than RETRY_DAYS. */
+/**
+ * Due for a fetch: never tried, a logo older than REFRESH_DAYS, or a miss older than RETRY_DAYS.
+ * Never one a person reviewed (`reviewed: true`, a chosen logo or a "no logo" decision): an automatic
+ * pick replaced reviewed logos with wrong ones about one time in six.
+ */
 export function isDue(entry, now = Date.now()) {
+  if (entry?.reviewed === true) return false;
   if (!entry || typeof entry.at !== "string") return true;
   const age = now - Date.parse(entry.at);
   if (!Number.isFinite(age)) return true;

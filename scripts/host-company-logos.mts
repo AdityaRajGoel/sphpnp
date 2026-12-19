@@ -45,7 +45,7 @@ const WIKIDATA_UA = "sphpnp-logo-sync/1.0 (https://www.sphpnp.com)";
 const SOURCE_WEIGHT: Record<string, number> = { jsonld: 20, header: 15, manifest: 12, icon: 8, favicon: 0 };
 
 /** `rejected`: image addresses a person refused on review; never taken again for that company. */
-type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string; rejected?: string[] };
+type StateEntry = { at: string; ok: boolean; src?: string; kind?: string; score?: number; website?: string; review?: boolean; dark?: boolean; error?: string; rejected?: string[]; reviewed?: boolean };
 type State = Record<string, StateEntry>;
 /** `websites`: every address known for the company, best first; each is tried until one answers. */
 type Entity = { key: string; name: string; websites: string[]; isin: string | null; priority: number; symbol?: string };
