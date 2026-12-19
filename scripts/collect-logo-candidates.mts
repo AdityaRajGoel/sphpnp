@@ -95,7 +95,8 @@ async function declaredImages(page: Page): Promise<{ kind: string; src: string }
 }
 
 const browser = await chromium.launch({ channel: "chrome" });
-const ctx = await browser.newContext({ userAgent: USER_AGENT, viewport: { width: 1366, height: 900 }, deviceScaleFactor: 3, locale: "en-IN" });
+// Certificate errors are tolerated: only images are read from the page, never sent anything.
+const ctx = await browser.newContext({ userAgent: USER_AGENT, viewport: { width: 1366, height: 900 }, deviceScaleFactor: 3, locale: "en-IN", ignoreHTTPSErrors: true });
 await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
 let done = 0, next = 0;
 const WORKERS = Number(process.env.WORKERS ?? 4);
@@ -105,7 +106,12 @@ async function worker(): Promise<void> {
     const page = await ctx.newPage();
     const rec: Record_ = { website: t.website, at: new Date().toISOString(), found: [] };
     try {
-      await page.goto(t.website, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      // Chrome refuses plain-http navigations: try the https address first.
+      const https = t.website.replace(/^http:\/\//i, "https://");
+      await page.goto(https, { waitUntil: "domcontentloaded", timeout: 45_000 }).catch(async (e: Error) => {
+        if (https === t.website) throw e;
+        await page.goto(t.website, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      });
       await page.waitForTimeout(SETTLE_MS);
       if (isParkedDomain(await page.content())) throw new Error("parked domain");
       const n = await markHeaderLogos(page, HEADER_PICKS);
