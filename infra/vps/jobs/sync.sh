@@ -21,7 +21,7 @@ LOG="$LOG_DIR/$(date +%F).log"
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | cut -c1-900 >> "$LOG"; }
 
 CODE="" BODY=""
-call() { # fn body max-seconds
+call_once() { # fn body max-seconds
   local resp
   # The secret header is read from a file descriptor, so it never shows in `ps`.
   resp=$(curl -sS -w $'\n%{http_code}' --max-time "$3" -X POST "$BASE/$1" \
@@ -29,6 +29,22 @@ call() { # fn body max-seconds
     -H "Content-Type: application/json" -d "$2" 2>&1 || true)
   BODY=$(printf '%s' "$resp" | sed '$d')
   CODE=$(printf '%s' "$resp" | tail -n1)
+}
+
+# A function deploy restarts the edge runtime, which drops every request in flight
+# (gateway 503 "upstream connect error ... connection termination" or "no healthy
+# upstream"), and a request that lands mid-copy gets "InvalidWorkerCreation: worker boot
+# error". All five overnight sync failures of 18-19 Dec 2026 were this. One retry once the
+# runtime is back absorbs it. A function's own error, or a timeout, is not retried here.
+RUNTIME_BLIP='upstream connect error|no healthy upstream|InvalidWorkerCreation|worker boot error|Failed to connect|Connection refused|Empty reply from server|Recv failure'
+RETRY_AFTER_SECONDS=${SYNC_RETRY_AFTER_SECONDS:-20}
+call() { # fn body max-seconds
+  call_once "$@"
+  if [ "$CODE" != "200" ] && printf '%s' "$BODY" | grep -q -E "$RUNTIME_BLIP"; then
+    log "$1 edge runtime unavailable ($CODE), retrying in ${RETRY_AFTER_SECONDS}s"
+    sleep "$RETRY_AFTER_SECONDS"
+    call_once "$@"
+  fi
 }
 
 mode=${1:?mode}

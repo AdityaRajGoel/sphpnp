@@ -206,9 +206,13 @@ yet; see [`anythingmcp/README.md`](anythingmcp/README.md).
   host-network tools bind loopback too: Homepage via `HOSTNAME: 127.0.0.1` (Next.js
   otherwise takes 0.0.0.0:3010) and Glances with `--disable-autodiscover` (it opened mDNS
   on udp 5353). Check with `sudo ss -tulpn | grep -v 127.0.0` - only sshd and nginx.
-- Contabo Firewall (free, Customer Panel → Network Services → Firewall) filters before
-  traffic reaches the VPS. It blocks everything once assigned, so add the rules first:
-  TCP 22, 80, 443, 8443-8452 from any IPv4/IPv6. ufw stays as the on-server layer.
+- Contabo Firewall (free, https://new.contabo.com/network/firewall, Network Services →
+  Firewall; its login can differ from my.contabo.com) filters before traffic reaches the
+  VPS. Inbound only: outgoing traffic is never filtered. A permanent DROP rule blocks
+  everything not allowed, and rules apply the moment the VPS is assigned, so add the rules
+  first: TCP 22, 80, 443, 8443-8452, source "Any" (one rule covers IPv4 and IPv6). ufw
+  stays as the on-server layer. Lock-out recovery: disable the firewall in the panel (X
+  under Quick Action); the panel is reachable whatever the rules say.
 - BBR congestion control (`/etc/sysctl.d/61-sphpnp-bbr.conf`, `tcp_bbr` in
   `/etc/modules-load.d/bbr.conf`): most visitors are in India and the server is in Europe,
   where cubic backs off hard on packet loss.
