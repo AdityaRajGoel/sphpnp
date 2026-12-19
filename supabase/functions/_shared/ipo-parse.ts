@@ -396,10 +396,95 @@ export type IpoWatchParseResult = {
 const NAME_TAG = /\s*\((CT|[OUCLP])\)\s*(SME|Mainboard)?\s*$/i;
 const STATUS_CODE: Record<string, IpoStatus> = { O: "open", CT: "open", C: "closed", L: "listed" };
 
+/** The text of a Next.js page's flight data: every `self.__next_f.push([1,"..."])` string, joined. */
+function nextFlightText(html: string): string {
+  const parts: string[] = [];
+  for (const match of html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)) {
+    try {
+      parts.push(JSON.parse(`"${match[1]}"`));
+    } catch {
+      // Not a plain string literal; nothing an IPO record could be in.
+    }
+  }
+  return parts.join("");
+}
+
+/** The JSON object that opens at `start`, braces inside strings ignored; null if it never closes. */
+function balancedJsonObject(text: string, start: number): string | null {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return text.slice(start, i + 1);
+  }
+  return null;
+}
+
+type IpoWatchRecord = Record<string, unknown>;
+
+/**
+ * IPO Watch's Next.js rebuild (Dec 2026) dropped the GMP column from its table; each
+ * IPO is now a JSON object in the flight data: {"id":2464,"slug":"...","name":...,
+ * "type":"BSE SME","issueStatus":"Closed","priceBand":"₹77.00","dates":"15 Dec 2026 –
+ * 17 Dec 2026","gmp":8,"estPrice":85,"issuePrice":77,...}. The same IPO can appear in
+ * several lists on the page; the first copy is kept.
+ */
+function ipoWatchRecords(html: string): IpoWatchRecord[] {
+  const flight = nextFlightText(html);
+  const bySlug = new Map<string, IpoWatchRecord>();
+  for (const match of flight.matchAll(/\{"id":\d+,"slug":"/g)) {
+    const text = balancedJsonObject(flight, match.index ?? 0);
+    if (!text) continue;
+    try {
+      const record: unknown = JSON.parse(text);
+      if (!record || typeof record !== "object") continue;
+      const rec = record as IpoWatchRecord;
+      if (typeof rec.slug === "string" && typeof rec.name === "string" && "gmp" in rec && !bySlug.has(rec.slug)) bySlug.set(rec.slug, rec);
+    } catch {
+      // A truncated or non-JSON fragment; the rest of the page still parses.
+    }
+  }
+  return [...bySlug.values()];
+}
+
+const finiteNumber = (value: unknown): number | null =>
+  typeof value === "number" && Number.isFinite(value) ? value : null;
+
+function rowFromIpoWatchRecord(rec: IpoWatchRecord): IpoWatchGmpRow | null {
+  const name = cleanIpoName(String(rec.name));
+  if (name.length < 2) return null;
+  const type = String(rec.type ?? "").toLowerCase();
+  const [min, max] = priceBand(String(rec.priceBand ?? ""));
+  const dates = typeof rec.dates === "string" ? rec.dates
+    : typeof rec.openDate === "string" && typeof rec.closeDate === "string" ? `${rec.openDate} - ${rec.closeDate}` : "";
+  const [openDate, closeDate] = parseDateRange(dates);
+  const issuePrice = finiteNumber(rec.issuePrice);
+  const estPrice = finiteNumber(rec.estPrice);
+  return {
+    slug: slugify(name),
+    name,
+    board: type.includes("sme") || type.includes("emerge") ? "sme" : "mainboard",
+    status: statusFromLabel(String(rec.issueStatus ?? "").toLowerCase()),
+    price_band_min: min,
+    price_band_max: max,
+    open_date: openDate,
+    close_date: closeDate,
+    gmp: finiteNumber(rec.gmp),
+    // Before the price is set ("TBA", issuePrice 0) the estimate is just the GMP itself.
+    est_listing_price: issuePrice !== null && issuePrice > 0 && estPrice !== null && estPrice > 0 ? estPrice : null,
+  };
+}
+
 export function parseIpoWatch(html: string): IpoWatchParseResult {
-  const rows: IpoWatchGmpRow[] = [];
+  const records = ipoWatchRecords(html);
+  const rows: IpoWatchGmpRow[] = records.map(rowFromIpoWatchRecord).filter((row): row is IpoWatchGmpRow => row !== null);
   const listings: IpoWatchListingRow[] = [];
-  let tablesMatched = 0;
+  let tablesMatched = records.length > 0 ? 1 : 0;
 
   for (const { tableHtml, heading } of tablesWithHeadings(html)) {
     const allRows = tableRows(tableHtml);
@@ -409,9 +494,13 @@ export function parseIpoWatch(html: string): IpoWatchParseResult {
     const col = (test: (h: string) => boolean) => headers.findIndex(test);
 
     const isGmpTable = header.includes("gmp") && header.includes("price band");
-    const isPerformanceTable = header.includes("gmp") && header.includes("listing price") && !header.includes("status");
+    // Before Dec 2026: "... GMP ... Listing Price ..."; the Next.js rebuild:
+    // "Company | List Date | Issue Price | List Price | List Gain | Returns".
+    const isPerformanceTable = !header.includes("status") &&
+      ((header.includes("gmp") && header.includes("listing price")) || (header.includes("issue price") && headers.includes("list price")));
     if (!isGmpTable && !isPerformanceTable) continue;
     tablesMatched++;
+    const listingCol = headers.indexOf("list price"); // -1 for the old layout, which used column 3
 
     const headingBoard: Board = heading.toLowerCase().includes("sme") ? "sme" : "mainboard";
     const gmpCol = col((h) => h.includes("gmp"));
@@ -435,7 +524,7 @@ export function parseIpoWatch(html: string): IpoWatchParseResult {
 
       if (isPerformanceTable) {
         if (values.length < 4) continue;
-        listings.push({ slug: slugify(name), name, listing_price: amount(values[3] ?? "") });
+        listings.push({ slug: slugify(name), name, listing_price: amount(values[listingCol >= 0 ? listingCol : 3] ?? "") });
         continue;
       }
 
