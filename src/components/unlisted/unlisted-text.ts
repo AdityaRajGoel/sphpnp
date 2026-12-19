@@ -68,7 +68,19 @@ const fixSpacing = (t: string) => t
   .replace(/([a-z]{3})\)(?=[a-z]{3})/g, "$1) ")
   .replace(/([a-z])\.(?=\((?:i{1,3}|iv|vi{0,3}|ix|x)\)\s)/g, "$1. ")
   .replace(/([A-Za-z)%])\.(?=[A-Z][a-z]{2})/g, "$1. ")
-  .replace(/([A-Za-z)%]):(?=[A-Z0-9])/g, "$1: ");
+  .replace(/([A-Za-z)%]):(?=[A-Z0-9₹])/g, "$1: ");
+
+/**
+ * A strengths/risks point as a bold lead-in and its text: "Strong Brand and
+ * Reputation:With ₹79,393 Crores AUM…" reads as a heading, not glued words.
+ * Only a short capitalised phrase before the colon counts as a lead-in.
+ */
+export function splitLeadIn(item: string): { lead: string | null; text: string } {
+  const t = fixSpacing(item.trim());
+  const m = /^([A-Z][^:.!?]{2,70}):\s+(\S[\s\S]*)$/.exec(t);
+  if (!m || m[1].trim().split(/\s+/).length > 8) return { lead: null, text: t };
+  return { lead: m[1].trim(), text: m[2].trim() };
+}
 
 /** A roman point marker, (i) to (x): a paragraph break, not a list (sources split them unevenly). */
 const ROMAN = /(?:^|\s)\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)\s+/g;

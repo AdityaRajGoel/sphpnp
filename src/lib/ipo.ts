@@ -185,7 +185,9 @@ export function tidySectionCell(raw: string, label?: string): string {
     .replace(/\s+T$/, " (tentative)")
     // Rows stored before the parser joined them: "₹ 10" and "71.47 x" read as "₹10" and "71.47x".
     .replace(/₹\s+(?=\d)/g, "₹")
-    .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x");
+    .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x")
+    // "Bigshare Services Pvt.Ltd." as written by the source: a space after the abbreviation.
+    .replace(/\b(Pvt|Pte|Co|Corp|Intl)\.(?=(?:Ltd|Limited)\b)/g, "$1. ");
   if (!/^\d{4,9}$/.test(cell) || (label !== undefined && IDENTIFIER_LABEL.test(label))) return cell;
   const n = Number(cell);
   return n >= 1900 && n <= 2100 ? cell : n.toLocaleString("en-IN");

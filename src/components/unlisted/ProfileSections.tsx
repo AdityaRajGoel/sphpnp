@@ -1,5 +1,5 @@
 import { AutoTerm } from "@/components/ui/term";
-import { formatFounders, formatIndustry } from "@/components/unlisted/unlisted-text";
+import { formatFounders, formatIndustry, splitLeadIn } from "@/components/unlisted/unlisted-text";
 import { formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
 import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
 
@@ -26,7 +26,10 @@ function BulletList({ id, title, items }: { id: string; title: string; items: st
     <div className="min-w-0 space-y-2">
       <h3 id={id} className="font-semibold">{title}</h3>
       <ul aria-labelledby={id} className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-        {items.map((s) => <li key={s}>{s}</li>)}
+        {items.map((s) => {
+          const { lead, text } = splitLeadIn(s);
+          return <li key={s}>{lead && <strong className="font-medium text-foreground">{lead}: </strong>}{text}</li>;
+        })}
       </ul>
     </div>
   );
@@ -134,9 +137,11 @@ function PeopleList({ title, people }: { title: string; people: Profile["board"]
       <h3 className="mb-2 font-semibold">{title}</h3>
       <ul className="divide-y rounded-xl border text-sm">
         {people.map((p) => (
-          <li key={`${p.name}-${p.role}`} className="flex justify-between gap-4 px-4 py-2.5">
-            <span className="min-w-0 break-words">{p.name}</span>
-            <span className="shrink-0 text-right text-muted-foreground">{p.role}</span>
+          // Name above role: a long role ("Managing Director & Chief Executive Officer") beside the
+          // name squeezed the name to one letter per line in the two-column layout (Dec 2026).
+          <li key={`${p.name}-${p.role}`} className="min-w-0 px-4 py-2.5">
+            <p className="break-words font-medium">{p.name}</p>
+            {p.role && <p className="mt-0.5 break-words text-xs text-muted-foreground">{p.role}</p>}
           </li>
         ))}
       </ul>
