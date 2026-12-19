@@ -5,6 +5,7 @@ import {
   splitFilingTitle,
   displayCompanyName,
   buildPipeline,
+  companyName,
   type SebiFiling,
 } from "../../supabase/functions/_shared/sebi-filings";
 
@@ -31,8 +32,47 @@ describe("splitFilingTitle", () => {
     expect(splitFilingTitle("HERO MOTORS LIMITED - RHP").kind).toBe("rhp");
   });
 
+  it("stops the name at the filing type whatever the separator, and drops the repeated name", () => {
+    expect(splitFilingTitle("Navi Limited - DRHP Navi Limited")).toEqual({ company: "Navi Limited", kind: "drhp", detail: "DRHP" });
+    expect(splitFilingTitle("Razorpay Software Limited - UDRHP-I Razorpay Software Limited")).toMatchObject({ company: "Razorpay Software Limited", kind: "udrhp", detail: "UDRHP-I" });
+    expect(splitFilingTitle("Maharashtra State Electricity Distribution Company Limited- DRHP Maharashtra State Electricity Distribution Company Limited- Draft Abridged Prospectus"))
+      .toMatchObject({ company: "Maharashtra State Electricity Distribution Company Limited", kind: "drhp", detail: "DRHP - Draft Abridged Prospectus" });
+    expect(splitFilingTitle("Meesho Limited -RHP", "rhp")).toMatchObject({ company: "Meesho Limited", kind: "rhp" });
+    expect(splitFilingTitle("JSW Cement Limited RHP", "rhp").company).toBe("JSW Cement Limited");
+    expect(splitFilingTitle("Chartered Speed Limited_Addendum to the DRHP")).toMatchObject({ company: "Chartered Speed Limited", kind: "addendum" });
+    expect(splitFilingTitle("Zetwerk Manufacturing Businesses Limited : Addendum to RHP").company).toBe("Zetwerk Manufacturing Businesses Limited");
+    expect(splitFilingTitle("Oravel Stays Limited Udrhp-i")).toMatchObject({ company: "Oravel Stays Limited", kind: "udrhp" });
+    expect(splitFilingTitle("R.K. STEEL MANUFACTURING COMPANY LIMITED​- Addendum to DRHP").company).toBe("R.K. STEEL MANUFACTURING COMPANY LIMITED");
+  });
+
+  it("drops escaped markup SEBI leaves in a title", () => {
+    const t = "KANOHAR ELECTRICALS LIMITED - RHP &lt;br&gt;&lt;a href= 'https://www.sebi.gov.in/x.pdf' style=color:#000000&gt;KANOHAR ELECTRICALS LIMITED";
+    expect(splitFilingTitle(t, "rhp")).toMatchObject({ company: "KANOHAR ELECTRICALS LIMITED", kind: "rhp", detail: "RHP" });
+  });
+
+  it("does not cut a name at a word that merely starts like a filing type", () => {
+    expect(splitFilingTitle("Prospect Infra Limited - DRHP").company).toBe("Prospect Infra Limited");
+    expect(splitFilingTitle("Hindustan Coca-Cola Holdings Limited - DRHP Hindustan Coca-Cola Holdings Limited").company).toBe("Hindustan Coca-Cola Holdings Limited");
+  });
+
   it("keeps a title with no filing type as the company, typed by its list", () => {
     expect(splitFilingTitle("India Exposition Mart Limited", "draft")).toEqual({ company: "India Exposition Mart Limited", kind: "drhp", detail: "" });
+  });
+});
+
+describe("companyName", () => {
+  it("cleans a name stored by the old splitter and leaves a clean one alone", () => {
+    expect(companyName("Navi Limited - DRHP Navi Limited")).toBe("Navi Limited");
+    expect(companyName("Hotel Polo Towers Limited DRHP")).toBe("Hotel Polo Towers Limited");
+    expect(companyName("Sterlite Electric Limited")).toBe("Sterlite Electric Limited");
+    expect(companyName("Kian-M Export Limited")).toBe("Kian-M Export Limited");
+  });
+
+  it("lets two filings of one company, stored with different junk, group as one", () => {
+    const f = (company: string, filed_on: string) => ({ company, kind: "drhp" as const, category: "draft" as const, detail: "", filed_on, url: `https://www.sebi.gov.in/${filed_on}`, extra_links: [] });
+    const out = buildPipeline([f("Hotel Polo Towers Limited - RHP Hotel Polo Towers Limited", "2026-12-01"), f("Hotel Polo Towers Limited DRHP", "2026-10-01")], [], "2026-12-19");
+    expect(out).toHaveLength(1);
+    expect(out[0].name).toBe("Hotel Polo Towers Limited");
   });
 });
 

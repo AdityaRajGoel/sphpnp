@@ -79,11 +79,46 @@ function kindOf(detail: string, category: FilingCategory): FilingKind {
  * which case the list the row came from says what it is.
  */
 export function splitFilingTitle(title: string, category: FilingCategory = "draft"): { company: string; kind: FilingKind; detail: string } {
-  const text = clean(title);
+  const text = titleText(title);
+  const at = filingStart(text);
+  if (at > 0) {
+    const company = trimName(text.slice(0, at));
+    // SEBI often repeats the name after the filing type: "DRHP Navi Limited" is just "DRHP".
+    const detail = text.slice(at).replace(/^[\s\-–:_]+/, "").split(company).join(" ")
+      .replace(/\s+/g, " ").replace(/[\s\-–:_.]+$/, "").trim();
+    return { company, kind: kindOf(detail, category), detail };
+  }
   const parts = text.split(/\s+[-–]\s+/);
-  const company = (parts.length > 1 ? parts.slice(0, -1).join(" - ") : text).replace(/[\s.,-]+$/, (m) => (m.includes(".") ? "." : "")).trim();
+  const company = trimName(parts.length > 1 ? parts.slice(0, -1).join(" - ") : text);
   const detail = parts.length > 1 ? parts[parts.length - 1].replace(/\.$/, "").trim() : "";
   return { company, kind: kindOf(detail, category), detail };
+}
+
+/**
+ * Where the filing type starts in a SEBI title, whatever separates it from the
+ * name: "X - RHP", "X- DRHP", "X -RHP", "X RHP", "X_Addendum to the DRHP",
+ * "X : Addendum to RHP", "X UDRHP-I". -1 when the title names no filing.
+ */
+const FILING_WORD = /(?:^|[\s\-–:_])(?=(?:u?drhp|rhp|addendum|corrigendum|draft\s+(?:red\s+herring|abridged|offer)|abridged\s+prospectus|red\s+herring|prospectus)(?![a-z]))/i;
+function filingStart(text: string): number {
+  const m = FILING_WORD.exec(text);
+  return m ? m.index : -1;
+}
+
+/** The title as plain text: SEBI sometimes leaves escaped markup (&lt;br&gt;&lt;a href=…) and zero-width spaces in it. */
+const titleText = (title: string) => clean(title.split(/(?:<|&lt;)br\b/i)[0]).replace(/[\u200b-\u200d\ufeff]/g, "").trim();
+
+const trimName = (name: string) => name.replace(/[\s.,\-–:_]+$/, (m) => (m.includes(".") ? "." : "")).trim();
+
+/**
+ * A company name stored before the splitter understood every separator
+ * ("Navi Limited - DRHP Navi Limited", "Meesho Limited -RHP"): the name alone.
+ * A clean name is returned unchanged; a dash inside a real name is kept.
+ */
+export function companyName(stored: string): string {
+  const text = titleText(stored);
+  const at = filingStart(text);
+  return at > 0 ? trimName(text.slice(0, at)) : text;
 }
 
 const SMALL_WORDS = new Set(["and", "of", "the", "for", "in"]);
@@ -151,7 +186,9 @@ export function buildPipeline(
   const cutoff = daysAgo(PIPELINE_WINDOW_DAYS);
   const launchedCutoff = daysAgo(RHP_LAUNCHED_AFTER_DAYS);
   const groups = new Map<string, SebiFiling[]>();
-  for (const f of filings) {
+  for (const stored of filings) {
+    // Rows saved by an older splitter carry the filing type in the name; read them afresh.
+    const f = { ...stored, company: companyName(stored.company) };
     const key = ipoMatchKey(f.company);
     if (!key) continue;
     groups.set(key, [...(groups.get(key) ?? []), f]);
