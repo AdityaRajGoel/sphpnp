@@ -1,5 +1,6 @@
 import { AutoTerm } from "@/components/ui/term";
 import { formatFounders, formatIndustry } from "@/components/unlisted/unlisted-text";
+import { formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
 import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
 
 /** The profile's paragraphs not already said by `existing`, so the About section never repeats itself. */
@@ -7,7 +8,9 @@ export function extraAbout(existing: string[], summary: string[]): string[] {
   return dedupeParagraphs([...existing, ...summary]).filter((p) => !existing.includes(p));
 }
 
-const fmt = (n: number | null) => (n === null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
+/** Statement cells: one decimal throughout (₹ crore), two for per-share rows such as EPS. */
+const fmt = (n: number | null, perShare = false) =>
+  n === null ? "–" : perShare ? n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : formatTableCrore(n);
 
 /** The link's host only: the full URL (path, query) is never shown. */
 export function hostnameOf(url: string): string {
@@ -96,14 +99,14 @@ function StatementTable({ id, title, years, rows }: { id: string; title: string;
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>
-              {years.map((y) => <th key={y} scope="col" className="px-4 py-2.5 text-right font-medium">{y}</th>)}
+              {years.map((y) => <th key={y} scope="col" className="px-4 py-2.5 text-right font-medium">{shortFinancialYear(y)}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.title}>
                 <th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{r.title}</AutoTerm></th>
-                {years.map((y, i) => <td key={y} className="px-4 py-2.5 text-right tabular-nums">{fmt(r.values[i] ?? null)}</td>)}
+                {years.map((y, i) => <td key={y} className="px-4 py-2.5 text-right tabular-nums">{fmt(r.values[i] ?? null, /\b(?:EPS|per share|DPS)\b/i.test(r.title))}</td>)}
               </tr>
             ))}
           </tbody>

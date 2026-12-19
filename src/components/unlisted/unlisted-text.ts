@@ -54,7 +54,52 @@ export function realParagraphs(paragraphs: readonly string[]): string[] {
     .filter((p) => p.length >= MIN_STANDALONE || /\s/.test(p));
 }
 
-export type AboutBlock = { kind: "heading" | "text"; text: string };
+export type AboutBlock = { kind: "heading" | "text"; text: string } | { kind: "list"; text: ""; items: string[] };
+
+/** "General", "Others", "N/A": a source's placeholder, not a sector worth showing. */
+export function realSector(raw: string | null | undefined): string | null {
+  const s = raw?.trim();
+  return s && !/^(?:general|others?|misc(?:ellaneous)?|n\/?a|na|none|-+|–)$/i.test(s) ? s : null;
+}
+
+/** A space a source dropped after a full stop or colon ("IPL.Founded", "Experience:25"). Decimals
+ *  (2.5), abbreviations (U.S.) and web addresses (ppfas.com) keep theirs. */
+const fixSpacing = (t: string) => t
+  .replace(/([a-z]{3})\)(?=[a-z]{3})/g, "$1) ")
+  .replace(/([a-z])\.(?=\((?:i{1,3}|iv|vi{0,3}|ix|x)\)\s)/g, "$1. ")
+  .replace(/([A-Za-z)%])\.(?=[A-Z][a-z]{2})/g, "$1. ")
+  .replace(/([A-Za-z)%]):(?=[A-Z0-9])/g, "$1: ");
+
+/** A roman point marker, (i) to (x): a paragraph break, not a list (sources split them unevenly). */
+const ROMAN = /(?:^|\s)\((?:i{1,3}|iv|v|vi{1,3}|ix|x)\)\s+/g;
+/** A letter point marker, a) or (a). */
+const LETTER = /(?:^|\s)\(?([a-z])\)\s+/g;
+
+/** One paragraph per (i) (ii) point. */
+const splitRoman = (text: string): string[] => text.split(ROMAN).map((t) => t.trim()).filter(Boolean);
+
+/** An a) b) c) run inside a paragraph (three or more, in order from a): lead-in, the points, and
+ *  whatever follows the first out-of-order marker ("h) … g) Special editions: …"). */
+function inlineList(text: string): { lead: string; items: string[]; tail: string } | null {
+  const hits = [...text.matchAll(LETTER)];
+  const run: RegExpExecArray[] = [];
+  for (const h of hits) {
+    if (h[1] === String.fromCharCode(97 + run.length)) run.push(h);
+    else if (run.length) break;
+  }
+  if (run.length < 3) return null;
+  const after = hits[hits.indexOf(run[run.length - 1]) + 1];
+  const end = after?.index ?? text.length;
+  const items = run.map((h, i) => text.slice((h.index ?? 0) + h[0].length, i + 1 < run.length ? run[i + 1].index : end).trim()).filter(Boolean);
+  const tail = after ? text.slice((after.index ?? 0) + after[0].length).trim() : "";
+  return { lead: text.slice(0, run[0].index).trim(), items, tail };
+}
+
+/** A dealer heading glued to its paragraph ("Valuation As of …", "Product and Services If you …"):
+ *  one to four title words, then a word that starts a sentence. */
+const GLUED_HEADING = /^((?:[A-Z][a-z]+)(?:\s+(?:[A-Z][a-z]+|and|&|of)){0,3})\s+((?:As|If|The|In|We|It|This|Our|With|For|On|At|Since|From|After|Over)\s.*)$/;
+/** Words that make the lead a company name or a sentence, not a heading. */
+const NOT_HEADING = /\b(?:limited|ltd|india|private|is|was|has|are)\b/i;
 
 /** Longest line read as a section heading rather than a sentence. */
 const MAX_HEADING = 70;
@@ -65,12 +110,29 @@ const MAX_HEADING = 70;
  * dropped); one that only says "About <company>" repeats the section's own title and is dropped.
  */
 export function aboutBlocks(paragraphs: readonly string[]): AboutBlock[] {
-  const lines = realParagraphs(paragraphs);
+  const lines = realParagraphs(paragraphs).map(fixSpacing);
   const blocks: AboutBlock[] = [];
+  const pushText = (text: string) => {
+    const glued = GLUED_HEADING.exec(text);
+    if (glued && !NOT_HEADING.test(glued[1]) && glued[2].length > 40) {
+      blocks.push({ kind: "heading", text: glued[1] });
+      text = glued[2];
+    }
+    for (const part of splitRoman(text)) {
+      const list = inlineList(part);
+      if (!list) {
+        blocks.push({ kind: "text", text: part });
+        continue;
+      }
+      if (list.lead) blocks.push({ kind: "text", text: list.lead });
+      blocks.push({ kind: "list", text: "", items: list.items });
+      if (list.tail) blocks.push({ kind: "text", text: list.tail });
+    }
+  };
   lines.forEach((line, i) => {
     const headingLike = line.length <= MAX_HEADING && !/[.!?:;,]$/.test(line) && i < lines.length - 1;
     if (!headingLike) {
-      blocks.push({ kind: "text", text: line });
+      pushText(line);
       return;
     }
     if (/^about\b/i.test(line)) return;

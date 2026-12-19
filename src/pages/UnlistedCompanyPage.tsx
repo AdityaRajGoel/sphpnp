@@ -27,7 +27,7 @@ import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size
 /** Recharts loads only on pages that have a price history to draw. */
 const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
 import type { UnlistedCompany } from "@/lib/unlisted";
-import { formatCrore, formatEps, formatSharePrice } from "@/lib/unlisted-format";
+import { formatCrore, formatEps, formatSharePrice, formatTableCrore } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 
@@ -146,7 +146,8 @@ function KeyFigures({ company, details, profile }: { company: UnlistedCompany; d
 }
 
 /** The table header already says "₹ crore", so cells drop the " Cr" (a lakh-crore figure keeps its unit). */
-const tableCrore = (v: number | null) => formatCrore(v).replace(/(?<! L) Cr$/, "");
+/** The table header says ₹ crore, so cells are bare one-decimal numbers. */
+const tableCrore = formatTableCrore;
 
 function Financials({ details }: { details: UnlistedDetails }) {
   if (details.financials.length === 0) return null;
@@ -316,6 +317,8 @@ export default function UnlistedCompanyPage() {
                     <h2 id="about-h" className="text-h3">About the company</h2>
                     {aboutBlocks(about).map((b, i) => (b.kind === "heading"
                       ? <h3 key={i} className="pt-2 text-base font-semibold text-foreground">{b.text}</h3>
+                      : b.kind === "list"
+                      ? <ul key={i} className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-muted-foreground/70">{b.items.map((item, j) => <li key={j}>{item}</li>)}</ul>
                       : <p key={i} className="text-muted-foreground">{b.text}</p>))}
                     {/* Wikipedia text is CC BY-SA: credited and linked whenever it is shown. */}
                     {profile?.about_source && about.some((p) => profile.summary.includes(p)) && (

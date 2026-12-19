@@ -1,3 +1,4 @@
+import { realSector } from "@/components/unlisted/unlisted-text";
 /**
  * Freshness rules for the dealer rate comparison on /unlisted-space.
  *
@@ -138,7 +139,7 @@ export function groupUnlistedCompanies(
       return {
         slug,
         name: e.own ? unlistedDisplayName(e.own.name) : dealerName ?? slug,
-        sector: e.own?.sector ?? e.all.find((q) => q.sector)?.sector ?? null,
+        sector: realSector(e.own?.sector) ?? realSector(e.all.find((q) => realSector(q.sector))?.sector),
         lotSize: e.all.find((q) => q.lot_size)?.lot_size ?? null,
         // A listed company trades on the exchange: no unlisted price is shown for it.
         indicative: listed.has(slug) ? null : dated[0] ?? null,

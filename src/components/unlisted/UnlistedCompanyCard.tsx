@@ -28,16 +28,17 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
   const minimum = listed ? null : minimumInvestment(c);
   const href = listed ? `/stock/${encodeURIComponent(listed)}` : `/unlisted-space/${c.slug}`;
   return (
-    <div className="group relative flex flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
-      <div className="flex items-start gap-3">
+    <div className="group relative flex h-full w-full flex-col gap-2.5 rounded-xl border bg-card p-3 sm:gap-3 sm:p-4 transition-[border-color,box-shadow] hover:border-secondary/60 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
+      <div className="flex min-h-[4.25rem] items-start gap-3">
         <CompanyLogo name={c.name} symbol={listed ?? `unlisted-${c.slug}`} size="sm" className="hidden min-[400px]:grid" />
         <div className="min-w-0 flex-1">
-          <Link to={href} className="line-clamp-2 text-sm font-medium leading-snug outline-none after:absolute after:inset-0 after:rounded-xl group-hover:text-secondary sm:text-base">{c.name}</Link>
-          {c.sector && <p className="mt-0.5 truncate text-xs text-muted-foreground">{c.sector}</p>}
+          <Link to={href} className="line-clamp-2 min-h-[2.75em] text-sm font-medium leading-snug outline-none after:absolute after:inset-0 after:rounded-xl group-hover:text-secondary sm:text-base">{c.name}</Link>
+          <p className="mt-0.5 min-h-[1rem] truncate text-xs text-muted-foreground">{c.sector ?? "\u00a0"}</p>
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-secondary" aria-hidden="true" />
       </div>
-      <div className="flex flex-col gap-1.5 border-t pt-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3">
+      {/* Fixed heights (phone: price, lot and minimum stacked) so every card in the grid is the same size. */}
+      <div className="mt-auto flex min-h-[6rem] flex-col gap-1.5 border-t pt-2.5 sm:min-h-[3.4rem] sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3">
         {listed ? (
           <span className="max-w-full truncate rounded-pill border px-2 py-0.5 text-xs font-medium text-muted-foreground">Already listed · {listed}</span>
         ) : c.indicative ? (
@@ -55,6 +56,14 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
           </div>
         )}
       </div>
+      {listed && (
+        // Same height as the Buy / Sell block, so a listed company's card matches the others.
+        <div className="relative z-10 space-y-1.5">
+          <Link to={href} aria-label={`Open the ${c.name} stock page`}
+            className="inline-flex min-h-9 w-full items-center justify-center rounded-md border px-2 text-xs font-semibold hover:border-secondary/60 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open stock page</Link>
+          <p className="min-h-[2.1rem] text-center text-[0.6875rem] leading-snug text-muted-foreground sm:min-h-0">Now trades on NSE</p>
+        </div>
+      )}
       {!listed && (
         <div className="relative z-10 space-y-1.5">
           <div className="grid grid-cols-2 gap-1.5">
@@ -63,7 +72,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
             <a href={dealLink(c.name, "sell")} target="_blank" rel="noopener noreferrer" aria-label={`Sell ${c.name} unlisted shares on WhatsApp`}
               className="inline-flex min-h-9 items-center justify-center rounded-md px-2 text-xs font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Sell</a>
           </div>
-          <p className="text-center text-[0.6875rem] leading-snug text-muted-foreground">Contact for live price and availability</p>
+          <p className="min-h-[2.1rem] text-center text-[0.6875rem] leading-snug text-muted-foreground sm:min-h-0">Contact for live price and availability</p>
         </div>
       )}
     </div>

@@ -84,7 +84,7 @@ export default function UnlistedCompanyIndex() {
         <>
           <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
             {visible.map((c) => (
-              <li key={c.slug}><UnlistedCompanyCard company={c} /></li>
+              <li key={c.slug} className="flex"><UnlistedCompanyCard company={c} /></li>
             ))}
           </ul>
           {visible.length < shown.length && (
