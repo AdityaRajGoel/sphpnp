@@ -686,11 +686,13 @@ const AdminPage = () => {
   const fetchShares = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await supabase.functions.invoke("manage-unlisted-shares", { body: { action: "list" } });
+      // admin_list carries prices and inactive rows; the public "list" has neither.
+      const { data } = await supabase.functions.invoke("manage-unlisted-shares", { body: { action: "admin_list", password } });
       if (data?.success) setShares(data.data);
+      else toast({ title: "Failed to load shares", variant: "destructive" });
     } catch { toast({ title: "Failed to load shares", variant: "destructive" }); }
     setLoading(false);
-  }, []);
+  }, [password]);
 
   const handleLogin = useCallback(async () => {
     if (!password.trim()) { toast({ title: "Please enter a password", variant: "destructive" }); return; }

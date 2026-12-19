@@ -45,6 +45,9 @@ function sanitizeNumber(val: unknown): number { const num = Number(val); return 
 const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml', 'image/gif']
 const MAX_FILE_SIZE = 2 * 1024 * 1024
 
+// What the public `list` returns: never price, buy_price or sell_price (src/hooks/use-unlisted-companies.ts).
+const PUBLIC_SHARE_COLUMNS = 'id, name, short_code, tag, tag_color, min_qty, gradient_color, display_order, is_active, image_url, sector, company_description, founded_year, headquarters'
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 // Mirror the admin form's options (src/components/admin/MarketDataManager.tsx).
 const FLOW_CATEGORIES = ['fii_cash', 'dii_cash', 'fii_fno', 'mf_activity']
@@ -97,13 +100,18 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ success: true, url: urlData.publicUrl }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
-    const body = await req.json()
+    // Every JSON action is a POST; a bare GET (crawlers, probes) used to throw in req.json() and log a 500.
+    if (req.method !== 'POST') return safeErrorResponse(405, 'Method not allowed')
+    const body = await req.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return safeErrorResponse(400, 'Invalid JSON body')
     const action = sanitizeString(body.action, 20)
     const password = typeof body.password === 'string' ? body.password : ''
     const data = body.data || {}
 
+    // Public: active companies only, without our prices (the pages quote by contact). The admin
+    // list with prices and inactive rows is admin_list, behind the password below.
     if (action === 'list') {
-      const { data: shares, error } = await supabase.from('unlisted_shares').select('*').order('display_order', { ascending: true })
+      const { data: shares, error } = await supabase.from('unlisted_shares').select(PUBLIC_SHARE_COLUMNS).eq('is_active', true).order('display_order', { ascending: true })
       if (error) { console.error('List error:', error); return safeErrorResponse(500, 'Failed to load shares') }
       return new Response(JSON.stringify({ success: true, data: shares }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
@@ -130,6 +138,12 @@ Deno.serve(async (req) => {
     if (!ADMIN_PASSWORD) return safeErrorResponse(500, 'Server configuration error')
     if (!(await safeEqual(password, ADMIN_PASSWORD))) { recordFailedAttempt(clientIp); return safeErrorResponse(401, 'Invalid password') }
     clearAttempts(clientIp)
+
+    if (action === 'admin_list') {
+      const { data: shares, error } = await supabase.from('unlisted_shares').select('*').order('display_order', { ascending: true })
+      if (error) { console.error('Admin list error:', error); return safeErrorResponse(500, 'Failed to load shares') }
+      return new Response(JSON.stringify({ success: true, data: shares }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
 
     if (action === 'update') {
       if (!data.id || typeof data.id !== 'string') return safeErrorResponse(400, 'Invalid share ID')
