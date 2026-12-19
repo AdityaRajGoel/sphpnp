@@ -223,3 +223,40 @@ describe("parseConstituents placeholders", () => {
     expect(parseConstituents(csv, "NIFTY 500").map((r) => r.symbol)).toEqual(["HEG"]);
   });
 });
+
+/* NSE's December 2026 format: volume and value as text with units ("153.13 L", "6,453.11 Cr"), captured 2026-12-19. */
+describe("movers with unit-formatted figures", () => {
+  it("reads lakh and crore text in top gainers", () => {
+    const raw = { allSec: { timestamp: "18-Dec-2026 16:00:00", data: [{ symbol: "BSE", ltp: 4317.1, perChange: 9.21, trade_quantity: "153.13 L", turnover: "6,453.11 Cr" }] } };
+    const m = parseVariations(raw).movers[0];
+    expect(m.volume).toBeCloseTo(15_313_000, 0);
+    expect(m.value_cr).toBeCloseTo(6453.11, 2);
+  });
+
+  it("prefers the plain-number twins in most active by value", () => {
+    const raw = { timestamp: "18-Dec-2026 16:00:00", data: [{ symbol: "BSE", lastPrice: 4317.1, pChange: 9.21, totalTradedVolume: "153.13 L", totalTradedValue: "6,453.11 Cr", totalTradedVolumecsv: 15313332, totalTradedValuecsv: 64531146714.6 }] };
+    const m = parseMovers(raw, "value").movers[0];
+    expect(m.volume).toBe(15313332);
+    expect(m.value_cr).toBeCloseTo(6453.11, 2);
+  });
+
+  it("reads unit text in volume gainers", () => {
+    const raw = { data: [{ symbol: "MIDCAPADD", companyName: "DSP Nifty Midcap 150 ETF", volume: "31.61 L", week1volChange: 5.94, ltp: 22.87, pChange: 0.26, turnover: "7.19 Cr" }] };
+    const m = parseMovers(raw, "volume").movers[0];
+    expect(m.volume).toBeCloseTo(3_161_000, 0);
+    expect(m.value_cr).toBeCloseTo(7.19, 2);
+    expect(m.volume_vs_week).toBeCloseTo(5.94, 2);
+  });
+
+  it("reads circuit hitters from the plain-number twins and text prices", () => {
+    const raw = { upper: { AllSec: { data: [{ symbol: "SETL", ltp: "551.95", pChange: "   9.99", totalTradedVol: "26.62 L", turnover: "145.30 Cr", totalTradedVolcsv: 2662060, turnovercsv: 1453032209.8 }] } } };
+    const m = parseBandHitters(raw, "upper").movers[0];
+    expect(m).toMatchObject({ price: 551.95, change_pct: 9.99, volume: 2662060 });
+    expect(m.value_cr).toBeCloseTo(145.3, 1);
+  });
+
+  it("still reads the older plain-number format", () => {
+    expect(parseVariations({ allSec: { data: [{ symbol: "X", trade_quantity: 1000, turnover: 250 }] } }).movers[0]).toMatchObject({ volume: 1000, value_cr: 2.5 });
+    expect(parseMovers({ data: [{ symbol: "X", totalTradedValue: 5e7, totalTradedVolume: 10 }] }, "value").movers[0]).toMatchObject({ volume: 10, value_cr: 5 });
+  });
+});

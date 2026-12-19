@@ -39,6 +39,28 @@ export function num(v: unknown): number | null {
   return Number.isFinite(n) ? (negative ? -n : n) : null;
 }
 
+const UNIT: Record<string, number> = { k: 1e3, l: 1e5, lakh: 1e5, lakhs: 1e5, lac: 1e5, cr: 1e7, crore: 1e7 };
+
+/**
+ * NSE's figures with units ("153.13 L" -> 15,313,000; "6,453.11 Cr" -> 64,531,100,000), as of
+ * December 2026; a bare number (the older format) is multiplied by `plain`, the unit it was sent in.
+ */
+export function scaled(v: unknown, plain = 1): number | null {
+  const m = typeof v === "string" ? v.trim().match(/^(.*?\d)\s*(k|l|lakhs?|lac|cr|crore)\.?$/i) : null;
+  if (m) {
+    const n = num(m[1]);
+    return n == null ? null : n * UNIT[m[2].toLowerCase()];
+  }
+  const n = num(v);
+  return n == null ? null : n * plain;
+}
+
+/** Rupees in crore from a unit figure, or from a bare number sent in `plain` rupees. */
+const crore = (v: unknown, plain = 1): number | null => {
+  const r = scaled(v, plain);
+  return r == null || r === 0 ? null : r / 1e7;
+};
+
 /** "10-09-2026", "10-Sep-2026", "10-SEP-2026", "Sep 10, 2026", "2026-09-10" -> "2026-09-10". */
 export function isoDate(v: unknown): string | null {
   const s = str(v);
@@ -395,8 +417,8 @@ export function parseMovers(raw: unknown, kind: "value" | "volume"): { as_of: st
       const symbol = str(r.symbol);
       if (!symbol) return [];
       return [kind === "value"
-        ? { symbol, name: null, price: num(r.lastPrice), change_pct: num(r.pChange), value_cr: (num(r.totalTradedValue) ?? 0) / 1e7 || null, volume: num(r.totalTradedVolume), volume_vs_week: null }
-        : { symbol, name: str(r.companyName), price: num(r.ltp), change_pct: num(r.pChange), value_cr: (num(r.turnover) ?? 0) / 100 || null, volume: num(r.volume), volume_vs_week: num(r.week1volChange) }];
+        ? { symbol, name: null, price: num(r.lastPrice), change_pct: num(r.pChange), value_cr: crore(r.totalTradedValuecsv) ?? crore(r.totalTradedValue), volume: num(r.totalTradedVolumecsv) ?? scaled(r.totalTradedVolume), volume_vs_week: null }
+        : { symbol, name: str(r.companyName), price: num(r.ltp), change_pct: num(r.pChange), value_cr: crore(r.turnover, 1e5), volume: scaled(r.volume), volume_vs_week: num(r.week1volChange) }];
     }),
   };
 }
@@ -406,15 +428,14 @@ const jsonRows = (v: unknown) => (Array.isArray(v) ? v.filter(isRecord) : []);
 const mover = (symbol: string, m: Partial<Mover>): Mover =>
   ({ symbol, name: null, price: null, change_pct: null, value_cr: null, volume: null, volume_vs_week: null, ...m });
 
-/** Top gainers or losers, all securities (api/live-analysis-variations). Turnover is in lakh. */
+/** Top gainers or losers, all securities (api/live-analysis-variations). A bare turnover is in lakh. */
 export function parseVariations(raw: unknown): MoverList {
   const all = isRecord(raw) && isRecord(raw.allSec) ? raw.allSec : {};
   return {
     as_of: istTimestamp(all.timestamp),
     movers: jsonRows(all.data).flatMap((r) => {
       const symbol = str(r.symbol);
-      const lakh = num(r.turnover);
-      return symbol ? [mover(symbol, { price: num(r.ltp), change_pct: num(r.perChange), volume: num(r.trade_quantity), value_cr: lakh == null ? null : lakh / 100 })] : [];
+      return symbol ? [mover(symbol, { price: num(r.ltp), change_pct: num(r.perChange), volume: scaled(r.trade_quantity), value_cr: crore(r.turnover, 1e5) })] : [];
     }),
   };
 }
@@ -431,7 +452,7 @@ export function parseWeek52Live(raw: unknown): MoverList {
   };
 }
 
-/** Upper or lower circuit hitters (api/live-analysis-price-band-hitter): volume in lakh shares, turnover in crore. */
+/** Upper or lower circuit hitters (api/live-analysis-price-band-hitter): bare volume in lakh shares, bare turnover in crore. */
 export function parseBandHitters(raw: unknown, side: "upper" | "lower"): MoverList {
   const bySide = isRecord(raw) ? raw[side] : null;
   const all = isRecord(bySide) && isRecord(bySide.AllSec) ? bySide.AllSec : {};
@@ -439,8 +460,8 @@ export function parseBandHitters(raw: unknown, side: "upper" | "lower"): MoverLi
     as_of: istTimestamp(all.timestamp),
     movers: jsonRows(all.data).flatMap((r) => {
       const symbol = str(r.symbol);
-      const lakhShares = num(r.totalTradedVol);
-      return symbol ? [mover(symbol, { price: num(r.ltp), change_pct: num(r.pChange), volume: lakhShares == null ? null : lakhShares * 1e5, value_cr: num(r.turnover) })] : [];
+      const volume = num(r.totalTradedVolcsv) ?? scaled(r.totalTradedVol, 1e5);
+      return symbol ? [mover(symbol, { price: num(r.ltp), change_pct: num(r.pChange), volume, value_cr: crore(r.turnovercsv) ?? crore(r.turnover, 1e7) })] : [];
     }),
   };
 }
