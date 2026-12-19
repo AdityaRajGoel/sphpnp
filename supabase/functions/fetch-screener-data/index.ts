@@ -3,6 +3,7 @@ import { dailyQuote } from "../_shared/yahoo-daily-quote.ts";
 import { mergeUniverse, withStoredStocks, type UniverseStock } from "../_shared/universe.ts";
 import { allPages } from "../_shared/paging.ts";
 import { buildStockRow, exchangeCloseRow, groupRowsByShape, isStaleQuote, type ExchangeBar } from "../_shared/screener-row.ts";
+import { honourForcedRefresh, readScreenerRequest } from "../_shared/screener-request.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -570,18 +571,19 @@ async function refreshFromYahoo(sb: ReturnType<typeof createClient>): Promise<vo
   await fillFromExchange(sb, universe);
 }
 
-/** One refresh at a time per worker; concurrent stale requests share it. */
+/** One refresh at a time per worker; concurrent requests, forced or stale, share it. */
 let inFlight: Promise<void> | null = null;
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
-function refreshInBackground(sb: ReturnType<typeof createClient>): void {
-  if (inFlight) return;
+function sharedRefresh(sb: ReturnType<typeof createClient>): Promise<void> {
+  if (inFlight) return inFlight;
   inFlight = refreshFromYahoo(sb)
-    .catch((e) => console.error("background refresh failed:", (e as Error).message))
+    .catch((e) => console.error("refresh failed:", (e as Error).message))
     .finally(() => { inFlight = null; });
   // Keeps the worker alive until the refresh lands, after the response is sent.
   if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(inFlight);
+  return inFlight;
 }
 
 Deno.serve(async (req) => {
@@ -612,15 +614,22 @@ Deno.serve(async (req) => {
     const lastUpdate = existing?.[0]?.updated_at;
     const isFresh = lastUpdate && (Date.now() - new Date(lastUpdate).getTime()) < 5 * 60 * 1000;
 
-    const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
-    const forceRefresh = body.refresh === true;
-    const requestedSymbol = body.symbol?.toUpperCase();
-    const searchQuery = body.query?.trim();
+    const request = readScreenerRequest(req.method === "POST" ? await req.json().catch(() => ({})) : {});
+    if (!request) {
+      return new Response(JSON.stringify({ success: false, error: "Invalid request" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Anyone can press Refresh; Yahoo is re-crawled at most once a minute (FORCE_REFRESH_MIN_AGE_MS).
+    const forceRefresh = honourForcedRefresh(request.refresh, lastUpdate, Date.now());
+    const requestedSymbol = request.symbol;
+    const searchQuery = request.query;
 
     // New: Chart Data Fetching
-    if (requestedSymbol && body.range) {
-      console.log(`Fetching chart for: ${requestedSymbol} (${body.range})`);
-      const range = body.range || "3mo";
+    if (requestedSymbol && request.range) {
+      console.log(`Fetching chart for: ${requestedSymbol} (${request.range})`);
+      const range = request.range;
       const interval = ["1d", "5d"].includes(range) ? "15m" : ["1mo", "3mo"].includes(range) ? "1h" : "1d";
       
       const yahooSym = NSE_SYMBOLS.find(s => s.symbol === requestedSymbol)?.yahoo || 
@@ -722,8 +731,8 @@ Deno.serve(async (req) => {
     // the refresh runs behind the response. Only an explicit refresh, or an
     // empty table with nothing to serve, waits for Yahoo.
     const refreshedNow = forceRefresh || !lastUpdate;
-    if (refreshedNow) await refreshFromYahoo(sb);
-    else if (!isFresh) refreshInBackground(sb);
+    if (refreshedNow) await sharedRefresh(sb);
+    else if (!isFresh) void sharedRefresh(sb);
 
     const { data: stocks, error } = await sb
       .from("screener_stocks")

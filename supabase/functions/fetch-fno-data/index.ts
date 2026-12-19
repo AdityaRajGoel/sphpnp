@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { NSE_HEADERS } from "../_shared/nse.ts";
-import { aroundSpot, contractInfoUrl, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain } from "../_shared/option-chain.ts";
+import { aroundSpot, chainCacheExpiry, contractInfoUrl, optionChainUrl, parseContractInfo, parseOptionChainV3, readChainRequest, summariseChain } from "../_shared/option-chain.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -101,9 +101,14 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const symbol = (body.symbol || "NIFTY").toUpperCase();
-    const selectedExpiry = body.expiry || undefined;
+    const request = readChainRequest(await req.json().catch(() => ({})));
+    if (!request) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Unknown underlying" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const { symbol, expiry: selectedExpiry } = request;
 
     // Try cache first
     const cached = await getCachedData(symbol, selectedExpiry);
@@ -151,8 +156,8 @@ serve(async (req) => {
 
     const responseData = { ...processed, fetchedAt: new Date().toISOString() };
 
-    // Cache the result
-    await setCachedData(symbol, selectedExpiry, responseData);
+    // Cache the result under the expiry actually served (see chainCacheExpiry).
+    await setCachedData(symbol, chainCacheExpiry(selectedExpiry, processed.currentExpiry), responseData);
 
     return new Response(
       JSON.stringify({ success: true, symbol, ...responseData }),

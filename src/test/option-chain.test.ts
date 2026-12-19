@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { aroundSpot, isAfterClose, maxPain, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain, type OptionRow } from "../../supabase/functions/_shared/option-chain";
+import { aroundSpot, chainCacheExpiry, isAfterClose, maxPain, optionChainUrl, parseContractInfo, parseOptionChainV3, readChainRequest, summariseChain, type OptionRow } from "../../supabase/functions/_shared/option-chain";
 
 /*
  * NSE's v3 option chain for NIFTY (15-Sep-2026 expiry, 30 strikes around the
@@ -67,5 +67,39 @@ describe("isAfterClose", () => {
     expect(isAfterClose("11-Sep-2026 15:29:59")).toBe(false);
     expect(isAfterClose(null)).toBe(false);
     expect(isAfterClose("garbage")).toBe(false);
+  });
+});
+
+describe("readChainRequest", () => {
+  it("reads the underlying and expiry the F&O page sends", () => {
+    expect(readChainRequest({ symbol: "nifty", expiry: "22-Dec-2026" })).toEqual({ symbol: "NIFTY", expiry: "22-Dec-2026" });
+    expect(readChainRequest({ symbol: "M&M" })).toEqual({ symbol: "M&M", expiry: undefined });
+    expect(readChainRequest({ symbol: "BAJAJ-AUTO" })?.symbol).toBe("BAJAJ-AUTO");
+  });
+
+  it("defaults to NIFTY when no underlying is given", () => {
+    expect(readChainRequest({})).toEqual({ symbol: "NIFTY", expiry: undefined });
+    expect(readChainRequest(null)).toEqual({ symbol: "NIFTY", expiry: undefined });
+  });
+
+  it("refuses an underlying NSE could not name", () => {
+    expect(readChainRequest({ symbol: "NIFTY?x=1" })).toBeNull();
+    expect(readChainRequest({ symbol: "A".repeat(21) })).toBeNull();
+    expect(readChainRequest({ symbol: 42 })).toBeNull();
+  });
+
+  it("ignores an expiry that is not in NSE's format, so it can never name a cache row", () => {
+    expect(readChainRequest({ symbol: "NIFTY", expiry: "x".repeat(5000) })?.expiry).toBeUndefined();
+    expect(readChainRequest({ symbol: "NIFTY", expiry: "2026-12-22" })?.expiry).toBeUndefined();
+    expect(readChainRequest({ symbol: "NIFTY", expiry: ["22-Dec-2026"] })?.expiry).toBeUndefined();
+  });
+});
+
+describe("chainCacheExpiry", () => {
+  it("files a chain under the expiry that was served, never under text the caller sent", () => {
+    expect(chainCacheExpiry("29-Dec-2026", "29-Dec-2026")).toBe("29-Dec-2026");
+    // An expiry NSE does not list falls back to the nearest one: that is the default slot.
+    expect(chainCacheExpiry("01-Jan-2099", "22-Dec-2026")).toBeUndefined();
+    expect(chainCacheExpiry(undefined, "22-Dec-2026")).toBeUndefined();
   });
 });

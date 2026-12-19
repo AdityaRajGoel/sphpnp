@@ -20,6 +20,35 @@ export type OptionRow = {
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
+/** An F&O underlying as NSE names it: NIFTY, M&M, BAJAJ-AUTO, MCDOWELL-N. */
+const UNDERLYING = /^[A-Z0-9&-]{1,20}$/;
+/** An expiry in NSE's own format, the only one option-chain-contract-info lists. */
+const EXPIRY = /^\d{2}-[A-Za-z]{3}-\d{4}$/;
+
+/**
+ * The underlying and expiry a visitor asked for, or null for an underlying NSE
+ * could not name. An expiry in any other format is dropped (the nearest one is
+ * served): the expiry names a market_cache row, so free text must never reach it.
+ */
+export function readChainRequest(body: unknown): { symbol: string; expiry: string | undefined } | null {
+  const b = isRecord(body) ? body : {};
+  const raw = b.symbol ?? "NIFTY";
+  if (typeof raw !== "string") return null;
+  const symbol = raw.trim().toUpperCase() || "NIFTY";
+  if (!UNDERLYING.test(symbol)) return null;
+  const expiry = typeof b.expiry === "string" && EXPIRY.test(b.expiry) ? b.expiry : undefined;
+  return { symbol, expiry };
+}
+
+/**
+ * The expiry a fetched chain is cached under: the one asked for only when it is
+ * the one served. An expiry NSE does not list is answered with the nearest
+ * one, which is the default slot, so made-up expiries cannot add cache rows.
+ */
+export function chainCacheExpiry(requested: string | undefined, served: string): string | undefined {
+  return requested === served ? served : undefined;
+}
+
 export function contractInfoUrl(symbol: string): string {
   return `https://www.nseindia.com/api/option-chain-contract-info?symbol=${encodeURIComponent(symbol)}`;
 }
