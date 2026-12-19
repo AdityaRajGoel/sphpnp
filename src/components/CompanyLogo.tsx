@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { isPrerender } from "@/lib/prerender";
 import { cn } from "@/lib/utils";
 
 /** Words that say nothing about which company it is, skipped when picking initials. */
@@ -76,8 +77,10 @@ interface CompanyLogoProps {
 export function CompanyLogo({ name, symbol, size = "md", className }: CompanyLogoProps) {
   const [state, setState] = useState<"loading" | "loaded" | "missing">("loading");
   const { data: index, isError } = useQuery({ queryKey: ["logo-index"], queryFn: fetchLogoIndex, staleTime: 6 * 60 * 60_000, retry: false, select: toSet });
-  // Ask for the file only when the index lists it; without an index (it failed), try anyway.
-  const listed = symbol ? (index ? index.has(symbol) : isError) : false;
+  // Ask for the file only when the index lists it; without an index (it failed), try anyway -
+  // except in a prerender, whose local server has no /logos: a guessed <img> baked into the
+  // static page would 404 for every visitor (94 of them on /unlisted-space, Dec 2026).
+  const listed = symbol ? (index ? index.has(symbol) : isError && !isPrerender()) : false;
   const showImage = listed && state !== "missing";
 
   return (
