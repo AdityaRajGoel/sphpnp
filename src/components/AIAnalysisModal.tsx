@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { DAILY_CAP_MESSAGE, isDailyCapError } from "@/lib/ai-limit";
 
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -417,7 +418,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
           language,
         }
       })
-        .then(({ data, error }) => {
+        .then(async ({ data, error }) => {
           // CRITICAL: Discard if this response belongs to a stale request
           if (thisRequestId !== requestIdRef.current) {
             return;
@@ -425,8 +426,11 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
           if (error) {
             console.error("AI Analysis Error:", error);
+            // The site-wide daily cap is not cured by trying again in a moment.
+            const capped = await isDailyCapError(error);
+            if (thisRequestId !== requestIdRef.current) return;
             setGeminiVerdict({ 
-              analysis: "⚠️ AI analysis is temporarily unavailable. Please try again in a moment.", 
+              analysis: capped ? `⚠️ ${DAILY_CAP_MESSAGE}` : "⚠️ AI analysis is temporarily unavailable. Please try again in a moment.", 
               model: "error" 
             });
             setAiResponseReady(true);
@@ -572,7 +576,11 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
       setChatHistory((prev) => [...prev, { role: "ai", text: String(data.verdict), model: data.model, lang: language }]);
     } catch (err) {
       console.error("Chat Error:", err);
-      setChatHistory((prev) => [...prev, { role: "ai", text: "The AI service did not answer this time. Your question is kept; try again in a moment.", failed: true, retry: q }]);
+      // At the daily cap a retry cannot help, so that message carries no Retry button.
+      const reply = (await isDailyCapError(err))
+        ? { role: "ai" as const, text: DAILY_CAP_MESSAGE, failed: true }
+        : { role: "ai" as const, text: "The AI service did not answer this time. Your question is kept; try again in a moment.", failed: true, retry: q };
+      setChatHistory((prev) => [...prev, reply]);
     } finally {
       setIsChatting(false);
     }

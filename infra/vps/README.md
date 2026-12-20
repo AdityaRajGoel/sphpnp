@@ -240,6 +240,17 @@ would demand is public anyway. Functions that matter guard themselves: `sync-*` 
 `ingest-forecasts` with `SYNC_SECRET`, admin functions with `ADMIN_PASSWORD` and a lockout,
 `telegram-webhook` with its secret token, and `ai-stock-analysis` with its rate limiter.
 
+`ai-stock-analysis` has two limits, both in `check_ai_rate_limit` and both failing open on a
+database error: 20 requests a minute per visitor IP, and a site-wide budget of provider calls
+per Indian calendar day (`AI_DAILY_CAP` in `functions.env`, default 100; the busiest day before
+it, 13 Dec 2026, had 15). A report already made today is served from cache and never counts.
+Past the budget, visitors are told it resets at midnight IST. Changing `AI_DAILY_CAP` needs
+the edge-functions container recreated, not just restarted.
+
+New accounts are off (`DISABLE_SIGNUP=true` in `/opt/supabase/.env`, set by
+`supabase/configure.sh`): the site has no visitor accounts and the one staff account signs in
+as before. Applying it: `docker compose up -d --no-deps auth` in `/opt/supabase`.
+
 ## Backups
 
 `jobs/backup.sh` runs at 03:15 IST into `/var/backups/sphpnp/<date-time>/`: the whole

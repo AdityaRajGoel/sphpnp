@@ -9,6 +9,7 @@ import { reportChanges } from "../_shared/report-diff.ts";
 import { researchOnly } from "../_shared/research-only.ts";
 import { ROLES, buildRolePrompt, buildSynthesisPrompt, hasQuorum, type RoleOutput } from "../_shared/analysis-roles.ts";
 import { shouldServeCachedReport } from "../_shared/report-cache.ts";
+import { aiDailyCap, aiDayBucket, dailyCapBody, secondsUntilIstMidnight } from "../_shared/ai-daily-cap.ts";
 import { parseLanguage, withLanguage, type ResponseLanguage } from "../_shared/response-language.ts";
 import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
 import {
@@ -25,6 +26,12 @@ import { buildAssistantContext } from "../_shared/assistant-context.ts";
 // Per-client rate limit: max requests per rolling window (protects LLM spend).
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+// Site-wide daily budget of provider calls (cached reports never count); see _shared/ai-daily-cap.ts.
+// Change it with AI_DAILY_CAP in functions.env (then recreate the edge-functions container).
+const AI_DAILY_CAP = aiDailyCap(Deno.env.get("AI_DAILY_CAP"));
+// The bucket is named after the IST date, so it is never reused; two days only lets the row expire.
+const AI_DAY_BUCKET_SECONDS = 2 * 86_400;
 
 // Report model is configurable via env (default: fast + cheap flash).
 // Set REPORT_MODEL to "google/gemini-2.5-pro" for deeper reasoning (higher cost/latency).
@@ -1458,6 +1465,26 @@ serve(async (req) => {
       } catch (e) {
         console.warn("Cache read failed (non-fatal):", e instanceof Error ? e.message : e);
       }
+    }
+
+    // ── Site-wide daily cap. Everything past this point calls an AI provider, so this is
+    //    where the day's budget is counted (a cached report returned above never reaches it).
+    //    Fails OPEN like the per-IP limit: a DB hiccup must not switch AI off for everyone. ──
+    try {
+      const { data: withinCap, error: capError } = await sb.rpc("check_ai_rate_limit", {
+        p_bucket: aiDayBucket(new Date()),
+        p_max: AI_DAILY_CAP,
+        p_window_seconds: AI_DAY_BUCKET_SECONDS,
+      });
+      if (!capError && withinCap === false) {
+        console.warn(`AI daily cap of ${AI_DAILY_CAP} provider calls reached`);
+        return new Response(JSON.stringify(dailyCapBody()), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(secondsUntilIstMidnight(new Date())) },
+        });
+      }
+    } catch (e) {
+      console.warn("Daily cap check failed (non-fatal):", e instanceof Error ? e.message : e);
     }
 
     // Enrich stock data with REAL historical indicators from Yahoo Finance

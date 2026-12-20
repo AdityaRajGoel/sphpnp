@@ -5,6 +5,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy, Globe, Send, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { DAILY_CAP_MESSAGE, isDailyCapError } from "@/lib/ai-limit";
 import { segmentTrack, segmentItem } from "@/components/ui/segmented";
 import {
   MAX_INPUT_CHARS, contextFromPath, followUps, historyForRequest, loadMessages, saveMessages, storageKey, suggestedQuestions,
@@ -91,8 +92,12 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
       setMessages((prev) => [...prev, { role: "ai", text: String(data.verdict), sources: Array.isArray(data.sources) ? data.sources : [], web: data.web, lang: language }]);
     } catch (err) {
       console.error("Assistant error:", err);
+      // At the daily cap a retry cannot help, so that message carries no Retry button.
+      const capped = await isDailyCapError(err);
       if (keyRef.current !== askedKey) return;
-      setMessages((prev) => [...prev, { role: "ai", text: "The assistant could not answer this time. Your question is kept; try again in a moment.", failed: true, retry: q }]);
+      setMessages((prev) => [...prev, capped
+        ? { role: "ai", text: DAILY_CAP_MESSAGE, failed: true }
+        : { role: "ai", text: "The assistant could not answer this time. Your question is kept; try again in a moment.", failed: true, retry: q }]);
     } finally {
       setLoading(false);
     }
