@@ -298,11 +298,10 @@ const AuthPage = () => {
               </form>
 
               <div className="mt-6 text-center text-sm text-muted-foreground">
-                {mode === "login" ? (
-                  <>Don't have an account?{" "}
-                    <button onClick={() => setMode("signup")} className="text-secondary font-medium hover:underline">Sign up</button>
-                  </>
-                ) : mode === "signup" ? (
+                {/* New accounts are off on the server (DISABLE_SIGNUP=true in /opt/supabase/.env,
+                    Dec 2026), so login offers no sign-up. To reopen it, set that to false and
+                    restore the "Don't have an account? Sign up" link (setMode("signup")). */}
+                {mode === "login" ? null : mode === "signup" ? (
                   <>Already have an account?{" "}
                     <button onClick={() => setMode("login")} className="text-secondary font-medium hover:underline">Sign in</button>
                   </>

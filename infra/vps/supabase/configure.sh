@@ -34,6 +34,9 @@ setenv PGRST_DB_SCHEMAS "public,graphql_public"
 # could create a signed-in account without any verification.
 setenv ENABLE_PHONE_SIGNUP "false"
 setenv ENABLE_PHONE_AUTOCONFIRM "false"
+# Nobody signs up: the site has no visitor accounts, and the one staff account already
+# exists. Signing in is unaffected. Set back to false the day visitor accounts arrive.
+setenv DISABLE_SIGNUP "true"
 
 # Functions secrets file must exist for compose to start; keys are added separately.
 [ -f functions.env ] || install -m 600 /dev/null functions.env
