@@ -40,7 +40,7 @@ function TermCard({ t }: { t: GlossaryTerm }) {
           {t.related.map((id, i) => (
             <span key={id}>
               {i > 0 && ", "}
-              <a href={`#${id}`} className="text-primary underline underline-offset-2">{getTerm(id)?.term ?? id}</a>
+              <a href={`#${id}`} className="inline-block py-1 text-primary underline underline-offset-2">{getTerm(id)?.term ?? id}</a>
             </span>
           ))}
         </p>

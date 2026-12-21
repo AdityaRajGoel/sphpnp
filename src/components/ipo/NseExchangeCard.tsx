@@ -28,13 +28,13 @@ export default function NseExchangeCard({ ipo }: { ipo: Ipo }) {
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <div><dt className="text-xs text-muted-foreground"><AutoTerm>Price band</AutoTerm></dt><dd className="font-semibold tabular-nums">{band(nse.price_band_min, nse.price_band_max)}</dd></div>
+        <div><dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">Price band</AutoTerm></dt><dd className="font-semibold tabular-nums">{band(nse.price_band_min, nse.price_band_max)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Bidding</dt><dd className="font-semibold">{shortDate(nse.issue_start)} – {shortDate(nse.issue_end)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Subscribed (NSE)</dt><dd className="font-semibold tabular-nums">{nse.subscription_times === null ? "—" : `${nse.subscription_times.toFixed(2)}x`}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Shares offered</dt><dd className="font-semibold tabular-nums">{nse.issue_size_shares?.toLocaleString("en-IN") ?? "—"}</dd></div>
         {nse.shares_bid !== null && <div><dt className="text-xs text-muted-foreground">Shares bid</dt><dd className="font-semibold tabular-nums">{nse.shares_bid.toLocaleString("en-IN")}</dd></div>}
         {nse.listing_date && <div><dt className="text-xs text-muted-foreground">Listed</dt><dd className="font-semibold">{shortDate(nse.listing_date)}</dd></div>}
-        {nse.issue_price !== null && <div><dt className="text-xs text-muted-foreground"><AutoTerm>Issue price</AutoTerm></dt><dd className="font-semibold tabular-nums">₹{nse.issue_price}</dd></div>}
+        {nse.issue_price !== null && <div><dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">Issue price</AutoTerm></dt><dd className="font-semibold tabular-nums">₹{nse.issue_price}</dd></div>}
       </dl>
       {(bandDiffers || datesDiffer) && (
         <p className="mt-3 flex items-start gap-2 text-xs text-brand-orange">

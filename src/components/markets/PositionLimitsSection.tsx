@@ -14,7 +14,7 @@ const signedPct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : "
 
 function SymbolLink({ symbol, tracked }: { symbol: string; tracked: Set<string> }) {
   return tracked.has(symbol)
-    ? <Link to={`/stock/${encodeURIComponent(symbol)}`} className="font-semibold hover:text-secondary hover:underline">{symbol}</Link>
+    ? <Link to={`/stock/${encodeURIComponent(symbol)}`} className="row-link font-semibold hover:text-secondary hover:underline">{symbol}</Link>
     : <span className="font-semibold">{symbol}</span>;
 }
 
@@ -43,7 +43,7 @@ function BanWatch({ rows, tracked }: { rows: MwplRow[]; tracked: Set<string> }) 
       </div>
       <ol className="mt-4 space-y-3">
         {rows.slice(0, SHOWN).map((r) => (
-          <li key={r.symbol} className="grid grid-cols-[minmax(0,7.5rem)_1fr_3.75rem] items-center gap-3 text-sm">
+          <li key={r.symbol} className="relative grid grid-cols-[minmax(0,7.5rem)_1fr_3.75rem] items-center gap-3 text-sm">
             <span className="min-w-0 truncate"><SymbolLink symbol={r.symbol} tracked={tracked} /></span>
             <LimitBar row={r} />
             <span className="text-right tabular-nums">

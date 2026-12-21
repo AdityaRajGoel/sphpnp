@@ -25,6 +25,28 @@ export const CHART = {
 
 export const axisTick = { fill: CHART.axis, fontSize: 11 };
 
+/** Width of an 11px tick character, and the smallest y-axis the charts used before sizing. */
+const TICK_CHAR_PX = 7;
+const MIN_Y_AXIS_PX = 44;
+
+/**
+ * Y-axis width that fits the longest tick label. The axis rounds its ends outward
+ * (-16,234 is drawn as -17,000 or -20,000), so the extremes are rounded up to their
+ * leading digit before formatting. A fixed 44px clipped the minus off "-17,000" on
+ * the FPI chart (21 Dec 2026), which then read as a positive number.
+ */
+export function yAxisWidth(values: (number | null | undefined)[], format: (v: number) => string): number {
+  const finite = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (finite.length === 0) return MIN_Y_AXIS_PX;
+  const roundOut = (v: number) => {
+    if (v === 0) return 0;
+    const step = 10 ** Math.floor(Math.log10(Math.abs(v)));
+    return Math.sign(v) * Math.ceil(Math.abs(v) / step) * step;
+  };
+  const longest = Math.max(...[Math.min(...finite), Math.max(...finite)].map((v) => format(roundOut(v)).length));
+  return Math.max(MIN_Y_AXIS_PX, longest * TICK_CHAR_PX + 4);
+}
+
 /** Heatmap cells: the loss red or gain green mixed into the neutral muted grey, by a signed step of -3..3. */
 const DIVERGING_MIX = [0, 22, 40, 58];
 export const divergingFill = (step: number) =>

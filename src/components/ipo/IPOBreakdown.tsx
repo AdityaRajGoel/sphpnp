@@ -65,7 +65,7 @@ export function IPOResearchCard({ ipo }: { ipo: Ipo }) {
           <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {figures.map((f) => (
               <div key={f.label} className="min-w-0 rounded-lg border border-border p-3">
-                <dt className="text-xs text-muted-foreground"><AutoTerm>{f.label}</AutoTerm></dt>
+                <dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">{f.label}</AutoTerm></dt>
                 <dd className="mt-1 font-heading text-lg font-bold tabular-nums break-words">{f.value}</dd>
                 {f.note && <dd className="mt-0.5 text-xs text-muted-foreground">{f.note}</dd>}
               </div>

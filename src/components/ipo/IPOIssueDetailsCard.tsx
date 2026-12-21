@@ -7,7 +7,7 @@ import { Term, AutoTerm } from "@/components/ui/term";
 
 const Detail = ({ label, value }: { label: React.ReactNode; value: string }) => (
   <div className="flex items-start justify-between gap-4">
-    <dt className="text-muted-foreground shrink-0"><AutoTerm>{label}</AutoTerm></dt>
+    <dt className="text-muted-foreground shrink-0"><AutoTerm context="ipo">{label}</AutoTerm></dt>
     <dd className="font-medium text-right min-w-0 break-words">
       {value}
     </dd>

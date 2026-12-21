@@ -51,6 +51,15 @@ describe("summariseChart", () => {
     expect(row.est_flow_cr).toBeCloseTo((3_000_000 * 169) / 1e7, 6);
   });
 
+  it("drops a volume ratio built on too few sessions or an implausible spike", () => {
+    // Index volumes that are mostly missing: an average over 3 sessions is not a baseline.
+    const sparse = closes.map((_, i) => (i >= 66 ? 1_000 : null));
+    expect(summariseChart(WORLD_INDICES[0], chart(closes, sparse))!.volume_ratio).toBeNull();
+    // A near-empty average (tiny placeholder volumes) gave 4,392x on the live board.
+    const tiny = [...closes.map(() => 10).slice(0, 69), 43_920];
+    expect(summariseChart(WORLD_INDICES[0], chart(closes, tiny))!.volume_ratio).toBeNull();
+  });
+
   it("refuses a response without two usable closes", () => {
     expect(summariseChart(WORLD_INDICES[0], chart([100]))).toBeNull();
     expect(summariseChart(WORLD_INDICES[0], { chart: { result: [] } })).toBeNull();

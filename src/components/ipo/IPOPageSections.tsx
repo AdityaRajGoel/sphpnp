@@ -22,7 +22,7 @@ function KeyValueList({ rows }: { rows: string[][] }) {
     <dl className="divide-y divide-border rounded-lg bg-card text-sm">
       {rows.map(([label, value], i) => (
         <div key={i} className="flex flex-col gap-0.5 p-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-          <dt className="min-w-0 text-muted-foreground sm:max-w-[45%] sm:shrink-0"><AutoTerm>{label}</AutoTerm></dt>
+          <dt className="min-w-0 text-muted-foreground sm:max-w-[45%] sm:shrink-0"><AutoTerm context="ipo">{label}</AutoTerm></dt>
           <dd className="min-w-0 break-words font-medium tabular-nums sm:text-right">{value}</dd>
         </div>
       ))}
@@ -53,7 +53,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
           <thead className="bg-muted">
             <tr>
               {header.map((cell, i) => (
-                <th key={i} scope="col" className={`p-2.5 font-semibold ${numeric[i] ? "text-right whitespace-nowrap" : "text-left"} ${i === 0 ? `${pin} bg-muted` : ""}`}><AutoTerm>{cell}</AutoTerm></th>
+                <th key={i} scope="col" className={`p-2.5 font-semibold ${numeric[i] ? "text-right whitespace-nowrap" : "text-left"} ${i === 0 ? `${pin} bg-muted` : ""}`}><AutoTerm context="ipo">{cell}</AutoTerm></th>
               ))}
             </tr>
           </thead>
@@ -63,7 +63,7 @@ function SectionTable({ rows }: { rows: string[][] }) {
             <tr key={r} className="border-t border-border first:border-t-0">
               {row.map((cell, i) =>
                 i === 0 ? (
-                  <th key={i} scope="row" className={`p-2.5 text-left font-normal text-muted-foreground align-top ${header && labelled ? `min-w-[8rem] ${pin} bg-card` : ""}`}><AutoTerm>{cell}</AutoTerm></th>
+                  <th key={i} scope="row" className={`p-2.5 text-left font-normal text-muted-foreground align-top ${header && labelled ? `min-w-[8rem] ${pin} bg-card` : ""}`}><AutoTerm context="ipo">{cell}</AutoTerm></th>
                 ) : (
                   <td
                     key={i}
@@ -118,14 +118,14 @@ function PeerSection({ section, showTable }: { section: IpoPageSection; showTabl
         <dl className="grid grid-cols-1 gap-3 rounded-lg border bg-card p-3 sm:grid-cols-3">
           {peer.stats.map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
+              <dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">{label}</AutoTerm></dt>
               <dd className="font-mono text-lg font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
       )}
       {showTable && peer.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
-      {peer.pe && <p className="text-sm leading-relaxed"><AutoTerm>{tidyCell(peer.pe)}</AutoTerm></p>}
+      {peer.pe && <p className="text-sm leading-relaxed"><AutoTerm context="ipo">{tidyCell(peer.pe)}</AutoTerm></p>}
       {peer.note && <p className="text-xs text-muted-foreground leading-relaxed">{peer.note}</p>}
     </>
   );
@@ -215,7 +215,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
                     const [, label, date] = DATED_STEP.exec(line)!;
                     return (
                       <div key={line} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 p-2.5">
-                        <dt className="text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
+                        <dt className="text-muted-foreground"><AutoTerm context="ipo">{label}</AutoTerm></dt>
                         <dd className="font-medium tabular-nums text-right">{date}</dd>
                       </div>
                     );

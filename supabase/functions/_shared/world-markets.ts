@@ -84,6 +84,18 @@ const change = (closes: number[], sessions: number): number | null =>
 
 export type DailyPoint = { date: string; close: number; volume: number | null };
 
+/** A volume ratio needs this many earlier sessions with volume to average over. */
+const MIN_VOLUME_SESSIONS = 10;
+/** Above this the ratio is a data artefact (a near-empty average), not a real spike:
+    the board showed one world index at 4,392x on 21 Dec 2026. */
+const MAX_VOLUME_RATIO = 50;
+
+const volumeRatio = (lastVol: number, prior: number[]): number | null => {
+  if (lastVol <= 0 || prior.length < MIN_VOLUME_SESSIONS) return null;
+  const ratio = lastVol / (prior.reduce((a, b) => a + b, 0) / prior.length);
+  return ratio > MAX_VOLUME_RATIO ? null : ratio;
+};
+
 /** Daily closes (oldest first) → a board row, or null without two usable closes. */
 export function summariseSeries(item: BoardItem, points: DailyPoint[], currency: string | null): BoardRow | null {
   const usable = points.filter((p) => Number.isFinite(p.close) && p.close > 0);
@@ -93,7 +105,6 @@ export function summariseSeries(item: BoardItem, points: DailyPoint[], currency:
   const volumes = usable.map((p) => p.volume ?? 0);
   const lastVol = volumes[volumes.length - 1];
   const prior = volumes.slice(-21, -1).filter((v) => v > 0);
-  const avg = prior.length ? prior.reduce((a, b) => a + b, 0) / prior.length : 0;
   const day = change(closes, 1);
   const last = closes[closes.length - 1];
 
@@ -106,7 +117,7 @@ export function summariseSeries(item: BoardItem, points: DailyPoint[], currency:
     week: change(closes, 5),
     month: change(closes, 21),
     quarter: change(closes, 62),
-    volume_ratio: avg > 0 && lastVol > 0 ? lastVol / avg : null,
+    volume_ratio: volumeRatio(lastVol, prior),
     est_flow_cr: item.group === "etfs" && day !== null && lastVol > 0 ? (Math.sign(day) * lastVol * last) / 1e7 : null,
     spark: closes.slice(-22),
   };

@@ -116,7 +116,7 @@ export default function FoBuildUp({ snapshots, tracked, selected, onSelect }: Pr
       </div>
       {rows.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">No underlying matches.</p>}
       {rows.length > 25 && (
-        <button type="button" onClick={() => setShowAll(!showAll)} className="mt-2 text-sm font-semibold text-primary hover:underline">
+        <button type="button" onClick={() => setShowAll(!showAll)} className="mt-2 min-h-11 text-sm font-semibold text-primary hover:underline md:min-h-0">
           {showAll ? "Show fewer" : `Show all ${rows.length}`}
         </button>
       )}

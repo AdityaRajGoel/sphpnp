@@ -18,17 +18,17 @@ import IPOIssueDetailsCard from "@/components/ipo/IPOIssueDetailsCard";
 import IPOAllotmentCard from "@/components/ipo/IPOAllotmentCard";
 import NseExchangeCard from "@/components/ipo/NseExchangeCard";
 import GmpNotice, { GmpAdvisoryDialog, GmpNote } from "@/components/ipo/GmpNotice";
+import { IpoIssueFigures, IpoListingFigures } from "@/components/ipo/IpoKeyFigures";
 import { IPOBreakdownCard, IPOResearchCard } from "@/components/ipo/IPOBreakdown";
 import { istToday } from "@/lib/market-data";
 import IPOPageSections from "@/components/ipo/IPOPageSections";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatGmp, formatGmpPercent, formatMinInvestment, formatRupees, formatSubscription, getIpos, gmpPercent, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { formatSubscription, getIpos, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
 import { motion } from "motion/react";
 import { EASE_OUT } from "@/lib/motion";
 import { isPrerender } from "@/lib/prerender";
 import { Term } from "@/components/ui/term";
-import { impliedListingPrice } from "@/lib/ipo-sections";
 
 
 export default function IpoDetailPage() {
@@ -74,32 +74,8 @@ export default function IpoDetailPage() {
         <section className="mt-6 pb-8 border-b border-border"><div className="flex flex-wrap items-start justify-between gap-5"><div className="min-w-0"><div className="flex gap-2"><Badge>{ipo.type}</Badge><Badge variant="outline" className="capitalize">{ipo.status}</Badge></div><div className="mt-4 flex items-center gap-4"><IpoLogo slug={ipo.slug} name={ipo.name} size="lg" /><h1 className="font-heading text-3xl md:text-5xl font-bold break-words min-w-0">{ipo.name} IPO</h1></div><p className="mt-3 text-muted-foreground">Updated {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(ipo.data_as_of))}.</p></div><Link to="/open-account" className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/90">Open Demat Account <ExternalLink className="w-4 h-4" /></Link></div></section>
         <GmpNotice className="mt-6" />
         <GmpAdvisoryDialog />
-        <section className="grid grid-cols-2 lg:grid-cols-5 items-start gap-3 md:gap-4 mt-8">
-          <MinInvestmentCard ipo={ipo} />
-          <SummaryCard label={<Term id="ipo-price-band">Price band</Term>} value={ipo.price} />
-          {/* Neutral ink (no tone): GMP is an unofficial indication, not a verdict. */}
-          <SummaryCard label={<>{ipo.status === "listed" ? "Last " : "Latest "}<Term id="gmp">GMP</Term>{ipo.status === "listed" ? " before listing" : ""}</>} value={formatGmp(ipo.gmp)} note={<>{gmpPercent(ipo) !== null && <span className="block">{formatGmpPercent(gmpPercent(ipo))} of the ₹{ipo.price_band_max} upper band</span>}<GmpNote /></>} />
-          <SummaryCard label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(impliedListingPrice(ipo))} note={<GmpNote />} />
-          <SummaryCard label="Issue size" value={ipo.size} />
-        </section>
-        {(ipo.listing_gain_pct !== null || ipo.listing_day_close != null) && (
-          <section className={`grid grid-cols-2 gap-3 md:gap-4 mt-3 ${ipo.listing_price !== null ? "lg:grid-cols-4" : ""}`} aria-label="Listing performance">
-            {/* Without a published opening price (a BSE listing read from peers tables) the two cards would only say "—". */}
-            {ipo.listing_price !== null && (
-              <>
-                <SummaryCard label="Listing price" value={formatRupees(ipo.listing_price, 2)} note={listingPriceNote(ipo)} />
-                <SummaryCard label="Listing gain" value={signedPct(ipo.listing_gain_pct)} note="Listing price against the issue price" tone={ipo.listing_gain_pct == null ? undefined : ipo.listing_gain_pct >= 0 ? "up" : "down"} />
-              </>
-            )}
-            <SummaryCard label="First-day close" value={formatRupees(ipo.listing_day_close ?? null, 2)} note={ipo.listing_day_close_gain_pct == null ? undefined : `${signedPct(ipo.listing_day_close_gain_pct)} on the issue price`} />
-            <SummaryCard
-              label="Since issue"
-              value={signedPct(ipo.gain_since_issue_pct ?? null)}
-              note={latestPriceNote(ipo)}
-              tone={ipo.gain_since_issue_pct == null ? undefined : ipo.gain_since_issue_pct >= 0 ? "up" : "down"}
-            />
-          </section>
-        )}
+        <IpoIssueFigures ipo={ipo} />
+        <IpoListingFigures ipo={ipo} />
         <div className="mt-6"><NseExchangeCard ipo={ipo} /></div>
         <div className="mt-6"><IPOAllotmentCard ipo={ipo} /></div>
         <section className="grid grid-cols-1 lg:grid-cols-3 lg:items-start gap-6 mt-8">
@@ -132,42 +108,8 @@ export default function IpoDetailPage() {
     </main><WhatsAppButton /><Footer /></PageTransition>;
 }
 
-const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
-
-/** Where the listing price comes from: NSE's special pre-open price, or the exchange's opening price on a BSE-only listing. */
-function listingPriceNote(ipo: Ipo): string | undefined {
-  if (ipo.nse_symbol) return `NSE ${ipo.nse_symbol}, special pre-open price`;
-  if (ipo.listing_exchange && ipo.listing_price !== null) return `${ipo.listing_exchange} opening price`;
-  return undefined;
-}
-
-/** "₹69.20 last traded, 12 Dec 2026": a close from NSE bars, the last traded price from an issue page. */
-function latestPriceNote(ipo: Ipo): string | undefined {
-  if (!ipo.latest_close) return undefined;
-  const price = formatRupees(ipo.latest_close, 2);
-  const kind = ipo.nse_symbol ? "close" : "last traded";
-  const on = ipo.latest_close_date ? `, ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${ipo.latest_close_date}T00:00:00Z`))}` : "";
-  return `${price} ${kind}${on}`;
-}
-
 const Message = ({ text }: { text: string }) => <Card className="mt-6"><CardContent className="p-8 text-center"><h1 className="font-heading text-2xl font-bold">IPO details unavailable</h1><p className="text-muted-foreground mt-2">{text}</p><Link className="text-secondary text-sm font-semibold inline-block mt-3" to="/ipo">Browse the IPO tracker</Link></CardContent></Card>;
 const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof BarChart3; title: string; subtitle?: string }) => <div className="flex items-center gap-2"><Icon className="w-5 h-5 text-secondary" /><div><h2 className="text-h3">{title}</h2>{subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}</div></div>;
-
-/**
- * The smallest application as the issue page publishes it - for an SME issue
- * that is two lots, which lot size x price would halve. Absent until the page
- * has been read, and said so rather than computed.
- */
-const MinInvestmentCard = ({ ipo }: { ipo: Ipo }) => {
-  const min = formatMinInvestment(ipo);
-  return (
-    <Card className="col-span-2 lg:col-span-1 border-secondary/40 bg-secondary/5"><CardContent className="p-3 md:p-4">
-      <p className="text-xs text-muted-foreground">Minimum investment{ipo.min_investment_category ? ` (${ipo.min_investment_category})` : ""}</p>
-      <p className="font-heading text-xl font-bold mt-1">{min ? min.amount : "Not yet published"}</p>
-      {min?.basis && <p className="text-xs text-muted-foreground mt-1">{min.basis} at the upper price band</p>}
-    </CardContent></Card>
-  );
-};
 
 /** A bar that grows from the left once scrolled into view (scaleX, transform only). */
 const GrowBar = ({ pct }: { pct: number }) => (
@@ -180,11 +122,3 @@ const GrowBar = ({ pct }: { pct: number }) => (
 );
 
 const CAT_TERMS: Record<string, string> = { QIB: "qib", NII: "nii", Retail: "retail-ipo", "Anchor": "anchor" };
-
-const SummaryCard = ({ label, value, note, tone }: { label: React.ReactNode; value: string; note?: React.ReactNode; tone?: "up" | "down" }) => (
-  <Card className="min-w-0"><CardContent className="p-3 md:p-4">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className={`font-heading text-lg md:text-xl font-bold mt-1 break-words ${tone === "up" ? "text-gain" : tone === "down" ? "text-destructive" : ""}`}>{value}</p>
-    {note && <div className="text-xs text-muted-foreground mt-1">{note}</div>}
-  </CardContent></Card>
-);

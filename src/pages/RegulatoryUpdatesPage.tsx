@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
 import { REGULATORY_PAGE_SIZE, SOURCE_LABEL, regulatoryUpdates, type RegulatorySource } from "@/lib/economy";
 import { isPrerender } from "@/lib/prerender";
+import { stripTags } from "../../supabase/functions/_shared/html-entities";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const SOURCES: { id: RegulatorySource | "all"; label: string }[] = [{ id: "all", label: "All" }, { id: "rbi", label: "RBI" }, { id: "sebi", label: "SEBI" }, { id: "nse", label: "NSE" }];
@@ -94,7 +95,7 @@ export default function RegulatoryUpdatesPage() {
               <li key={`${u.source}${u.url}`} className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-secondary/5 sm:flex-row sm:items-baseline sm:gap-4">
                 <span className="w-fit shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground sm:w-14 sm:text-center">{SOURCE_LABEL[u.source]}</span>
                 <div className="min-w-0 flex-1">
-                  <a href={u.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline-offset-2 hover:text-secondary hover:underline">{u.title}</a>
+                  <a href={u.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline-offset-2 hover:text-secondary hover:underline">{stripTags(u.title)}</a>
                   <p className="mt-0.5 text-xs text-muted-foreground">{u.category}</p>
                 </div>
                 <time className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground" dateTime={u.published_at ?? undefined}>{shortDate(u.published_at)}</time>

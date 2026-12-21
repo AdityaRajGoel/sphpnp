@@ -183,7 +183,7 @@ const Week52TrackerPage = () => {
             <ul className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
               {sectorSplit.slice(0, 14).map(([name, v]) => (
                 <li key={name}>
-                  <button type="button" onClick={() => setSector(sector === name ? "all" : name)} aria-pressed={sector === name} className={`grid w-full grid-cols-[7rem_1fr_1fr] items-center gap-2 rounded px-1 text-xs hover:bg-muted/40 ${sector === name ? "bg-muted" : ""}`}>
+                  <button type="button" onClick={() => setSector(sector === name ? "all" : name)} aria-pressed={sector === name} className={`grid w-full grid-cols-[7rem_1fr_1fr] items-center gap-2 rounded px-1 py-1 text-xs md:py-0 hover:bg-muted/40 ${sector === name ? "bg-muted" : ""}`}>
                     <span className="truncate text-left font-medium">{name}</span>
                     <span className="flex justify-end" title={`${v.low} near low`}><span className="h-2 rounded-l bg-destructive/70" style={{ width: `${(v.low / maxSplit) * 100}%` }} /></span>
                     <span className="flex" title={`${v.high} near high`}><span className="h-2 rounded-r bg-secondary/70" style={{ width: `${(v.high / maxSplit) * 100}%` }} /></span>

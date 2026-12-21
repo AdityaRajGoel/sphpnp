@@ -58,6 +58,10 @@ IndexNow), then `deploy-site.sh`. A failed build or a rejected `dist/` leaves th
 as it was; the result is logged to the day's sync log. The prerender refuses any page
 captured before its `<head>` (title, description, canonical, JSON-LD) was written.
 
+`nginx/sphpnp-00-map-hash.conf` goes in `/etc/nginx/conf.d/` under that name: it sizes the
+hash for every `map` (the generated stock-redirect map is past nginx's default) and must load
+before any file that defines a map, which its "00" prefix ensures.
+
 nginx serves HTTP/2 on every TLS listener. `deploy-site.sh` writes `.br` and `.gz` copies of
 every text file and nginx serves them with `brotli_static` / `gzip_static` (brotli modules:
 `libnginx-mod-http-brotli-static`, `libnginx-mod-http-brotli-filter`). HTML is cached for 5

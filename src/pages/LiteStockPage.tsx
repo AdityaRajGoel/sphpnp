@@ -75,10 +75,10 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
         {loading || !s || !sec ? <div className="space-y-4" aria-busy="true"><LoadingNotice label={`Loading ${name}`} /><Skeleton className="h-96 w-full" /></div> : (
           <div className="space-y-8" data-stock-state="lite">
             <header className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex min-w-0 items-start gap-4">
+              <div className="flex min-w-0 items-start gap-4 max-[359px]:flex-col max-[359px]:gap-3">
                 <CompanyLogo name={name} symbol={symbol} size="lg" />
                 <div className="min-w-0">
-                <h1 className="text-h1">{name}</h1>
+                <h1 className="text-h1 break-words">{name}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{symbol}</Badge>
                   <Badge variant="outline">{sec.board === "sme" ? "NSE Emerge (SME)" : "NSE"} · {sec.series}</Badge>

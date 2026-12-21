@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import AiMarkdown from "@/components/ai/AiMarkdown";
 import { Check, Copy, Globe, Send, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DAILY_CAP_MESSAGE, isDailyCapError } from "@/lib/ai-limit";
@@ -63,6 +62,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
   const [language, setLanguage] = useState<AssistantLanguage>(readLanguage);
   const [web, setWeb] = useState<WebMode>("auto");
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const keyRef = useRef(key);
 
   // A different page (or stock) is a different conversation.
@@ -116,6 +116,14 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 md:bg-transparent" />
         <Dialog.Content
           aria-describedby="assistant-note"
+          // With a mouse the cursor waits in the question box. On a touch screen focusing it
+          // raised the keyboard over the suggested questions the moment the panel opened,
+          // so focus goes to the panel itself and the keyboard waits for a tap.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+            else (e.currentTarget as HTMLElement | null)?.focus();
+          }}
           className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-hero border border-border bg-background shadow-elev-3 duration-base data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom md:inset-x-auto md:bottom-6 md:left-6 md:h-[min(40rem,calc(100dvh-3rem))] md:w-[26rem] md:rounded-hero"
         >
           <header className="flex items-center justify-between gap-2 border-b border-border bg-primary px-4 py-3 text-primary-foreground">
@@ -157,7 +165,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
                   {m.role === "ai" ? (
                     <>
                       <div lang={m.lang === "hi" ? "hi" : undefined} className="prose prose-sm max-w-none dark:prose-invert prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-table:text-xs">
-                        <Markdown remarkPlugins={[remarkGfm]}>{m.text}</Markdown>
+                        <AiMarkdown>{m.text}</AiMarkdown>
                       </div>
                       {m.web === "unavailable" && <p className="mt-2 text-xs text-muted-foreground">Live web results were not reachable, so this answer does not include recent news.</p>}
                       {m.sources && m.sources.length > 0 && (
@@ -204,6 +212,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
           <form onSubmit={(e) => { e.preventDefault(); void ask(input); }} className="space-y-2 border-t border-border bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex items-end gap-2">
               <textarea
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -211,10 +220,12 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
                 }}
                 rows={1}
                 maxLength={MAX_INPUT_CHARS}
-                placeholder="Ask a question (Enter to send, Shift+Enter for a new line)"
+                // The long hint ("Enter to send, Shift+Enter...") wrapped and was cut off in the
+                // one-line box; it now sits under the box on keyboards that have those keys.
+                placeholder="Ask a question"
                 aria-label="Your question"
-                autoFocus
-                className="max-h-28 min-h-11 flex-1 resize-none rounded-[var(--radius-surface)] border border-input bg-muted/40 px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                // 16px on phones: iOS zooms the whole page into any field set smaller.
+                className="max-h-28 min-h-11 min-w-0 flex-1 resize-none rounded-[var(--radius-surface)] border border-input bg-muted/40 px-3 py-2.5 text-base [field-sizing:content] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
               />
               <button type="submit" disabled={loading || !input.trim()} aria-label="Send" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[transform,opacity] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50">
                 <Send className="h-4 w-4" aria-hidden />
@@ -224,7 +235,10 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
               <button type="button" onClick={() => setWeb(NEXT_WEB[web])} aria-label={`Web search: ${web}. Activate to change.`} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Globe className="h-3.5 w-3.5" aria-hidden /> {WEB_LABEL[web]}
               </button>
-              <span aria-hidden>{input.length}/{MAX_INPUT_CHARS}</span>
+              <span className="flex items-center gap-2">
+                <span className="[@media(pointer:coarse)]:hidden">Enter to send, Shift+Enter for a new line</span>
+                <span aria-hidden>{input.length}/{MAX_INPUT_CHARS}</span>
+              </span>
             </div>
           </form>
         </Dialog.Content>

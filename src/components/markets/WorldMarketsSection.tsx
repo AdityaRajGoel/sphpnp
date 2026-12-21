@@ -160,7 +160,7 @@ export default function WorldMarketsSection() {
                         ))}
                         {tab === "etfs" && <td className={`px-3 py-2 text-right tabular-nums ${tone(r.est_flow_cr)}`}>{r.est_flow_cr === null ? "—" : `${r.est_flow_cr >= 0 ? "+" : "−"}₹${Math.abs(r.est_flow_cr).toFixed(1)} Cr`}</td>}
                         <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{r.volume_ratio === null ? "—" : `${r.volume_ratio.toFixed(1)}×`}</td>
-                        <td className="px-4 py-2"><div className="flex justify-end"><Spark values={r.spark} /></div></td>
+                        <td className="stack-aside px-4 py-2"><div className="flex justify-end"><Spark values={r.spark} /></div></td>
                       </tr>
                     ))}
                   </Fragment>

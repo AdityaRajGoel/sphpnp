@@ -58,7 +58,7 @@ function Row({ item }: { item: HubItem }) {
       <div className="min-w-0">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span title={SOURCE_FULL[item.source]} className="shrink-0 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">{SOURCE_NAME[item.source]}</span>
-          {item.symbol && <Link to={`/stock/${encodeURIComponent(item.symbol)}`} className="shrink-0 text-xs font-semibold underline-offset-2 hover:underline">{item.symbol}</Link>}
+          {item.symbol && <Link to={`/stock/${encodeURIComponent(item.symbol)}`} className="touch-hit shrink-0 text-xs font-semibold underline-offset-2 hover:underline">{item.symbol}</Link>}
           <span className="min-w-0 break-words text-sm font-medium">{item.title}</span>
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">

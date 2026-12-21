@@ -31,7 +31,9 @@ export default function StockHeader({ header, isFno, actions }: Props) {
   return (
     <div className="surface rounded-surface border bg-card p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-        <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+        {/* Under 360px (folded phones) the logo sits above the name: beside it, the name
+            had ~136px and broke "Consultancy" mid-word. */}
+        <div className="flex min-w-0 items-start gap-4 max-[359px]:flex-col max-[359px]:gap-3 sm:gap-5">
           <CompanyLogo name={header.name || header.symbol} symbol={header.symbol} size="lg" />
           <div className="min-w-0">
             <h1 className="text-h1 break-words text-foreground">{header.name}</h1>

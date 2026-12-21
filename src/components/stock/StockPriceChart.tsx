@@ -124,7 +124,9 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
           </Button>
           {/* Scrolls rather than wraps: four labels fit at 375px today, but a
               fifth range must push sideways, not reflow the header. */}
-          <div role="group" aria-label="Chart range" className={`${segmentTrack} max-w-full overflow-x-auto`}>
+          {/* segmentTrack does not shrink; here it must, or at 280px (folded phones) the
+              row ran 48px past the screen instead of scrolling inside itself. */}
+          <div role="group" aria-label="Chart range" className={`${segmentTrack.replace("shrink-0", "shrink")} min-w-0`}>
             {RANGES.map((r) => (
               <Segment key={r.label} group={segGroup} selected={r.label === range.label} onClick={() => setRange(r)}>
                 {r.label}

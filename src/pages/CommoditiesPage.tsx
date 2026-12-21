@@ -143,7 +143,7 @@ export default function CommoditiesPage() {
                   <li key={c.name}>
                     <Card className="h-full p-4">
                       <p className="text-xs font-semibold text-muted-foreground">{c.name}</p>
-                      <p className="mt-1 text-xl font-semibold tabular-nums">{c.price}</p>
+                      <p className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">{c.price}</p>
                       <p className={`text-sm font-medium tabular-nums ${tone(change)}`}>{pct(change)}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{MCX_NOTES[c.name] ?? c.unit}{c.expiry && <> · {new Date(`${c.expiry}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })} contract</>}</p>
                     </Card>

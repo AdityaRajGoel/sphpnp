@@ -23,7 +23,7 @@ export const TERM_ALIASES: Readonly<Record<string, string>> = {
   "open interest": "oi", "oi": "oi", "change in oi": "oi-change", "oi change": "oi-change", "chg in oi": "oi-change", "pcr": "pcr", "put-call ratio": "pcr", "put call ratio": "pcr",
   "max pain": "max-pain", "iv": "iv", "implied volatility": "iv", "rollover": "rollover", "basis": "basis", "mwpl": "mwpl", "ban period": "ban-period", "f&o ban": "ban-period",
   "annualised volatility": "annualised-volatility", "annualized volatility": "annualised-volatility",
-  "issue price": "ipo-price-band", "ipo price band": "ipo-price-band", "cut-off price": "cutoff-price", "cutoff price": "cutoff-price", "min. investment": "ipo-lot", "minimum investment": "ipo-lot",
+  "issue price": "issue-price", "ipo price band": "ipo-price-band", "cut-off price": "cutoff-price", "cutoff price": "cutoff-price", "min. investment": "ipo-lot", "minimum investment": "ipo-lot",
   "fresh issue": "fresh-issue", "offer for sale": "fresh-issue", "ofs": "fresh-issue", "drhp": "drhp", "rhp": "drhp",
   "subscribed": "subscription", "subscription": "subscription", "overall subscription": "subscription", "qib": "qib", "qibs": "qib", "nii": "nii", "hni": "nii", "hni/nii": "nii", "retail": "retail-ipo", "rii": "retail-ipo",
   "anchor": "anchor", "anchor investors": "anchor", "allotment": "allotment", "allotment date": "allotment", "lock-in": "lock-in", "listing gain": "listing-gain", "gmp": "gmp", "grey market premium": "gmp",
@@ -33,13 +33,24 @@ export const TERM_ALIASES: Readonly<Record<string, string>> = {
   "cagr": "cagr", "xirr": "xirr", "sip": "sip", "elss": "elss", "etf premium": "etf-premium", "premium/discount": "etf-premium", "icomdex": "icomdex",
 };
 
+/** Where a label is printed, when the same words mean something else there. */
+export type TermContext = "ipo";
+
+/**
+ * On an IPO page "Price band" is the bidding range, not the daily circuit band a
+ * listed share trades in, and "Lot size" is the application lot, not an F&O lot.
+ */
+export const IPO_TERM_ALIASES: Readonly<Record<string, string>> = {
+  "price band": "ipo-price-band", "issue price band": "ipo-price-band", "lot size": "ipo-lot", "market lot": "ipo-lot", "minimum lot": "ipo-lot",
+};
+
 /** The glossary id for a printed label, or undefined. */
-export function termIdFor(label: string): string | undefined {
+export function termIdFor(label: string, context?: TermContext): string | undefined {
   const key = label
     .toLowerCase()
     .replace(/\s+/g, " ")
     .replace(/\s*\((ttm|%|₹|₹ cr|cr|x|annual|annualised|consolidated|standalone|latest|fy\d*)\)\s*$/, "")
     .replace(/[:：]\s*$/, "")
     .trim();
-  return TERM_ALIASES[key];
+  return (context === "ipo" ? IPO_TERM_ALIASES[key] : undefined) ?? TERM_ALIASES[key];
 }

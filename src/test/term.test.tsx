@@ -77,6 +77,55 @@ describe("<Term>", () => {
     });
   });
 
+  describe("on click", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("stays open when the press that focused it ends in a click", () => {
+      // A mouse press focuses the button before the click lands. Focus used to open the
+      // definition and the click then toggled it shut, so it only flashed.
+      wrap(<Term id="pe">P/E</Term>);
+      const trigger = screen.getByRole("button", { name: "P/E" });
+      fireEvent.pointerDown(trigger);
+      fireEvent.focus(trigger);
+      fireEvent.click(trigger);
+      expect(screen.getByRole("note")).toBeTruthy();
+    });
+
+    it("closes on a second click", () => {
+      wrap(<Term id="pe">P/E</Term>);
+      const trigger = screen.getByRole("button", { name: "P/E" });
+      fireEvent.click(trigger);
+      expect(screen.getByRole("note")).toBeTruthy();
+      fireEvent.click(trigger);
+      expect(screen.queryByRole("note")).toBeNull();
+    });
+
+    it("keeps a definition opened by hover open when it is then clicked", () => {
+      vi.useFakeTimers();
+      wrap(<Term id="pe">P/E</Term>);
+      const trigger = screen.getByRole("button", { name: "P/E" });
+      const move = (type: "pointerover" | "pointermove", x: number) => {
+        const event = new MouseEvent(type, { bubbles: true, relatedTarget: document.body, clientX: x, clientY: 50 });
+        Object.defineProperty(event, "pointerType", { value: "mouse" });
+        fireEvent(trigger, event);
+      };
+      // Let any scroll from an earlier test fall out of the quiet window; use a fresh position.
+      act(() => vi.advanceTimersByTime(1000));
+      move("pointerover", 300);
+      move("pointermove", 310);
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByRole("note")).toBeTruthy();
+      fireEvent.click(trigger);
+      expect(screen.getByRole("note")).toBeTruthy();
+      // Pinned by the click, it no longer closes when the pointer leaves.
+      const out = new MouseEvent("pointerout", { bubbles: true, relatedTarget: document.body });
+      Object.defineProperty(out, "pointerType", { value: "mouse" });
+      fireEvent(trigger, out);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole("note")).toBeTruthy();
+    });
+  });
+
   it("opens on click (tap) and closes on Escape", () => {
     wrap(<Term id="eps">EPS</Term>);
     fireEvent.click(screen.getByRole("button", { name: "EPS" }));

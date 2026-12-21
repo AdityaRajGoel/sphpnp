@@ -9,7 +9,7 @@ const HIDDEN = /^\/(auth|admin|reset-password|banner-manager|open-account)/;
 /** Which tab a page belongs to, so the right one reads as current. */
 const MARKETS = /^\/(market-pulse|markets|indices|commodities|fii-dii-data|bulk-block-deals|surveillance|etfs|nps|mutual-funds|global-markets|economy|results-calendar|updates|regulatory-updates|reports|screener|screens|stock|compare|52-week-tracker|fno)/;
 
-const tab = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors active:scale-[0.97]";
+const tab = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors active:scale-[0.97]";
 const tone = (on: boolean) => (on ? "text-secondary" : "text-muted-foreground hover:text-foreground");
 
 /**
@@ -35,17 +35,17 @@ export default function MobileTabBar() {
         className="[html[data-menu-open]_&]:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden print:hidden"
       >
         <ul className="mx-auto flex max-w-lg">
-          <li className="flex flex-1">
+          <li className="flex min-w-0 flex-1">
             <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`${tab} ${tone(pathname === "/")}`}>
               <Home className="h-5 w-5" aria-hidden /> Home
             </Link>
           </li>
-          <li className="flex flex-1">
+          <li className="flex min-w-0 flex-1">
             <Link to="/market-pulse" aria-current={MARKETS.test(pathname) ? "page" : undefined} className={`${tab} ${tone(MARKETS.test(pathname))}`}>
               <LineChart className="h-5 w-5" aria-hidden /> Markets
             </Link>
           </li>
-          <li className="flex flex-1">
+          <li className="flex min-w-0 flex-1">
             <button type="button" aria-haspopup="dialog" onClick={() => setSearchOpen(true)} className={`${tab} ${tone(false)}`}>
               <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-elev-1">
                 <Search className="h-[18px] w-[18px]" aria-hidden />
@@ -53,12 +53,12 @@ export default function MobileTabBar() {
               <span className="sr-only">Search stocks</span>
             </button>
           </li>
-          <li className="flex flex-1">
+          <li className="flex min-w-0 flex-1">
             <Link to="/ipo" aria-current={pathname.startsWith("/ipo") ? "page" : undefined} className={`${tab} ${tone(pathname.startsWith("/ipo"))}`}>
               <Rocket className="h-5 w-5" aria-hidden /> IPO
             </Link>
           </li>
-          <li className="flex flex-1">
+          <li className="flex min-w-0 flex-1">
             <button type="button" onClick={openAskAI} aria-haspopup="dialog" className={`${tab} ${tone(false)}`}>
               <Sparkles className="h-5 w-5" aria-hidden /> Ask AI
             </button>

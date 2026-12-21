@@ -467,6 +467,32 @@ html.lenis, html.lenis body { height: auto; }
     inset: -14px -6px;
   }
 
+  /* The same larger target for glossary terms (components/ui/term), but on touch
+     screens only. With a mouse the invisible area reached 14px onto the figure
+     under each label, so pointing at "₹220" opened the "Price band" definition. */
+  /* .touch-hit is the same thing for small chips outside running text. */
+  @media (pointer: coarse) {
+    .term-hit, .touch-hit {
+      position: relative;
+    }
+    .term-hit::before, .touch-hit::before {
+      content: "";
+      position: absolute;
+      inset: -12px -6px;
+    }
+  }
+
+  /* Touch: a list row's main link covers the whole row (give the row `relative`, and
+     keep the link itself unpositioned). The ::after is placed against the row, so a
+     truncating link (overflow: hidden) does not clip it. */
+  @media (pointer: coarse) {
+    .row-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
   /* Pause marquees while the user reads/hovers */
   .marquee-pause:hover .animate-marquee-scroll {
     animation-play-state: paused;
@@ -720,6 +746,12 @@ input[type="range"]::-moz-range-thumb {
   }
   table.stack-table tbody tr > :first-child { grid-column: 1 / -1; font-weight: 600; }
   table.stack-table tbody tr > [colspan] { grid-column: 1 / -1; }
+  /* A small cell marked .stack-aside (a sparkline) sits beside the title rather than
+     on a line of its own, and drops its column label. */
+  table.stack-table tbody tr:has(> .stack-aside) > :first-child { grid-column: 1; grid-row: 1; align-self: center; }
+  /* Both rules sit behind :has(), so a browser without it keeps the plain layout rather than overlapping the title. */
+  table.stack-table tbody tr:has(> .stack-aside) > .stack-aside { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+  table.stack-table tbody tr > .stack-aside::before { content: none !important; }
   table.stack-table tbody tr > [data-label]:not(:first-child)::before {
     content: attr(data-label);
     display: inline;
@@ -754,6 +786,19 @@ input[type="range"]::-moz-range-thumb {
   }
   :root :is(.overflow-auto, .overflow-x-auto) table :is(th, td):first-child { padding-left: 0.75rem; }
 }
+
+/* A .grid with no column template (most stacks below lg) has one implicit column sized
+   to its widest child, so a long name or a nowrap row pushed the page sideways at 280-320px
+   (21 Dec 2026 device check: home, IPO and index cards). One column that can shrink instead.
+   In @layer base, every grid-cols-* utility (and lg:/sm: ones at their width) still wins. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A figure wider than its tile (a 9-digit price in a half-width card at 280px, or any value
+   at large Android text sizes) spilled past the screen edge. break-word, not anywhere: it only
+   breaks a number that cannot fit and leaves table column sizing (min-content) unchanged. */
+.tabular-nums { overflow-wrap: break-word; }
 
 /* Touch: table links are 18px tall in 36px rows. Grow the hit area (not the layout)
    to ~36px with a pseudo-element, as .tap-area does for nav links. */
@@ -878,4 +923,18 @@ input[type="range"]::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after, .animate-pulse.bg-muted::after { animation: none; }
   .loading-bar::after { animation: none; left: 0; width: 100%; opacity: 0.5; }
+}
+
+/* iOS Safari zooms the whole page when a focused field's text is under 16px, and does
+   not zoom back out. On phones every text field and native select gets 16px; fields
+   already set larger (text-lg up to text-4xl) keep their size. Outside @layer, and the
+   :not() list gives it the specificity to beat text-sm/text-xs on the field. */
+@media (pointer: coarse) and (max-width: 767px) {
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"], [type="hidden"]),
+    select,
+    textarea
+  ):not([class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]) {
+    font-size: 16px;
+  }
 }

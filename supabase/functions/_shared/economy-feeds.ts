@@ -3,6 +3,8 @@
 // Pure functions over text the host job fetched, so they are tested on saved samples
 // (src/test/fixtures/economy).
 
+import { stripTags } from "./html-entities.ts";
+
 export type RegulatoryUpdate = {
   source: "rbi" | "sebi" | "nse";
   url: string;
@@ -46,7 +48,7 @@ const rbiCategory = (title: string, kind: "press" | "notification") =>
 export function parseRbiRss(xml: string, kind: "press" | "notification"): RegulatoryUpdate[] {
   const out: RegulatoryUpdate[] = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
-    const title = tag(m[1], "title").replace(/\s+/g, " ");
+    const title = stripTags(tag(m[1], "title")).replace(/\s+/g, " ").trim();
     const url = tag(m[1], "link");
     const published_at = parseFeedInstant(tag(m[1], "pubDate"));
     if (title && /^https?:\/\//.test(url) && published_at) out.push({ source: "rbi", url, title, category: rbiCategory(title, kind), published_at });
@@ -71,7 +73,7 @@ const SEBI_SECTIONS: [RegExp, string][] = [
 export function parseSebiRss(xml: string): RegulatoryUpdate[] {
   const out: RegulatoryUpdate[] = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
-    const title = tag(m[1], "title").replace(/\s+/g, " ");
+    const title = stripTags(tag(m[1], "title")).replace(/\s+/g, " ").trim();
     const url = tag(m[1], "link");
     const published_at = parseFeedInstant(tag(m[1], "pubDate"));
     if (!title || !/^https?:\/\//.test(url) || !published_at) continue;
@@ -90,7 +92,7 @@ export function parseNseCirculars(json: unknown): RegulatoryUpdate[] {
   const out: RegulatoryUpdate[] = [];
   for (const c of data) {
     const d = /^(\d{4})(\d{2})(\d{2})$/.exec(c.cirDate ?? "");
-    const title = (c.sub ?? "").replace(/\s+/g, " ").trim();
+    const title = stripTags(c.sub ?? "").replace(/\s+/g, " ").trim();
     if (!d || !title || !c.circFilelink?.startsWith("http")) continue;
     out.push({
       source: "nse", url: c.circFilelink, category: c.circCategory?.trim() || "Circular",

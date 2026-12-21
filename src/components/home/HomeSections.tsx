@@ -124,16 +124,16 @@ export function HoursTable() {
   return (
     <section aria-labelledby="hours-h" className="container mx-auto px-4 pb-10 md:pb-24">
       <SectionHeader id="hours-h" eyebrow="Timings" title="When the market is open, and when we are" description="All times are Indian Standard Time (IST). The exchange closes on weekends and listed holidays." />
-      <div className="surface mt-8 grid rounded-surface border bg-card p-6 md:grid-cols-12 md:p-10">
+      <div className="surface mt-8 grid rounded-surface border bg-card p-4 sm:p-6 md:grid-cols-12 md:p-10">
         <MarketClock />
         <p className="hidden pt-1 font-sans text-sm text-muted-foreground md:col-span-1 md:col-start-6 md:block">Hours, IST</p>
-        <table className="w-full font-sans text-base tabular-nums md:col-span-6 md:col-start-7">
+        <table className="w-full font-sans text-sm tabular-nums sm:text-base md:col-span-6 md:col-start-7">
           <caption className="sr-only">Trading sessions and office hours, Indian Standard Time</caption>
           <tbody>
             {SESSIONS.map((s, i) => (
               <tr key={`${s.kind}${s.what}`} className={s.kind && i > 0 ? "border-t-[28px] border-transparent" : ""}>
-                <th scope="row" className="w-[30%] py-2 pr-4 text-left font-normal text-muted-foreground"><AutoTerm>{s.kind}</AutoTerm></th>
-                <td className="py-2 pr-4">{s.what}</td>
+                <th scope="row" className="w-[30%] py-2 pr-2 text-left font-normal text-muted-foreground sm:pr-4"><AutoTerm>{s.kind}</AutoTerm></th>
+                <td className="py-2 pr-2 sm:pr-4">{s.what}</td>
                 <td className="py-2 text-right whitespace-normal">{s.when}</td>
               </tr>
             ))}

@@ -19,9 +19,9 @@ import { BRAND, PRIMARY_EMAIL } from "@/config/brand";
 // Utility-bar links: 24px targets (WCAG 2.2) without growing the bar.
 const UTIL_LINK = "inline-flex min-h-6 items-center gap-1.5 hover:text-secondary transition-colors";
 
-/** Dark strip above the header: how to reach the branch, and the quieter links. Hidden on phones. */
+/** Dark strip above the header: how to reach the branch, and the quieter links. Hidden on phones, upright or on their side (the footer has the same details). */
 const UtilityBar = () => (
-  <div className="hidden bg-hero py-1.5 text-primary-foreground sm:block">
+  <div className="hidden bg-hero py-1.5 text-primary-foreground sm:block [@media(orientation:landscape)_and_(max-height:500px)]:hidden">
     <div className="container mx-auto flex items-center justify-between gap-4 px-4 text-[13px]">
       <div className="flex items-center gap-3">
         <span className="flex items-center gap-1.5">
@@ -93,8 +93,8 @@ const Header = () => {
   }, []);
 
   // Publish the header's visible height for anything sticky beneath it (section
-  // bars). On phones the header sticks 29px above the viewport, so the market
-  // strip scrolls away and only the menu row stays: visible = height + top.
+  // bars). On phones (and landscape phones) the header sticks 29px above the viewport,
+  // so the market strip scrolls away and only the menu row stays: visible = height + top.
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const header = headerRef.current;
@@ -177,7 +177,7 @@ const Header = () => {
   const openItem = megaMenuItems.find((m) => m.label === activeMenu && m.groups);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 w-full max-sm:-top-[29px]" role="banner">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full max-sm:-top-[29px] [@media(orientation:landscape)_and_(max-height:500px)]:-top-[29px]" role="banner">
       <a
         href="#main-content"
         onClick={skipToContent}
@@ -189,10 +189,11 @@ const Header = () => {
       <UtilityBar />
 
       <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
-        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-1 sm:gap-4">
+        {/* Tighter padding and gaps under 360px: at 280px (folded phones) the row ran 6px wide. */}
+        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-1 max-[359px]:gap-1 max-[359px]:px-3 sm:gap-4">
           {/* Fixed-height logo box so the header never changes size; the shrink on
               scroll is a transform, which costs no layout. */}
-          <Link to="/" className="flex h-12 shrink-0 items-center md:h-16" aria-label="Rajat Finance - home">
+          <Link to="/" className="flex h-12 shrink-0 items-center md:h-16 [@media(orientation:landscape)_and_(max-height:500px)]:h-12" aria-label="Rajat Finance - home">
             <span className={`inline-flex h-full items-center origin-left transition-transform duration-base ease-out ${scrolled ? "scale-90" : "scale-100"}`}><BrandLogo size={44} className="hidden md:inline-flex" /><BrandLogo size={36} className="md:hidden" /></span>
           </Link>
 
@@ -254,7 +255,7 @@ const Header = () => {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2 xl:gap-1.5 2xl:gap-2">
+          <div className="flex items-center gap-2 max-[359px]:gap-1 xl:gap-1.5 2xl:gap-2">
             {/* Display preferences as one quiet group, apart from the actions. */}
             <div className="flex items-center gap-0.5">
               <LanguageSwitcher labelClassName="hidden 2xl:inline" />

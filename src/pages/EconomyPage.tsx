@@ -9,6 +9,7 @@ import { CHART } from "@/components/markets/chart-kit";
 import { crore, fpiDaily, fpiEquityNet, macroSeries, type MacroPoint } from "@/lib/market-data";
 import { SOURCE_LABEL, currentPolicy, policyRates, regulatoryUpdates, worldBankIndia, type WorldBankPoint } from "@/lib/economy";
 import { isPrerender } from "@/lib/prerender";
+import { stripTags } from "../../supabase/functions/_shared/html-entities";
 
 const STALE_MS = 60 * 60_000;
 const MONTHS_SHOWN = 36;
@@ -127,7 +128,7 @@ export default function EconomyPage() {
           <ul className="divide-y divide-border/60 rounded-lg bg-card">
             {updates.data?.rows.map((u) => (
               <li key={`${u.source}${u.url}`} className="px-4 py-3">
-                <a href={u.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline-offset-2 hover:text-secondary hover:underline">{u.title}</a>
+                <a href={u.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline-offset-2 hover:text-secondary hover:underline">{stripTags(u.title)}</a>
                 <p className="mt-0.5 text-xs text-muted-foreground">{SOURCE_LABEL[u.source]} · {u.category} · {shortDate(u.published_at)}</p>
               </li>
             ))}

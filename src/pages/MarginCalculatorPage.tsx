@@ -213,7 +213,7 @@ const MarginCalculatorPage = () => {
             placeholder="Filter by symbol or name"
             value={lotFilter}
             onChange={(e) => setLotFilter(e.target.value)}
-            className="mb-3 max-w-xs"
+            className="mb-3 sm:max-w-xs"
           />
           <Card className="max-h-[28rem] overflow-auto p-0">
             <table className="w-full text-sm">

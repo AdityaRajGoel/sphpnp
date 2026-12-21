@@ -123,10 +123,10 @@ export default function MutualFundsPage() {
                 <button key={p} type="button" aria-pressed={plan === p} className={segmentItem(plan === p)} onClick={() => setPlan(p)}>{p === "direct" ? "Direct" : "Regular"}</button>
               ))}
             </div>
-            <label className="relative">
+            <label className="relative w-full sm:w-auto">
               <span className="sr-only">Search funds or fund houses</span>
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <input value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search a fund or fund house" className="h-9 w-64 max-w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm" />
+              <input value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search a fund or fund house" className="h-10 w-full rounded-md sm:h-9 sm:w-64 border border-input bg-background pl-8 pr-3 text-sm" />
             </label>
           </div>
         </div>

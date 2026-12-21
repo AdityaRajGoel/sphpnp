@@ -68,36 +68,36 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Open now</div>
-          <AnimatedNumber value={s.open} className="mt-1 block text-3xl font-bold" />
+          <AnimatedNumber value={s.open} className="mt-1 block text-2xl font-bold sm:text-3xl" />
           <div className="text-xs text-muted-foreground">{s.upcoming} upcoming · {s.closingSoon.length} closing within 2 days</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Average subscription, live issues</div>
-          <AnimatedNumber value={s.avgLiveSubscription} format={(v) => formatSubscription(v) ?? "—"} className="mt-1 block text-3xl font-bold" />
+          <AnimatedNumber value={s.avgLiveSubscription} format={(v) => formatSubscription(v) ?? "—"} className="mt-1 block text-2xl font-bold sm:text-3xl" />
           <div className="text-xs text-muted-foreground">open, or closed and awaiting listing</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Average listing gain, {today.slice(0, 4)}</div>
-          <AnimatedNumber value={s.avgListingGain} format={(v) => signed(v)} className={`mt-1 block text-3xl font-bold ${tone(s.avgListingGain)}`} />
+          <AnimatedNumber value={s.avgListingGain} format={(v) => signed(v)} className={`mt-1 block text-2xl font-bold sm:text-3xl ${tone(s.avgListingGain)}`} />
           <div className="text-xs text-muted-foreground">
             {s.listedThisYear.length} listings · {hitRate === null ? "listing prices not yet recorded" : `${hitRate.toFixed(0)}% of ${s.withGain} listed above issue`}
           </div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Raised by this year's listings</div>
-          <div className="mt-1 whitespace-nowrap text-2xl font-bold tabular-nums sm:text-3xl">{s.raisedCr <= 0 ? "—" : formatCrore(s.raisedCr)}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums sm:whitespace-nowrap sm:text-3xl">{s.raisedCr <= 0 ? "—" : formatCrore(s.raisedCr)}</div>
           <div className="text-xs text-muted-foreground">where issue size is known</div>
         </Card>
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Card className="p-4">
           <h3 className="text-sm font-semibold mb-2">Closing soon</h3>
           {s.closingSoon.length === 0 ? <p className="text-sm text-muted-foreground">No open issue closes in the next two days.</p> : (
             <ul className="space-y-1.5">
               {s.closingSoon.slice(0, 5).map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-2 text-sm">
-                  <Link to={`/ipo/${i.slug}`} className="truncate font-medium hover:text-primary">{i.name}</Link>
+                <li key={i.id} className="relative flex items-baseline justify-between gap-2 py-0.5 text-sm">
+                  <Link to={`/ipo/${i.slug}`} className="row-link min-w-0 truncate font-medium hover:text-primary">{i.name}</Link>
                   <span className="shrink-0 text-xs text-muted-foreground">closes {i.close_date === today ? "today" : new Date(`${i.close_date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                 </li>
               ))}
@@ -109,8 +109,8 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           {s.mostSubscribed.length === 0 ? <p className="text-sm text-muted-foreground">Subscription figures appear once bidding opens.</p> : (
             <ul className="space-y-1.5">
               {s.mostSubscribed.map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-2 text-sm">
-                  <Link to={`/ipo/${i.slug}`} className="truncate font-medium hover:text-primary">{i.name}</Link>
+                <li key={i.id} className="relative flex items-baseline justify-between gap-2 py-0.5 text-sm">
+                  <Link to={`/ipo/${i.slug}`} className="row-link min-w-0 truncate font-medium hover:text-primary">{i.name}</Link>
                   <span className="shrink-0 font-semibold tabular-nums">{formatSubscription(i.subscription_total)}</span>
                 </li>
               ))}
@@ -122,8 +122,8 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           {!s.best ? <p className="text-sm text-muted-foreground">No listings with a recorded listing price this year.</p> : (
             <ul className="space-y-1.5">
               {[s.best, s.worst].filter((i): i is Ipo => i !== null).map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-2 text-sm">
-                  <Link to={`/ipo/${i.slug}`} className="truncate font-medium hover:text-primary">{i.name}</Link>
+                <li key={i.id} className="relative flex items-baseline justify-between gap-2 py-0.5 text-sm">
+                  <Link to={`/ipo/${i.slug}`} className="row-link min-w-0 truncate font-medium hover:text-primary">{i.name}</Link>
                   <span className={`shrink-0 font-semibold tabular-nums ${tone(i.listing_gain_pct)}`}>{signed(i.listing_gain_pct)}</span>
                 </li>
               ))}

@@ -37,8 +37,8 @@ function ScreenCard({ def }: { def: ScreenDef }) {
         {q.isLoading ? <Skeleton className="h-28 w-full" /> : q.isError ? <p className="text-xs text-muted-foreground">Could not load this list. Try again shortly.</p> : rows.length === 0 ? <p className="text-xs text-muted-foreground">No stocks meet this rule right now.</p> : (
           <ul className="divide-y divide-border/60 text-sm">
             {rows.slice(0, PREVIEW_ROWS).map((r) => (
-              <li key={`${r.symbol}-${r.name}`} className="flex items-baseline justify-between gap-3 py-1.5">
-                {stockLink(r, "min-w-0 truncate font-medium hover:text-secondary hover:underline underline-offset-2")}
+              <li key={`${r.symbol}-${r.name}`} className="relative flex items-baseline justify-between gap-3 py-1.5">
+                {stockLink(r, "row-link min-w-0 truncate font-medium hover:text-secondary hover:underline underline-offset-2")}
                 <span className="shrink-0 tabular-nums text-muted-foreground">{r.display}</span>
               </li>
             ))}

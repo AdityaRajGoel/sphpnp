@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
+import { CHART, axisTick, tooltipStyle, yAxisWidth } from "@/components/markets/chart-kit";
 
 export type TrendSeries = { key: string; name: string; color?: string };
 type Row = { x: string } & Record<string, string | number | null>;
@@ -20,11 +20,12 @@ type Props = {
 /** One-axis chart on the shared chart-kit palette: lines, steps or bars, every series in the same unit. */
 export default function TrendChart({ data, series, kind = "line", formatX, formatY, label, height = 220, domain, zeroLine = false }: Props) {
   const common = { data, margin: { top: 6, right: 8, left: 0, bottom: 0 } };
+  const yWidth = yAxisWidth(data.flatMap((row) => series.map((s) => row[s.key])).map((v) => (typeof v === "number" ? v : null)), formatY);
   const axes = (
     <>
       <CartesianGrid stroke={CHART.grid} strokeDasharray="3 3" vertical={false} />
       <XAxis dataKey="x" tick={axisTick} tickLine={false} axisLine={false} minTickGap={32} tickFormatter={formatX} />
-      <YAxis tick={axisTick} tickLine={false} axisLine={false} width={44} domain={domain} tickFormatter={formatY} />
+      <YAxis tick={axisTick} tickLine={false} axisLine={false} width={yWidth} domain={domain} tickFormatter={formatY} />
       <Tooltip {...tooltipStyle} labelFormatter={(x: string) => formatX(x)} formatter={(v: unknown) => (typeof v === "number" ? formatY(v) : "—")} />
       {zeroLine && <ReferenceLine y={0} stroke={CHART.grid} />}
       {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}

@@ -480,8 +480,9 @@ const StockScreenerPage = () => {
           <div className="flex items-center gap-2 mb-3 text-sm font-medium text-muted-foreground">
             <Filter className="w-4 h-4" /> Filters
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="relative">
+          {/* Two filters to a row on a phone (search spans both) so all six fit in about half a screen. */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input aria-label="Search stock" placeholder="Search stocks and IPOs..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
             </div>

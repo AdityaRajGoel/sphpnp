@@ -14,3 +14,12 @@ export function decodeEntities(value: string): string {
     return NAMED[(name ?? "").toLowerCase()] ?? whole;
   });
 }
+
+/**
+ * Markup tags removed, text kept: RBI's RSS sends "171&lt;sup&gt;st&lt;/sup&gt;", which
+ * decodes to "171<sup>st</sup>" and was shown as typed (21 Dec 2026). Only well-formed
+ * tags go, so a title such as "repo < 5%" keeps its "<".
+ */
+export function stripTags(value: string): string {
+  return value.replace(/<\/?[a-z][a-z0-9]*\b[^<>]*>/gi, "");
+}

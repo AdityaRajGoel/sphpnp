@@ -27,9 +27,9 @@ function MoverList({ title, movers }: { title: string; movers: IndexMover[] }) {
       <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
       <ol className="mt-2 divide-y">
         {movers.map((m) => (
-          <li key={m.symbol} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+          <li key={m.symbol} className="relative flex items-baseline justify-between gap-3 py-1.5 text-sm">
             {m.linked
-              ? <Link to={`/stock/${encodeURIComponent(m.symbol)}`} className="truncate hover:text-secondary hover:underline underline-offset-4">{m.name}</Link>
+              ? <Link to={`/stock/${encodeURIComponent(m.symbol)}`} className="row-link truncate hover:text-secondary hover:underline underline-offset-4">{m.name}</Link>
               : <span className="truncate">{m.name}</span>}
             <span className={`shrink-0 tabular-nums font-medium ${tone(m.change_pct)}`}>{pct(m.change_pct)}</span>
           </li>

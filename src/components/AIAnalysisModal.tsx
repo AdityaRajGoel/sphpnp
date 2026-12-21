@@ -14,8 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWatchlist } from "@/hooks/useWatchlist";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from "recharts";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import AiMarkdown from "@/components/ai/AiMarkdown";
 import { EASE_IN_OUT, EASE_OUT } from "@/lib/motion";
 import { CHART } from "@/components/markets/chart-kit";
 import RangeBar from "@/components/stock/RangeBar";
@@ -41,6 +40,23 @@ const writeLanguage = (language: Language): void => {
     /* blocked storage: keep the in-memory choice */
   }
 };
+
+/** "2,515.30": two decimals, Indian grouping. */
+const formatPrice = (n: number): string => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * A bottom sheet on phones, a centred dialog from sm up. The max-sm animation
+ * classes replace the centred dialog's slide-from-centre with a slide up.
+ */
+const SHEET_CLASS = [
+  "flex flex-col gap-0 overflow-hidden border border-border bg-background p-0",
+  "w-[calc(100%-2rem)] max-h-[90vh] sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl",
+  "max-sm:inset-x-0 max-sm:bottom-0 max-sm:left-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none",
+  "max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:translate-x-0 max-sm:translate-y-0",
+  "max-sm:rounded-b-none max-sm:rounded-t-hero max-sm:border-x-0 max-sm:border-b-0",
+  "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=open]:zoom-in-100",
+  "max-sm:data-[state=closed]:slide-out-to-left-0 max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=closed]:zoom-out-100",
+].join(" ");
 
 // Neutral research questions the chat can answer from the figures it is given.
 const SAMPLE_QUESTIONS: Record<Language, string[]> = {
@@ -614,31 +630,38 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent hideClose className="w-[calc(100%-2rem)] sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl p-0 overflow-hidden border border-border bg-background max-h-[90vh] flex flex-col">
+      {/* Phones get a bottom sheet (as Ask AI does): the centred box left a strip of page
+          above and below and squeezed the report. gap-0 drops the base dialog's 16px grid gap,
+          which showed as an empty band between the header and the tabs. */}
+      <DialogContent hideClose className={SHEET_CLASS}>
         
         {/* Header */}
-        <div className="px-4 sm:px-5 py-4 border-b border-border/50 bg-muted/40 flex items-center justify-between gap-2 z-10">
-          <div>
-            <DialogTitle className="flex items-center gap-2 whitespace-nowrap font-heading text-lg sm:text-xl">
-              <Bot className="w-5 h-5 text-brand-orange" /> Rajat Finance AI
-              <span className="text-xs uppercase font-bold bg-brand-orange/10 text-brand-orange px-2 py-0.5 rounded-full border-brand-orange/20">Beta</span>
+        {/* On a phone the title shares the first row with Close, and the language switch and
+            share buttons take a second row: in one row they ran 150px past the screen edge,
+            Close included. From sm up it is a single row again. */}
+        <div className="z-10 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-border/50 bg-muted/40 px-4 py-3 sm:flex-nowrap sm:px-5 sm:py-4">
+          <div className="order-1 min-w-0 flex-1">
+            <DialogTitle className="flex min-w-0 items-center gap-2 font-heading text-base sm:text-xl">
+              <Bot className="h-5 w-5 shrink-0 text-brand-orange" aria-hidden="true" />
+              <span className="truncate">Rajat Finance AI</span>
+              <span className="shrink-0 rounded-full bg-brand-orange/10 px-2 py-0.5 text-xs font-bold uppercase text-brand-orange">Beta</span>
             </DialogTitle>
             <div className="text-xs text-muted-foreground mt-0.5 truncate">
               {stock.symbol} {stock.sector ? `· ${stock.sector}` : ""}
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="order-3 flex w-full items-center justify-between gap-1 sm:order-2 sm:w-auto sm:justify-end">
             <div role="group" aria-label="Answer language" className={segmentTrack}>
               <button type="button" aria-pressed={language === "en"} onClick={() => changeLanguage("en")} className={segmentItem(language === "en")}>English</button>
               <button type="button" lang="hi" aria-pressed={language === "hi"} onClick={() => changeLanguage("hi")} className={segmentItem(language === "hi")}>हिन्दी</button>
             </div>
             {/* Share buttons - only show after analysis is complete */}
             {!isAnalyzing && geminiVerdict && (
-              <>
+              <div className="flex items-center gap-1">
                 <button
                   onClick={() => {
                     const text = `📊 *${stock.symbol}: data summary* from Rajat Finance\n\n` +
-                      `💰 Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n\n` +
+                      `💰 Price: ₹${formatPrice(analysis.priceNum)}\n\n` +
                       `Information only, not a recommendation.\n` +
                       `🔗 More data at sphpnp.com/screener`;
                     const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -653,7 +676,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 <button
                   onClick={() => {
                     const text = `${stock.symbol}: data summary from Rajat Finance\n\n` +
-                      `Price: ₹${analysis.priceNum.toLocaleString("en-IN")}\n\n` +
+                      `Price: ₹${formatPrice(analysis.priceNum)}\n\n` +
                       `Information only, not a recommendation.\n` +
                       `More data at https://sphpnp.com/screener`;
                     navigator.clipboard.writeText(text);
@@ -667,12 +690,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 >
                   {copied ? <CheckCircle2 className="w-4 h-4 text-secondary" /> : <Share2 className="w-4 h-4" />}
                 </button>
-              </>
+              </div>
             )}
-            <button onClick={onClose} aria-label="Close analysis" className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full hover:bg-muted/80 transition-colors">
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
           </div>
+          <button type="button" onClick={onClose} aria-label="Close analysis" className="order-2 -mr-2 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted/80 sm:order-3 sm:mr-0">
+            <X className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+          </button>
         </div>
 
         {/* Content Area */}
@@ -741,9 +764,11 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="ready" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col h-full">
-                {/* Tabs */}
-                <div className="px-4 sm:px-5 border-b border-border/50 flex items-center gap-4 sm:gap-6 bg-muted/20">
+              <motion.div key="ready" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`flex flex-col ${activeTab === "chat" ? "h-full" : "min-h-full"}`}>
+                {/* Tabs. For the report the parent is min-h-full, not h-full: a sticky child only sticks
+                    inside its parent's box, and one capped at the window's height let them scroll away.
+                    The chat is held to the window instead, so its messages scroll and the box stays put. */}
+                <div className="sticky top-0 z-10 flex items-center gap-4 border-b border-border/50 bg-background px-4 sm:gap-6 sm:px-5">
                   <button onClick={() => setActiveTab('report')} aria-pressed={activeTab === 'report'} className={`py-3 whitespace-nowrap text-sm font-semibold border-b-2 transition-colors ${activeTab === 'report' ? 'border-brand-orange text-brand-orange' : 'border-transparent text-muted-foreground'}`}>Deep analysis</button>
                   <button onClick={() => setActiveTab('chat')} aria-pressed={activeTab === 'chat'} className={`py-3 whitespace-nowrap text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'chat' ? 'border-brand-orange text-brand-orange' : 'border-transparent text-muted-foreground'}`}><MessageSquare className="hidden w-4 h-4 sm:block" aria-hidden="true" /> Ask questions</button>
                   <button
@@ -768,7 +793,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                 {/* Tab: Report */}
                 {activeTab === 'report' && (
-                  <div className="p-5 space-y-5">
+                  <div className="space-y-4 p-4 sm:space-y-5 sm:p-5">
                     <div className="border border-border bg-muted/40 rounded-lg px-3 py-2 flex gap-2 items-start">
                       <Info className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" aria-hidden="true" />
                       <div className="text-xs text-foreground leading-snug">
@@ -777,10 +802,10 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                     </div>
                     
                     {/* Header Widget */}
-                    <div className="flex justify-between items-center bg-card rounded-xl p-4">
-                      <div>
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-mono text-2xl font-semibold tabular-nums">₹{analysis.priceNum.toLocaleString("en-IN")}</span>
+                    <div className="flex items-center justify-between gap-3 bg-card rounded-xl p-4">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-mono text-2xl font-semibold tabular-nums">₹{formatPrice(analysis.priceNum)}</span>
                           <span className={`font-mono text-sm font-semibold tabular-nums ${analysis.changePct >= 0 ? "text-gain" : "text-destructive"}`}>
                             {analysis.changePct >= 0 ? "+" : ""}{analysis.changePct.toFixed(2)}%
                           </span>
@@ -791,7 +816,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           ))}
                         </div>
                       </div>
-                      <div className="w-32 h-16 pointer-events-none">
+                      <div className="pointer-events-none h-12 w-20 shrink-0 sm:h-16 sm:w-32">
                         {sparklineData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={sparklineData}>
@@ -853,7 +878,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                                   reader would read as "flat". */}
                               {value != null && value > 0 ? (
                                 <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
-                                  ₹{value.toLocaleString("en-IN")}
+                                  ₹{formatPrice(value)}
                                 </p>
                               ) : (
                                 <p className="text-xs font-semibold text-muted-foreground">
@@ -877,8 +902,8 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           return (
                             <div>
                               <div className="flex justify-between text-xs text-muted-foreground mb-1.5 tabular-nums">
-                                <span>Support ₹{support.toLocaleString("en-IN")}</span>
-                                <span>Resistance ₹{resistance.toLocaleString("en-IN")}</span>
+                                <span>Support ₹{formatPrice(support)}</span>
+                                <span>Resistance ₹{formatPrice(resistance)}</span>
                               </div>
                               <RangeBar low={support} high={resistance} value={analysis.priceNum} label="Price between support and resistance" />
                             </div>
@@ -1037,10 +1062,10 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         <FileText className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                         <h3 className="text-sm font-bold text-foreground">Detailed report</h3>
                       </div>
-                      <div className="bg-muted/30 rounded-xl p-5 prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-h1:text-xl prose-h2:text-lg prose-table:border prose-table:border-border/50 prose-th:bg-muted/50 prose-th:p-2 prose-td:p-2" lang={language === "hi" ? "hi" : undefined}>
+                      <div className="bg-muted/30 rounded-xl p-4 sm:p-5 break-words prose prose-sm dark:prose-invert max-w-none prose-headings:text-foreground prose-h1:text-xl prose-h2:text-lg prose-table:border prose-table:border-border/50 prose-th:bg-muted/50 prose-th:p-2 prose-td:p-2" lang={language === "hi" ? "hi" : undefined}>
                         {geminiVerdict ? (
                           <>
-                            <Markdown remarkPlugins={[remarkGfm]}>{geminiVerdict.analysis}</Markdown>
+                            <AiMarkdown>{geminiVerdict.analysis}</AiMarkdown>
                             {geminiVerdict.model !== 'error' && (
                               <div className="flex justify-end mt-4 not-prose">
                                 <button
@@ -1101,12 +1126,12 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
 
                 {/* Tab: Chat */}
                 {activeTab === 'chat' && (
-                  <div className="flex h-[min(62vh,560px)] min-h-[420px] flex-col">
-                    <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
+                  <div className="flex min-h-0 flex-1 flex-col sm:h-[min(62vh,560px)] sm:min-h-[420px] sm:flex-none">
+                    <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-4 py-2 text-xs text-muted-foreground sm:px-5">
                       <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />
                       Answers come from the figures on this page and the report above. Research information, not investment advice.
                     </div>
-                    <div className="flex-1 space-y-4 overflow-y-auto bg-muted/10 p-5" aria-live="polite">
+                    <div className="flex-1 space-y-4 overflow-y-auto bg-muted/10 p-4 sm:p-5" aria-live="polite">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex gap-3">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/15"><Bot className="h-4 w-4 text-brand-orange" aria-hidden /></div>
@@ -1129,7 +1154,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                           <div className={`max-w-[85%] rounded-2xl p-3 text-sm leading-relaxed  ${msg.role === 'user' ? 'rounded-tr-sm bg-secondary text-secondary-foreground' : `rounded-tl-sm border bg-card text-foreground ${msg.failed ? 'border-destructive/40' : ''}`}`}>
                             {msg.role === 'ai' ? (
                               <>
-                                <div lang={msg.lang === "hi" ? "hi" : undefined} className="prose prose-sm max-w-none dark:prose-invert prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5"><Markdown remarkPlugins={[remarkGfm]}>{msg.text}</Markdown></div>
+                                <div lang={msg.lang === "hi" ? "hi" : undefined} className="prose prose-sm max-w-none break-words dark:prose-invert prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-table:text-xs"><AiMarkdown>{msg.text}</AiMarkdown></div>
                                 <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-2 text-xs text-muted-foreground">
                                   <span>{msg.failed ? "Not answered" : msg.model ? `Rajat Finance AI · ${msg.model}` : "Rajat Finance AI"}</span>
                                   {msg.failed && msg.retry ? (
@@ -1155,7 +1180,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                       <div ref={endOfChatRef} />
                     </div>
 
-                    <div className="space-y-3 border-t border-border bg-background p-4">
+                    <div className="space-y-3 border-t border-border bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
                       {/* Suggested questions: a wrapping set before the first question, one scrolling row after. */}
                       <div className={chatHistory.length === 0 ? "flex flex-wrap gap-2" : "-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar"}>
                         {sampleQuestions.map((q) => (

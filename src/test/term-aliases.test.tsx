@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { termIdFor, TERM_ALIASES } from "@/lib/term-aliases";
+import { IPO_TERM_ALIASES, termIdFor, TERM_ALIASES } from "@/lib/term-aliases";
 import { getTerm } from "@/lib/glossary";
 import { AutoTerm } from "@/components/ui/term";
 
@@ -24,6 +24,20 @@ describe("termIdFor", () => {
 
   it("points every alias at a term that exists", () => {
     for (const [alias, id] of Object.entries(TERM_ALIASES)) expect(getTerm(id), alias).toBeTruthy();
+    for (const [alias, id] of Object.entries(IPO_TERM_ALIASES)) expect(getTerm(id), `ipo: ${alias}`).toBeTruthy();
+  });
+
+  it("reads a label on an IPO page as the IPO term", () => {
+    // On a stock page "Price band" is the daily circuit band; on an IPO page it is the bidding range.
+    expect(termIdFor("Price band")).toBe("price-band");
+    expect(termIdFor("Price band", "ipo")).toBe("ipo-price-band");
+    expect(termIdFor("Lot size", "ipo")).toBe("ipo-lot");
+    expect(termIdFor("Subscribed", "ipo")).toBe("subscription");
+  });
+
+  it("gives the issue price its own entry, not the band's", () => {
+    expect(termIdFor("Issue price")).toBe("issue-price");
+    expect(getTerm("issue-price")?.term).toBe("Issue price");
   });
 });
 

@@ -30,7 +30,7 @@ export default function GmpNotice({ compact = false, className = "" }: { compact
     <aside
       id={compact ? undefined : GMP_NOTICE_ID}
       aria-label="About grey market premium"
-      className={`scroll-mt-24 rounded-xl border border-border bg-card text-foreground ${compact ? "p-3 text-xs" : "p-4 text-sm"} ${className}`}
+      className={`scroll-mt-[calc(var(--sticky-top,4rem)+1rem)] rounded-xl border border-border bg-card text-foreground ${compact ? "p-3 text-xs" : "p-4 text-sm"} ${className}`}
     >
       <p className="flex items-start gap-2 font-semibold">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

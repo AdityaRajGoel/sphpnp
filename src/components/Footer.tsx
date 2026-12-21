@@ -88,17 +88,18 @@ const FooterColumn = ({
   <motion.div
     {...revealSection}
     transition={{ duration: 0.5, delay }}
+    className="max-md:border-t max-md:border-primary-foreground/10 max-md:last:border-b"
   >
     {/* Phones collapse the column, so the heading is a real button there; md+
         always shows it open and a button would be a tab stop that does nothing. */}
-    <h3 className="font-heading font-semibold mb-4">
+    <h3 className={`font-heading font-semibold md:mb-4 ${open ? "mb-2" : ""}`}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-11 w-full items-center justify-between text-left md:hidden">
         {title}
         <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       <span className="hidden md:inline">{title}</span>
     </h3>
-    <div className={open ? "block" : "hidden md:block"}>{children}</div>
+    <div className={open ? "block max-md:pb-4" : "hidden md:block"}>{children}</div>
   </motion.div>
 );
 
@@ -184,9 +185,11 @@ const Footer = () => {
       )}
 
       <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-6 md:gap-8">
+        {/* Phones: the four collapsed link groups stack as one tight list of 44px rows,
+            divided by rules, instead of 84px apart (gap + heading margin). */}
+        <div className="mb-8 grid gap-6 max-md:gap-y-0 md:grid-cols-2 lg:grid-cols-6 md:gap-8">
           {/* Brand and branch */}
-          <motion.div {...revealSection} className="lg:col-span-2 lg:pr-6">
+          <motion.div {...revealSection} className="max-md:mb-6 lg:col-span-2 lg:pr-6">
             <BrandLogo tone="inverse" size={48} className="mb-4" />
             <p className="mb-5 max-w-xs text-sm text-primary-foreground/70">
               {BRAND.tagline}.

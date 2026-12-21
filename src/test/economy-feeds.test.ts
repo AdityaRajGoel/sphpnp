@@ -30,6 +30,10 @@ describe("parseRbiRss", () => {
     expect(rows.every((r) => r.category === "Notification")).toBe(true);
     expect(rows[0].url).toBe("https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13785&Mode=0");
   });
+  it("drops the markup RBI escapes into a title", () => {
+    const xml = `<rss><channel><item><title>171&lt;sup&gt;st&lt;/sup&gt; Special SLBC Meeting for the State of Rajasthan</title><link>https://www.rbi.org.in/x?prid=2</link><pubDate>Sat, 19 Dec 2026 10:00:00</pubDate></item></channel></rss>`;
+    expect(parseRbiRss(xml, "press")[0].title).toBe("171st Special SLBC Meeting for the State of Rajasthan");
+  });
   it("recognises the release of a monetary policy decision", () => {
     const xml = `<rss><channel><item><title><![CDATA[Monetary Policy Statement, 2026-27 Resolution of the Monetary Policy Committee December 2 to 4, 2026]]></title><link>https://www.rbi.org.in/x?prid=1</link><pubDate>Fri, 04 Dec 2026 10:00:00</pubDate></item></channel></rss>`;
     const [row] = parseRbiRss(xml, "press");
