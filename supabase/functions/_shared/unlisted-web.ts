@@ -8,6 +8,7 @@
  * Pure (no Deno or DOM APIs) so the site's tests exercise exactly what the sync runs.
  */
 import { decodeEntities } from "./html-entities.ts";
+import { namesPrivateSource } from "./private-sources.ts";
 import { keyTokens, safeWebsite, textOrNull, type Profile, type ProfileFacts } from "./unlisted-profile.ts";
 
 const ISIN = /^IN[A-Z0-9]{10}$/;
@@ -15,8 +16,8 @@ const MAX_LIST = 6;
 const MIN_DESCRIPTION = 60;
 const MAX_DESCRIPTION = 600;
 
-/** Dealers and price services whose names never reach the site, in any text. */
-const DEALER_NAMES = /unlisted\s*zone|unlistedzone|stockify|incred|unlisted\s*bazar|unlistedbazar|share\s*scart|sharescart|planify|precize|altius|availab/i;
+/** Dealers whose names never reach the site, in any text; the price services' are in private-sources.ts. */
+const DEALER_NAMES = /incred|unlisted\s*bazar|unlistedbazar|share\s*scart|sharescart|planify|precize|altius|availab/i;
 /** Text a site shows to everyone but says nothing about the company. */
 const BOILERPLATE = /cookie|we use cookies|log\s?in|sign\s?in|sign\s?up|coming soon|under construction|lorem ipsum|just another wordpress|default web site|page not found|access denied|javascript is (?:disabled|required)|enable javascript/i;
 
@@ -238,7 +239,7 @@ function squash(v: unknown): string {
 /** True for a description that says something about the company: right length, not a banner, not shouting, no dealer named. */
 export function usableDescription(text: string): boolean {
   if (text.length < MIN_DESCRIPTION || text.length > MAX_DESCRIPTION) return false;
-  if (BOILERPLATE.test(text) || DEALER_NAMES.test(text)) return false;
+  if (BOILERPLATE.test(text) || DEALER_NAMES.test(text) || namesPrivateSource(text)) return false;
   const letters = text.replace(/[^A-Za-z]/g, "");
   return letters.length > 0 && letters.replace(/[^A-Z]/g, "").length / letters.length <= 0.6;
 }

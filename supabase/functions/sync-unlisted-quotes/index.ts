@@ -1,8 +1,8 @@
 // Daily collection of indicative unlisted-share prices published by other
 // dealers, powering the "How our rates compare" block on /unlisted-space.
 //
-//   sources: https://www.unlistedzone.com/shares   (Next.js RSC payload, JSON)
-//            https://stockify.net.in/unlisted-shares-price-list-india/  (Next.js RSC payload, JSON)
+//   sources: two private price services, configured on the server
+//            (../_shared/private-sources.ts); both ship Next.js RSC payload JSON
 //
 // Trigger: GitHub Actions cron (.github/workflows/unlisted-quotes.yml).
 // Protected by SYNC_SECRET; writes use the service-role key. Safe to re-run.
@@ -19,7 +19,7 @@
 //
 // The parsing itself lives in ../_shared/unlisted-sources.ts so a fixture of
 // each dealer's real page can be pointed at it from Vitest. It was inline here
-// until Stockify's redesign took the parser to zero rows: the cron caught it,
+// until source B's redesign took the parser to zero rows: the cron caught it,
 // but nothing in the repository could have, because the rules were welded to a
 // `fetch`.
 
@@ -32,11 +32,10 @@ import {
   summarizeRun,
   type SourceFailure,
 } from "../_shared/quote-failures.ts";
+import { requirePrivateSources, type PrivateSources } from "../_shared/private-sources.ts";
 import {
-  parseStockify,
-  parseUnlistedZone,
-  STOCKIFY_URL,
-  UNLISTEDZONE_URL,
+  parseSourceA,
+  parseSourceB,
   type Quote,
 } from "../_shared/unlisted-sources.ts";
 
@@ -63,7 +62,7 @@ const cors = {
  * `fetch` itself reject: no response is ever returned, so `!res.ok` is not
  * evaluated and the 5xx branch could not see it. Same for a DNS failure or a
  * connection reset. The most common transient failure - and the one that broke
- * a scheduled run with "UnlistedZone: Signal timed out." - therefore got zero
+ * a scheduled run with "<source>: Signal timed out." - therefore got zero
  * retries while the rare one got all of them. Each of the three ways an attempt
  * can fail now retries once, so the docstring above describes what the code does.
  *
@@ -106,19 +105,6 @@ async function getHtml(url: string, attempt = 0): Promise<string> {
   }
 }
 
-async function unlistedZone(): Promise<Quote[]> {
-  return parseUnlistedZone(await getHtml(UNLISTEDZONE_URL));
-}
-
-async function stockify(): Promise<Quote[]> {
-  return parseStockify(await getHtml(STOCKIFY_URL));
-}
-
-const SOURCES = [
-  { name: "UnlistedZone", run: unlistedZone },
-  { name: "Stockify", run: stockify },
-];
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -132,15 +118,30 @@ Deno.serve(async (req) => {
     });
   }
 
+  let sources: PrivateSources;
+  try {
+    sources = requirePrivateSources();
+  } catch (err) {
+    return new Response(JSON.stringify({ error: errorMessage(err) }), {
+      status: 500,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
+
+  const feeds = [
+    { source: sources.a, parse: parseSourceA },
+    { source: sources.b, parse: parseSourceB },
+  ];
+
   const collected: Array<Quote & { fetched_at: string }> = [];
   const failures: SourceFailure[] = [];
   // One timestamp for the whole run, so a source's rows cannot appear to be
   // from different moments depending on upsert ordering.
   const fetchedAt = new Date().toISOString();
 
-  for (const source of SOURCES) {
+  for (const { source, parse } of feeds) {
     try {
-      const rows = await source.run();
+      const rows = parse(await getHtml(source.listUrl), source);
       if (rows.length === 0) {
         // The fetch succeeded and the parser still found nothing, which is what
         // a markup change looks like from here. Structural, always.

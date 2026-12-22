@@ -44,7 +44,7 @@ describe("isQuoteStale", () => {
 
 /**
  * The collection side of the same block. A scheduled run that failed with
- * `{"upserted":59,"failures":["UnlistedZone: Signal timed out."]}` is what these
+ * `{"upserted":59,"failures":["DealerA: Signal timed out."]}` is what these
  * exist for: 59 quotes were written, one dealer's server was briefly
  * unreachable, and the workflow went red as though a parser had broken.
  *
@@ -126,22 +126,22 @@ describe("summarizeRun", () => {
   });
 
   it("returns 200 with a warning when a transient failure spared a source that wrote rows", () => {
-    // The production failure. Stockify's 59 rows landed; UnlistedZone timed out
+    // The production failure. DealerB's 59 rows landed; DealerA timed out
     // through its retry. Nothing is broken, so nothing should be red - but the
     // timeout still has to be visible.
-    const summary = summarizeRun(59, [transient("UnlistedZone")]);
+    const summary = summarizeRun(59, [transient("DealerA")]);
     expect(summary.status).toBe(200);
     expect(summary.body.failures).toEqual([]);
-    expect(summary.body.warnings).toEqual(["UnlistedZone: Signal timed out."]);
+    expect(summary.body.warnings).toEqual(["DealerA: Signal timed out."]);
   });
 
   it("returns 500 when a source parsed 0 quotes even though the other wrote rows", () => {
     // Markup changed. This is the failure the policy exists to catch.
-    expect(summarizeRun(59, [structural("UnlistedZone")])).toEqual({
+    expect(summarizeRun(59, [structural("DealerA")])).toEqual({
       status: 500,
       body: {
         upserted: 59,
-        failures: ["UnlistedZone: parsed 0 quotes (markup likely changed)"],
+        failures: ["DealerA: parsed 0 quotes (markup likely changed)"],
       },
     });
   });
@@ -149,36 +149,36 @@ describe("summarizeRun", () => {
   it("returns 500 when a source 404s even though the other wrote rows", () => {
     const summary = summarizeRun(
       112,
-      [structural("Stockify", "https://stockify.net.in/... returned HTTP 404")],
+      [structural("DealerB", "https://dealer-b.example/... returned HTTP 404")],
     );
     expect(summary.status).toBe(500);
     expect(summary.body.failures).toEqual([
-      "Stockify: https://stockify.net.in/... returned HTTP 404",
+      "DealerB: https://dealer-b.example/... returned HTTP 404",
     ]);
   });
 
   it("returns 500 when nothing was written at all, even if every failure was transient", () => {
     // The run achieved nothing. Whatever the cause, a human should look.
-    const summary = summarizeRun(0, [transient("UnlistedZone"), transient("Stockify")]);
+    const summary = summarizeRun(0, [transient("DealerA"), transient("DealerB")]);
     expect(summary.status).toBe(500);
     expect(summary.body.failures).toEqual([]);
     expect(summary.body.warnings).toEqual([
-      "UnlistedZone: Signal timed out.",
-      "Stockify: Signal timed out.",
+      "DealerA: Signal timed out.",
+      "DealerB: Signal timed out.",
     ]);
   });
 
   it("reports a structural and a transient failure separately in the same run", () => {
     const summary = summarizeRun(59, [
-      structural("UnlistedZone"),
-      transient("Stockify", "could not be fetched: Signal timed out."),
+      structural("DealerA"),
+      transient("DealerB", "could not be fetched: Signal timed out."),
     ]);
     expect(summary.status).toBe(500);
     expect(summary.body.failures).toEqual([
-      "UnlistedZone: parsed 0 quotes (markup likely changed)",
+      "DealerA: parsed 0 quotes (markup likely changed)",
     ]);
     expect(summary.body.warnings).toEqual([
-      "Stockify: could not be fetched: Signal timed out.",
+      "DealerB: could not be fetched: Signal timed out.",
     ]);
   });
 
@@ -186,7 +186,7 @@ describe("summarizeRun", () => {
     // Keeps a clean run's body exactly as it was, so the presence of the key at
     // all is the signal the workflow annotates on.
     expect("warnings" in summarizeRun(112, []).body).toBe(false);
-    expect("warnings" in summarizeRun(59, [structural("UnlistedZone")]).body).toBe(false);
+    expect("warnings" in summarizeRun(59, [structural("DealerA")]).body).toBe(false);
   });
 
   it("returns 500 when nothing was written and nothing failed", () => {

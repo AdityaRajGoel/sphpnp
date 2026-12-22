@@ -7,6 +7,7 @@
 // (jobs/sync.sh loop) until a call reports `wrapped`, meaning every page has been tried
 // within REFRESH_HOURS.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requirePrivateSources } from "../_shared/private-sources.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
 import { parseProfileA, parseProfileB, type ParsedProfile } from "../_shared/unlisted-profile.ts";
 
@@ -77,6 +78,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const secret = Deno.env.get("SYNC_SECRET");
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
+
+  // The filter that keeps the price services' names out of stored text needs these settings.
+  try {
+    requirePrivateSources();
+  } catch (err) {
+    return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 

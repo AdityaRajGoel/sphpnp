@@ -11,7 +11,7 @@ const FLIGHT = [
   `2:["$","div",null,{"className":"f f-span2","children":[["$","div",null,{"className":"l","children":"ISIN"}],["$","$L17",null,{"value":"INE852S01026","className":"v num mono"}]]}]`,
   `3:["$","$L16",null,{"meta":{"breakdown":{"base":{"shares":379425004},"computed":379425004,"effective":379425004}}}]`,
   `4:["$","h2",null,{"children":"About the company"}]`,
-  `5:["$","$L15",null,{"html":"<p>Chennai Super Kings (CSK), founded in 2008, plays in the <b>IPL</b>.</p><p>Buy CSK shares on UnlistedZone, available now.</p><p>Second &amp; last paragraph.</p><script>x</script>"}]`,
+  `5:["$","$L15",null,{"html":"<p>Chennai Super Kings (CSK), founded in 2008, plays in the <b>IPL</b>.</p><p>Buy CSK shares on Dealer A today.</p><p>Second &amp; last paragraph.</p><script>x</script>"}]`,
   `5:["$","$L18",null,{"rows":[{"financial_year":2026,"value_in_rupees":"lk","revenue":69714,"ebitda":16691,"pat":11379,"eps":3,"share_capital":379.4,"reserves":77290,"borrowings":16,"return_on_equity":14.65,"return_on_capital_employed":22},{"financial_year":2025,"value_in_rupees":"lk","revenue":67650,"pat":5265,"eps":1.39,"share_capital":379.4,"reserves":69000}],"quarterlyRows":[]}]`,
   `6:["$","$L19",null,{"equity":{"2025":[{"category":"Old","holding_per":100}],"2026":[{"category":"Trustees, India Cements Shareholders Trust","holding_per":30.06},{"category":"Other","holding_per":69.94}]}}]`,
 ];

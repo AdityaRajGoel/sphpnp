@@ -21,7 +21,7 @@ import { chromium, type Response } from "@playwright/test";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Target = { name: string; url: string; kind: "ipo" | "fundamentals" | "exchange" | "market" | "unlisted" | "design" };
+type Target = { name: string; url: string; kind: "ipo" | "fundamentals" | "exchange" | "market" | "design" };
 
 // Pages this repo already scrapes or whose APIs it calls, then candidate new sources.
 const TARGETS: Target[] = process.env.DISCOVERY_TARGETS
@@ -47,8 +47,6 @@ const TARGETS: Target[] = process.env.DISCOVERY_TARGETS
       { name: "niftyindices-home", url: "https://www.niftyindices.com/", kind: "market" },
       { name: "nsdl-fpi-latest", url: "https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx", kind: "market" },
       { name: "amfi-nav", url: "https://www.amfiindia.com/net-asset-value", kind: "market" },
-      { name: "unlistedzone-shares", url: "https://www.unlistedzone.com/shares", kind: "unlisted" },
-      { name: "stockify-unlisted", url: "https://stockify.net.in/unlisted-shares-price-list-india/", kind: "unlisted" },
       // Not used by any sync yet: checked as possible extra IPO and fundamentals sources.
       { name: "moneycontrol-ipo", url: "https://www.moneycontrol.com/ipo/", kind: "ipo" },
       { name: "bse-public-issues", url: "https://www.bseindia.com/markets/PublicIssues/IPOIssues_new.aspx", kind: "ipo" },

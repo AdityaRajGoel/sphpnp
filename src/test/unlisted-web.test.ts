@@ -90,7 +90,7 @@ describe("homepageInfo", () => {
     expect(homepageInfo(html, "https://x.example.com").description).toBeNull();
   });
   it("rejects a description naming a dealer", () => {
-    const html = '<head><meta name="description" content="Buy Acme Industries pre-IPO shares at the best price through Stockify, the most trusted unlisted shares platform in India."></head>';
+    const html = '<head><meta name="description" content="Buy Acme Industries pre-IPO shares at the best price through DealerB, the most trusted unlisted shares platform in India."></head>';
     expect(homepageInfo(html, "https://x.example.com").description).toBeNull();
   });
   it("decodes entities and collapses whitespace in a good description", () => {

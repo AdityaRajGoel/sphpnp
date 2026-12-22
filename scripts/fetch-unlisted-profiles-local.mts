@@ -2,8 +2,10 @@
 // IPs, so this runs from a home connection). Writes JSONL rows shaped like the
 // sync-unlisted-profiles upsert; touches no database or server. Resumable via progress.json.
 //   node --experimental-strip-types --no-warnings scripts/fetch-unlisted-profiles-local.mts
-// Env: MAX_MINUTES (default 8) stops cleanly so a run can be resumed in chunks.
+// Env: MAX_MINUTES (default 8) stops cleanly so a run can be resumed in chunks;
+// UNLISTED_SOURCE_* as in functions.env, for the filter on the price services' names.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { requirePrivateSources } from "../supabase/functions/_shared/private-sources.ts";
 import { parseProfileA } from "../supabase/functions/_shared/unlisted-profile.ts";
 import { SOURCE_A_SITEMAP, shapeRow, sitemapCompanyUrls } from "./lib/unlisted-local.mts";
 
@@ -25,6 +27,7 @@ async function getText(url: string): Promise<string> {
   return await res.text();
 }
 
+requirePrivateSources();
 mkdirSync(DIR, { recursive: true });
 const progress: Progress = existsSync(PROGRESS) ? JSON.parse(readFileSync(PROGRESS, "utf8")) : { saved: [], failed: {} };
 const savePath = () => writeFileSync(PROGRESS, JSON.stringify(progress));

@@ -144,7 +144,7 @@ export const REVEAL_ALLOWLIST: readonly string[] = [
   "src/pages/PricingPage.tsx",
   "src/pages/ProductsPage.tsx",
   "src/pages/ReportsPage.tsx",
-  "src/pages/UnlistedZonePage.tsx",
+  "src/pages/UnlistedSpacePage.tsx",
 ];
 ```
 
@@ -665,7 +665,7 @@ git commit -m "refactor(motion): move component reveals onto shared presets"
 10 pages. Empties `REVEAL_ALLOWLIST` and finishes the sweep.
 
 **Files:**
-- Modify: `src/pages/PricingPage.tsx` (7 reveals), `ContactPage.tsx` (4), `UnlistedZonePage.tsx` (3), `OpenAccountPage.tsx` (3), `HolidayCalendarPage.tsx` (2), `DepositoryServicesPage.tsx` (2), `ReportsPage.tsx` (1), `ProductsPage.tsx` (1), `BrokerageCalculatorPage.tsx` (1), `ArticlePage.tsx` (1)
+- Modify: `src/pages/PricingPage.tsx` (7 reveals), `ContactPage.tsx` (4), `UnlistedSpacePage.tsx` (3), `OpenAccountPage.tsx` (3), `HolidayCalendarPage.tsx` (2), `DepositoryServicesPage.tsx` (2), `ReportsPage.tsx` (1), `ProductsPage.tsx` (1), `BrokerageCalculatorPage.tsx` (1), `ArticlePage.tsx` (1)
 - Modify: `src/test/motion-allowlist.ts`
 
 **Interfaces:**
