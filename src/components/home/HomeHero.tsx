@@ -98,7 +98,7 @@ export default function HomeHero() {
               </p>
               {nifty?.change_pct != null && (
                 <p className={`mt-1.5 font-mono text-sm tabular-nums ${nifty.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                  {nifty.change_pct >= 0 ? "+" : ""}{fmt(nifty.change_pct)}% today
+                  {nifty.change_pct >= 0 ? "+" : ""}{fmt(nifty.change_pct)}% on the day
                 </p>
               )}
               {hi !== null && lo !== null && <p className="mt-2 font-mono text-[0.6875rem] text-white/75">1-year low {fmt(lo, 0)} · high {fmt(hi, 0)}</p>}
