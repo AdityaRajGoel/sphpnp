@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import { indexCloses, latestIndexValuations, shortDate } from "@/lib/market-data";
+import { indexPath } from "@/lib/market-lists";
 import { recentIndexCloses } from "@/lib/index-sparks";
 import { useStagger } from "@/components/ui/stagger";
 import AnimatedNumber from "@/components/ui/animated-number";
@@ -121,7 +122,7 @@ export default function HomeHero() {
           const r = find(name);
           return (
             <motion.li key={name} {...stagger.child}>
-              <Link to={`/indices/${name.toLowerCase().replace(/\s+/g, "-")}`} className="block rounded-surface focus-visible:outline-offset-4">
+              <Link to={indexPath(name)} className="block rounded-surface focus-visible:outline-offset-4">
                 <StatTile
                   explain={false}
                   className="h-full transition-shadow duration-fast hover:shadow-elev-2"
