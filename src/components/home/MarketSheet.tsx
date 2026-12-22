@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { latestIndexValuations, shortDate, type IndexValuation } from "@/lib/market-data";
+import { indexPath } from "@/lib/market-lists";
 import { useStagger } from "@/components/ui/stagger";
 import Sparkline from "@/components/ui/sparkline";
 import { ChangeChip, fmt, useIndexSparks } from "@/components/home/HomeHero";
@@ -58,7 +59,7 @@ export default function MarketSheet() {
               return (
                 <motion.tr key={r.index_name} {...stagger.child}>
                   <th scope="row" className="px-5 text-left font-medium md:px-7">
-                    <Link to={`/indices/${r.index_name.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-secondary">{label}</Link>
+                    <Link to={indexPath(r.index_name)} className="hover:text-secondary">{label}</Link>
                   </th>
                   <td className="num px-3">{fmt(r.close)}</td>
                   <td className="num px-3"><ChangeChip value={r.change_pct} /></td>

@@ -31,6 +31,12 @@ const storedName = (indexName: string) => STORED_NAME[indexName] ?? indexName;
 
 export const indexBySlug = (slug: string | undefined) => INDEX_NAMES.find((n) => listSlug(n) === slug) ?? null;
 
+/** An index's own page, or the indices hub for one we hold no member list for (Midcap 100, Smallcap 100). */
+export function indexPath(name: string): string {
+  const slug = listSlug(name);
+  return indexBySlug(slug) ? `/indices/${slug}` : "/indices";
+}
+
 export type Constituent = { symbol: string; company: string | null; industry: string | null; as_of: string };
 export type IndexValuation = { trade_date: string; close: number | null; change_pct: number | null; pe: number | null; pb: number | null; div_yield: number | null };
 
