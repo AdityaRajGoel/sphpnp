@@ -387,9 +387,11 @@ Requires **Node.js 22+**.
 git clone https://github.com/AdityaRajGoel/sphpnp
 cd sphpnp
 npm install
-cp .env.example .env    # then fill in your Supabase values
 npm run dev             # http://localhost:8080
 ```
+
+That is all: pages load real data from the public API, with no account or keys. To use your own
+Supabase project instead, copy `.env.example` to `.env` and fill it in.
 
 <details>
 <summary><b>Environment variables</b></summary>
@@ -399,9 +401,9 @@ design**. The Supabase anon key is safe to expose because every table is protect
 Security.
 
 ```sh
-VITE_SUPABASE_URL=https://api.sphpnp.com
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-public-key
-VITE_SUPABASE_PROJECT_ID=self-hosted
+VITE_SUPABASE_PROJECT_ID=your-project-id
 ```
 
 Server-side secrets are **never** stored in this repo or in `.env`. On the VPS they live in
