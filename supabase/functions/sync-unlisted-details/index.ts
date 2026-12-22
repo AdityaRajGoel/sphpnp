@@ -6,6 +6,7 @@
 // loop (jobs/sync.sh loop) until a call reports `wrapped`, meaning every company has been
 // refreshed within REFRESH_HOURS.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { namesPrivateSource, requirePrivateSources, type PrivateSources } from "../_shared/private-sources.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
 import { parseCompanyPage } from "../_shared/unlisted-company.ts";
 import { parseGoogleNewsRss, unlistedNewsQuery, type NewsItem } from "../_shared/google-news.ts";
@@ -20,10 +21,6 @@ const SPACING_MS = 1500;
 const FETCH_TIMEOUT_MS = 20_000;
 /** A company refreshed more recently than this is skipped; the pass is done when none are older. */
 const REFRESH_HOURS = 20;
-/** Only the service whose company pages carry the structured data the parser reads. */
-const DETAIL_HOST = "www.unlistedzone.com";
-/** The price services are never named on the site: a headline that names one is dropped. */
-const NAMES_THE_SERVICE = /unlisted\s*zone|stockify/i;
 /** Headlines kept per company. */
 const NEWS_LIMIT = 6;
 
@@ -94,6 +91,13 @@ Deno.serve(async (req) => {
   const secret = Deno.env.get("SYNC_SECRET");
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
 
+  let sources: PrivateSources;
+  try {
+    sources = requirePrivateSources();
+  } catch (err) {
+    return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
+
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   const [quotes, details] = await Promise.all([
@@ -103,12 +107,14 @@ Deno.serve(async (req) => {
   if (quotes.error) return json({ error: `quotes read failed: ${quotes.error.message}` }, 500);
   if (details.error) return json({ error: `details read failed: ${details.error.message}` }, 500);
 
+  // Only source A's company pages carry the structured data the parser reads.
+  const detailOrigin = new URL(sources.a.listUrl).origin;
   const refreshed = new Map((details.data ?? []).map((d) => [d.match_key as string, Date.parse(d.attempted_at as string)]));
   const cutoff = Date.now() - REFRESH_HOURS * 3_600_000;
   const due = new Map<string, { name: string; url: string; last: number }>();
   for (const q of quotes.data ?? []) {
     const url = String(q.quote_url ?? "");
-    if (!url.startsWith(`https://${DETAIL_HOST}/`)) continue;
+    if (!url.startsWith(`${detailOrigin}/`)) continue;
     const key = companyKey(String(q.company_name));
     const last = refreshed.get(key) ?? 0;
     if (key && last < cutoff && !due.has(key)) due.set(key, { name: String(q.company_name), url, last });
@@ -126,7 +132,7 @@ Deno.serve(async (req) => {
       if (d.price_series.length === 0 && d.financials.length === 0 && d.about.length === 0) {
         failures.push({ company: company.name, message: "parsed nothing (markup likely changed)" });
       } else {
-        const news = (await fetchNews(company.name)).filter((n) => !NAMES_THE_SERVICE.test(`${n.title} ${n.source}`));
+        const news = (await fetchNews(company.name)).filter((n) => !namesPrivateSource(`${n.title} ${n.source}`));
         const { error } = await supabase.from("unlisted_company_details").upsert({
           match_key: key, company_name: company.name, ...d, news, fetched_at: new Date().toISOString(),
         }, { onConflict: "match_key" });

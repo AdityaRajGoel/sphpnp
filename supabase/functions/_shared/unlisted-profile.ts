@@ -10,6 +10,7 @@
  *
  * Pure (no Deno or DOM APIs) so the site's tests exercise exactly what the sync runs.
  */
+import { namesPrivateSource } from "./private-sources.ts";
 import { decodeFlight, flightTextRow, valueAfter } from "./unlisted-company.ts";
 import { capAtSentence, dropPromoSentences } from "./unlisted-text-clean.ts";
 
@@ -95,8 +96,9 @@ const MAX_HOLDERS = 15;
 const MIN_REMAINDER = 40;
 const ISIN = /^IN[A-Z0-9]{10}$/;
 
-/** Text the site never shows: the two sources' names, the price services' names, and any word on availability. */
-export const OFF_LIMITS = /incred|unlisted\s*bazar|unlistedbazar|unlisted\s*zone|stockify|in stock|out of stock|availab/i;
+/** Text the site never shows, besides the price services' names: the two sources' names and any word on availability. */
+export const OFF_LIMITS = /incred|unlisted\s*bazar|unlistedbazar|in stock|out of stock|availab/i;
+const offLimits = (text: string) => OFF_LIMITS.test(text) || namesPrivateSource(text);
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
 
@@ -120,7 +122,7 @@ export function plain(v: unknown): string {
 /** A short text field, or null when empty, a placeholder, or touching an off-limits subject. */
 export function textOrNull(v: unknown, max = 200): string | null {
   const t = plain(v);
-  if (t === "" || /^(-+|n\/?a|null|unknown|not available)$/i.test(t) || OFF_LIMITS.test(t)) return null;
+  if (t === "" || /^(-+|n\/?a|null|unknown|not available)$/i.test(t) || offLimits(t)) return null;
   return t.length > max ? t.slice(0, max) : t;
 }
 
@@ -145,7 +147,7 @@ function paragraphs(v: unknown): string[] {
   return v
     .split(/<\/p>|<br\s*\/?>|<\/li>|<\/h\d>|\n+/i)
     .map(plain)
-    .map((p) => dropPromoSentences(p.split(/(?<=[.!?])\s+/).filter((s) => !OFF_LIMITS.test(s)).join(" ").trim()))
+    .map((p) => dropPromoSentences(p.split(/(?<=[.!?])\s+/).filter((s) => !offLimits(s)).join(" ").trim()))
     .filter((p) => p.length >= MIN_PARAGRAPH || /[.!?]$/.test(p))
     .map((p) => capAtSentence(p, MAX_PARAGRAPH));
 }
@@ -172,7 +174,7 @@ export function dedupeParagraphs(list: string[]): string[] {
 
 function lines(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
-  return v.map((s) => plain(s)).filter((s) => s.length > 1 && !OFF_LIMITS.test(s)).slice(0, MAX_LIST_ITEMS);
+  return v.map((s) => plain(s)).filter((s) => s.length > 1 && !offLimits(s)).slice(0, MAX_LIST_ITEMS);
 }
 
 function people(v: unknown): Array<{ name: string; role: string }> {
@@ -204,7 +206,7 @@ export function safeWebsite(v: unknown): string | null {
   if (!t) return null;
   try {
     const u = new URL(t);
-    if ((u.protocol !== "https:" && u.protocol !== "http:") || OFF_LIMITS.test(u.hostname)) return null;
+    if ((u.protocol !== "https:" && u.protocol !== "http:") || offLimits(u.hostname)) return null;
     return u.toString();
   } catch {
     return null;

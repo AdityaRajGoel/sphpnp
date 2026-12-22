@@ -7,6 +7,7 @@
  * Pure (no Deno or DOM APIs) so the site's tests exercise exactly what the sync runs.
  */
 
+import { namesPrivateSource } from "./private-sources.ts";
 import { capAtSentence, dropPromoSentences } from "./unlisted-text-clean.ts";
 
 export interface AnnualFinancials {
@@ -113,8 +114,8 @@ function sharesOutstanding(text: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** Text the site never shows: the services' names, and any word on stock availability. */
-const OFF_LIMITS = /unlisted\s*zone|stockify|in stock|out of stock|availab/i;
+/** Text the site never shows, besides the price services' names: any word on stock availability. */
+const OFF_LIMITS = /in stock|out of stock|availab/i;
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
 
@@ -158,7 +159,7 @@ function about(text: string): string[] {
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
     .split(/<\/p>|<br\s*\/?>|<\/li>|<\/h\d>/i)
     .map((p) => p.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, (e) => ENTITIES[e] ?? " ").replace(/\s+/g, " ").trim())
-    .filter((p) => p.length > 1 && !OFF_LIMITS.test(p))
+    .filter((p) => p.length > 1 && !OFF_LIMITS.test(p) && !namesPrivateSource(p))
     .map(dropPromoSentences)
     .filter((p) => p.length > 1)
     .slice(0, MAX_PARAGRAPHS)

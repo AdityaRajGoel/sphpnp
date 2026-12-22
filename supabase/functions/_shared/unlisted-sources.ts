@@ -4,7 +4,7 @@
  * function and Vitest.
  *
  * It lives apart from sync-unlisted-quotes/index.ts for one reason: when
- * Stockify's markup changed, the parser silently produced zero rows and nothing
+ * one source's markup changed, the parser silently produced zero rows and nothing
  * in the repository could have caught it, because the parser was welded to a
  * `fetch`. Every rule that decides what a quote IS now sits behind a function
  * that a fixture can be pointed at.
@@ -13,6 +13,8 @@
  * numbers actually published in the document a plain GET returns are read.
  * Nothing here derives, interpolates or guesses a price.
  */
+
+import type { PriceSource } from "./private-sources.ts";
 
 export interface Quote {
   match_key: string;
@@ -28,10 +30,6 @@ export interface Quote {
   /** Deep link to that company's page, so a reader can verify one number. */
   quote_url: string | null;
 }
-
-export const UNLISTEDZONE_URL = "https://www.unlistedzone.com/shares";
-export const STOCKIFY_URL =
-  "https://stockify.net.in/unlisted-shares-price-list-india/";
 
 /**
  * Dealers name the same company differently — "NSE India Limited Unlisted
@@ -95,7 +93,7 @@ export function companyKey(name: string): string {
  * Both dealers are Next.js apps that ship their lists as escaped JSON inside
  * `self.__next_f.push([1,"..."])`, so the array is extracted and parsed rather
  * than scraped out of rendered markup. That is not a stylistic preference: an
- * earlier UnlistedZone parser matched `"name"` and read the other fields from a
+ * earlier source A parser matched `"name"` and read the other fields from a
  * fixed window after it, which silently misattributed data because `slug`
  * precedes `name` in each object — Hindustan Power Exchange was being labelled
  * with Onix's sector. Parsing the real array removes that whole class of bug.
@@ -146,7 +144,7 @@ function positiveNumber(value: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function parseUnlistedZone(html: string): Quote[] {
+export function parseSourceA(html: string, source: PriceSource): Quote[] {
   const out: Quote[] = [];
   const seen = new Set<string>();
 
@@ -172,16 +170,16 @@ export function parseUnlistedZone(html: string): Quote[] {
       // Kept only when it parses as a real date; a malformed value would
       // otherwise be shown to readers as the quote's age.
       as_of: asOf && !Number.isNaN(Date.parse(asOf)) ? asOf.slice(0, 10) : null,
-      quote_url: slug ? `${UNLISTEDZONE_URL}/${slug}` : null,
-      source: "UnlistedZone",
-      source_url: UNLISTEDZONE_URL,
+      quote_url: slug ? `${source.companyUrl}/${slug}` : null,
+      source: source.name,
+      source_url: source.listUrl,
     });
   }
   return out;
 }
 
 /**
- * Stockify moved from a server-rendered price table to a Next.js app, and the
+ * Source B moved from a server-rendered price table to a Next.js app, and the
  * old parser — which matched "<company> Unlisted Shares ₹1,234.56" as adjacent
  * text — went to zero rows overnight. In the current markup a sector line, a
  * category pill and a "Price" label all sit between the company name and its
@@ -200,7 +198,7 @@ export function parseUnlistedZone(html: string): Quote[] {
  * They were verified to agree: across the 18 companies present in both, zero
  * price disagreements. Merging is what keeps coverage from silently halving.
  */
-export function parseStockify(html: string): Quote[] {
+export function parseSourceB(html: string, source: PriceSource): Quote[] {
   const out: Quote[] = [];
   const seen = new Set<string>();
 
@@ -222,9 +220,9 @@ export function parseStockify(html: string): Quote[] {
       match_key: key,
       company_name: name,
       price,
-      // Deliberately null, though `data` does carry a sector. Stockify files it
+      // Deliberately null, though `data` does carry a sector. Source B files it
       // lowercase and free-form ("non banking financial company") where
-      // UnlistedZone files a short label, and the comparison block shows
+      // source A files a short label, and the comparison block shows
       // whichever source's sector it finds first — so importing this one would
       // make the same company's sector change wording depending on which
       // dealer happened to be read first.
@@ -237,9 +235,9 @@ export function parseStockify(html: string): Quote[] {
       // drives the "as of" date shown above the whole comparison table — so
       // borrowing it would put a date on a number it does not describe.
       as_of: null,
-      quote_url: slug ? `https://stockify.net.in/companies/${slug}` : null,
-      source: "Stockify",
-      source_url: STOCKIFY_URL,
+      quote_url: slug ? `${source.companyUrl}/${slug}` : null,
+      source: source.name,
+      source_url: source.listUrl,
     });
   }
   return out;

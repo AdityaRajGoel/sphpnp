@@ -6,25 +6,27 @@ import {
   companyKey,
   extractEmbeddedArray,
   matchKey,
-  parseStockify,
-  parseUnlistedZone,
+  parseSourceA,
+  parseSourceB,
 } from "../../supabase/functions/_shared/unlisted-sources";
+import { requirePrivateSources } from "../../supabase/functions/_shared/private-sources";
 
-const stockifyHtml = readFileSync(
-  "src/test/fixtures/unlisted/stockify-price-list.html",
+const sources = requirePrivateSources();
+const listHtml = readFileSync(
+  "src/test/fixtures/unlisted/price-list-b.html",
   "utf-8",
 );
 
 /**
  * These exist because of a scheduled run that failed with
- * `{"upserted":23,"failures":["Stockify: parsed 0 quotes (markup likely changed)"]}`.
+ * `{"upserted":23,"failures":["<source>: parsed 0 quotes (markup likely changed)"]}`.
  * The failure was reported correctly - the parser really had stopped working -
  * but nothing in the repository could have caught it before the cron did,
- * because the parsing was welded to a `fetch`. A fixture of the real page is
- * the only thing that turns a dealer's redesign into a test failure.
+ * because the parsing was welded to a `fetch`. A fixture of the real page's
+ * payload is the only thing that turns a dealer's redesign into a test failure.
  */
-describe("parseStockify", () => {
-  const quotes = parseStockify(stockifyHtml);
+describe("parseSourceB", () => {
+  const quotes = parseSourceB(listHtml, sources.b);
 
   it("parses the price list the old text regex went blind to", () => {
     // The regression was zero. Any number here beats the old behaviour, but the
@@ -69,7 +71,7 @@ describe("parseStockify", () => {
   it("links each quote to the company's own page", () => {
     const avt = quotes.find((q) => q.match_key === "a-v-thomas-co")!;
     expect(avt.quote_url).toBe(
-      "https://stockify.net.in/companies/a-v-thomas-and-company-ltd-unlisted-shares",
+      "https://dealer-b.example/companies/a-v-thomas-and-company-ltd-unlisted-shares",
     );
   });
 
@@ -84,9 +86,9 @@ describe("parseStockify", () => {
   });
 
   it("stamps every row with the source it came from", () => {
-    expect(quotes.every((q) => q.source === "Stockify")).toBe(true);
+    expect(quotes.every((q) => q.source === "DealerB")).toBe(true);
     expect(
-      quotes.every((q) => q.source_url.startsWith("https://stockify.net.in/")),
+      quotes.every((q) => q.source_url.startsWith("https://dealer-b.example/")),
     ).toBe(true);
   });
 
@@ -94,11 +96,11 @@ describe("parseStockify", () => {
   // contract only holds if the parser really does return empty when the page
   // is not the page it expects, rather than throwing.
   it("returns empty, without throwing, when the payload is gone", () => {
-    expect(parseStockify("<html><body>nothing here</body></html>")).toEqual([]);
+    expect(parseSourceB("<html><body>nothing here</body></html>", sources.b)).toEqual([]);
   });
 });
 
-describe("parseUnlistedZone", () => {
+describe("parseSourceA", () => {
   // Built to the same flight-payload shape the live page uses, including the
   // escaping, so the shared extractor is exercised the way production hits it.
   const html = `<script>self.__next_f.push([1,"7:{\\"shares\\":[
@@ -108,21 +110,21 @@ describe("parseUnlistedZone", () => {
   ]}"])</script>`;
 
   it("reads the published fields", () => {
-    const [acme] = parseUnlistedZone(html);
+    const [acme] = parseSourceA(html, sources.a);
     expect(acme.company_name).toBe("Acme & Sons Limited");
     expect(acme.price).toBe(1234.5);
     expect(acme.sector).toBe("Manufacturing");
     expect(acme.lot_size).toBe(100);
     expect(acme.as_of).toBe("2026-08-10");
-    expect(acme.quote_url).toBe("https://www.unlistedzone.com/shares/acme-ltd");
+    expect(acme.quote_url).toBe("https://dealer-a.example/shares/acme-ltd");
   });
 
   it("drops a company published at zero", () => {
-    expect(parseUnlistedZone(html).some((q) => q.company_name === "Zero Co")).toBe(false);
+    expect(parseSourceA(html, sources.a).some((q) => q.company_name === "Zero Co")).toBe(false);
   });
 
   it("refuses a malformed date rather than showing it as the quote's age", () => {
-    const q = parseUnlistedZone(html).find((x) => x.company_name === "No Date Co")!;
+    const q = parseSourceA(html, sources.a).find((x) => x.company_name === "No Date Co")!;
     expect(q.as_of).toBeNull();
     // A zero lot size is a placeholder too, not a dealable minimum.
     expect(q.lot_size).toBeNull();
@@ -131,7 +133,7 @@ describe("parseUnlistedZone", () => {
 
 describe("extractEmbeddedArray", () => {
   it("returns empty for a key that is not present", () => {
-    expect(extractEmbeddedArray(stockifyHtml, "nosuchkey")).toEqual([]);
+    expect(extractEmbeddedArray(listHtml, "nosuchkey")).toEqual([]);
   });
 
   // The bracket walk exists for this: a '[' inside a company name must not be
@@ -155,7 +157,7 @@ describe("matchKey", () => {
     expect(matchKey("NSE India Ltd")).toBe("nse-india");
   });
 
-  it("drops the 'Share Price' Stockify appends to some names", () => {
+  it("drops the 'Share Price' source B appends to some names", () => {
     expect(matchKey("Airtel Payments Bank Unlisted Share Price")).toBe("airtel-payments-bank");
   });
 
