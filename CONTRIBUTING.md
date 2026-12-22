@@ -42,20 +42,12 @@ Requires Node.js 22 or later.
 git clone https://github.com/AdityaRajGoel/sphpnp
 cd sphpnp
 npm ci                  # also enables the pre-commit secret scan
-cp .env.example .env    # see below
 npm run dev             # http://localhost:8080
 ```
 
-For `.env`, point the app at the public API so pages load real data:
-
-```sh
-VITE_SUPABASE_URL=https://api.sphpnp.com
-VITE_SUPABASE_PUBLISHABLE_KEY=<the anon key>   # public; copy it from the live site's network requests
-VITE_SUPABASE_PROJECT_ID=self-hosted
-```
-
-The anon key is public by design (it ships in the site's JavaScript); row-level security limits what it can do.
-You don't need any server secret to work on the frontend.
+You don't need a `.env` or any key: without one, pages load real data from the public API. That is
+the live site's API, so please don't load-test or script against it. To use your own Supabase
+project, copy `.env.example` to `.env` and fill it in.
 
 Backend work (edge functions in `supabase/functions`, migrations in `supabase/migrations`) can be
 tested with unit tests and fixtures (`src/test/fixtures`). Maintainers deploy it.

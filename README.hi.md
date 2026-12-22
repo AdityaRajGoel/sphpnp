@@ -124,8 +124,9 @@ Rajat Finance, **Shri Parasram Holdings Pvt. Ltd.** का प्राधिक
 git clone https://github.com/AdityaRajGoel/sphpnp
 cd sphpnp
 npm install
-cp .env.example .env    # then fill in your Supabase values
 npm run dev             # http://localhost:8080
 ```
+
+बस इतना ही: पेज पब्लिक API से असली डेटा दिखाते हैं, किसी अकाउंट या key की ज़रूरत नहीं।
 
 पर्यावरण चर (environment variables), स्क्रिप्ट्स, टेस्टिंग और होस्टिंग का पूरा विवरण [English README](README.md#getting-started) में है। कोड, कमांड और फ़ाइलों के नाम English में ही रखे गए हैं।
