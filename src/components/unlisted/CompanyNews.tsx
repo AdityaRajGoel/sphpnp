@@ -84,7 +84,7 @@ export function CompanyNews({ stories, companyName }: { stories: UnlistedStory[]
           ))}
         </div>
       )}
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-xl border bg-card">
         {shown.map((s) => <StoryRow key={`${s.kind}-${s.url}-${s.title}`} story={s} />)}
       </ul>
       {filtered.length > INITIAL && (

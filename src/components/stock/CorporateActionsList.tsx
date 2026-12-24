@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import TileGrid from "@/components/ui/tile-grid";
 import { revealItem, revealSection } from "@/lib/motion";
 import { toCell } from "@/lib/fundamentals";
 import type { CorporateAction } from "@/hooks/useStockFundamentals";
@@ -27,12 +28,12 @@ export default function CorporateActionsList({ actions }: { actions: CorporateAc
           No dividends, splits or bonuses recorded for this company yet.
         </Card>
       ) : (
-        <ul className="space-y-2">
+        <TileGrid as="ul" phone={1} tablet={2} desktop={3}>
           {actions.map((a, i) => {
             const value = toCell(a.value, formatActionValue);
             return (
             <motion.li key={`${a.ex_date}-${a.action_type}-${i}`} {...revealItem(i)}>
-              <Card className="p-4 flex items-start justify-between gap-4">
+              <Card className="p-4 h-full flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <Badge variant="outline" className="capitalize">{a.action_type}</Badge>
@@ -57,7 +58,7 @@ export default function CorporateActionsList({ actions }: { actions: CorporateAc
             </motion.li>
             );
           })}
-        </ul>
+        </TileGrid>
       )}
     </motion.section>
   );

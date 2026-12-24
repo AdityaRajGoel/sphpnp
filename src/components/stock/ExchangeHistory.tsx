@@ -29,7 +29,7 @@ export default function ExchangeHistory({ symbol }: { symbol: string }) {
     <Card className="min-w-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
-          <h2 className="font-heading text-lg font-bold">Price &amp; delivery on the exchange</h2>
+          <h2 className="text-h3">Price &amp; delivery on the exchange</h2>
           <p className="text-xs text-muted-foreground">
             NSE bhavcopy to {shortDate(last.date)} · delivery {last.delivery?.toFixed(1) ?? "—"}% today vs {avgDelivery.toFixed(1)}% average
             {last.bse !== null ? ` · BSE close ₹${last.bse.toLocaleString("en-IN")}` : ""}

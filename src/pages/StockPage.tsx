@@ -13,6 +13,7 @@ import SEOHead from "@/components/SEOHead";
 import PageTransition from "@/components/PageTransition";
 import ScrollProgress from "@/components/ScrollProgress";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { COMPANY_MAIN, FOLDED_STACK } from "@/lib/page-layout";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import NotFound from "@/pages/NotFound";
 import LiteStockPage from "@/pages/LiteStockPage";
@@ -45,6 +46,7 @@ import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import AnalystFundView from "@/components/stock/AnalystFundView";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
 import { useFilingFacts } from "@/hooks/useFilingFacts";
+import { hasCompanySection, useCompanyProfile } from "@/hooks/use-company-profile";
 import StockProvenance from "@/components/stock/StockProvenance";
 import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
 const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
@@ -85,6 +87,7 @@ export default function StockPage() {
   const st = useStockStatements(symbol);
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
+  const showCompany = hasCompanySection(useCompanyProfile(symbol), facts);
   const analytics = useStockAnalytics(symbol);
   // Same query StockIndexLinks runs further down, so the F&O chip costs no request.
   const membership = useStockMembership(symbol?.toUpperCase());
@@ -197,8 +200,9 @@ export default function StockPage() {
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Stock Screener", url: "/screener" }, { name: breadcrumbLabel }]}
       />
       <Header />
-      <main id="main-content" className="container mx-auto px-4 py-8 max-sm:pt-4 max-w-7xl">
+      <main id="main-content" className={COMPANY_MAIN}>
         <VisibleBreadcrumbs
+          inset
           items={[
             { name: "Home", url: "/" },
             { name: "Stock Screener", url: "/screener" },
@@ -225,7 +229,7 @@ export default function StockPage() {
           // regression it was written to catch.
           <div
             ref={contentRef}
-            className="space-y-10 max-md:space-y-4"
+            className={FOLDED_STACK}
             data-stock-state={hasFinancials ? "ready" : "unsynced"}
           >
             <motion.header {...revealSection}>
@@ -282,7 +286,7 @@ export default function StockPage() {
 
             {/* One group, evenly spaced: each strip had its own mt-6. */}
             {s.header && (
-              <div className="mt-6 space-y-3">
+              <div className="space-y-3 empty:hidden">
                 <LatestResults symbol={s.header.symbol} />
                 <RedFlagsCard symbol={s.header.symbol} />
                 <StockIndexLinks symbol={s.header.symbol} />
@@ -310,7 +314,7 @@ export default function StockPage() {
                 <NewsFilingsTimeline symbol={s.header.symbol} name={s.header.name} />
               </MobileSection>
             )}
-            {s.header && (
+            {s.header && showCompany && (
               <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
                 <CompanyProfileCard symbol={s.header.symbol} hasBoardCard={Boolean(facts?.governance)} />
                 {facts && (
@@ -410,27 +414,27 @@ export default function StockPage() {
               </Suspense>
             )}
             {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}
-            {/* Short lists, two to a row on wide screens: one per row left half
-                of a desktop blank and made the page's tail a long scroll. Each
-                renders nothing when empty, so the grid closes up. */}
-            <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0 empty:hidden">
-              <CorporateActionsList actions={s.actions} />
-              {s.header && interactive && <StockDeals symbol={s.header.symbol} />}
-              {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
-              {s.header && interactive && <LegalWatch symbol={s.header.symbol} />}
-              {s.header && <SebiActionsList symbol={s.header.symbol} />}
-            </div>
+            {/* Each across the page, its own cards side by side. Paired two to a row, a
+                three-line list sat beside a twenty-row one and left up to 980px blank. */}
+            <CorporateActionsList actions={s.actions} />
+            {s.header && interactive && <StockDeals symbol={s.header.symbol} />}
+            {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
+            {s.header && interactive && <LegalWatch symbol={s.header.symbol} />}
+            {s.header && <SebiActionsList symbol={s.header.symbol} />}
             {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
             </MobileSection>
             <StockProvenance filing={s.filing} />
           </div>
         )}
         {faqItems.length > 0 && (
+          <div className="mt-8 max-md:mt-6">
           <FAQ
+            embedded
             title={`${s.header?.name ?? symbol?.toUpperCase() ?? "This stock"}: common questions`}
             subtitle="Answered from the figures on this page."
             items={faqItems.map((item) => ({ q: item.question, a: item.answer }))}
           />
+          </div>
         )}
       </main>
       <WhatsAppButton />

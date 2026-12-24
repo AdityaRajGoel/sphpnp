@@ -21,29 +21,37 @@ export function hostnameOf(url: string): string {
   }
 }
 
-function BulletList({ id, title, items }: { id: string; title: string; items: string[] }) {
+function BulletList({ id, title, items, columns }: { id: string; title: string; items: string[]; columns: boolean }) {
   return (
     <div className="min-w-0 space-y-2">
       <h3 id={id} className="font-semibold">{title}</h3>
-      <ul aria-labelledby={id} className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+      <ul aria-labelledby={id} className={`list-disc pl-5 text-sm text-muted-foreground ${columns && items.length > 1 ? "gap-x-10 md:columns-2" : ""}`}>
         {items.map((s) => {
           const { lead, text } = splitLeadIn(s);
-          return <li key={s}>{lead && <strong className="font-medium text-foreground">{lead}: </strong>}{text}</li>;
+          return <li key={s} className="mb-2 break-inside-avoid last:mb-0">{lead && <strong className="font-medium text-foreground">{lead}: </strong>}{text}</li>;
         })}
       </ul>
     </div>
   );
 }
 
-/** Strengths and risks side by side, neutral in colour: no verdict is implied. */
+const lengthOf = (items: string[]) => items.reduce((n, s) => n + s.length, 0);
+/** Close enough in length to sit side by side without a hole under the shorter list. */
+const similarLength = (a: string[], b: string[]) => {
+  const [short, long] = [lengthOf(a), lengthOf(b)].sort((x, y) => x - y);
+  return short > 0 && long / short <= 1.5;
+};
+
+/** Strengths and risks, side by side when they are about as long, neutral in colour: no verdict is implied. */
 export function StrengthsRisks({ profile }: { profile: Profile }) {
   if (profile.strengths.length === 0 && profile.weaknesses.length === 0) return null;
+  const sideBySide = similarLength(profile.strengths, profile.weaknesses);
   return (
     <section aria-labelledby="sr-h" className="space-y-3">
       <h2 id="sr-h" className="text-h3">Strengths and risks</h2>
-      <div className="grid gap-6 md:grid-cols-2">
-        {profile.strengths.length > 0 && <BulletList id="sr-s" title="Strengths" items={profile.strengths} />}
-        {profile.weaknesses.length > 0 && <BulletList id="sr-r" title="Risks" items={profile.weaknesses} />}
+      <div className={`grid gap-6 rounded-xl border bg-card p-4 md:p-5 ${sideBySide ? "md:grid-cols-2 md:gap-x-10" : ""}`}>
+        {profile.strengths.length > 0 && <BulletList id="sr-s" title="Strengths" items={profile.strengths} columns={!sideBySide} />}
+        {profile.weaknesses.length > 0 && <BulletList id="sr-r" title="Risks" items={profile.weaknesses} columns={!sideBySide} />}
       </div>
     </section>
   );
@@ -51,13 +59,15 @@ export function StrengthsRisks({ profile }: { profile: Profile }) {
 
 type FactRow = [label: string, value: string | null, href?: string];
 
-function factRows(f: ProfileFacts, isin: string | null, investorPage: string | null): FactRow[] {
+function factRows(f: ProfileFacts, isin: string | null, investorPage: string | null, hasOfferDocument: boolean): FactRow[] {
+  // A directory's "Not Filed" can be older than the offer document this page lists from SEBI.
+  const drhpStatus = hasOfferDocument && /not\s+filed/i.test(f.drhp_status ?? "") ? null : f.drhp_status;
   return [
     ["CIN", f.cin],
     ["ISIN", isin ?? f.isin],
     ["Face value", f.face_value === null ? null : `₹${fmt(f.face_value)}`],
     ["Book value", f.book_value === null ? null : `₹${fmt(f.book_value)}`],
-    ["DRHP status", f.drhp_status],
+    ["DRHP status", drhpStatus],
     ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
     ["Annual reports", investorPage ? "Investor page" : null, investorPage ?? undefined],
     ["Founded", f.founded_year == null ? null : String(f.founded_year)],
@@ -69,16 +79,19 @@ function factRows(f: ProfileFacts, isin: string | null, investorPage: string | n
   ];
 }
 
+/** Label-and-value facts in a card: the same grid for the company's facts and its registration. */
+export const FACT_LIST = "grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl border bg-card p-4 text-sm sm:grid-cols-3 md:p-5";
+
 /** Identifiers are read character by character: they never wrap mid-code. */
 const IDENTIFIERS = new Set(["CIN", "ISIN"]);
 
-export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string | null }) {
-  const rows = factRows(profile.facts, isin, profile.investor_page ?? null).filter((r) => r[1] !== null && r[1].trim() !== "");
+export function CompanyFacts({ profile, isin, hasOfferDocument = false }: { profile: Profile; isin: string | null; hasOfferDocument?: boolean }) {
+  const rows = factRows(profile.facts, isin, profile.investor_page ?? null, hasOfferDocument).filter((r) => r[1] !== null && r[1].trim() !== "");
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="facts-h" className="space-y-3">
       <h2 id="facts-h" className="text-h3">Company facts</h2>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
+      <dl className={FACT_LIST}>
         {rows.map(([label, value, href]) => (
           <div key={label} className={`min-w-0 ${IDENTIFIERS.has(label) ? "max-sm:col-span-2" : ""}`}>
             <dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm></dt>
@@ -98,7 +111,7 @@ function StatementTable({ id, title, years, rows }: { id: string; title: string;
     <section aria-labelledby={id} className="min-w-0 space-y-3">
       <h2 id={id} className="text-h3">{title}</h2>
       <p className="text-sm text-muted-foreground">₹ crore, financial years ending March.</p>
-      <div className="overflow-x-auto rounded-xl border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
@@ -136,11 +149,11 @@ function PeopleList({ title, people }: { title: string; people: Profile["board"]
   return (
     <div className="min-w-0">
       <h3 className="mb-2 font-semibold">{title}</h3>
-      <ul className="divide-y rounded-xl border text-sm">
+      <ul className="grid gap-x-6 gap-y-3 rounded-xl border bg-card p-4 text-sm sm:grid-cols-2 md:p-5 xl:grid-cols-3">
         {people.map((p) => (
           // Name above role: a long role ("Managing Director & Chief Executive Officer") beside the
           // name squeezed the name to one letter per line in the two-column layout (Dec 2026).
-          <li key={`${p.name}-${p.role}`} className="min-w-0 px-4 py-2.5">
+          <li key={`${p.name}-${p.role}`} className="min-w-0">
             <p className="break-words font-medium">{p.name}</p>
             {p.role && <p className="mt-0.5 break-words text-xs text-muted-foreground">{p.role}</p>}
           </li>
@@ -155,7 +168,8 @@ export function BoardAndManagement({ profile }: { profile: Profile }) {
   return (
     <section aria-labelledby="board-h" className="space-y-3">
       <h2 id="board-h" className="text-h3">Board and management</h2>
-      <div className="grid gap-6 md:grid-cols-2">
+      {/* One list under the other: ten directors beside three managers left most of a column blank. */}
+      <div className="space-y-5">
         <PeopleList title="Board of directors" people={profile.board} />
         <PeopleList title="Senior management" people={profile.management} />
       </div>

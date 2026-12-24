@@ -28,15 +28,16 @@ export default function ShareholdingTable({ shareholding, filing = null }: { sha
 
   return (
     <motion.section {...revealSection} aria-labelledby="shareholding-heading">
-      <SectionHeader compact as="h2" id="shareholding-heading" eyebrow="Ownership" title="Shareholding pattern" description="Who owns the company's shares, as a percentage, at each quarter end." className="mb-5" />
-      <div className="grid items-start gap-4 lg:grid-cols-[auto_1fr]">
+      <SectionHeader compact as="h2" id="shareholding-heading" title="Shareholding pattern" description="Who owns the company's shares, as a percentage, at each quarter end." className="mb-4" />
+      <div className={`grid gap-4 ${slices.length > 1 ? "lg:grid-cols-[auto_1fr]" : ""}`}>
       {slices.length > 1 && (
-        <Card className="flex flex-col items-center gap-4 p-5 sm:flex-row lg:flex-col">
+        <Card className="flex flex-col items-center justify-center gap-4 p-5 sm:flex-row">
           <Donut slices={slices} label={`Latest shareholding split: ${slices.map((s) => `${s.label} ${s.value.toFixed(1)}%`).join(", ")}`}>
             <span className="text-xs text-muted-foreground">Latest</span>
             <span className="font-mono text-sm font-medium">{quarter(dates[dates.length - 1])}</span>
           </Donut>
-          <ul className="space-y-1.5 text-sm">
+          {/* Beside the table the coloured dots there are the key; the list would only repeat its figures. */}
+          <ul className="space-y-1.5 text-sm lg:hidden">
             {slices.map((s) => (
               <li key={s.label} className="flex items-center gap-2">
                 <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
@@ -66,6 +67,7 @@ export default function ShareholdingTable({ shareholding, filing = null }: { sha
               return (
                 <tr key={series.category} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
                   <th scope="row" className="text-left p-3 font-normal text-muted-foreground">
+                    {slices.length > 1 && <span aria-hidden className="mr-2 inline-block size-2.5 rounded-full" style={{ background: slices.find((s) => s.label === series.category)?.color }} />}
                     {termFor(series.category) ? <Term id={termFor(series.category)}>{series.category}</Term> : series.category}
                   </th>
                   {dates.map((d) => (

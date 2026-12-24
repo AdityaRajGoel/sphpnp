@@ -74,6 +74,15 @@ export const isPriceJourneyTable = (rows: string[][]): boolean =>
 /** Two columns, no header: a label and its value. */
 export const isKeyValueTable = (rows: string[][]): boolean => rows.length > 0 && rows.every((row) => row.length === 2);
 
+/** Consecutive label/value tables read as one list; every other table stays as it is. */
+export function joinKeyValueTables(tables: string[][][]): string[][][] {
+  return tables.reduce<string[][][]>((out, table) => {
+    const prev = out[out.length - 1];
+    const joins = prev !== undefined && isKeyValueTable(prev) && isKeyValueTable(table);
+    return joins ? [...out.slice(0, -1), [...prev, ...table]] : [...out, table];
+  }, []);
+}
+
 /**
  * Rows with nothing to show: a lone group heading inside a wider table ("Firm Reservations"),
  * or a label whose value is blank in a label/value table. The first row of a wide table is its header.

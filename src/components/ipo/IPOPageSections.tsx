@@ -7,21 +7,22 @@ import { deriveSectionInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 import IPOSectionViewToggle, { SECTION_VIEW_KEY, type SectionView } from "@/components/ipo/IPOSectionViewToggle";
 import { AutoTerm } from "@/components/ui/term";
-import { cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable, isPriceJourneyTable, unifyRupeeColumns } from "@/lib/ipo-sections";
+import { cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable, isPriceJourneyTable, joinKeyValueTables, unifyRupeeColumns } from "@/lib/ipo-sections";
+import { layoutSections } from "@/lib/ipo-section-layout";
 
 /** "IPO Open Fri, Sep 18, 2026" -> ["IPO Open", "Fri, Sep 18, 2026"]: the timetable's one-line steps. */
 const DATED_STEP = /^(.+?)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})$/;
 
-/** Sections that read better across the full width: wide tables and long prose. */
-const isWide = (section: IpoPageSection) =>
-  section.tables.some((rows) => (rows[0]?.length ?? 0) >= 4) || section.lines.join(" ").length > 400;
+/** From this many facts, a full-width card sets them in two columns rather than stretching each across the page. */
+const TWO_COLUMNS_FROM = 2;
 
 /** Label/value facts: label above value on phones, side by side from sm up. Values wrap, never clip. */
-function KeyValueList({ rows }: { rows: string[][] }) {
+function KeyValueList({ rows, full = false }: { rows: string[][]; full?: boolean }) {
+  const columns = full && rows.length >= TWO_COLUMNS_FROM ? "lg:grid lg:grid-cols-2 lg:gap-x-10" : "";
   return (
-    <dl className="divide-y divide-border rounded-lg bg-card text-sm">
+    <dl className={`text-sm ${columns}`}>
       {rows.map(([label, value], i) => (
-        <div key={i} className="flex flex-col gap-0.5 p-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div key={i} className="flex flex-col gap-0.5 border-t border-border py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <dt className="min-w-0 text-muted-foreground sm:max-w-[45%] sm:shrink-0"><AutoTerm context="ipo">{label}</AutoTerm></dt>
           <dd className="min-w-0 break-words font-medium tabular-nums sm:text-right">{value}</dd>
         </div>
@@ -30,11 +31,16 @@ function KeyValueList({ rows }: { rows: string[][] }) {
   );
 }
 
-function SectionTable({ rows }: { rows: string[][] }) {
+/** A table's cells as shown: tidied, with empty rows and unpublished columns dropped. */
+function tidyTable(rows: string[][]): string[][] {
   const cells = rows.map((row) => row.map((cell, i) => tidyCell(cell, i > 0 ? row[0] : undefined))).filter((row) => row.some((cell) => cell !== ""));
-  const tidy = dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
+  return dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
+}
+
+function SectionTable({ rows, full = false }: { rows: string[][]; full?: boolean }) {
+  const tidy = tidyTable(rows);
   if (tidy.length === 0) return null;
-  if (isKeyValueTable(tidy)) return <KeyValueList rows={tidy} />;
+  if (isKeyValueTable(tidy)) return <KeyValueList rows={tidy} full={full} />;
   const hasHeader = sectionTableHasHeader(tidy);
   const header = hasHeader ? tidy[0] : null;
   const body = hasHeader ? tidy.slice(1) : tidy;
@@ -132,13 +138,6 @@ function PeerSection({ section, showTable }: { section: IpoPageSection; showTabl
 }
 
 /**
- * Every section of the issue's Chittorgarh page, as the page published it:
- * lot sizes per category, timetable, reservation, anchor investors, company
- * financials, objects of the issue, KPIs, valuation, shareholding, selling
- * shareholders, registrar, lead managers and contact details. Rendered from
- * what was stored, not re-interpreted - the figures are the page's own.
- */
-/**
  * The reader's chart/table preference, remembered across issues.
  *
  * Read in an effect rather than in the initial state so the value is identical
@@ -171,66 +170,87 @@ function useSectionView(): [SectionView, (next: SectionView) => void] {
   return [view, choose];
 }
 
+const LINE_SPLIT = 90;
+
+/** What the page printed as loose text: dated steps, short facts in columns, or paragraphs. */
+function SectionLines({ lines, full }: { lines: string[]; full: boolean }) {
+  if (lines.every((line) => DATED_STEP.test(line))) {
+    return <KeyValueList full={full} rows={lines.map((line) => DATED_STEP.exec(line)!.slice(1, 3))} />;
+  }
+  const shown = lines.map((line) => tidyCell(line)).filter((line) => !ORPHAN_LINK.test(line));
+  if (shown.length === 0) return null;
+  // Addresses, names and phone numbers: short lines side by side instead of one per row down the left edge.
+  const short = shown.length > 2 && shown.every((line) => line.length <= LINE_SPLIT);
+  return (
+    <div className={`text-sm leading-relaxed text-muted-foreground ${short && full ? "gap-x-10 sm:columns-2 lg:columns-3" : ""}`}>
+      {shown.map((line, i) => <p key={i} className="mb-2 break-inside-avoid break-words last:mb-0">{line}</p>)}
+    </div>
+  );
+}
+
+function SectionCard({ section, view, full }: { section: IpoPageSection; view: SectionView; full: boolean }) {
+  // A chart for the handful of sections that have an honest one; the rest (registrar, lead
+  // managers, contact details) are unchanged. It sits ABOVE the table rather than replacing
+  // any of it - the table is still the record, and the figures being drawn are its own.
+  const chart = deriveSectionInfographic(section);
+  const title = decodeEntities(section.title);
+  // "...towards the following objects:" introduces the table, so it goes above it.
+  const intro = section.tables.length > 0 ? section.lines.filter((line) => line.endsWith(":")) : [];
+  const rest = section.lines.filter((line) => !intro.includes(line));
+  // A section with no chart always shows its table, whatever the preference - "Charts" must not
+  // blank out the timetable, the registrar and the contact details, which have no chart to show.
+  const showChart = chart !== null && view !== "table";
+  const showTable = chart === null || view !== "chart";
+  return (
+    <Card className="min-w-0">
+      <CardContent className="space-y-3 p-4 md:p-6">
+        <h3 className="font-heading text-base font-bold">{title}</h3>
+        {showChart && chart && <IPOSectionInfographic chart={chart} title={title} />}
+        {PEER_WIDGET.test(section.title) && peerSummary(section).stats.length > 0 ? <PeerSection section={section} showTable={showTable} /> : <>
+          {intro.length > 0 && <SectionLines lines={intro} full={full} />}
+          {showTable && joinKeyValueTables(section.tables).map((rows, i) => <SectionTable key={i} rows={rows} full={full} />)}
+          {rest.length > 0 && <SectionLines lines={rest} full={full} />}
+        </>}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Every section of the issue's Chittorgarh page, as the page published it:
+ * lot sizes per category, timetable, reservation, anchor investors, company
+ * financials, objects of the issue, KPIs, valuation, shareholding, selling
+ * shareholders, registrar, lead managers and contact details. Rendered from
+ * what was stored, not re-interpreted - the figures are the page's own.
+ */
 export default function IPOPageSections({ sections, fetchedAt }: { sections: IpoPageSection[]; fetchedAt: string | null }) {
   const [view, setView] = useSectionView();
-  if (sections.length === 0) return null;
+  // Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too.
+  const shown = sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).filter((section) => section.tables.length > 0 || section.lines.length > 0);
+  if (shown.length === 0) return null;
   return (
-    <section className="mt-8" aria-labelledby="issue-page-heading">
+    <section aria-labelledby="issue-page-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex items-center gap-2 min-w-0">
-        <FileText className="w-5 h-5 text-secondary shrink-0" />
-        <div className="min-w-0">
-          <h2 id="issue-page-heading" className="text-h3">Full issue details</h2>
-          <p className="text-xs text-muted-foreground">
-            Details as published for this issue{fetchedAt ? `, read ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(fetchedAt))}` : ""}.
-            Verify against the RHP before applying.
-          </p>
+        <div className="flex items-start gap-2 min-w-0">
+          <FileText className="mt-0.5 w-5 h-5 shrink-0 text-secondary" />
+          <div className="min-w-0">
+            <h2 id="issue-page-heading" className="text-h3">Full issue details</h2>
+            <p className="text-xs text-muted-foreground">
+              Details as published for this issue{fetchedAt ? `, read ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(fetchedAt))}` : ""}.
+              Verify against the RHP before applying.
+            </p>
+          </div>
         </div>
-      </div>
         <IPOSectionViewToggle value={view} onChange={setView} />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-4 mt-5">
-        {/* Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too. */}
-        {sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).filter((section) => section.tables.length > 0 || section.lines.length > 0).map((section) => {
-          // A chart for the handful of sections that have an honest one; the
-          // rest (registrar, lead managers, contact details) are unchanged.
-          // It sits ABOVE the table rather than replacing any of it - the
-          // table is still the record, and the figures being drawn are its own.
-          const chart = deriveSectionInfographic(section);
-          // A section with no chart always shows its table, whatever the
-          // preference - "Charts" must not blank out the timetable, the
-          // registrar and the contact details, which have no chart to show.
-          const showChart = chart !== null && view !== "table";
-          const showTable = chart === null || view !== "chart";
-          return (
-          <Card key={section.title} className={`min-w-0 ${isWide(section) ? "lg:col-span-2" : ""}`}>
-            <CardContent className="p-4 md:p-5 space-y-3">
-              <h3 className="font-heading text-base font-bold">{decodeEntities(section.title)}</h3>
-              {showChart && chart && <IPOSectionInfographic chart={chart} title={decodeEntities(section.title)} />}
-              {PEER_WIDGET.test(section.title) && peerSummary(section).stats.length > 0 ? <PeerSection section={section} showTable={showTable} /> : <>
-              {showTable && section.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
-              {section.lines.length > 0 && section.lines.every((line) => DATED_STEP.test(line)) ? (
-                <dl className="text-sm divide-y divide-border rounded-lg bg-card">
-                  {section.lines.map((line) => {
-                    const [, label, date] = DATED_STEP.exec(line)!;
-                    return (
-                      <div key={line} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 p-2.5">
-                        <dt className="text-muted-foreground"><AutoTerm context="ipo">{label}</AutoTerm></dt>
-                        <dd className="font-medium tabular-nums text-right">{date}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              ) : section.lines.length > 0 && (
-                <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
-                  {section.lines.map((line) => tidyCell(line)).filter((line) => !ORPHAN_LINK.test(line)).map((line, i) => <p key={i} className="break-words">{line}</p>)}
-                </div>
-              )}
-              </>}
-            </CardContent>
-          </Card>
-          );
-        })}
+      <div className="mt-4 space-y-4">
+        {layoutSections(shown, (section) => deriveSectionInfographic(section) !== null).map((row) => (row.length === 1
+          ? <SectionCard key={row[0].title} section={row[0]} view={view} full />
+          : (
+            <div key={row[0].title} className="grid gap-4 lg:grid-cols-2">
+              {row.map((section) => <SectionCard key={section.title} section={section} view={view} full={false} />)}
+            </div>
+          )))}
       </div>
     </section>
   );

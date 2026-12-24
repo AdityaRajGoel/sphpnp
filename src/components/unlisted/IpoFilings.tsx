@@ -13,7 +13,7 @@ export function IpoFilings({ company }: { company: PipelineCompany }) {
     <section aria-labelledby="sebi-h" className="space-y-3">
       <h2 id="sebi-h" className="text-h3">IPO documents filed with SEBI</h2>
       <p className="text-sm text-muted-foreground">An offer document sets out the business, risks, accounts, contracts and court cases in the company's own filing.</p>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-xl border bg-card">
         {newestFirst.map((f) => (
           <li key={`${f.url}-${f.filed_on}`}>
             <a href={f.url} target="_blank" rel="noopener noreferrer" className="group flex min-h-12 items-start justify-between gap-3 px-4 py-3">

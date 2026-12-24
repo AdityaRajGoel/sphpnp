@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import SectionHeader from "@/components/ui/section-header";
 import FilingSource from "@/components/stock/FilingSource";
 import type { Filed } from "@/lib/filing-facts";
@@ -18,7 +19,7 @@ function Group({ title, items }: { title: string; items: Item[] }) {
   return (
     <div className="border-t border-border pt-4 first:border-0 first:pt-0">
       <h3 className="text-sm font-semibold">{title}</h3>
-      <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <TileGrid as="dl" plain className="mt-3">
         {items.map((i) => (
           <div key={i.label} className="min-w-0">
             <dt className="text-xs text-muted-foreground">{i.label}</dt>
@@ -26,7 +27,7 @@ function Group({ title, items }: { title: string; items: Item[] }) {
             {i.note && <dd className="text-xs text-muted-foreground">{i.note}</dd>}
           </div>
         ))}
-      </dl>
+      </TileGrid>
     </div>
   );
 }
@@ -82,7 +83,7 @@ export default function SustainabilityFacts({ filing }: { filing: Filed<Sustaina
     <motion.section {...revealSection} aria-labelledby="sustainability-heading">
       <SectionHeader compact id="sustainability-heading" title="People, reach and footprint" className="mb-4"
         description={<>What the company reported about its workforce, markets and environment for {year}.</>} />
-      <Card className="space-y-5 p-5">
+      <Card className="space-y-5 p-4 sm:p-5">
         {groups.map((g) => <Group key={g.title} {...g} />)}
         {products.length > 1 && (
           <div className="border-t border-border pt-4">

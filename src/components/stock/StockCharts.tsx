@@ -6,6 +6,7 @@ import {
 } from "recharts";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { revealItem, revealSection } from "@/lib/motion";
 import type { HolderSeries, RoePoint, StatementGrid, StatementKind } from "@/lib/statements";
@@ -198,11 +199,11 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
       </div>
 
       {stats.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <TileGrid desktop={6}>
           {stats.map((s) => (
             <Stat key={s.label} label={s.label} value={s.growth ? signed(s.value) : pct(s.value)} tone={s.growth ? toneOf(s.value) : undefined} />
           ))}
-        </div>
+        </TileGrid>
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -323,7 +324,9 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
             subtitle={`₹ by fiscal year of the ex-date; the latest year runs to date.${dividends.reset ? ` Not adjusted for the ${dividends.reset.type} of ${dayDate(dividends.reset.date)}: earlier bars are per pre-${dividends.reset.type} share.` : ""}`}
           >
             {/* Orange, as the D markers on the price chart. A zero bar is a year that paid nothing. */}
-            <ResponsiveContainer width="100%" height={220}>
+            {/* Fills the card, which is as tall as the chart beside it. */}
+            <div className="relative h-full min-h-[220px]"><div className="absolute inset-0">
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dividends.years} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={C.grid} vertical={false} />
                 <XAxis dataKey="year" tick={axisTick} tickLine={false} axisLine={false} minTickGap={8} />
@@ -332,6 +335,7 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
                 <Bar dataKey="dps" name="Dividend per share" fill={C.second} {...BAR} />
               </BarChart>
             </ResponsiveContainer>
+            </div></div>
           </ChartCard>
         )}
       </div>

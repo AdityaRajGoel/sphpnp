@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { DURATION, EASE_OUT, STAGGER, revealSection } from "@/lib/motion";
 import type { StatementGrid } from "@/lib/statements";
 
@@ -21,11 +22,11 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
 
   return (
     <motion.section {...revealSection} aria-labelledby="efficiency-heading">
-      <Card className="p-5">
-        <h2 id="efficiency-heading" className="flex items-center gap-2 text-lg font-bold">
+      <Card className="p-4 sm:p-5">
+        <h2 id="efficiency-heading" className="flex items-center gap-2 text-h3">
           <Timer className="h-4 w-4 text-secondary" aria-hidden="true" /> Working-capital cycle
         </h2>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <TileGrid plain phone={1} tablet={2} desktop={5} className="mt-4">
           {lines.map((line) => {
             const values = line.values.slice(start);
             const known = values.filter((v): v is number => v !== null);
@@ -62,7 +63,7 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
               </figure>
             );
           })}
-        </div>
+        </TileGrid>
       </Card>
     </motion.section>
   );

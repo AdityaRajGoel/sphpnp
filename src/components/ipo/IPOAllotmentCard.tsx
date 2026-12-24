@@ -26,10 +26,10 @@ export default function IPOAllotmentCard({ ipo }: { ipo: Ipo }) {
 
   return (
     <Card className="min-w-0">
-      <CardContent className="p-4 sm:p-5">
+      <CardContent className="p-4 md:p-6">
         <div className="flex items-center gap-2">
           <ClipboardCheck className="h-5 w-5 text-secondary" aria-hidden="true" />
-          <h2 className="font-heading text-lg font-bold">Allotment status</h2>
+          <h2 className="text-h3">Allotment status</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
           {beforeAllotment && ipo.allotment_date
@@ -37,7 +37,7 @@ export default function IPOAllotmentCard({ ipo }: { ipo: Ipo }) {
             : "Check it on the registrar's page or either exchange with your PAN or application number."}
         </p>
 
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
+        <div className={`mt-4 grid gap-5 ${steps.length > 0 ? "md:grid-cols-2" : ""}`}>
           {steps.length > 0 && (
             <ol className="space-y-2.5 text-sm" aria-label="Allotment timeline">
               {steps.map((step) => (
@@ -53,7 +53,7 @@ export default function IPOAllotmentCard({ ipo }: { ipo: Ipo }) {
             </ol>
           )}
 
-          <div className="flex flex-col gap-2">
+          <div className={steps.length > 0 ? "flex flex-col gap-2" : "grid gap-2 md:auto-cols-fr md:grid-flow-col"}>
             {registrar?.url && <CheckButton primary href={registrar.url} label={`Check on ${registrar.name}`} />}
             {registrar && !registrar.url && <p className="text-sm text-muted-foreground">Registrar: {registrar.name}</p>}
             {exchanges.map((e) => <CheckButton key={e.label} href={e.url} label={`Check on ${e.label}`} />)}

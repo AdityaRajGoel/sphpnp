@@ -4,6 +4,7 @@ import { ExternalLink, Gavel, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import TileGrid from "@/components/ui/tile-grid";
 import { revealSection } from "@/lib/motion";
 import { getSebiActions, isSebiLink, splitSebiActions, type SebiAction } from "@/lib/sebi-actions";
 
@@ -18,10 +19,10 @@ function ActionList({ actions }: { actions: SebiAction[] }) {
   const shown = expanded ? actions : actions.slice(0, INITIAL);
   return (
     <>
-      <ul className="space-y-2">
+      <TileGrid as="ul" phone={1} tablet={1} desktop={2}>
         {shown.map((a) => (
           <li key={a.url}>
-            <Card className="flex flex-wrap items-start justify-between gap-3 p-4">
+            <Card className="flex h-full items-start justify-between gap-3 p-4">
               <div className="min-w-0">
                 <Badge variant="outline" className="mb-1.5">{a.kind}</Badge>
                 <p className="text-sm break-words">{a.title}</p>
@@ -37,7 +38,7 @@ function ActionList({ actions }: { actions: SebiAction[] }) {
             </Card>
           </li>
         ))}
-      </ul>
+      </TileGrid>
       {actions.length > INITIAL && (
         <Button variant="ghost" size="sm" className="-ml-3 mt-2" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
           {expanded ? "Show fewer" : `Show all ${actions.length}`}

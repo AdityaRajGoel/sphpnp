@@ -9,19 +9,21 @@ type BreadcrumbItem = {
 type VisibleBreadcrumbsProps = {
   items: BreadcrumbItem[];
   className?: string;
+  /** Inside a <main> that has its own width and padding: no second set, so the trail lines up with the content. */
+  inset?: boolean;
 };
 
 /**
  * Visible breadcrumb navigation bar.
  * Schema is handled separately by SEOHead - this is purely the UI element.
  */
-const VisibleBreadcrumbs = ({ items, className = "" }: VisibleBreadcrumbsProps) => {
+const VisibleBreadcrumbs = ({ items, className = "", inset = false }: VisibleBreadcrumbsProps) => {
   if (!items || items.length === 0) return null;
 
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`container mx-auto px-4 py-3 ${className}`}
+      className={`${inset ? "pb-3" : "container mx-auto px-4 py-3"} ${className}`}
     >
       {/* One line, never wrapped: the last crumb is often a name that loads late
           (a stock page shows "TCS" until "Tata Consultancy Services (TCS)"

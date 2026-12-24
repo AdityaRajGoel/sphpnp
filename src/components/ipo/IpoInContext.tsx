@@ -139,7 +139,7 @@ export default function IpoInContext({ ipo }: { ipo: Ipo }) {
   const comparison = data ? compareWithBoard(ipo, data) : null;
   const records = data ? managerRecords(ipo, data) : [];
   return (
-    <div ref={ref} className="mt-8 space-y-8">
+    <div ref={ref} className="space-y-6 empty:!m-0 md:space-y-8">
       {near && ipo.status === "listed" && ipo.nse_symbol && <SinceListing symbol={ipo.nse_symbol} />}
       {comparison && <BoardTable ipo={ipo} comparison={comparison} />}
       {records.length > 0 && <ManagerIssues key={ipo.slug} records={records} />}

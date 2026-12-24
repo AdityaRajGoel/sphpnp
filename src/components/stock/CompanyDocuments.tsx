@@ -32,7 +32,7 @@ export default function CompanyDocuments({ documents }: { documents: ScreenerPro
   return (
     <motion.section {...revealSection} aria-labelledby="documents-heading">
       <h2 id="documents-heading" className="text-h3 mb-4">Documents</h2>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:auto-cols-fr md:grid-flow-col">
         {annual_reports.length > 0 && (
           <Card className="p-4">
             <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-primary" aria-hidden="true" />Annual reports</h3>

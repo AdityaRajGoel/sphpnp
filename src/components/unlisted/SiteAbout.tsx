@@ -30,7 +30,7 @@ export function SiteAbout({ about, standalone }: SiteAboutProps) {
 /** For a company that publishes no description or accounts we can find: says so, and where to look. */
 export function LittleKnown({ companyName, investorPage }: { companyName: string; investorPage: string | null }) {
   return (
-    <section aria-labelledby="little-h" className="space-y-2 rounded-xl border px-4 py-4">
+    <section aria-labelledby="little-h" className="space-y-2 rounded-xl border bg-card p-4 md:p-5">
       <h2 id="little-h" className="font-semibold">Little is published about this company</h2>
       <p className="text-sm text-muted-foreground">
         {/* One text node each, so the Hindi can be a whole sentence. */}

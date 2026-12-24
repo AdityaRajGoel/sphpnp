@@ -11,7 +11,8 @@ import SectionHeader from "@/components/ui/section-header";
 import { Term } from "@/components/ui/term";
 import LinkChips from "@/components/filings/LinkChips";
 import { CATEGORY_TAG, type AnnouncementCategory } from "@/lib/announcement-category";
-import { companyHref, displayHost, loadCompanyProfile } from "@/lib/company-profile";
+import { useCompanyProfile } from "@/hooks/use-company-profile";
+import { companyHref, displayHost } from "@/lib/company-profile";
 import { dayHeading, istDay, istStamp, istTime } from "@/lib/ist";
 import { revealSection } from "@/lib/motion";
 import {
@@ -71,7 +72,7 @@ export default function NewsFilingsTimeline({ symbol, name }: { symbol: string; 
   const res = useQuery({ queryKey: ["tl-results", name], queryFn: () => loadResultFilings(name), staleTime: STALE_MS, enabled: live });
   const cal = useQuery({ queryKey: ["tl-calendar", symbol], queryFn: () => loadCalendar(symbol), staleTime: STALE_MS, enabled: live });
   const news = useQuery({ queryKey: ["stock-news", symbol, allowFetch], queryFn: () => loadStockNews(symbol, allowFetch), staleTime: 30 * 60_000, enabled: live });
-  const profile = useQuery({ queryKey: ["company-profile", symbol], queryFn: () => loadCompanyProfile(symbol), staleTime: 60 * 60_000, enabled: live });
+  const profile = useCompanyProfile(symbol, live);
 
   const all = useMemo(
     () => mergeTimeline(announcementItems(ann.data ?? []), resultItems(res.data ?? []), calendarItems(cal.data ?? []), newsItems(news.data?.items ?? [])),
@@ -103,10 +104,10 @@ export default function NewsFilingsTimeline({ symbol, name }: { symbol: string; 
   return (
     <motion.section {...revealSection} aria-labelledby="news-filings-heading">
       <SectionHeader
-        compact eyebrow="Latest" id="news-filings-heading" title="News and filings"
+        compact id="news-filings-heading" title="News and filings"
         description="Everything the company, the exchanges and the press published about this stock in the last 12 months, newest first. Each row links to the original."
       />
-      <Card className="mt-5 p-4 sm:p-6">
+      <Card className="mt-4 p-4 sm:p-5">
         {pending ? (
           <div className="space-y-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
         ) : failed === queries.length ? (

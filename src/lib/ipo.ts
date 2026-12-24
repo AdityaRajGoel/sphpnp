@@ -122,7 +122,10 @@ export const formatDate = (value: string | null) =>
 export const formatLotSize = (value: number | null) => (value === null ? "Not disclosed" : value.toLocaleString("en-IN"));
 
 /** Registrar is likewise a static fact a source either recorded or didn't. */
-export const formatRegistrar = (value: string | null) => value ?? "Not disclosed";
+/** "Bigshare Services Pvt.Ltd." as written by the source: a space after the abbreviation. */
+export const spaceAbbreviations = (name: string) => name.replace(/\b(Pvt|Pte|Co|Corp|Intl)\.(?=(?:Ltd|Limited)\b)/g, "$1. ");
+
+export const formatRegistrar = (value: string | null) => (value === null ? "Not disclosed" : spaceAbbreviations(value));
 
 export const formatListingGain = (pct: number | null) =>
   pct === null ? null : `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
@@ -163,15 +166,14 @@ export const IDENTIFIER_LABEL = /phone|mobile|\btel\b|contact|fax|pin ?code|zip|
  * any bare run of ten or more digits (a phone number is not a share count).
  */
 export function tidySectionCell(raw: string, label?: string): string {
-  const cell = decodeEntities(raw)
+  const cell = spaceAbbreviations(decodeEntities(raw))
     .trim()
     .replace(/^[-–]$/, "—")
     .replace(/\s+T$/, " (tentative)")
+    .replace(/^NET Worth\b/, "Net worth")
     // Rows stored before the parser joined them: "₹ 10" and "71.47 x" read as "₹10" and "71.47x".
     .replace(/₹\s+(?=\d)/g, "₹")
-    .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x")
-    // "Bigshare Services Pvt.Ltd." as written by the source: a space after the abbreviation.
-    .replace(/\b(Pvt|Pte|Co|Corp|Intl)\.(?=(?:Ltd|Limited)\b)/g, "$1. ");
+    .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x");
   if (!/^\d{4,9}$/.test(cell) || (label !== undefined && IDENTIFIER_LABEL.test(label))) return cell;
   const n = Number(cell);
   return n >= 1900 && n <= 2100 ? cell : n.toLocaleString("en-IN");

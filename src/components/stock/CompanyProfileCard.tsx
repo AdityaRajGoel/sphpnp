@@ -1,18 +1,17 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Term, AutoTerm } from "@/components/ui/term";
 import SectionHeader from "@/components/ui/section-header";
+import { useCompanyProfile } from "@/hooks/use-company-profile";
 import { revealSection } from "@/lib/motion";
 import {
-  companyHref, directorKind, displayHost, industryPath, KIND_LABEL, loadCompanyProfile,
+  companyHref, directorKind, displayHost, industryPath, KIND_LABEL,
   type CompanyProfileData,
 } from "@/lib/company-profile";
 
-const STALE_MS = 60 * 60_000;
 const DIRECTORS_SHOWN = 8;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -73,7 +72,7 @@ function Directors({ directors: listed, officersOnly }: { directors: CompanyProf
 
 /** About the company: exchange-filed facts (industry, website, registrar, auditors, board). Facts only, no company copy. */
 export default function CompanyProfileCard({ symbol, hasBoardCard = false }: { symbol: string; /** The board has its own card below, so only officers are listed here. */ hasBoardCard?: boolean }) {
-  const { data, isPending, isError } = useQuery({ queryKey: ["company-profile", symbol], queryFn: () => loadCompanyProfile(symbol), staleTime: STALE_MS });
+  const { data, isPending, isError } = useCompanyProfile(symbol);
   if (isError || (!isPending && !data)) return null;
   if (isPending) return <Skeleton className="h-56 w-full" />;
   const { profile: p, directors } = data;
@@ -82,8 +81,8 @@ export default function CompanyProfileCard({ symbol, hasBoardCard = false }: { s
 
   return (
     <motion.section {...revealSection} aria-labelledby="company-profile-heading">
-      <SectionHeader compact eyebrow="Company" id="company-profile-heading" title="About the company" description="Facts the company has filed with BSE: its industry, website, registrar, auditors and board." />
-      <Card className="mt-5 p-5 sm:p-6">
+      <SectionHeader compact id="company-profile-heading" title="About the company" description="Facts the company has filed with BSE: its industry, website, registrar, auditors and board." />
+      <Card className="mt-4 p-4 sm:p-5">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {path.length > 0 && <Fact label="Industry">{path.join(" › ")}</Fact>}
           {p.website_url && <Fact label="Company website"><SiteLink url={p.website_url} /><span className="block text-xs text-muted-foreground">Opens the company&apos;s site</span></Fact>}

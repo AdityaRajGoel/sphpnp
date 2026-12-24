@@ -91,6 +91,24 @@ function shareCounts(sections: IpoPageSection[]) {
   return { pre: count(/holding pre issue/i), post: count(/holding post issue/i) };
 }
 
+export type IssueSplit = { fresh: number; ofs: number; wholeOfs: boolean };
+
+/**
+ * Who receives the money, in ₹ crore (0 when not known). Many issue pages publish the offer
+ * for sale but not the fresh issue: the rest of the issue size is then the fresh part. An issue
+ * is all offer for sale only when its own sale type says so - a missing fresh figure was read
+ * as "raises no new money" on 31 issues that did raise some (Dec 2026).
+ */
+export function issueSplit(ipo: Pick<Ipo, "sale_type" | "issue_size_crore" | "fresh_issue_crore" | "ofs_crore">): IssueSplit {
+  const ofs = ipo.ofs_crore ?? 0;
+  const type = ipo.sale_type ?? "";
+  const mixed = /fresh/i.test(type) && /ofs|offer for sale/i.test(type);
+  const rest = mixed && ofs > 0 && ipo.issue_size_crore !== null && ipo.issue_size_crore > ofs
+    ? Math.round((ipo.issue_size_crore - ofs) * 100) / 100
+    : 0;
+  return { fresh: ipo.fresh_issue_crore ?? rest, ofs, wholeOfs: ofs > 0 && /ofs|offer for sale/i.test(type) && !mixed };
+}
+
 const moved = (v: number) => (v >= 0 ? `rose ${pct(v)}` : `fell ${pct(v)}`);
 
 export function ipoInsights(ipo: Ipo): IpoInsights {
@@ -130,12 +148,13 @@ export function ipoInsights(ipo: Ipo): IpoInsights {
   if (kpi?.pb) figures.push({ label: "Price to book", value: kpi.pb, note: kpi.period });
 
   // How the issue splits: who receives the money.
-  const fresh = ipo.fresh_issue_crore ?? 0;
-  const ofs = ipo.ofs_crore ?? 0;
+  const { fresh, ofs, wholeOfs } = issueSplit(ipo);
   if (ofs > 0 && fresh > 0) {
     points.push(`₹${grouped(ofs)} Cr of the issue (${pct((ofs / (ofs + fresh)) * 100, 0)}) is an offer for sale: that money goes to the selling shareholders, not the company. The ₹${grouped(fresh)} Cr fresh issue goes to the company.`);
-  } else if (ofs > 0) {
+  } else if (wholeOfs) {
     points.push("The whole issue is an offer for sale: the company itself raises no new money.");
+  } else if (ofs > 0) {
+    points.push(`₹${grouped(ofs)} Cr of the issue is an offer for sale: that money goes to the selling shareholders, not the company.`);
   } else if (fresh > 0 && /fresh capital only/i.test(ipo.sale_type ?? "")) {
     points.push("The whole issue is fresh capital: the money raised goes to the company.");
   }

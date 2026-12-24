@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import SectionHeader from "@/components/ui/section-header";
 import FilingSource from "@/components/stock/FilingSource";
 import { boardMix, boardOrder, filedDay, filedMonth, groupPenalties, type BoardSeat, type Filed } from "@/lib/filing-facts";
@@ -60,13 +61,13 @@ export default function BoardGovernance({ filing, seats }: { filing: Filed<Gover
     <motion.section {...revealSection} aria-labelledby="board-heading">
       <SectionHeader compact id="board-heading" title="Board and governance" className="mb-4"
         description={<>Directors, committees and investor complaints for the quarter to {filedMonth(filing.period_end)}.</>} />
-      <Card className="p-5">
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <Card className="p-4 sm:p-5">
+        <TileGrid as="dl" plain tablet={4}>
           <Figure label="Directors" value={String(directors.length)} note={boardMix(directors)} />
           {meetings.length > 0 && <Figure label="Board meeting attendance" value={`${Math.round((attended / seatsTotal) * 100)}%`} note={`${meetings.length} ${meetings.length === 1 ? "meeting" : "meetings"} since ${filedMonth(meetings[meetings.length - 1].date)}`} />}
           {c && <Figure label="Investor complaints" value={`${c.received ?? 0} received`} note={[c.opening ? `${c.opening} carried over` : null, `${c.resolved ?? 0} resolved`, c.pending === null ? null : `${c.pending} still open`].filter(Boolean).join(", ")} />}
           {g.cyber_incidents !== null && <Figure label="Cyber incidents reported" value={String(g.cyber_incidents)} note="in the quarter" />}
-        </dl>
+        </TileGrid>
 
         <div tabIndex={0} className="mt-5 overflow-x-auto border-t border-border pt-2">
           <table className="data-table w-full min-w-[560px] text-sm">

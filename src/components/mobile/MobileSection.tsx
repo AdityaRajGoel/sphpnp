@@ -44,7 +44,7 @@ export default function MobileSection({ id, title, summary, children }: { id: st
           <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-base ${open ? "rotate-180" : ""}`} aria-hidden />
         </button>
       </h2>
-      {open && <div id={panelId} className="space-y-10">{children}</div>}
+      {open && <div id={panelId} className="space-y-6">{children}</div>}
     </section>
   );
 }

@@ -16,9 +16,11 @@ import { shortDate } from "@/lib/market-data";
  * set on the card left the difference as dead space at the foot of cards with
  * no note.
  */
-const FIGURE_GRID = "grid grid-cols-2 gap-x-3 -mb-3 md:gap-x-4 md:-mb-4 lg:grid-cols-5";
-/** Full width on phones, one column from lg: the featured card of each row. */
+const FIGURE_GRID = "grid grid-cols-2 gap-x-3 -mb-3 md:gap-x-4 md:-mb-4";
+/** Full width on phones, one column from lg: the odd card out of a two-column row. */
 const WIDE = "col-span-2 lg:col-span-1";
+/** One row from lg, however many figures the listing has. */
+const LISTING_COLUMNS: Record<number, string> = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" };
 
 type FigureCardProps = {
   label: ReactNode;
@@ -63,7 +65,7 @@ function latestPriceNote(ipo: Ipo): string | undefined {
 export function IpoIssueFigures({ ipo }: { ipo: Ipo }) {
   const min = formatMinInvestment(ipo);
   return (
-    <section aria-label="Key figures" className={`${FIGURE_GRID} mt-8`}>
+    <section aria-label="Key figures" className={`${FIGURE_GRID} lg:grid-cols-5`}>
       <FigureCard
         className="col-span-2 border-secondary/40 bg-secondary/5"
         label={<>Minimum investment{ipo.min_investment_category ? ` (${ipo.min_investment_category})` : ""}</>}
@@ -80,10 +82,15 @@ export function IpoIssueFigures({ ipo }: { ipo: Ipo }) {
 /** How the issue listed and has traded since; nothing until it has listed. */
 export function IpoListingFigures({ ipo }: { ipo: Ipo }) {
   if (ipo.listing_gain_pct === null && ipo.listing_day_close == null) return null;
+  const hasClose = ipo.listing_day_close != null;
+  const hasSince = ipo.gain_since_issue_pct != null;
+  // The date takes the odd place out: last and full width on phones when it would leave a gap.
+  const others = (ipo.listing_price !== null ? 2 : 0) + (hasClose ? 1 : 0) + (hasSince ? 1 : 0);
+  const count = others + (ipo.listing_date ? 1 : 0);
   return (
-    <section aria-label="Listing performance" className={`${FIGURE_GRID} mt-3 md:mt-4`}>
+    <section aria-label="Listing performance" className={`${FIGURE_GRID} mt-3 md:mt-4 ${LISTING_COLUMNS[count] ?? ""}`}>
       {ipo.listing_date && (
-        <FigureCard className={WIDE} label="Listed on" value={shortDate(ipo.listing_date)} note={ipo.listing_exchanges ?? ipo.listing_exchange ?? undefined} />
+        <FigureCard className={others % 2 === 0 ? `${WIDE} max-lg:order-last` : ""} label="Listed on" value={shortDate(ipo.listing_date)} note={ipo.listing_exchanges ?? ipo.listing_exchange ?? undefined} />
       )}
       {/* Without a published opening price (a BSE listing read from peers tables) the two cards would only say "—". */}
       {ipo.listing_price !== null && (
@@ -92,12 +99,14 @@ export function IpoListingFigures({ ipo }: { ipo: Ipo }) {
           <FigureCard label={<Term id="listing-gain">Listing gain</Term>} value={signedPct(ipo.listing_gain_pct)} note="Listing price against the issue price" tone={toneOf(ipo.listing_gain_pct)} />
         </>
       )}
-      <FigureCard
-        label="First-day close"
-        value={formatRupees(ipo.listing_day_close ?? null, 2)}
-        note={ipo.listing_day_close_gain_pct == null ? undefined : `${signedPct(ipo.listing_day_close_gain_pct)} on the issue price`}
-      />
-      <FigureCard label="Since issue" value={signedPct(ipo.gain_since_issue_pct ?? null)} note={latestPriceNote(ipo)} tone={toneOf(ipo.gain_since_issue_pct)} />
+      {hasClose && (
+        <FigureCard
+          label="First-day close"
+          value={formatRupees(ipo.listing_day_close ?? null, 2)}
+          note={ipo.listing_day_close_gain_pct == null ? undefined : `${signedPct(ipo.listing_day_close_gain_pct)} on the issue price`}
+        />
+      )}
+      {hasSince && <FigureCard label="Since issue" value={signedPct(ipo.gain_since_issue_pct ?? null)} note={latestPriceNote(ipo)} tone={toneOf(ipo.gain_since_issue_pct)} />}
     </section>
   );
 }

@@ -96,6 +96,7 @@ describe("IpoListingFigures", () => {
         ipo={makeIpo({
           status: "listed", listing_date: "2026-07-07", listing_exchanges: "NSE, BSE", listing_price: 418,
           listing_gain_pct: 90, listing_day_close: 430.5, listing_day_close_gain_pct: 95.7, nse_symbol: "TEJA",
+          gain_since_issue_pct: 12.4,
         })}
       />,
     );
@@ -106,6 +107,15 @@ describe("IpoListingFigures", () => {
     expect(text[1]).toContain("₹418.00");
     expect(text[2]).toContain("+90.0%");
     expect(text[3]).toContain("₹430.50");
+    expect(text[4]).toContain("+12.4%");
     for (const card of cards("Listing performance")) expect(card.className).toContain("grid-rows-subgrid");
+  });
+
+  it("leaves out a figure it does not have instead of a card saying only a dash", () => {
+    wrap(<IpoListingFigures ipo={makeIpo({ status: "listed", listing_date: "2026-07-07", listing_day_close: 430.5 })} />);
+    const region = screen.getByRole("region", { name: "Listing performance" });
+    expect(cards("Listing performance")).toHaveLength(2);
+    expect(region.textContent).not.toContain("—");
+    expect(region.className).toContain("lg:grid-cols-2");
   });
 });

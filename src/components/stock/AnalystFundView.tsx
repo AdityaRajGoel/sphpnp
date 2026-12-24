@@ -36,13 +36,14 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
   const { analysts, sector } = tickertape;
   if (!analysts && holdings.length === 0 && funds.length === 0) return null;
 
+  const hasCoverage = Boolean(analysts) || sector.pe !== null;
   let i = 0;
   return (
     <motion.section {...revealSection} aria-labelledby="analyst-heading" className="space-y-4">
       <h2 id="analyst-heading" className="text-h3">Coverage &amp; fund holdings</h2>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {(analysts || sector.pe !== null) && (
-          <motion.div {...revealItem(i++)} className="min-w-0">
+        {hasCoverage && (
+          <motion.div {...revealItem(i++)} className={`min-w-0 ${holdings.length > 0 ? "" : "lg:col-span-3"}`}>
             <Card className="p-4 h-full space-y-4">
               {/* Coverage count only: the buy/hold/sell split is a recommendation however it is labelled. */}
               {analysts && (
@@ -64,7 +65,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
         )}
 
         {holdings.length > 0 && (
-          <motion.div {...revealItem(i++)} className="min-w-0 lg:col-span-2">
+          <motion.div {...revealItem(i++)} className={`min-w-0 ${hasCoverage ? "lg:col-span-2" : "lg:col-span-3"}`}>
             <Card className="p-4 h-full">
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
                 <h3 className="font-semibold text-sm">Who holds the shares, quarter by quarter</h3>
@@ -102,9 +103,9 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
       </div>
 
       {funds.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div>
           {funds.length > 0 && (
-            <motion.div {...revealItem(i++)} className="min-w-0 lg:col-span-2">
+            <motion.div {...revealItem(i++)} className="min-w-0">
               <Card tabIndex={0} className="p-0 overflow-x-auto h-full">
                 <table className="data-table w-full text-sm min-w-[520px]">
                   <caption className="text-left p-3 font-semibold text-sm">Mutual funds holding the most</caption>

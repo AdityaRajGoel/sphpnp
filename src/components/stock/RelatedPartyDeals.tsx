@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import SectionHeader from "@/components/ui/section-header";
 import FilingSource from "@/components/stock/FilingSource";
 import { filedMonth, type Filed } from "@/lib/filing-facts";
@@ -24,16 +25,16 @@ export default function RelatedPartyDeals({ filing }: { filing: Filed<RelatedPar
       <SectionHeader compact id="related-heading" title="Related-party deals" className="mb-4"
         description={<>Business with promoters, directors and group companies in the half year to {filedMonth(filing.period_end)}.</>} />
       {byType.length > 0 && (
-        <Card className="mb-3 p-4">
+        <Card className="mb-3 p-4 sm:p-5">
           <h3 className="text-xs text-muted-foreground">The company's own deals, by kind</h3>
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          <TileGrid as="dl" plain tablet={4} className="mt-3">
             {byType.slice(0, 4).map((t) => (
               <div key={t.type} className="flex min-w-0 flex-col-reverse justify-end">
                 <dt className="text-xs text-muted-foreground">{t.type}</dt>
                 <dd className="text-lg font-semibold tabular-nums">{shortRupees(t.amount)}</dd>
               </div>
             ))}
-          </dl>
+          </TileGrid>
         </Card>
       )}
       <Card tabIndex={0} className="overflow-x-auto p-0">

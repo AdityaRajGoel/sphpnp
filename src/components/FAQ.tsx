@@ -14,9 +14,39 @@ type FAQProps = {
   title?: string;
   subtitle?: string;
   items: FAQItem[];
+  /** A section of the page like any other: no band, no centred banner heading, the page's own spacing. */
+  embedded?: boolean;
 };
 
-const FAQ = ({ title = "Frequently Asked Questions", subtitle, items }: FAQProps) => {
+const Questions = ({ items }: { items: FAQItem[] }) => (
+  <Accordion type="single" collapsible className="space-y-3">
+    {items.map((item, i) => (
+      <AccordionItem
+        key={i}
+        value={`item-${i}`}
+        className="bg-card rounded-xl px-5 transition-[box-shadow,color,background-color,border-color] data-[state=open]:border-secondary/40"
+      >
+        <AccordionTrigger className="text-left font-heading font-semibold text-foreground text-sm md:text-base hover:text-secondary transition-colors py-4 [&[data-state=open]]:text-secondary">
+          {item.q}
+        </AccordionTrigger>
+        <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
+          {item.a}
+        </AccordionContent>
+      </AccordionItem>
+    ))}
+  </Accordion>
+);
+
+const FAQ = ({ title = "Frequently Asked Questions", subtitle, items, embedded = false }: FAQProps) => {
+  if (embedded) {
+    return (
+      <motion.section {...revealSection} aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="text-h3">{title}</h2>
+        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+        <div className="mt-4"><Questions items={items} /></div>
+      </motion.section>
+    );
+  }
   return (
     <section className="py-8 md:py-16 bg-muted/20 relative overflow-hidden">
 
@@ -38,22 +68,7 @@ const FAQ = ({ title = "Frequently Asked Questions", subtitle, items }: FAQProps
           {...revealSection}
           transition={{ delay: 0.1 }}
         >
-          <Accordion type="single" collapsible className="space-y-3">
-            {items.map((item, i) => (
-              <AccordionItem
-                key={i}
-                value={`item-${i}`}
-                className="bg-card rounded-xl px-5 transition-[box-shadow,color,background-color,border-color] data-[state=open]:border-secondary/40"
-              >
-                <AccordionTrigger className="text-left font-heading font-semibold text-foreground text-sm md:text-base hover:text-secondary transition-colors py-4 [&[data-state=open]]:text-secondary">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <Questions items={items} />
         </motion.div>
       </div>
     </section>

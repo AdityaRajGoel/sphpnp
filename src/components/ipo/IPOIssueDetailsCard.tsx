@@ -1,14 +1,16 @@
 import { ExternalLink, FileText, Landmark } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, type Ipo } from "@/lib/ipo";
+import { formatDate, formatListingGain, formatLotSize, formatMinInvestment, formatRegistrar, formatRupees, isCollectionSource, isWebUrl, spaceAbbreviations, type Ipo } from "@/lib/ipo";
 import { Term, AutoTerm } from "@/components/ui/term";
+import { issueSplit } from "@/lib/ipo-insights";
 
-const Detail = ({ label, value }: { label: React.ReactNode; value: string }) => (
-  <div className="flex items-start justify-between gap-4">
-    <dt className="text-muted-foreground shrink-0"><AutoTerm context="ipo">{label}</AutoTerm></dt>
-    <dd className="font-medium text-right min-w-0 break-words">
-      {value}
-    </dd>
+/** Two columns wide for a value that would wrap to several lines in one. */
+const LONG_VALUE = 34;
+
+const Detail = ({ label, value, wide = value.length > LONG_VALUE }: { label: React.ReactNode; value: string; wide?: boolean }) => (
+  <div className={`min-w-0 ${wide ? "col-span-2" : ""}`}>
+    <dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">{label}</AutoTerm></dt>
+    <dd className="mt-0.5 break-words font-semibold tabular-nums">{value}</dd>
   </div>
 );
 
@@ -31,6 +33,7 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
       ...(ipo.drhp_url ? [{ kind: "drhp" as const, label: "Draft Red Herring Prospectus (DRHP)", url: ipo.drhp_url }] : []),
     ]).filter((doc) => isWebUrl(doc.url) && !isCollectionSource(doc.url));
   const min = formatMinInvestment(ipo);
+  const { fresh, ofs } = issueSplit(ipo);
   // Facts from the issue's own page. Each renders only when the page gave it,
   // so a row appears the moment sync-ipo-details has read the page.
   const pageFacts: [string, string | null][] = [
@@ -38,26 +41,26 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
     ["Face value", ipo.face_value === null ? null : `₹${ipo.face_value} per share`],
     ["Issue type", ipo.issue_type],
     ["Sale type", ipo.sale_type],
-    ["Fresh issue", crore(ipo.fresh_issue_crore)],
-    ["Offer for sale", crore(ipo.ofs_crore)],
+    ["Fresh issue", crore(fresh || null)],
+    ["Offer for sale", crore(ofs || null)],
     ["Listing at", ipo.listing_exchanges],
     ["Refunds", ipo.refund_date ? formatDate(ipo.refund_date) : null],
     ["Shares credited", ipo.credit_date ? formatDate(ipo.credit_date) : null],
     ["Promoter holding", ipo.promoter_holding_pre !== null || ipo.promoter_holding_post !== null
       ? `${percent(ipo.promoter_holding_pre) ?? "—"} before · ${percent(ipo.promoter_holding_post) ?? "—"} after`
       : null],
-    ["Lead managers", ipo.lead_managers && ipo.lead_managers.length > 0 ? ipo.lead_managers.join(", ") : null],
+    ["Lead managers", ipo.lead_managers && ipo.lead_managers.length > 0 ? ipo.lead_managers.map(spaceAbbreviations).join(", ") : null],
   ];
 
   return (
     <Card className="min-w-0">
-      <CardContent className="p-4 md:p-5">
+      <CardContent className="p-4 md:p-6">
         <div className="flex items-center gap-2">
           <Landmark className="w-5 h-5 text-secondary" />
           <h2 className="text-h3">Issue details</h2>
         </div>
 
-        <dl className="mt-5 space-y-3 text-sm">
+        <dl className="mt-5 grid grid-flow-row-dense grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
           <Detail label="Board" value={ipo.board === "sme" ? "SME" : "Mainboard"} />
           <Detail label={<Term id="ipo-price-band">Price band</Term>} value={ipo.price} />
           <Detail label="Issue size" value={ipo.size} />
@@ -77,7 +80,7 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
         <div className="mt-5 pt-4 border-t border-border">
           <p className="text-xs font-semibold text-muted-foreground mb-2.5">Offer documents &amp; links</p>
           {documents.length > 0 ? (
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap gap-x-6 gap-y-2.5">
               {documents.map((doc) => <DocumentLink key={doc.kind} href={doc.url} label={doc.label} />)}
             </div>
           ) : (

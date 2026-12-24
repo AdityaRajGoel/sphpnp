@@ -98,7 +98,7 @@ describe("deriveSectionInfographic", () => {
     const chart = deriveSectionInfographic(section("Company Financials (Restated Consolidated)", financials));
 
     expect(chart?.kind).toBe("magnitude");
-    expect(chart?.groups.map((group) => group.label)).toEqual(["Total Income", "Profit After Tax", "EBITDA", "NET Worth"]);
+    expect(chart?.groups.map((group) => group.label)).toEqual(["Total Income", "Profit After Tax", "EBITDA", "Net worth"]);
     expect(chart?.groups[0].bars.map((bar) => bar.label)).toEqual(["31 Mar 2024", "31 Mar 2025", "31 Mar 2026", "30 Jun 2026"]);
     expect(chart?.groups[0].bars[0].display).toBe("368.76");
     // The page's own unit line, read rather than assumed.

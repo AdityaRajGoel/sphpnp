@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { revealItem, revealSection } from "@/lib/motion";
 import { ABSENT, keyMetricCards, type FallbackStats, type KeyMetrics, type MovingAverage, type RoePoint, type StatementRow } from "@/lib/statements";
 import { AutoTerm } from "@/components/ui/term";
@@ -33,7 +33,7 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
   return (
     <motion.section {...revealSection} aria-labelledby="key-metrics-heading">
       <h2 id="key-metrics-heading" className="text-h3 mb-4">Key metrics</h2>
-      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <TileGrid as="dl" desktop={5}>
         {cards.map((card, i) => (
           // One wrapper, styled as the Card primitive: <dl> allows a single
           // <div> between itself and its <dt>/<dd> pairs.
@@ -42,13 +42,13 @@ export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages
             <dd className="mt-1 text-lg font-semibold tabular-nums">{card.value}</dd>
           </motion.div>
         ))}
-      </dl>
+      </TileGrid>
 
       {averages.length > 0 && (
         <div className="mt-6">
           <h3 className="text-sm font-semibold mb-2">Moving averages (NSE)</h3>
           {/* Three figures, not a table: a one-row table stretched them a page-width apart. */}
-          <dl className="grid grid-cols-3 gap-3 sm:max-w-xl">
+          <dl className="grid grid-cols-3 gap-3">
             {averages.map((m) => {
               const above = price !== null && m.nse !== null ? price >= m.nse : null;
               return (

@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { COMPANY_MAIN, FOLDED_STACK } from "@/lib/page-layout";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import FAQ from "@/components/FAQ";
 import NotFound from "@/pages/NotFound";
@@ -20,6 +21,7 @@ import { useStockStatements } from "@/hooks/useStockStatements";
 import type { CorporateAction } from "@/hooks/useStockFundamentals";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
 import { useFilingFacts } from "@/hooks/useFilingFacts";
+import { hasCompanySection, useCompanyProfile } from "@/hooks/use-company-profile";
 import { fallbackStats, googleRoe } from "@/lib/statements";
 import { shortDate } from "@/lib/market-data";
 import SectionHeader from "@/components/ui/section-header";
@@ -79,6 +81,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   const hasStatements = Object.keys(st.statements).length > 0;
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
+  const showCompany = hasCompanySection(useCompanyProfile(symbol), facts);
   const actions = useQuery({ queryKey: ["corporate-actions", symbol], queryFn: () => loadCorporateActions(symbol), staleTime: 60 * 60_000 }).data ?? NO_ACTIONS;
 
   const loading = security.isLoading || history.isLoading || st.loading;
@@ -104,10 +107,10 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
         faqItems={faq.map((f) => ({ question: f.q, answer: f.a }))}
       />
       <Header />
-      <VisibleBreadcrumbs items={crumbs} />
-      <main className="container mx-auto max-w-5xl px-4 py-8 max-sm:pt-4">
+      <main className={COMPANY_MAIN}>
+        <VisibleBreadcrumbs inset items={crumbs} />
         {loading || !s || !sec ? <div className="space-y-4" aria-busy="true"><LoadingNotice label={`Loading ${name}`} /><Skeleton className="h-96 w-full" /></div> : (
-          <div className="space-y-8" data-stock-state="lite">
+          <div className={FOLDED_STACK} data-stock-state="lite">
             <header className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-start gap-4 max-[359px]:flex-col max-[359px]:gap-3">
                 <CompanyLogo name={name} symbol={symbol} size="lg" />
@@ -119,7 +122,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 </div>
               </div>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <div className="font-mono text-[2rem] font-medium leading-none tracking-[-0.03em] tabular-nums">{rupees(s.last.close)}</div>
                 <div className={`text-sm font-semibold tabular-nums ${tone(s.changePct)}`}>{s.change !== null ? `${s.change > 0 ? "+" : ""}${s.change.toFixed(2)} ` : ""}({pct(s.changePct)})</div>
                 <div className="text-xs text-muted-foreground">Close, {shortDate(s.last.trade_date)}</div>
@@ -154,7 +157,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             </section>
 
             <section aria-labelledby="chart" className="space-y-3">
-              <SectionHeader compact as="h2" id="chart" eyebrow="Price" title="Price over the last year" description="Closing price for each trading day, with the return over each period above." className="mb-1" />
+              <SectionHeader compact as="h2" id="chart" title="Price over the last year" description="Closing price for each trading day, with the return over each period above." className="mb-1" />
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {returns.map((r) => (
                   <div key={r.key} className="surface rounded-xl border bg-card px-3 py-2.5 text-center">
@@ -174,7 +177,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               <StockIndexLinks symbol={symbol} />
             </div>
 
-            <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
+            {showCompany && <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
               <CompanyProfileCard symbol={symbol} hasBoardCard={Boolean(facts?.governance)} />
               {facts && (
                 <Suspense fallback={null}>
@@ -182,7 +185,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                   <SustainabilityFacts filing={facts.sustainability} />
                 </Suspense>
               )}
-            </MobileSection>
+            </MobileSection>}
 
             <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
               <NewsFilingsTimeline symbol={symbol} name={name} />
@@ -209,10 +212,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <Suspense fallback={<Skeleton className="h-[420px] w-full" />}>
                   <StockCharts statements={st.statements} shareholding={st.profile?.shareholding ?? []} roeHistory={st.profile?.roe_history} actions={actions} source="company filings" />
                 </Suspense>
-                <section aria-labelledby="financials">
-                  <SectionHeader compact as="h2" id="financials" eyebrow="Company filings" title="Financials" description="Sales, costs and profit as the company reported them." className="mb-4" />
-                  <Suspense fallback={<Skeleton className="h-64 w-full" />}><StatementsSection statements={st.statements} symbol={symbol} /></Suspense>
-                </section>
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}><StatementsSection statements={st.statements} symbol={symbol} /></Suspense>
                 <EfficiencyDays ratios={st.statements.ratios} />
               </MobileSection>
             )}
@@ -234,14 +234,12 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 </Suspense>
               )}
               <StockExchangeFilings symbol={symbol} />
-              <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0 empty:hidden">
-                {/* Its empty state says none are recorded, which is untrue before the sync reaches a stock. */}
-                {actions.length > 0 && <CorporateActionsList actions={actions} />}
-                <StockDeals symbol={symbol} />
-                {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
-                <LegalWatch symbol={symbol} />
-                <SebiActionsList symbol={symbol} />
-              </div>
+              {/* Its empty state says none are recorded, which is untrue before the sync reaches a stock. */}
+              {actions.length > 0 && <CorporateActionsList actions={actions} />}
+              <StockDeals symbol={symbol} />
+              {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
+              <LegalWatch symbol={symbol} />
+              <SebiActionsList symbol={symbol} />
             </MobileSection>
 
             <section aria-labelledby="listing" className="grid gap-4 md:grid-cols-2">
@@ -267,10 +265,10 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             </section>
 
             <p className="text-xs text-muted-foreground">Prices are end-of-day figures from NSE's bhavcopy with delivery data; company data comes from exchange filings. Market data, not investment advice.</p>
+            {faq.length > 0 && <FAQ embedded title={`${name}: common questions`} subtitle="Answered from the figures on this page." items={faq} />}
           </div>
         )}
       </main>
-      {faq.length > 0 && <FAQ title={`${name}: common questions`} subtitle="Answered from the figures on this page." items={faq} />}
       <Footer />
       <WhatsAppButton />
     </div>

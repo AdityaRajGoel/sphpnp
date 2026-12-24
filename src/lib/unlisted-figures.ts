@@ -31,3 +31,23 @@ export function unlistedFigures(company: UnlistedCompany, details: Pick<CompanyD
     minInvestment: price !== null && company.lotSize ? Math.round(price * company.lotSize) : null,
   };
 }
+
+/**
+ * Return on equity and debt to equity for the latest year in the accounts, falling back to the
+ * directory's own figures. Neither means anything once losses have used up the net worth: a
+ * directory showed one such company's ROE as 458.9% from an earlier year (Dec 2026).
+ */
+export function returnRatios(
+  financials: CompanyDetails["financials"],
+  facts: { roe: number | null; debt_to_equity: number | null } | null,
+): { roe: number | null; debtToEquity: number | null } {
+  const latest = financials[0];
+  const netWorth = latest?.net_worth ?? null;
+  if (netWorth !== null && netWorth <= 0) return { roe: null, debtToEquity: null };
+  const borrowings = latest?.borrowings ?? null;
+  return {
+    // The sources write 0 for "not available": 0.0% ROE beside -98% in the accounts, or 0.00 debt to equity for a lender.
+    roe: latest?.roe || facts?.roe || null,
+    debtToEquity: netWorth !== null && borrowings ? borrowings / netWorth : facts?.debt_to_equity || null,
+  };
+}

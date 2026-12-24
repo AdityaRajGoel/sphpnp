@@ -21,7 +21,7 @@ export default function InsiderTrades({ trades }: { trades: InsiderTrade[] }) {
   return (
     <motion.section {...revealSection} aria-labelledby="insider-heading">
       <h2 id="insider-heading" className="text-h3 mb-4">Insider trades</h2>
-      <Card className="p-4 mb-3">
+      <Card className="mb-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div>
             <div className="text-xs text-muted-foreground">Last 12 months, market trades</div>

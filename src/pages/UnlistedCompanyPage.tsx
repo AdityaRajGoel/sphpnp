@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import PageTransition from "@/components/PageTransition";
+import TileGrid from "@/components/ui/tile-grid";
+import { COMPANY_MAIN, COMPANY_STACK } from "@/lib/page-layout";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
@@ -22,8 +24,8 @@ import { RegisterFacts } from "@/components/unlisted/RegisterFacts";
 import { IpoFilings } from "@/components/unlisted/IpoFilings";
 import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
 import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
-import { unlistedFigures } from "@/lib/unlisted-figures";
-import { getIpos } from "@/lib/ipo";
+import { returnRatios, unlistedFigures } from "@/lib/unlisted-figures";
+import { getIpos, type Ipo } from "@/lib/ipo";
 import { canonicalKey, companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 import { aboutBlocks, realParagraphs } from "@/components/unlisted/unlisted-text";
 import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
@@ -51,15 +53,27 @@ function faqFor(c: UnlistedCompany): { q: string; a: string }[] {
   ];
 }
 
-/** In place of the price panel once the company trades on NSE: no unlisted price, a link to the stock page. */
-function ListedPanel({ company, symbol }: { company: UnlistedCompany; symbol: string }) {
+/** Where a company that has since listed trades: a stock page here, or only its IPO page (an SME board listing has no stock page). */
+type Listing = { symbol: string } | { ipo: Ipo };
+
+const exchangeOf = (ipo: Ipo): string => ipo.listing_exchanges ?? "the stock exchange";
+
+/** In place of the price panel once the company has listed: no unlisted price, a link to its stock or IPO page. */
+function ListedPanel({ company, listing }: { company: UnlistedCompany; listing: Listing }) {
+  const onStockPage = "symbol" in listing;
   return (
     <Card className="border-secondary/40">
       <CardContent className="space-y-3 p-5 md:p-6">
         <p className="text-sm font-semibold">Already listed</p>
-        <p className="text-sm text-muted-foreground">{company.name} now trades on NSE as {symbol}. Its live price, charts and filings are on the stock page.</p>
+        <p className="text-sm text-muted-foreground">
+          {onStockPage
+            ? `${company.name} now trades on the exchange as ${listing.symbol}. Its live price, charts and filings are on the stock page.`
+            : `${company.name} listed on ${exchangeOf(listing.ipo)}${listing.ipo.listing_date ? ` on ${day(listing.ipo.listing_date)}` : ""}, so its shares are no longer unlisted.`}
+        </p>
         <Button asChild className="min-h-11 w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
-          <Link to={`/stock/${encodeURIComponent(symbol)}`}>Open the {symbol} stock page <ArrowRight className="size-4" aria-hidden="true" /></Link>
+          {onStockPage
+            ? <Link to={`/stock/${encodeURIComponent(listing.symbol)}`}>Open the {listing.symbol} stock page <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            : <Link to={`/ipo/${listing.ipo.slug}`}>Open the IPO page <ArrowRight className="size-4" aria-hidden="true" /></Link>}
         </Button>
       </CardContent>
     </Card>
@@ -116,20 +130,19 @@ function figureItems(company: UnlistedCompany, details: UnlistedDetails | null, 
   const f = unlistedFigures(company, details);
   const v = profile?.valuation ?? null;
   const pf = profile?.facts;
-  const sector = company.sector ?? pf?.sector ?? null;
-  const isin = details?.isin ?? pf?.isin ?? null;
+  const isin = details?.isin ?? null;
+  const returns = returnRatios(details?.financials ?? [], pf ?? null);
   const num = (n: number | null | undefined, digits = 1) => (n == null ? null : n.toFixed(digits));
   const items: Array<Figure | null> = [
-    sector ? ["Sector", sector] : null,
     f.marketCapCr !== null ? ["Market cap", crore(f.marketCapCr)] : v?.market_cap_cr != null ? ["Market cap", crore(v.market_cap_cr), true] : null,
     f.pe !== null ? ["P/E ratio", f.pe.toFixed(1)] : v?.pe != null ? ["P/E ratio", v.pe.toFixed(1), true] : null,
     num(v?.pb) ? ["P/B ratio", num(v?.pb) as string, true] : null,
-    // The directories write 0 for "not available": a 0.0% ROE beside a -98% one in the accounts misleads.
-    pf?.roe != null && pf.roe !== 0 ? ["ROE", pct(pf.roe), true] : null,
-    pf?.debt_to_equity != null ? ["Debt to equity", pf.debt_to_equity.toFixed(2), true] : null,
+    returns.roe === null ? null : ["ROE", pct(returns.roe), true],
+    returns.debtToEquity === null ? null : ["Debt to equity", returns.debtToEquity.toFixed(2), true],
     f.high52 !== null ? ["52W High", inr(f.high52)] : null,
     f.low52 !== null ? ["52W Low", inr(f.low52)] : null,
-    isin ? ["ISIN", isin] : null,
+    // Company facts carries the ISIN whenever there is a profile.
+    isin && !profile ? ["ISIN", isin] : null,
   ];
   return items.filter((i): i is Figure => i !== null);
 }
@@ -138,18 +151,18 @@ function KeyFigures({ company, details, profile }: { company: UnlistedCompany; d
   const items = figureItems(company, details, profile);
   if (items.length === 0) return null;
   return (
-    <div className="space-y-2">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
+    <Card><CardContent className="space-y-3 p-5 md:p-6">
+      <h2 className="text-h3">Key figures</h2>
+      <TileGrid as="dl" plain phone={2} tablet={3} desktop={2} className="text-sm">
         {items.map(([label, value, reported]) => (
           <div key={label}><dt className="text-xs text-muted-foreground"><AutoTerm>{label}</AutoTerm>{reported ? " *" : ""}</dt><dd className="mt-1 font-semibold tabular-nums break-words">{value}</dd></div>
         ))}
-      </dl>
+      </TileGrid>
       {items.some((i) => i[2]) && <p className="text-xs text-muted-foreground">Figures marked * are as reported in the company's latest filings.</p>}
-    </div>
+    </CardContent></Card>
   );
 }
 
-/** The table header already says "₹ crore", so cells drop the " Cr" (a lakh-crore figure keeps its unit). */
 /** The table header says ₹ crore, so cells are bare one-decimal numbers. */
 const tableCrore = formatTableCrore;
 
@@ -169,7 +182,7 @@ function Financials({ details }: { details: UnlistedDetails }) {
     <section aria-labelledby="fin-h" className="space-y-3">
       <h2 id="fin-h" className="text-h3">Financials</h2>
       <p className="text-sm text-muted-foreground">Annual figures from the company's filed accounts, financial years ending March.</p>
-      <div className="overflow-x-auto rounded-xl border">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>{details.financials.map((y) => <th key={y.year} scope="col" className="px-4 py-2.5 text-right font-medium">FY{String(y.year).slice(2)}</th>)}</tr>
@@ -190,7 +203,7 @@ function Shareholding({ title, holders }: { title: string; holders: Array<{ name
   return (
     <section aria-labelledby="sh-h" className="space-y-3">
       <h2 id="sh-h" className="text-h3">{title}</h2>
-      <ul className="space-y-2.5">
+      <ul className="space-y-2.5 rounded-xl border bg-card p-4 md:p-5">
         {holders.map((h) => (
           <li key={h.name} className="text-sm">
             <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{h.name}</span><span className="shrink-0 tabular-nums font-semibold">{h.pct.toFixed(2)}%</span></div>
@@ -203,10 +216,7 @@ function Shareholding({ title, holders }: { title: string; holders: Array<{ name
 }
 
 /** The company's IPO page, once it has filed: the same company, now with a prospectus and dates. */
-function IpoLink({ slug }: { slug: string }) {
-  const ipos = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
-  const ipo = ipos.data?.find((i) => companyKey(i.name) === slug);
-  if (!ipo) return null;
+function IpoLink({ ipo }: { ipo: Ipo }) {
   return (
     <Link to={`/ipo/${ipo.slug}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-secondary/40 px-4 py-3 hover:bg-secondary/5">
       <span className="flex items-center gap-2 font-semibold"><Rocket className="size-4" aria-hidden="true" /> This company has an IPO: dates, price band and prospectus</span>
@@ -252,10 +262,14 @@ export default function UnlistedCompanyPage() {
   // Said only once every source has answered, so it never flashes up before the data does.
   const littleKnown = about.length === 0 && !siteAbout && !details?.financials.length && !profile?.statements && !filings
     && ![detailsQuery, profileQuery, filingsQuery].some((q) => q.isLoading);
-  const listed = company?.listedSymbol ?? null;
-  const title = !company ? "Unlisted share" : listed ? `${company.name}: Now Listed on NSE (${listed})` : `${company.name} Unlisted Shares: Price, Financials & How to Buy`;
-  const description = company && listed
-    ? `${company.name} is now listed on NSE as ${listed}. Company background, financials and shareholding from its unlisted years; see the stock page for the live price.`
+  const ipos = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
+  const ipo = ipos.data?.find((i) => companyKey(i.name) === slug) ?? null;
+  const listing: Listing | null = company?.listedSymbol ? { symbol: company.listedSymbol } : ipo?.status === "listed" ? { ipo } : null;
+  const listedAs = listing === null ? null : "symbol" in listing ? `NSE (${listing.symbol})` : exchangeOf(listing.ipo);
+  const sector = company?.sector ?? profile?.facts.sector ?? null;
+  const title = !company ? "Unlisted share" : listedAs ? `${company.name}: Now Listed on ${listedAs}` : `${company.name} Unlisted Shares: Price, Financials & How to Buy`;
+  const description = company && listedAs
+    ? `${company.name} is now listed on ${listedAs}. Company background, financials and shareholding from its unlisted years.`
     : company
     ? `${company.name} unlisted (pre-IPO) shares${company.sector ? `, ${company.sector}` : ""}: estimated market price, lot size, financials, shareholding, tax and risks. Contact Rajat Finance for the live price and availability.`
     : "Unlisted and pre-IPO shares: estimated prices, financials and how to buy.";
@@ -265,11 +279,11 @@ export default function UnlistedCompanyPage() {
 
   return (
     <PageTransition>
-      <SEOHead title={title} description={description} noindex={!company} breadcrumbs={crumbs} faqItems={company && !company.listedSymbol ? faqFor(company).map((f) => ({ question: f.q, answer: f.a })) : undefined} />
+      <SEOHead title={title} description={description} noindex={!company} breadcrumbs={crumbs} faqItems={company && !listing ? faqFor(company).map((f) => ({ question: f.q, answer: f.a })) : undefined} />
       <Header />
-      <VisibleBreadcrumbs items={crumbs} />
       {/* "ready" only once the company has rendered: the prerender waits for it (scripts/lib/unlisted-routes.mjs). */}
-      <main className="container mx-auto max-w-5xl px-4 pb-20 pt-2" data-unlisted-state={state}>
+      <main className={COMPANY_MAIN} data-unlisted-state={state}>
+        <VisibleBreadcrumbs inset items={crumbs} />
         {state === "loading" ? (
           <LoadingNotice label="Loading company" slowHint="Collecting the price, financials and shareholding." />
         ) : !company ? (
@@ -279,22 +293,23 @@ export default function UnlistedCompanyPage() {
             <Button asChild variant="outline"><Link to="/unlisted-space#companies"><ArrowLeft className="size-4" aria-hidden="true" /> All unlisted companies</Link></Button>
           </CardContent></Card>
         ) : (
-          <div className="space-y-10">
-            <header className="flex items-start gap-4">
+          <div className={COMPANY_STACK}>
+            <div className="space-y-4">
+            <header className="flex items-center gap-4">
               <CompanyLogo name={company.name} symbol={company.listedSymbol ?? `unlisted-${company.slug}`} size="lg" />
               <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">Unlisted share{company.sector ? ` · ${company.sector}` : ""}</p>
+                <p className="text-sm text-muted-foreground">{listing ? "Now listed" : "Unlisted share"}{sector ? ` · ${sector}` : ""}</p>
                 <h1 className="text-h2 break-words">{company.name}</h1>
               </div>
             </header>
-            <p className="-mt-6 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               Information only, not a recommendation to buy or sell. Prices are estimates. Unlisted shares are not traded on a stock exchange and are not covered by exchange investor-protection funds.
             </p>
+            </div>
 
-            <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-              <div className="order-2 min-w-0 space-y-10 lg:order-1">
-                <IpoLink slug={company.slug} />
-                <KeyFigures company={company} details={details} profile={profile} />
+            <div className="grid gap-6 md:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className={`order-2 min-w-0 lg:order-1 ${COMPANY_STACK}`}>
+                {ipo && !(listing && "ipo" in listing) && <IpoLink ipo={ipo} />}
                 {drawable && company && (
                   <section aria-labelledby="chart-h">
                     {/* Same height as the chart's heading, facts and plot, so the page does not move when it loads. */}
@@ -327,7 +342,7 @@ export default function UnlistedCompanyPage() {
                 {littleKnown && <LittleKnown companyName={company.name} investorPage={profile?.investor_page ?? null} />}
                 {news.data && <CompanyNews key={company.slug} stories={news.data} companyName={company.name} />}
                 {filings && <IpoFilings company={filings} />}
-                {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} />}
+                {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} hasOfferDocument={filings !== null} />}
                 <RegisterFacts registers={registers} profileCin={profile?.facts.cin ?? null} />
                 {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
@@ -335,10 +350,14 @@ export default function UnlistedCompanyPage() {
                 {profile && <BoardAndManagement profile={profile} />}
                 <Shareholding title={holders.title} holders={holders.list} />
               </div>
-              <aside className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">{listed ? <ListedPanel company={company} symbol={listed} /> : <PricePanel company={company} details={details} />}</aside>
+              {/* Sticky with the price and the buttons always in view. On a short screen it sits higher, so its last rows show too. */}
+              <aside className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-24 lg:self-start lg:[@media(max-height:780px)]:-top-20">
+                {listing ? <ListedPanel company={company} listing={listing} /> : <PricePanel company={company} details={details} />}
+                <KeyFigures company={company} details={details} profile={profile} />
+              </aside>
             </div>
 
-            {!listed && <FAQ title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />}
+            {!listing && <FAQ embedded title={`${company.name} unlisted shares: common questions`} items={faqFor(company)} />}
           </div>
         )}
       </main>

@@ -17,7 +17,7 @@
  * Pure string/number work, no React and no I/O, so the guards are testable
  * directly (src/test/ipo-infographics.test.ts).
  */
-import { decodeEntities, formatRupees, formatSubscription, type Ipo } from "@/lib/ipo";
+import { decodeEntities, formatRupees, formatSubscription, tidySectionCell, type Ipo } from "@/lib/ipo";
 
 export type InfographicBar = {
   /** The row/column the value came from, e.g. "Retail" or "31 Mar 2026". */
@@ -89,7 +89,8 @@ const isTotalRow = (label: string) => /^(grand\s+)?total\b/i.test(label.trim());
  */
 const isSubRow = (label: string) => /^\s*[-–—]/.test(label);
 
-const clean = (cell: string | undefined) => decodeEntities(cell ?? "").trim();
+/** The same tidying as the table below the chart, so the two never label a row differently. */
+const clean = (cell: string | undefined) => tidySectionCell(cell ?? "");
 
 /** A share chart is only honest if its segments actually make up the whole. */
 const SHARE_SUM_TOLERANCE = 10;

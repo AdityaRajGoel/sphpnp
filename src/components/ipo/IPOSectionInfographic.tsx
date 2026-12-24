@@ -63,7 +63,7 @@ export function ShareChart({ groups }: { groups: SectionInfographic["groups"] })
 function MagnitudeRow({ bar, max }: { bar: InfographicBar; max: number }) {
   const width = Math.max(MIN_SEGMENT_PERCENT, (Math.abs(bar.value) / max) * 100);
   return (
-    <div className="grid grid-cols-[minmax(4.5rem,9rem)_1fr_auto] items-center gap-2 sm:gap-3">
+    <div className="grid grid-cols-[minmax(4.5rem,9rem)_1fr_minmax(4rem,auto)] items-center gap-2 sm:gap-3">
       <span className="text-xs text-muted-foreground line-clamp-2 break-words" title={bar.label}>
         {bar.label}
         {bar.partial && <span className="block text-xs opacity-80">part period</span>}
@@ -87,14 +87,14 @@ function MagnitudeRow({ bar, max }: { bar: InfographicBar; max: number }) {
           }}
         />
       </span>
-      <strong className="text-xs tabular-nums whitespace-nowrap">{bar.display}</strong>
+      <strong className="text-right text-xs tabular-nums whitespace-nowrap">{bar.display}</strong>
     </div>
   );
 }
 
 function MagnitudeChart({ groups }: { groups: SectionInfographic["groups"] }) {
   return (
-    <div className="space-y-4">
+    <div className={`grid gap-x-10 gap-y-4 ${groups.length > 1 ? "lg:grid-cols-2" : ""}`}>
       {groups.map((group) => {
         // Scaled per group, never across groups: one group is one measure in
         // one unit, and a shared scale would silently compare rupees to

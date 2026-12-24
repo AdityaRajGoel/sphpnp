@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { AlertTriangle, ExternalLink, Scale } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import TileGrid from "@/components/ui/tile-grid";
 import { revealItem, revealSection } from "@/lib/motion";
 import { getLegalFilings, type LegalTopic } from "@/lib/legal-filings";
 
@@ -64,10 +65,10 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
         ))}
       </div>
 
-      <ul className="space-y-2">
+      <TileGrid as="ul" phone={1} tablet={1} desktop={2}>
         {shown.map((f, i) => (
           <motion.li key={f.id} {...revealItem(Math.min(i, 5))}>
-            <Card className={`flex flex-wrap items-start justify-between gap-3 p-4 ${f.adverse ? "border-destructive/30" : ""}`}>
+            <Card className={`flex h-full flex-wrap items-start justify-between gap-3 p-4 ${f.adverse ? "border-destructive/30" : ""}`}>
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
                   {f.topic}
@@ -87,7 +88,7 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
             </Card>
           </motion.li>
         ))}
-      </ul>
+      </TileGrid>
       {filtered.length > INITIAL && (
         <Button variant="ghost" size="sm" className="-ml-3 mt-2" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded}>
           {expanded ? "Show fewer" : `Show all ${filtered.length}`}

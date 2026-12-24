@@ -2,7 +2,8 @@ import { CalendarClock, ClipboardList, PieChart } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ShareChart } from "@/components/ipo/IPOSectionInfographic";
 import { formatDate, type Ipo } from "@/lib/ipo";
-import { ipoInsights, issueSteps, type IssueStep } from "@/lib/ipo-insights";
+import { ipoInsights, issueSplit, issueSteps, type IssueStep } from "@/lib/ipo-insights";
+import TileGrid from "@/components/ui/tile-grid";
 import { AutoTerm } from "@/components/ui/term";
 
 const STEP_TAG: Record<IssueStep["state"], string | null> = { done: "Done", today: "Today", next: "Next", later: null };
@@ -20,8 +21,7 @@ const Heading = ({ icon: Icon, title, subtitle }: { icon: typeof PieChart; title
 /** The issue's timetable as steps, and how the money splits between the company and the selling shareholders. */
 export function IPOBreakdownCard({ ipo, today }: { ipo: Ipo; today: string }) {
   const steps = issueSteps(ipo, today);
-  const fresh = ipo.fresh_issue_crore ?? 0;
-  const ofs = ipo.ofs_crore ?? 0;
+  const { fresh, ofs } = issueSplit(ipo);
   const split = fresh > 0 && ofs > 0
     ? [{ label: "Fresh issue (to the company)", value: fresh, display: `₹${fresh.toLocaleString("en-IN")} Cr` }, { label: "Offer for sale (to sellers)", value: ofs, display: `₹${ofs.toLocaleString("en-IN")} Cr` }]
     : null;
@@ -31,7 +31,7 @@ export function IPOBreakdownCard({ ipo, today }: { ipo: Ipo; today: string }) {
       {steps.length > 0 && (
         <div>
           <Heading icon={CalendarClock} title="Issue timetable" subtitle="From the issue's own record. Holidays can move a step to the next working day." />
-          <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <TileGrid as="ol" desktop={6} className="mt-4">
             {steps.map((step) => (
               <li key={step.label} aria-current={step.state === "today" || step.state === "next" ? "step" : undefined}
                 className={`rounded-lg border p-3 ${step.state === "today" || step.state === "next" ? "border-secondary bg-secondary/10" : "border-border"}`}>
@@ -40,7 +40,7 @@ export function IPOBreakdownCard({ ipo, today }: { ipo: Ipo; today: string }) {
                 {STEP_TAG[step.state] && <p className="mt-1 text-xs font-medium">{STEP_TAG[step.state]}</p>}
               </li>
             ))}
-          </ol>
+          </TileGrid>
         </div>
       )}
       {split && (
@@ -58,11 +58,11 @@ export function IPOResearchCard({ ipo }: { ipo: Ipo }) {
   const { figures, points } = ipoInsights(ipo);
   if (figures.length === 0 && points.length === 0) return null;
   return (
-    <section className="mt-8" aria-labelledby="ipo-research-heading">
+    <section aria-labelledby="ipo-research-heading">
       <Card><CardContent className="p-4 md:p-6">
         <div id="ipo-research-heading"><Heading icon={ClipboardList} title="Financials and points to check" subtitle="Figures as published for this issue; growth, dilution and the OFS share are worked out from them. Verify against the RHP." /></div>
         {figures.length > 0 && (
-          <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          <TileGrid as="dl" desktop={5} className="mt-5">
             {figures.map((f) => (
               <div key={f.label} className="min-w-0 rounded-lg border border-border p-3">
                 <dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">{f.label}</AutoTerm></dt>
@@ -70,7 +70,7 @@ export function IPOResearchCard({ ipo }: { ipo: Ipo }) {
                 {f.note && <dd className="mt-0.5 text-xs text-muted-foreground">{f.note}</dd>}
               </div>
             ))}
-          </dl>
+          </TileGrid>
         )}
         {points.length > 0 && (
           <div className="mt-6">

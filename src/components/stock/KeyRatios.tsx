@@ -20,14 +20,14 @@ export default function KeyRatios({ symbol }: { symbol: string }) {
 
   return (
     <motion.section {...revealSection} aria-labelledby="key-ratios-heading">
-      <Card className="p-5">
-        <h2 id="key-ratios-heading" className="text-lg font-bold">Key ratios</h2>
-        <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2">
+      <Card className="p-4 sm:p-5">
+        <h2 id="key-ratios-heading" className="text-h3">Key ratios</h2>
+        <div className="mt-4 gap-x-10 md:columns-2">
           {AREAS.map((area) => {
             const inArea = items.filter((i) => i.area === area);
             if (inArea.length === 0) return null;
             return (
-              <div key={area}>
+              <div key={area} className="mb-5 break-inside-avoid last:mb-0">
                 <h3 className="font-sans text-xs font-semibold text-muted-foreground">{area}</h3>
                 <dl className="mt-1 divide-y divide-border/60">
                   {inArea.map((item) => (

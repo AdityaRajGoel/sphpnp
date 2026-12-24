@@ -16,7 +16,7 @@ export default function RedFlagsCard({ symbol }: { symbol: string }) {
 
   return (
     <Card className="p-5" aria-labelledby="exchange-disclosures-heading">
-      <h2 id="exchange-disclosures-heading" className="font-heading text-lg font-bold">Exchange disclosures</h2>
+      <h2 id="exchange-disclosures-heading" className="text-h3">Exchange disclosures</h2>
       <ul className="mt-3 divide-y divide-border/70">
         {items.map((f) => (
           <li key={f.id} className="flex items-start justify-between gap-3 py-2.5">

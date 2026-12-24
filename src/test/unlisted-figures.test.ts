@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unlistedFigures } from "@/lib/unlisted-figures";
+import { returnRatios, unlistedFigures } from "@/lib/unlisted-figures";
 import type { UnlistedCompany } from "@/lib/unlisted";
 
 const company = (over: Partial<UnlistedCompany> = {}): UnlistedCompany => ({
@@ -25,5 +25,20 @@ describe("unlistedFigures", () => {
     const f = unlistedFigures(company({ indicative: null, lotSize: null }), { ...details, shares_outstanding: null, financials: [{ ...details.financials[0], pat: -5, eps: -1 }] });
     expect(f).toEqual({ marketCapCr: null, pe: null, high52: 312, low52: 205, minInvestment: null });
     expect(unlistedFigures(company(), null)).toEqual({ marketCapCr: null, pe: null, high52: null, low52: null, minInvestment: 61_000 });
+  });
+});
+
+describe("returnRatios", () => {
+  const year = { year: 2026, revenue: 10, ebitda: null, pat: 1, eps: 1, net_worth: 50, borrowings: 25, roe: 12.5, roce: null };
+  it("uses the latest year in the accounts before the directory's figure", () => {
+    expect(returnRatios([year], { roe: 458.9, debt_to_equity: 9 })).toEqual({ roe: 12.5, debtToEquity: 0.5 });
+  });
+  it("shows neither once the net worth is gone", () => {
+    expect(returnRatios([{ ...year, net_worth: -20 }], { roe: 458.9, debt_to_equity: 9 })).toEqual({ roe: null, debtToEquity: null });
+  });
+  it("falls back to the directory, whose zero means not available", () => {
+    expect(returnRatios([], { roe: 14, debt_to_equity: 0.3 })).toEqual({ roe: 14, debtToEquity: 0.3 });
+    expect(returnRatios([], { roe: 0, debt_to_equity: 0 })).toEqual({ roe: null, debtToEquity: null });
+    expect(returnRatios([{ ...year, borrowings: 0 }], null)).toEqual({ roe: 12.5, debtToEquity: null });
   });
 });

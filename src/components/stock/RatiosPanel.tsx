@@ -150,7 +150,7 @@ export default function RatiosPanel({ derived }: { derived: DerivedRow[] }) {
   return (
     <motion.section {...revealSection} aria-labelledby="ratios-heading">
       <SectionHeader
-        compact as="h2" id="ratios-heading" eyebrow="Ratios" title="Key ratios" className="mb-5"
+        compact as="h2" id="ratios-heading" title="Key ratios" className="mb-4"
         description="How much profit and cash the business makes compared with the money put into it."
         action={<Badge variant="secondary">{SOURCE_LABEL}</Badge>}
       />

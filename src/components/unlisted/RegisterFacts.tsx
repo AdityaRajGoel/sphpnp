@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import type { UnlistedRegisters } from "@/hooks/use-unlisted-companies";
+import { FACT_LIST } from "@/components/unlisted/ProfileSections";
 import { crore, filedDay } from "@/lib/filing-facts";
 import { addressText, companyName } from "@/lib/names";
 import { cinFacts, validCin } from "../../../supabase/functions/_shared/unlisted-registers";
 
-type Row = [label: string, value: ReactNode, wide?: boolean];
+/** "name" and "code" share a row from sm up; "full" keeps one to itself. */
+type Width = "name" | "code" | "full";
+const WIDTH: Record<Width, string> = { name: "col-span-2", code: "max-sm:col-span-2", full: "col-span-2 sm:col-span-3" };
+type Row = [label: string, value: ReactNode, width?: Width];
 
 const LICENCE_URL = "https://www.data.gov.in/government-open-data-license-india";
 const link = "underline underline-offset-2 hover:text-foreground";
@@ -21,8 +25,8 @@ function rowsFor({ lei, mca }: UnlistedRegisters, profileCin: string | null): Ro
   const parent = lei?.direct_parent?.name ?? null;
   const top = lei?.ultimate_parent?.name ?? null;
   const rows: Array<Row | null> = [
-    name ? ["Registered name", companyName(name), true] : null,
-    cin && cin !== profileCin ? ["CIN", <span className="whitespace-nowrap">{cin}</span>, true] : null,
+    name ? ["Registered name", companyName(name), cin && cin !== profileCin ? "name" : "full"] : null,
+    cin && cin !== profileCin ? ["CIN", <span className="whitespace-nowrap text-[0.8125rem]">{cin}</span>, "code"] : null,
     formed ? ["Formed on", filedDay(formed)] : coded ? ["Formed in", String(coded.year)] : null,
     coded?.kind ? ["Type of company", coded.kind] : null,
     coded?.state ? ["Registered in", coded.state] : null,
@@ -32,7 +36,7 @@ function rowsFor({ lei, mca }: UnlistedRegisters, profileCin: string | null): Ro
     mca?.activity ? ["Registered activity", plain(mca.activity)] : null,
     parent ? ["Owned by", companyName(parent)] : null,
     top && top !== parent ? ["Top parent company", companyName(top)] : null,
-    address ? ["Registered office", addressText(address), true] : null,
+    address ? ["Registered office", addressText(address), "full"] : null,
   ];
   return rows.filter((r): r is Row => r !== null);
 }
@@ -46,9 +50,9 @@ export function RegisterFacts({ registers, profileCin }: { registers: UnlistedRe
   return (
     <section aria-labelledby="register-h" className="space-y-3">
       <h2 id="register-h" className="text-h3">Company registration</h2>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3">
-        {rows.map(([label, value, wide]) => (
-          <div key={label} className={`min-w-0 ${wide ? "col-span-2 sm:col-span-3" : ""}`}>
+      <dl className={FACT_LIST}>
+        {rows.map(([label, value, width]) => (
+          <div key={label} className={`min-w-0 ${width ? WIDTH[width] : ""}`}>
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-1 break-words font-semibold tabular-nums">{value}</dd>
           </div>

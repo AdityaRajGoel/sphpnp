@@ -1,4 +1,4 @@
-import { isWebUrl, type Ipo } from "@/lib/ipo";
+import { isWebUrl, spaceAbbreviations, type Ipo } from "@/lib/ipo";
 
 export type CheckLink = { label: string; url: string };
 
@@ -35,7 +35,7 @@ export function allotmentChecks(ipo: AllotmentFields): { registrar: { name: stri
   const fallback = ipo.registrar ? REGISTRAR_PAGES.find(([match]) => match.test(ipo.registrar ?? ""))?.[1] : undefined;
   const url = own && isWebUrl(own) ? own : fallback ?? null;
   return {
-    registrar: ipo.registrar ? { name: ipo.registrar, url } : null,
+    registrar: ipo.registrar ? { name: spaceAbbreviations(ipo.registrar), url } : null,
     exchanges: EXCHANGE_ALLOTMENT_CHECKS,
   };
 }

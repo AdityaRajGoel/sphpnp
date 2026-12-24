@@ -49,7 +49,7 @@ export default function IncomeStatementTable({
   return (
     <motion.section {...revealSection} aria-labelledby="income-heading">
       <SectionHeader
-        compact as="h2" id="income-heading" eyebrow="Financials" title="Quarterly results" className="mb-5"
+        compact as="h2" id="income-heading" title="Quarterly results" className="mb-4"
         description="Sales, costs and profit for each quarter. Read across a row to see the direction."
         action={<Badge variant="secondary">{basis === "consolidated" ? "Consolidated" : "Standalone"}</Badge>}
       />

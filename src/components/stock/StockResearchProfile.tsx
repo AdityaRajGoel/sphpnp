@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Sigma } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { revealSection } from "@/lib/motion";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, METRIC_BY_ID } from "@/lib/screener-metrics";
@@ -30,20 +31,20 @@ export default function StockResearchProfile({ symbol }: { symbol: string }) {
 
   return (
     <motion.section {...revealSection} aria-labelledby="research-profile">
-      <Card className="p-5">
-        <h2 id="research-profile" className="flex items-center gap-2 text-lg font-bold">
+      <Card className="p-4 sm:p-5">
+        <h2 id="research-profile" className="flex items-center gap-2 text-h3">
           <Sigma className="h-4 w-4 text-secondary" aria-hidden="true" /> Derived metrics
         </h2>
 
         {derived.length > 0 && (
-          <dl className="mt-3 grid gap-x-8 divide-y divide-border/70 sm:grid-cols-2 sm:divide-y-0">
+          <TileGrid as="dl" plain phone={1} tablet={2} desktop={3} className="mt-3 !gap-y-0">
             {derived.map((m) => (
-              <div key={m.id} className="flex items-baseline justify-between gap-3 py-1.5">
+              <div key={m.id} className="flex items-baseline justify-between gap-3 border-b border-border/70 py-2">
                 <dt className="text-sm text-muted-foreground" title={m.title}><AutoTerm>{m.label}</AutoTerm></dt>
                 <dd className="text-sm font-semibold tabular-nums">{displayMetric(m, row)}</dd>
               </div>
             ))}
-          </dl>
+          </TileGrid>
         )}
 
         {scans.length > 0 && (

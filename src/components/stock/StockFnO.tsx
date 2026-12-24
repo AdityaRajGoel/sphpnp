@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { foHistory, latestFoChain, oiChangePct, pctChange, shareCount, shortDate } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { BuildUpBadge } from "@/components/markets/FoBuildUp";
@@ -45,19 +46,19 @@ export default function StockFnO({ symbol }: { symbol: string }) {
     <Card className="min-w-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 className="font-heading text-lg font-bold">Futures &amp; options</h2>
+          <h2 className="text-h3">Futures &amp; options</h2>
           <p className="text-xs text-muted-foreground">NSE F&amp;O close, {shortDate(c.trade_date)} · options expiring {shortDate(c.expiry)}</p>
         </div>
         <BuildUpBadge value={c.build_up} />
       </div>
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
+      <TileGrid as="dl" plain tablet={5} desktop={5} className="text-sm">
         {stats.map((s) => (
           <div key={s.label} className="min-w-0">
             <dt className="text-xs text-muted-foreground"><AutoTerm>{s.label}</AutoTerm></dt>
             <dd className={`font-semibold tabular-nums ${s.className ?? ""}`}>{s.value}</dd>
           </div>
         ))}
-      </dl>
+      </TileGrid>
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">Open interest by strike</h3>

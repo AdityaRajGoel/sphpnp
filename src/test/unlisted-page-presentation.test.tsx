@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTerm } from "@/lib/glossary";
 import { aboutBlocks, formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
 
-const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown, registers: null as unknown }));
+const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown, registers: null as unknown, ipos: [] as unknown[] }));
 
 vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedCompanies: () => ({ isLoading: false, data: [state.company] }),
@@ -15,7 +15,7 @@ vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedRegisters: () => ({ data: state.registers }),
   useUnlistedIpoFilings: () => ({ data: state.filings }),
 }));
-vi.mock("@/lib/ipo", () => ({ getIpos: () => Promise.resolve([]) }));
+vi.mock("@/lib/ipo", () => ({ getIpos: () => Promise.resolve(state.ipos) }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/SEOHead", () => ({ default: () => null }));
@@ -46,7 +46,7 @@ function renderPage() {
   );
 }
 
-beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; state.registers = null; });
+beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; state.registers = null; state.ipos = []; });
 
 describe("formatting helpers", () => {
   it("puts an industry list in sentence case, three items at most", () => {
@@ -92,9 +92,38 @@ describe("UnlistedCompanyPage presentation", () => {
   it("renders only the tiles that have a value", () => {
     state.company = { ...baseCompany, sector: "Fintech" };
     renderPage();
-    expect(screen.getByText("Sector")).toBeTruthy();
+    // The sector is in the header, so no "Key figures" card is left holding only that.
+    expect(screen.getByText("Unlisted share · Fintech")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Key figures" })).toBeNull();
     expect(screen.queryByText("52W High")).toBeNull();
     expect(screen.queryByText("ISIN")).toBeNull();
+  });
+
+  it("shows the ISIN once, in Company facts when there is a profile", () => {
+    state.details = { about: [], isin: "INE000A01001", shares_outstanding: null, price_series: [], financials: [], shareholding: null, news: [], fetched_at: null };
+    state.profile = profile({ isin: "INE000A01001", headquarters: "Mumbai" });
+    renderPage();
+    expect(screen.getAllByText("INE000A01001")).toHaveLength(1);
+  });
+
+  it("does not repeat a directory's \"Not Filed\" beside an offer document filed with SEBI", () => {
+    state.profile = profile({ drhp_status: "Not Filed", headquarters: "Mumbai" });
+    const { unmount } = renderPage();
+    expect(screen.getByText("Not Filed")).toBeTruthy();
+    unmount();
+    state.filings = { name: "Acme Ltd", filings: [{ kind: "drhp", filed_on: "2025-11-28", url: "https://www.sebi.gov.in/filings/acme.html" }] };
+    renderPage();
+    expect(screen.queryByText("Not Filed")).toBeNull();
+  });
+
+  it("offers no unlisted deal for a company whose IPO has listed", async () => {
+    state.ipos = [{ slug: "acme-ltd", name: "Acme Ltd", status: "listed", listing_date: "2026-08-11", listing_exchanges: "BSE SME" }];
+    renderPage();
+    expect(await screen.findByText("Already listed")).toBeTruthy();
+    expect(screen.getByText(/Acme Ltd listed on BSE SME on 11 Aug 2026/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open the IPO page/ }).getAttribute("href")).toBe("/ipo/acme-ltd");
+    expect(screen.queryByRole("link", { name: /Contact for live price/ })).toBeNull();
+    expect(screen.queryByText("Estimated market price per share")).toBeNull();
   });
 
   it("shows industry in sentence case and a safe website link", () => {

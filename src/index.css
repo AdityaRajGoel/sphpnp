@@ -878,6 +878,8 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.8125rem;
   border-bottom: 1px solid hsl(var(--border));
 }
+/* The corner cell is pinned both ways, so it sits above the headings that scroll past it. */
+.data-table thead th.sticky { z-index: 2; }
 .data-table tbody tr {
   transition: background-color var(--duration-fast) var(--ease-out);
 }
@@ -938,4 +940,36 @@ input[type="range"]::-moz-range-thumb {
   ):not([class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]) {
     font-size: 16px;
   }
+}
+
+/*
+ * <TileGrid>: the column counts come from the number of tiles (lib/tile-grid). Boxed tiles
+ * grow to fill their last row; .fact-grid keeps one set of columns for figures without boxes.
+ */
+.tile-grid,
+.fact-grid {
+  --tile-gap: 0.75rem;
+  --tiles: var(--tiles-phone);
+}
+.tile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+}
+.tile-grid > * {
+  flex: 1 1 calc((100% - (var(--tiles) - 1) * var(--tile-gap)) / var(--tiles) - 0.5px);
+  min-width: 0;
+}
+.fact-grid {
+  display: grid;
+  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .tile-grid,
+  .fact-grid { --tiles: var(--tiles-tablet); }
+}
+@media (min-width: 1024px) {
+  .tile-grid,
+  .fact-grid { --tiles: var(--tiles-desktop); }
 }

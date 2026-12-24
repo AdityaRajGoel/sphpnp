@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Circle, CircleDot, Minus, Sigma } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import TileGrid from "@/components/ui/tile-grid";
 import { Badge } from "@/components/ui/badge";
 import { revealSection } from "@/lib/motion";
 import { formatNumber, formatPct, type FundamentalScores } from "@/lib/stock-analytics";
@@ -62,13 +63,13 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
   const shown = metrics.filter((metric) => metric.value !== "—");
 
   return (
-    <motion.section {...revealSection} className="mt-8" aria-labelledby="statement-ratios-heading">
+    <motion.section {...revealSection} aria-labelledby="statement-ratios-heading">
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sigma className="w-5 h-5 text-secondary" aria-hidden="true" />
             <div>
-              <h2 id="statement-ratios-heading" className="font-heading text-lg font-bold">Financial statement ratios</h2>
+              <h2 id="statement-ratios-heading" className="text-h3">Financial statement ratios</h2>
               <p className="text-xs text-muted-foreground">
                 From {scores.basis} statements to {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(scores.period_end))}.
               </p>
@@ -97,11 +98,11 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
               </p>
             </div>
             {scores.piotroski_criteria && (
-              <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
+              <ul className="mt-3 gap-x-8 sm:columns-2">
                 {scores.piotroski_criteria.map((criterion) => {
                   const { icon: Icon, className, label } = outcome(criterion.passed);
                   return (
-                    <li key={criterion.name} className="flex items-start gap-2 text-sm">
+                    <li key={criterion.name} className="mb-1.5 flex break-inside-avoid items-start gap-2 text-sm">
                       <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${className}`} aria-hidden="true" />
                       <span className="min-w-0">
                         <span className={criterion.passed === null ? "text-muted-foreground" : ""}>{criterion.name}</span>
@@ -127,14 +128,14 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
         )}
 
         {shown.length > 0 && (
-          <dl className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-1 mt-5">
+          <TileGrid as="dl" plain phone={1} tablet={2} desktop={3} className="mt-5 !gap-y-0">
             {shown.map((metric) => (
               <div key={metric.label} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-border/70">
                 <dt className="text-sm text-muted-foreground" title={metric.hint}><AutoTerm>{metric.label}</AutoTerm></dt>
                 <dd className="text-sm font-semibold tabular-nums">{metric.value}</dd>
               </div>
             ))}
-          </dl>
+          </TileGrid>
         )}
 
         <p className="mt-5 text-xs text-muted-foreground leading-relaxed">

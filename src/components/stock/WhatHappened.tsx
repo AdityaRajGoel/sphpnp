@@ -66,22 +66,22 @@ function EventRow({ e }: { e: MoveEvent }) {
 function MoveRow({ m, events }: { m: MoveDay; events: MoveEvent[] }) {
   const up = m.changePct >= 0;
   return (
-    <Card className="p-4">
+    <li className="py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="font-semibold">{shortDate(m.date)}</span>
         <span className="tabular-nums text-muted-foreground">₹{m.close.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
         <span className={`tabular-nums font-semibold ${up ? "text-gain" : "text-destructive"}`}>{up ? "+" : ""}{m.changePct.toFixed(2)}%</span>
         {m.volumeRatio !== null && <span className="text-xs text-muted-foreground tabular-nums">Volume {m.volumeRatio.toFixed(1)}× the 20-day average</span>}
+        {/* On the day's own line: a card each left four of five days mostly blank. */}
+        {events.length === 0 && <span className="text-sm text-muted-foreground sm:ml-auto">No filings, deals or headlines dated to this session.</span>}
       </div>
-      {events.length === 0
-        ? <p className="mt-2 text-sm text-muted-foreground">No filings, deals or headlines dated to this session.</p>
-        : (
-          <ul className="mt-3 space-y-2 border-t border-border pt-3">
-            {events.slice(0, MAX_EVENTS_PER_DAY).map((e) => <EventRow key={e.id} e={e} />)}
-            {events.length > MAX_EVENTS_PER_DAY && <li className="text-xs text-muted-foreground">and {events.length - MAX_EVENTS_PER_DAY} more</li>}
-          </ul>
-        )}
-    </Card>
+      {events.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {events.slice(0, MAX_EVENTS_PER_DAY).map((e) => <EventRow key={e.id} e={e} />)}
+          {events.length > MAX_EVENTS_PER_DAY && <li className="text-xs text-muted-foreground">and {events.length - MAX_EVENTS_PER_DAY} more</li>}
+        </ul>
+      )}
+    </li>
   );
 }
 
@@ -111,7 +111,11 @@ function Body({ symbol, disclosures }: { symbol: string; disclosures: Disclosure
   return (
     <div className="space-y-3">
       {unusual.length === 0 && <p className="text-sm text-muted-foreground">No unusual moves in the last {SESSIONS_WINDOW} sessions. The latest session is shown below.</p>}
-      {view.moves.map((m) => <MoveRow key={m.date} m={m} events={view.grouped.get(m.date) ?? []} />)}
+      <Card className="p-4 sm:p-5">
+        <ul className="divide-y divide-border">
+          {view.moves.map((m) => <MoveRow key={m.date} m={m} events={view.grouped.get(m.date) ?? []} />)}
+        </ul>
+      </Card>
       {(calendar.isError || news.isError) && <p className="text-xs text-muted-foreground">Some event sources could not be loaded, so the lists above may be incomplete.</p>}
     </div>
   );
@@ -132,7 +136,7 @@ export default function WhatHappened({ symbol, disclosures }: { symbol: string; 
   if (isPrerender()) return null;
 
   return (
-    <motion.section ref={ref} {...revealSection} aria-labelledby="what-happened-heading" className="mt-8">
+    <motion.section ref={ref} {...revealSection} aria-labelledby="what-happened-heading">
       <h2 id="what-happened-heading" className="text-h3 mb-4">Around recent price moves</h2>
       {near ? <Body symbol={symbol} disclosures={disclosures} /> : <Skeleton className="h-20 w-full" />}
       <p className="mt-3 text-xs text-muted-foreground">Events listed by date; they are not presented as the cause of the move. Information only, not investment advice.</p>

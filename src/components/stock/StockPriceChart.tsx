@@ -98,7 +98,7 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
 
   return (
     <motion.section {...revealItem()} aria-labelledby={`chart-${symbol}`} className="h-full">
-      <Card className="h-full p-4 sm:p-6">
+      <Card className="h-full p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <LineChartIcon className="h-4 w-4 text-secondary" aria-hidden="true" />

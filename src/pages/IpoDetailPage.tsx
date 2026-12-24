@@ -28,6 +28,8 @@ import { motion } from "motion/react";
 import { EASE_OUT } from "@/lib/motion";
 import { isPrerender } from "@/lib/prerender";
 import { Term } from "@/components/ui/term";
+import TileGrid from "@/components/ui/tile-grid";
+import { COMPANY_MAIN, COMPANY_STACK } from "@/lib/page-layout";
 
 
 export default function IpoDetailPage() {
@@ -68,38 +70,69 @@ export default function IpoDetailPage() {
 
   return <PageTransition><ScrollProgress /><SEOHead faqItems={faqItems} jsonLd={ipoDataset(ipo) ?? undefined} title={ipo ? ipoPageTitle(ipo.name) : "IPO details"} description={ipo ? ipoMetaDescription(ipo) : "IPO dates, price band, subscription and issue breakdown."} noindex={!ipo} breadcrumbs={[{ name: "Home", url: "/" }, { name: "IPO Tracker", url: "/ipo" }, { name: ipo?.name ?? "IPO details" }]} /><Header />
     {/* "ready" only once the IPO has rendered: until then SEOHead is noindex, and the prerender must not capture that. */}
-    <main className="container mx-auto max-w-7xl px-4 py-8 max-sm:pt-4 md:py-12" data-ipo-state={loading ? "loading" : error ? "error" : ipo ? "ready" : "missing"}><VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "IPO Tracker", url: "/ipo" }, { name: ipo?.name ?? "IPO details" }]} />
-      {loading ? <div className="space-y-5 mt-6" aria-busy="true"><LoadingNotice label="Loading IPO details" /><div className="h-28 w-2/3 animate-pulse bg-muted rounded-xl" /><div className="h-72 animate-pulse bg-muted rounded-xl" /></div> : error ? <Message text={error} /> : !ipo ? <Message text="This IPO is not currently in our published catalogue." /> : <>
-        <section className="mt-6 pb-8 border-b border-border"><div className="flex flex-wrap items-start justify-between gap-5"><div className="min-w-0"><div className="flex gap-2"><Badge>{ipo.type}</Badge><Badge variant="outline" className="capitalize">{ipo.status}</Badge></div><div className="mt-4 flex items-center gap-4"><IpoLogo slug={ipo.slug} name={ipo.name} size="lg" /><h1 className="font-heading text-3xl md:text-5xl font-bold break-words min-w-0">{ipo.name} IPO</h1></div><p className="mt-3 text-muted-foreground">Updated {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(ipo.data_as_of))}.</p></div><Link to="/open-account" className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/90">Open Demat Account <ExternalLink className="w-4 h-4" /></Link></div></section>
-        <GmpNotice className="mt-6" />
-        <GmpAdvisoryDialog />
-        <IpoIssueFigures ipo={ipo} />
-        <IpoListingFigures ipo={ipo} />
-        <div className="mt-6"><NseExchangeCard ipo={ipo} /></div>
-        <div className="mt-6"><IPOAllotmentCard ipo={ipo} /></div>
-        <section className="grid grid-cols-1 lg:grid-cols-3 lg:items-start gap-6 mt-8">
-          <div className="min-w-0 space-y-6 lg:col-span-2">
-            <IPOBreakdownCard ipo={ipo} today={istToday()} />
+    <main className={COMPANY_MAIN} data-ipo-state={loading ? "loading" : error ? "error" : ipo ? "ready" : "missing"}>
+      <VisibleBreadcrumbs inset items={[{ name: "Home", url: "/" }, { name: "IPO Tracker", url: "/ipo" }, { name: ipo?.name ?? "IPO details" }]} />
+      <div className={COMPANY_STACK}>
+      {loading ? <div className="space-y-5" aria-busy="true"><LoadingNotice label="Loading IPO details" /><div className="h-28 w-2/3 animate-pulse bg-muted rounded-xl" /><div className="h-72 animate-pulse bg-muted rounded-xl" /></div> : error ? <Message text={error} /> : !ipo ? <Message text="This IPO is not currently in our published catalogue." /> : <>
+        <section className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-6">
+          <div className="min-w-0">
+            <div className="flex gap-2"><Badge>{ipo.type}</Badge><Badge variant="outline" className="capitalize">{ipo.status}</Badge></div>
+            <div className="mt-4 flex items-center gap-4"><IpoLogo slug={ipo.slug} name={ipo.name} size="lg" /><h1 className="font-heading text-3xl md:text-5xl font-bold break-words min-w-0">{ipo.name} IPO</h1></div>
+            <p className="mt-3 text-muted-foreground">Updated {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(ipo.data_as_of))}.</p>
           </div>
-          <IPOIssueDetailsCard ipo={ipo} />
+          <Link to="/open-account" className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-lg bg-secondary px-4 py-3 text-sm font-bold text-secondary-foreground hover:bg-secondary/90">Open Demat Account <ExternalLink className="w-4 h-4" /></Link>
         </section>
+        <GmpNotice />
+        <GmpAdvisoryDialog />
+        <div>
+          <IpoIssueFigures ipo={ipo} />
+          <IpoListingFigures ipo={ipo} />
+        </div>
+        <NseExchangeCard ipo={ipo} />
+        <IPOBreakdownCard ipo={ipo} today={istToday()} />
+        <IPOAllotmentCard ipo={ipo} />
+        <IPOIssueDetailsCard ipo={ipo} />
         <IPOResearchCard ipo={ipo} />
-        {subscriptions.length > 0 && <section className="mt-8"><Card><CardContent className="p-5 md:p-6"><div className="flex flex-wrap items-end justify-between gap-3"><SectionTitle icon={Users} title="Subscription by category" subtitle={ipo.subscription_as_of ? `As of ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ipo.subscription_as_of))}.` : undefined} />{ipo.subscription_total !== null && <div className="text-right"><p className="text-xs text-muted-foreground">Total subscription</p><p className="font-heading text-2xl font-bold">{formatSubscription(ipo.subscription_total)}</p></div>}</div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">{subscriptions.map(([label, value]) => <div key={label}><div className="flex justify-between text-sm"><span>{CAT_TERMS[label] ? <Term id={CAT_TERMS[label]}>{label}</Term> : label}</span><strong>{value.toFixed(2)}×</strong></div><div className="h-2 rounded-full bg-muted mt-2 overflow-hidden"><GrowBar pct={value / subscriptionMax * 100} /></div></div>)}</div></CardContent></Card></section>}
+        {subscriptions.length > 0 && (
+          <Card><CardContent className="p-4 md:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <SectionTitle icon={Users} title="Subscription by category" subtitle={ipo.subscription_as_of ? `As of ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ipo.subscription_as_of))}.` : undefined} />
+              {ipo.subscription_total !== null && <div className="text-right"><p className="text-xs text-muted-foreground">Total subscription</p><p className="font-heading text-2xl font-bold">{formatSubscription(ipo.subscription_total)}</p></div>}
+            </div>
+            <TileGrid phone={1} tablet={2} desktop={4} plain className="mt-5">
+              {subscriptions.map(([label, value]) => (
+                <div key={label}>
+                  <div className="flex justify-between text-sm"><span>{CAT_TERMS[label] ? <Term id={CAT_TERMS[label]}>{label}</Term> : label}</span><strong>{value.toFixed(2)}×</strong></div>
+                  <div className="h-2 rounded-full bg-muted mt-2 overflow-hidden"><GrowBar pct={value / subscriptionMax * 100} /></div>
+                </div>
+              ))}
+            </TileGrid>
+          </CardContent></Card>
+        )}
         <IpoInContext ipo={ipo} />
         <IPOPageSections sections={ipo.details?.sections ?? []} fetchedAt={ipo.details_fetched_at} />
-        <section className="mt-8"><Card><CardContent className="p-5 md:p-6"><SectionTitle icon={Newspaper} title={`${ipo.name} IPO in the news`} subtitle="Recent coverage in the financial press. Headlines are the publishers' own; verify details with the RHP." />{news.length === 0 ? <p className="mt-5 text-sm text-muted-foreground">No coverage found yet.</p> : <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-5">{news.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="min-w-0 rounded-lg border border-border p-4 hover:border-secondary/50 transition-colors"><p className="font-semibold text-sm break-words">{item.title}</p><p className="text-xs text-muted-foreground mt-2">{item.source} · {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(item.published_at))}</p></a>)}</div>}</CardContent></Card></section>
+        <Card><CardContent className="p-4 md:p-6">
+          <SectionTitle icon={Newspaper} title={`${ipo.name} IPO in the news`} subtitle="Recent coverage in the financial press. Headlines are the publishers' own; verify details with the RHP." />
+          {news.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No coverage found yet.</p> : (
+            <TileGrid phone={1} tablet={2} desktop={2} className="mt-5">
+              {news.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-border p-4 hover:border-secondary/50 transition-colors"><p className="font-semibold text-sm break-words">{item.title}</p><p className="text-xs text-muted-foreground mt-2">{item.source} · {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(item.published_at))}</p></a>)}
+            </TileGrid>
+          )}
+        </CardContent></Card>
       </>}
       {faqItems.length > 0 && (
         <FAQ
+          embedded
           title={`${ipo?.name ?? "This IPO"}: common questions`}
           subtitle="Answered from this issue's own record."
           items={faqItems.map((item) => ({ q: item.question, a: item.answer }))}
         />
       )}
+      </div>
     </main><WhatsAppButton /><Footer /></PageTransition>;
 }
 
-const Message = ({ text }: { text: string }) => <Card className="mt-6"><CardContent className="p-8 text-center"><h1 className="font-heading text-2xl font-bold">IPO details unavailable</h1><p className="text-muted-foreground mt-2">{text}</p><Link className="text-secondary text-sm font-semibold inline-block mt-3" to="/ipo">Browse the IPO tracker</Link></CardContent></Card>;
+const Message = ({ text }: { text: string }) => <Card><CardContent className="p-8 text-center"><h1 className="font-heading text-2xl font-bold">IPO details unavailable</h1><p className="text-muted-foreground mt-2">{text}</p><Link className="text-secondary text-sm font-semibold inline-block mt-3" to="/ipo">Browse the IPO tracker</Link></CardContent></Card>;
 const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof BarChart3; title: string; subtitle?: string }) => <div className="flex items-center gap-2"><Icon className="w-5 h-5 text-secondary" /><div><h2 className="text-h3">{title}</h2>{subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}</div></div>;
 
 /** A bar that grows from the left once scrolled into view (scaleX, transform only). */
