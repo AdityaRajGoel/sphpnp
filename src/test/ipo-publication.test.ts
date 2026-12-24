@@ -3,21 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
+import { forPublication, mentionsGmp } from "../../supabase/functions/_shared/ipo-publication";
 import { detailSections } from "../../supabase/functions/_shared/ipo-detail";
 import { ipoInsights, issueSteps } from "@/lib/ipo-insights";
 import type { Ipo } from "@/lib/ipo";
 
 /*
- * GMP is published for every issue, before and after listing, and the site
- * shows it beside a warning. Broker recommendation counts are never shown, and
- * GMP lines and headlines in third-party text are dropped (no warning beside them).
+ * SEBI's 16 Dec 2026 advisory: no GMP, and nothing derived from it, for any IPO,
+ * listed or not. Broker recommendation counts are never shown, and GMP lines and
+ * headlines in third-party text are always dropped.
  */
 
-const TODAY = "2026-11-28";
 const row = (over: Record<string, unknown>) => ({
   status: "open" as const, listing_date: null as string | null, gmp: 18, est_listing_price: 118,
-  gmp_history: [{ captured_at: "2026-11-27T10:00:00Z", gmp: 18, est_listing_price: 118, source: "x" }],
+  gmp_history: [{ captured_at: "2026-11-18T10:00:00Z", gmp: 18, est_listing_price: 118, source: "x" }],
   details: { sections: [
     { title: "IPO Lot Size", tables: [], lines: ["Investors can bid for a minimum of 37 shares."] },
     { title: "Acme IPO Recommendations", tables: [[["Review By", "Subscribe", "Avoid"], ["Brokers", "6", "0"]]], lines: [] },
@@ -28,19 +27,19 @@ const row = (over: Record<string, unknown>) => ({
 });
 
 describe("forPublication", () => {
-  it("keeps GMP, the GMP-implied listing price and the history before listing", () => {
-    for (const status of ["upcoming", "open", "closed"] as const) {
-      const out = forPublication(row({ status }));
-      expect(out).toMatchObject({ gmp: 18, est_listing_price: 118 });
-      expect(out.gmp_history).toHaveLength(1);
-      expect(out).not.toHaveProperty("gmp_withheld");
+  it("gives no GMP, GMP-implied price or GMP history for any issue, listed ones included", () => {
+    for (const over of [{ status: "upcoming" }, { status: "open" }, { status: "closed" }, { status: "listed", listing_date: "2026-11-20" }, { status: "listed" }]) {
+      expect(forPublication(row(over))).toMatchObject({ gmp: null, est_listing_price: null, gmp_history: [] });
     }
   });
 
-  it("keeps a listed issue's GMP too", () => {
-    const out = forPublication(row({ status: "listed", listing_date: "2026-11-20" }));
-    expect(out).toMatchObject({ gmp: 18, est_listing_price: 118 });
-    expect(out.gmp_history).toHaveLength(1);
+  it("adds the empty fields when the row has none, for pages loaded before GMP was removed", () => {
+    expect(forPublication({ news: null })).toEqual({ news: null, gmp: null, est_listing_price: null, gmp_history: [] });
+  });
+
+  it("gives the same answer when applied twice, since the server and the page both apply it", () => {
+    const once = forPublication(row({ status: "open" }));
+    expect(forPublication(once)).toEqual(once);
   });
 
   it("always drops the broker recommendation counts, and GMP lines and headlines from third-party text", () => {
@@ -50,6 +49,21 @@ describe("forPublication", () => {
       expect(out.details.sections[1].lines).toEqual(["Acme makes widgets."]);
       expect(out.news.map((n) => n.title)).toEqual(["Acme IPO subscribed 4x"]);
     }
+  });
+});
+
+describe("mentionsGmp", () => {
+  it("spots GMP however a headline spells it, and nothing else", () => {
+    for (const t of ["Acme IPO GMP today", "grey market premium jumps", "Gray-market price signals"]) expect(mentionsGmp(t)).toBe(true);
+    for (const t of ["Acme IPO subscribed 4x", "Greying market of Pune", "GMPL signs an order"]) expect(mentionsGmp(t)).toBe(false);
+  });
+
+  it("keeps good manufacturing practice, which shares the abbreviation", () => {
+    for (const t of [
+      "Acme Pharma gets EU GMP certificate for its Hyderabad plant", "The Company runs a WHO-GMP certified facility.", "Plants are GMP-compliant and ISO 9001 certified.",
+      "It follows Good Manufacturing Practices (GMP) at all units.", "Unit II completed a GMP inspection by the German regulator",
+    ]) expect(mentionsGmp(t)).toBe(false);
+    for (const t of ["WHO-GMP certified Acme's IPO GMP rises to ₹40", "Acme Pharma IPO: GMP at ₹12 for the EU GMP plant owner"]) expect(mentionsGmp(t)).toBe(true);
   });
 });
 
@@ -99,7 +113,7 @@ describe("ipoInsights valuation", () => {
 
 describe("issueSteps", () => {
   it("marks past steps done and the first step from today on as current", () => {
-    const steps = issueSteps({ open_date: "2026-11-25", close_date: "2026-11-27", allotment_date: "2026-11-30", refund_date: null, credit_date: "2026-12-01", listing_date: "2026-12-02" } as Ipo, TODAY);
+    const steps = issueSteps({ open_date: "2026-11-25", close_date: "2026-11-27", allotment_date: "2026-11-30", refund_date: null, credit_date: "2026-12-01", listing_date: "2026-12-02" } as Ipo, "2026-11-28");
     expect(steps.map((s) => `${s.label}:${s.state}`)).toEqual(["Bidding opens:done", "Bidding closes:done", "Allotment:next", "Shares credited:later", "Listing:later"]);
   });
 });

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   DEFAULT_FILTERS,
-  GMP_BAND_OPTIONS,
   MAX_COMPARE,
   compareSlugsToParam,
   filterIpos,
@@ -20,7 +19,7 @@ import type { Ipo } from "@/lib/ipo";
 /*
  * IPO hub filtering, sorting and URL persistence.
  *
- * The rule under test throughout: a missing figure (null lot_size, null gmp,
+ * The rule under test throughout: a missing figure (null lot_size,
  * null listing_date) must never be treated as zero or as the smallest/largest
  * value — it must be excluded from bands that require a value, and sorted to
  * the end rather than to either extreme.
@@ -55,9 +54,6 @@ const makeIpo = (overrides: Partial<Ipo>): Ipo => ({
   source: "chittorgarh",
   source_url: null,
   data_as_of: "2026-09-10T00:00:00Z",
-  gmp: 50,
-  est_listing_price: null,
-  gmp_history: [],
   field_sources: null,
   detail_url: null, min_investment: null, min_investment_lots: null, min_investment_shares: null,
   min_investment_category: null, face_value: null, issue_type: null, sale_type: null, listing_exchanges: null,
@@ -114,27 +110,6 @@ describe("filterIpos", () => {
     expect(filterIpos(ipos, filters).map((i) => i.slug)).toEqual(["b"]);
   });
 
-  it("treats a null GMP as its own band, not as zero or as 'below par'", () => {
-    const ipos = [makeIpo({ slug: "no-gmp", gmp: null }), makeIpo({ slug: "zero-gmp", gmp: 0 }), makeIpo({ slug: "has-gmp", gmp: 30 })];
-    const awaited: IpoFilters = { ...DEFAULT_FILTERS, gmpBand: "awaited" };
-    expect(filterIpos(ipos, awaited).map((i) => i.slug)).toEqual(["no-gmp"]);
-
-    const belowPar: IpoFilters = { ...DEFAULT_FILTERS, gmpBand: "negative" };
-    expect(filterIpos(ipos, belowPar).map((i) => i.slug)).toEqual(["zero-gmp"]);
-  });
-
-  it("buckets GMP bands correctly at the boundaries", () => {
-    const modest = GMP_BAND_OPTIONS.find((o) => o.id === "modest")!;
-    const strong = GMP_BAND_OPTIONS.find((o) => o.id === "strong")!;
-    const hot = GMP_BAND_OPTIONS.find((o) => o.id === "hot")!;
-    expect(modest.test(50)).toBe(true);
-    expect(modest.test(51)).toBe(false);
-    expect(strong.test(51)).toBe(true);
-    expect(strong.test(150)).toBe(true);
-    expect(hot.test(150)).toBe(false);
-    expect(hot.test(151)).toBe(true);
-  });
-
   it("excludes IPOs with no listing_date from any specific listing window", () => {
     const ipos = [makeIpo({ slug: "unknown", listing_date: null })];
     const now = new Date("2026-09-10T00:00:00Z");
@@ -157,11 +132,11 @@ describe("filterIpos", () => {
 
   it("combines multiple active filters with AND", () => {
     const ipos = [
-      makeIpo({ slug: "match", board: "sme", status: "open", gmp: 80 }),
-      makeIpo({ slug: "wrong-board", board: "mainboard", status: "open", gmp: 80 }),
-      makeIpo({ slug: "wrong-status", board: "sme", status: "closed", gmp: 80 }),
+      makeIpo({ slug: "match", board: "sme", status: "open" }),
+      makeIpo({ slug: "wrong-board", board: "mainboard", status: "open" }),
+      makeIpo({ slug: "wrong-status", board: "sme", status: "closed" }),
     ];
-    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "strong", listingWindow: "all", query: "" };
+    const filters: IpoFilters = { status: "open", board: "sme", listingWindow: "all", query: "" };
     expect(filterIpos(ipos, filters).map((i) => i.slug)).toEqual(["match"]);
   });
 });
@@ -240,7 +215,7 @@ describe("trackerTab (homepage)", () => {
 
 describe("URL persistence", () => {
   it("round-trips filters through search params", () => {
-    const filters: IpoFilters = { status: "open", board: "sme", gmpBand: "hot", listingWindow: "next7", query: "" };
+    const filters: IpoFilters = { status: "open", board: "sme", listingWindow: "next7", query: "" };
     const params = ipoFiltersToSearchParams(filters);
     expect(ipoFiltersFromSearchParams(params)).toEqual(filters);
   });
@@ -251,8 +226,15 @@ describe("URL persistence", () => {
   });
 
   it("falls back to defaults for unrecognised or missing params", () => {
-    const params = new URLSearchParams("status=bogus&gmp=nonsense");
+    const params = new URLSearchParams("status=bogus&listing=nonsense");
     expect(ipoFiltersFromSearchParams(params)).toEqual(DEFAULT_FILTERS);
+  });
+
+  it("ignores the removed GMP filter in an old shared link, and drops it from the URL", () => {
+    const old = new URLSearchParams("status=open&gmp=hot");
+    const filters = ipoFiltersFromSearchParams(old);
+    expect(filters).toEqual({ ...DEFAULT_FILTERS, status: "open" });
+    expect(ipoFiltersToSearchParams(filters, old).toString()).toBe("status=open");
   });
 });
 
@@ -282,17 +264,7 @@ describe("compare selection", () => {
   });
 });
 
-describe("sorting by GMP % and subscription", () => {
-  it("ranks by GMP relative to the issue price, not by rupee GMP", () => {
-    // Rs 50 on a Rs 1,000 issue is 5%; Rs 20 on a Rs 50 issue is 40%.
-    const ipos = [
-      makeIpo({ slug: "big-rupees", gmp: 50, price_band_max: 1000 }),
-      makeIpo({ slug: "big-percent", gmp: 20, price_band_max: 50 }),
-      makeIpo({ slug: "unquoted", gmp: null, price_band_max: 100 }),
-    ];
-    expect(sortIpos(ipos, "gmp_pct", "desc").map((i) => i.slug)).toEqual(["big-percent", "big-rupees", "unquoted"]);
-  });
-
+describe("sorting by subscription", () => {
   it("puts issues not yet bid on after subscribed ones, in both directions", () => {
     const ipos = [
       makeIpo({ slug: "none", subscription_total: null }),

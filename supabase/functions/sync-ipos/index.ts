@@ -8,9 +8,10 @@
 // one source reporting zero rows, both of which are recorded, rather than as
 // quietly wrong numbers.
 //
-// Triggered by the VPS cron; not a visitor-facing scraper. Every successful
-// collection appends a GMP observation, preserving the history the public
-// detail chart draws - GMP snapshots are never rewritten.
+// Triggered by the VPS cron; not a visitor-facing scraper. It takes dates, price
+// bands, lots and subscription. It stopped storing GMP on 24 Dec 2026, after SEBI's
+// advisory of 16 Dec 2026; the snapshots recorded until then are kept, and shown only
+// for issues that have listed (_shared/ipo-publication.ts).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -323,28 +324,9 @@ Deno.serve(async (req) => {
       }
     }
 
-    const snapshots = resolved.flatMap((ipo) => {
-      const ipoId = idsBySlug.get(ipo.slug);
-      if (!ipoId || ipo.gmp === null) return [];
-      return [{
-        ipo_id: ipoId,
-        captured_at: capturedAt,
-        gmp: ipo.gmp,
-        est_listing_price: ipo.est_listing_price,
-        source: ipo.gmp_sources.join("+") || "unknown",
-        sources: ipo.gmp_sources,
-      }];
-    });
-
-    if (snapshots.length > 0) {
-      const { error } = await supabase.from("ipo_gmp_snapshots").insert(snapshots);
-      if (error) throw new Error(`GMP snapshot insert failed: ${error.message}`);
-    }
-
     return json({
       ok: true,
       ipos: resolved.length,
-      snapshots: snapshots.length,
       merged: merges.length - mergeFailures.length,
       mergeFailures,
       sources: reports,

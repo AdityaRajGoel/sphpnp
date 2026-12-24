@@ -3,8 +3,7 @@ import { X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
-import GmpNotice from "@/components/ipo/GmpNotice";
+import { formatDate, formatLotSize, formatMinInvestment, formatSubscription, signTone, type Ipo } from "@/lib/ipo";
 import { compareInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 
@@ -24,11 +23,6 @@ const ROWS: Row[] = [
   { label: "Closes", render: (ipo) => formatDate(ipo.close_date) },
   { label: "Listing date", render: (ipo) => formatDate(ipo.listing_date) },
   { label: "Listing gain", render: (ipo) => (ipo.listing_gain_pct === null ? "—" : <span className={signTone(ipo.listing_gain_pct)}>{`${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}</span>) },
-  // Neutral ink, labelled unofficial; the notice above the table carries the full warning.
-  {
-    label: "GMP (unofficial)",
-    render: (ipo) => <span className="font-semibold">{formatGmp(ipo.gmp)}{gmpPercent(ipo) !== null ? ` (${formatGmpPercent(gmpPercent(ipo))})` : ""}</span>,
-  },
 ];
 
 type Props = {
@@ -39,7 +33,7 @@ type Props = {
 };
 
 export default function IPOCompareDialog({ open, onOpenChange, ipos, onRemove }: Props) {
-  // Bars for the three measures where one issue really is more than another;
+  // Bars for the measures where one issue really is more than another;
   // the table below still carries every field, these included.
   const chart = compareInfographic(ipos);
   return (
@@ -48,7 +42,6 @@ export default function IPOCompareDialog({ open, onOpenChange, ipos, onRemove }:
         <DialogHeader>
           <DialogTitle>Comparing {ipos.length} IPOs</DialogTitle>
         </DialogHeader>
-        <GmpNotice compact />
         {chart && <IPOSectionInfographic chart={chart} title={`Comparing ${ipos.length} IPOs`} />}
         <div className="overflow-x-auto -mx-6 px-6">
           <table className="w-full text-sm min-w-[520px]">

@@ -8,7 +8,7 @@ import { forListing, LIST_OMITTED_FIELDS } from "../../supabase/functions/_share
  * timed out on it from GitHub's runners.
  */
 describe("forListing", () => {
-  const ipo = { slug: "acme-ltd", name: "Acme", status: "open", details: { sections: [{ title: "About", tables: [], lines: ["x"] }] }, news: [{ url: "https://e.com", source: "e" }], gmp_history: [1, 2] };
+  const ipo = { slug: "acme-ltd", name: "Acme", status: "open", details: { sections: [{ title: "About", tables: [], lines: ["x"] }] }, news: [{ url: "https://e.com", source: "e" }], subscription_total: 4.2 };
 
   it("drops the fields only the detail page reads", () => {
     const row = forListing(ipo);
@@ -16,7 +16,7 @@ describe("forListing", () => {
   });
 
   it("keeps everything the list renders", () => {
-    expect(forListing(ipo)).toMatchObject({ slug: "acme-ltd", name: "Acme", status: "open", gmp_history: [1, 2] });
+    expect(forListing(ipo)).toMatchObject({ slug: "acme-ltd", name: "Acme", status: "open", subscription_total: 4.2 });
   });
 
   it("leaves a single-slug response untouched", () => {

@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Term } from "@/components/ui/term";
-import { GmpNote } from "@/components/ipo/GmpNotice";
-import { formatGmp, formatGmpPercent, formatMinInvestment, formatRupees, gmpPercent, type Ipo } from "@/lib/ipo";
-import { impliedListingPrice } from "@/lib/ipo-sections";
+import { formatLotSize, formatMinInvestment, formatRupees, type Ipo } from "@/lib/ipo";
 import { shortDate } from "@/lib/market-data";
 
 /**
@@ -59,33 +57,22 @@ function latestPriceNote(ipo: Ipo): string | undefined {
 
 /**
  * The issue's headline figures: the smallest application, the band, the size
- * and the grey-market pair. Minimum investment is as the issue page publishes
- * it - for an SME issue that is two lots, which lot size x price would halve -
+ * and the lot. Minimum investment is as the issue page publishes it - for an SME issue that is two lots, which lot size x price would halve -
  * and absent until the page has been read, said so rather than computed.
  */
 export function IpoIssueFigures({ ipo }: { ipo: Ipo }) {
   const min = formatMinInvestment(ipo);
-  const listed = ipo.status === "listed";
-  const pct = gmpPercent(ipo);
-  // A listed issue's grey market has closed: "not yet" would promise a quote that cannot come.
-  const gmpValue = listed && ipo.gmp === null ? "Not recorded" : formatGmp(ipo.gmp);
   return (
     <section aria-label="Key figures" className={`${FIGURE_GRID} mt-8`}>
       <FigureCard
-        className={`${WIDE} border-secondary/40 bg-secondary/5`}
+        className="col-span-2 border-secondary/40 bg-secondary/5"
         label={<>Minimum investment{ipo.min_investment_category ? ` (${ipo.min_investment_category})` : ""}</>}
         value={min ? min.amount : "Not yet published"}
         note={min?.basis ? `${min.basis} at the upper price band` : undefined}
       />
       <FigureCard label={<Term id="ipo-price-band">Price band</Term>} value={ipo.price} />
       <FigureCard label="Issue size" value={ipo.size} />
-      {/* Neutral ink (no tone): GMP is an unofficial indication, not a verdict. */}
-      <FigureCard
-        label={<>{listed ? "Last " : "Latest "}<Term id="gmp">GMP</Term>{listed ? " before listing" : ""}</>}
-        value={gmpValue}
-        note={<>{pct !== null && <span className="mb-1 block">{formatGmpPercent(pct)} of the ₹{ipo.price_band_max} upper band</span>}<GmpNote /></>}
-      />
-      <FigureCard label={<><Term id="gmp">GMP</Term>-implied listing price</>} value={formatRupees(impliedListingPrice(ipo))} note={<GmpNote />} />
+      <FigureCard className={WIDE} label={<Term id="ipo-lot">Lot size</Term>} value={ipo.lot_size === null ? formatLotSize(null) : `${formatLotSize(ipo.lot_size)} shares`} />
     </section>
   );
 }

@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
+import { segmentByKey, type SegmentKey } from "@/lib/brokerage";
+import { TAX_RULES, pctLabel } from "@/lib/tax-rules";
 import {
-  CHAT_SYSTEM_PROMPT, MAX_HISTORY_CHARS, MAX_HISTORY_TURNS, MAX_MESSAGE_CHARS, buildAssistantPrompt, cleanRoute,
+  CHAT_SYSTEM_PROMPT, OFF_TOPIC_MARKER, SCOPE_REMINDER, MAX_HISTORY_CHARS, MAX_HISTORY_TURNS, MAX_MESSAGE_CHARS, buildAssistantPrompt, cleanRoute,
   fetchNewsSources, formatAssistantContext, groundingSources, headlinesBlock, insertBeforeQuestion, needsWebSearch,
-  newsQuery, newsSearchUrl, parseNewsSources, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
+  newsQuery, newsSearchUrl, offTopicReply, parseNewsSources, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
   type AssistantData,
 } from "../../supabase/functions/_shared/chat-assist";
 
@@ -130,6 +132,41 @@ describe("assistant context and prompt", () => {
     expect(p).toContain("**CLIENT:** hi");
     expect(p).toContain("**ASSISTANT:** hello");
     expect(p.indexOf("CTX")).toBeLessThan(p.indexOf("## Client's Question"));
+  });
+});
+
+describe("finance-only scope", () => {
+  it("tells the model never to give a GMP figure for any IPO", () => {
+    expect(CHAT_SYSTEM_PROMPT).toMatch(/never state, estimate or repeat a GMP figure.* for any IPO, listed or not/);
+    expect(CHAT_SYSTEM_PROMPT).toContain("16 December 2026");
+  });
+
+  it("states the scope before what to answer, and again after the question", () => {
+    expect(CHAT_SYSTEM_PROMPT.indexOf("SCOPE")).toBeLessThan(CHAT_SYSTEM_PROMPT.indexOf("WHAT YOU ANSWER"));
+    expect(CHAT_SYSTEM_PROMPT).toContain(`reply with exactly ${OFF_TOPIC_MARKER}`);
+    const p = buildAssistantPrompt({ context: "CTX", history: [], message: "Who won the match?" });
+    expect(p.indexOf(SCOPE_REMINDER)).toBeGreaterThan(p.indexOf("Who won the match?"));
+  });
+  it.each(["OFF_TOPIC", " OFF_TOPIC.\n", "**OFF_TOPIC**", "OFF\\_TOPIC", "<think>A film question.</think>\nOFF_TOPIC", "OFF_TOPIC\n\nI cannot help with that."])("turns %j into the set reply", (answer) => {
+    expect(offTopicReply(answer, "en")).toMatch(/only help with finance/);
+    expect(offTopicReply(answer, "hi")).toMatch(/वित्त/);
+  });
+  it.each(["A SIP invests a fixed sum each month.", "That is off topic for this bond.", "<think>About SIPs, so not OFF_TOPIC</think>A SIP invests monthly.", "A SIP invests monthly. The rest is OFF_TOPIC.", "", null, { a: 1 }])("leaves %j alone", (answer) => {
+    expect(offTopicReply(answer, "en")).toBeNull();
+  });
+});
+
+describe("current rates", () => {
+  // The models' own memory is older: on 22 Dec 2026 one gave LTCG as 10% above ₹1 lakh.
+  it("gives the model the same tax rates the site's calculators use", () => {
+    const { stcgRate, ltcgRate, ltcgExemption } = TAX_RULES.equity;
+    expect(CHAT_SYSTEM_PROMPT).toContain(`short-term gains ${pctLabel(stcgRate.value)}`);
+    expect(CHAT_SYSTEM_PROMPT).toContain(`long-term gains ${pctLabel(ltcgRate.value)} on the part above ₹${ltcgExemption.value / 100_000} lakh`);
+    expect(CHAT_SYSTEM_PROMPT).toContain(`${pctLabel(TAX_RULES.cess.value)} cess`);
+  });
+  it("gives the same STT rates as the brokerage calculator", () => {
+    const rate = (key: SegmentKey) => `${+(segmentByKey(key).sttSell * 100).toFixed(4)}%`;
+    expect(CHAT_SYSTEM_PROMPT).toContain(`delivery ${rate("equity_delivery")} each on buy and sell, intraday ${rate("equity_intraday")} on sell, futures ${rate("futures")} on sell, options ${rate("options")} of premium on sell`);
   });
 });
 

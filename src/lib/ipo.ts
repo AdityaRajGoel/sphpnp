@@ -1,14 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
 
 /** A character from an entity's code point; nothing for a code point no character has (String.fromCodePoint would throw). */
 const codePoint = (n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
-
-export type GmpSnapshot = {
-  captured_at: string;
-  gmp: number;
-  est_listing_price: number | null;
-  source: string;
-};
 
 /** The three sources sync-ipos reconciles. Keep in step with `SourceName` in supabase/functions/_shared/ipo-parse.ts. */
 export type IpoSourceName = "ipowatch" | "investorgain" | "chittorgarh";
@@ -57,9 +51,6 @@ export type Ipo = {
   source: string;
   source_url: string | null;
   data_as_of: string;
-  gmp: number | null;
-  est_listing_price: number | null;
-  gmp_history: GmpSnapshot[];
   field_sources: IpoFieldSources | null;
   // From the issue's own Chittorgarh page (sync-ipo-details); null until read.
   detail_url: string | null;
@@ -109,10 +100,11 @@ export async function getIpos(slug?: string): Promise<Ipo[]> {
     body: slug ? { slug } : {},
   });
   if (error || !data?.success) throw new Error(data?.error || error?.message || "Could not load IPO data");
-  return data.ipos ?? [];
+  // The server applies this rule too; applying it here as well means an old cached response cannot show a GMP.
+  return (data.ipos ?? []).map((ipo) => forPublication(ipo));
 }
 
-/** Colour for a signed figure; zero and unknown stay neutral (a ₹0 GMP is not "up"). */
+/** Colour for a signed figure; zero and unknown stay neutral. */
 export const signTone = (value: number | null): string =>
   value === null || value === 0 ? "text-muted-foreground" : value > 0 ? "text-gain" : "text-destructive";
 
@@ -131,14 +123,6 @@ export const formatLotSize = (value: number | null) => (value === null ? "Not di
 
 /** Registrar is likewise a static fact a source either recorded or didn't. */
 export const formatRegistrar = (value: string | null) => value ?? "Not disclosed";
-
-/**
- * Paise are kept when there are any: GMP is often the median of two sources
- * (Rs 139.50), and rounding it to Rs 140 beside a percentage computed from
- * 139.5 made the two figures disagree on the same card.
- */
-export const formatGmp = (value: number | null) =>
-  value === null ? "Not yet quoted" : formatRupees(value, Number.isInteger(value) ? 0 : 2);
 
 export const formatListingGain = (pct: number | null) =>
   pct === null ? null : `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
@@ -195,19 +179,6 @@ export function tidySectionCell(raw: string, label?: string): string {
 
 export const sectionTableHasHeader = (rows: string[][]): boolean =>
   rows.length > 1 && (rows[0]?.length ?? 0) >= 3;
-
-/**
- * GMP as a percentage of the upper price band - the price an applicant bidding
- * at cut-off pays, and so the base any listing gain is measured from. Absent
- * unless both figures are known and the band is a real price.
- */
-export function gmpPercent(ipo: Pick<Ipo, "gmp" | "price_band_max">): number | null {
-  if (ipo.gmp === null || ipo.price_band_max === null || ipo.price_band_max <= 0) return null;
-  return (ipo.gmp / ipo.price_band_max) * 100;
-}
-
-export const formatGmpPercent = (pct: number | null): string | null =>
-  pct === null ? null : `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
 
 /** A subscription multiple as the market quotes it: "4.71x". */
 export const formatSubscription = (times: number | null): string | null =>

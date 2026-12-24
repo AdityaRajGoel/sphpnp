@@ -12,12 +12,10 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import FAQ from "@/components/FAQ";
 import { ipoDataset, ipoFaqItems, ipoMetaDescription, ipoPageTitle } from "@/lib/ipo-structured-data";
-import IPOGmpChart from "@/components/ipo/IPOGmpChart";
-import IPOGmpHistoryTable from "@/components/ipo/IPOGmpHistoryTable";
 import IPOIssueDetailsCard from "@/components/ipo/IPOIssueDetailsCard";
 import IPOAllotmentCard from "@/components/ipo/IPOAllotmentCard";
 import NseExchangeCard from "@/components/ipo/NseExchangeCard";
-import GmpNotice, { GmpAdvisoryDialog, GmpNote } from "@/components/ipo/GmpNotice";
+import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
 import { IpoIssueFigures, IpoListingFigures } from "@/components/ipo/IpoKeyFigures";
 import { IPOBreakdownCard, IPOResearchCard } from "@/components/ipo/IPOBreakdown";
 import { istToday } from "@/lib/market-data";
@@ -81,15 +79,6 @@ export default function IpoDetailPage() {
         <section className="grid grid-cols-1 lg:grid-cols-3 lg:items-start gap-6 mt-8">
           <div className="min-w-0 space-y-6 lg:col-span-2">
             <IPOBreakdownCard ipo={ipo} today={istToday()} />
-            {ipo.gmp_history.length > 0 && <Card className="min-w-0"><CardContent className="p-4 md:p-6">
-              <SectionTitle icon={BarChart3} title="GMP history" subtitle="Each point is a recorded observation from the scheduled data sync." />
-              <GmpNote className="mt-2 block" />
-              <div className="mt-5"><IPOGmpChart history={ipo.gmp_history} /></div>
-              <IPOGmpHistoryTable history={ipo.gmp_history} priceBandMax={ipo.price_band_max} />
-              <p className="mt-3 text-xs text-muted-foreground">
-                GMP is an unofficial, unregulated grey-market figure, not a guide to the listing price.{ipo.listing_price !== null && " Compare it with the actual listing above."}
-              </p>
-            </CardContent></Card>}
           </div>
           <IPOIssueDetailsCard ipo={ipo} />
         </section>

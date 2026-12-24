@@ -2,7 +2,7 @@
 
 [AnythingMCP](https://github.com/HelpCode-ai/anythingmcp) is a self-hosted MCP gateway.
 Here it gives an AI client (Claude, ChatGPT, Cursor) read-only tools over the data the
-syncs have already collected: IPOs and their GMP, the SEBI filing pipeline, fundamentals,
+syncs have already collected: IPOs and their subscription, the SEBI filing pipeline, fundamentals,
 statements, a screener and the Kronos forecast bands.
 
 It does not scrape. AnythingMCP turns REST, SOAP, GraphQL and SQL sources into tools and
@@ -12,8 +12,8 @@ has no HTML parser, so the scrapers stay where they are and this reads what they
 
 | Tool | Reads |
 |---|---|
-| `ipo_list` | `ipos` + latest `ipo_gmp_snapshots`, by status and board |
-| `ipo_details` | one IPO, its last 30 GMP readings and its `nse_ipos` record |
+| `ipo_list` | `ipos`, by status and board |
+| `ipo_details` | one IPO and its `nse_ipos` record |
 | `ipo_pipeline` | `ipo_pipeline` (DRHP / UDRHP / RHP filings) |
 | `stock_fundamentals` | profile, quote, summary ratios, latest derived ratios and scores |
 | `stock_financials` | `fundamentals_income` joined to balance sheet and derived ratios |

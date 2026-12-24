@@ -124,16 +124,16 @@ Scan the NSE universe on more than sixty metrics, or type your own query. Result
   </picture>
 </p>
 
-Mainboard and SME issues in one calendar: dates, price bands, subscription and issue details. Grey market premium is shown only with a clear unofficial-figure warning and is never presented as a verdict.
+Mainboard and SME issues in one calendar: dates, price bands, subscription and issue details. No grey market premium is published, following SEBI's advisory of 16 December 2026.
 
 **What you'll find**
 
 1. **Market summary.** Issues open now, average subscription, average listing gain and money raised.
 2. **Closing soon and subscription.** Issues about to close, subscription multiples so far, and past listing gains.
-3. **Calendar filters.** Open, upcoming, closed and listed issues, by board, GMP and listing date.
-4. **Issue cards.** Price band, lot size, minimum investment and dates, with GMP labelled unofficial.
+3. **Calendar filters.** Open, upcoming, closed and listed issues, by board and listing date.
+4. **Issue cards.** Price band, lot size, minimum investment and dates.
 
-**Data from:** IPO Watch, InvestorGain and Chittorgarh (catalogue, subscription, GMP), SEBI filings (DRHP and RHP pipeline), Google News RSS.
+**Data from:** IPO Watch, InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), Google News RSS.
 
 [Open it live: /ipo →](https://www.sphpnp.com/ipo)
 

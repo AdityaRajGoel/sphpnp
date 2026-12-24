@@ -18,15 +18,14 @@ const ipo = (over: Partial<TickerIpo>): TickerIpo => ({
 });
 
 describe("ipoItems", () => {
-  it("announces an open issue with its close date, band, GMP marked unofficial, and subscription", () => {
-    const [item] = ipoItems([ipo({ slug: "rentomojo", name: "Rentomojo IPO", status: "upcoming", open_date: "2026-09-09", close_date: "2026-09-12", price_band_min: 95, price_band_max: 100, subscription_total: 4.712 })],
-      new Map([["rentomojo", 18]]), TODAY);
+  it("announces an open issue with its close date, band and subscription, and no GMP", () => {
+    const [item] = ipoItems([ipo({ slug: "rentomojo", name: "Rentomojo IPO", status: "upcoming", open_date: "2026-09-09", close_date: "2026-09-12", price_band_min: 95, price_band_max: 100, subscription_total: 4.712 })], TODAY);
     expect(item).toMatchObject({ kind: "ipo", tag: "IPO OPEN", href: "/ipo/rentomojo", tone: "up" });
-    expect(item.text).toBe("Rentomojo IPO open · closes 12 Sept · ₹95-100 · unofficial GMP ₹18 (+18.0%), not advice · subscribed 4.71x");
+    expect(item.text).toBe("Rentomojo IPO open · closes 12 Sept · ₹95-100 · subscribed 4.71x");
   });
 
   it("re-derives status from dates: a stale 'open' label past close reads as listing", () => {
-    const [item] = ipoItems([ipo({ status: "open", open_date: "2026-09-05", close_date: "2026-09-09", listing_date: "2026-09-14" })], new Map(), TODAY);
+    const [item] = ipoItems([ipo({ status: "open", open_date: "2026-09-05", close_date: "2026-09-09", listing_date: "2026-09-14" })], TODAY);
     expect(item.tag).toBe("LISTING");
     expect(item.text).toContain("lists 14 Sept");
   });
@@ -38,7 +37,7 @@ describe("ipoItems", () => {
       ipo({ slug: "soon", name: "Soon", open_date: "2026-09-15" }),
       ipo({ slug: "fresh", name: "Fresh", status: "listed", listing_date: "2026-09-10", listing_gain_pct: -4.2 }),
       ipo({ slug: "live", name: "Live", open_date: "2026-09-10", close_date: "2026-09-12" }),
-    ], new Map(), TODAY);
+    ], TODAY);
     expect(items.map((i) => i.href)).toEqual(["/ipo/live", "/ipo/soon", "/ipo/fresh"]);
     expect(items[2]).toMatchObject({ tag: "LISTED", tone: "down", text: "Fresh listed -4.2% over issue price" });
   });
@@ -131,7 +130,7 @@ describe("interleave", () => {
 
 describe("ipoItems - closing today", () => {
   it("says an issue closes today rather than giving today's date", () => {
-    const [item] = ipoItems([ipo({ name: "Steamhouse India", open_date: "2026-09-09", close_date: TODAY })], new Map(), TODAY);
+    const [item] = ipoItems([ipo({ name: "Steamhouse India", open_date: "2026-09-09", close_date: TODAY })], TODAY);
     expect(item.text).toBe("Steamhouse India IPO open · closes today");
   });
 });

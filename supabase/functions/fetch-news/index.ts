@@ -1,5 +1,6 @@
 import { hasFeedItems, parseFeedDate } from "../_shared/rss.ts";
 import { decodeEntities } from "../_shared/html-entities.ts";
+import { mentionsGmp } from "../_shared/ipo-publication.ts";
 import { FINNHUB_NEWS_URL, parseFinnhubNews } from "../_shared/finnhub.ts";
 
 const corsHeaders = {
@@ -136,7 +137,7 @@ async function fetchRss(url: string, sourceName: string, defaultCategory: string
         source: sourceName,
         url
       };
-    }).filter(i => i.title !== "Market Update");
+    }).filter(i => i.title !== "Market Update" && !mentionsGmp(`${i.title} ${i.summary}`));
 
     return { ok: true, items: parsed, name: sourceName };
   } catch (e) {
@@ -193,7 +194,7 @@ const INDIA_THEMES = [
   { id: "sebi", name: "SEBI & regulation", category: "Regulation", query: '(SEBI circular OR "SEBI order" OR "SEBI board" OR "market regulator") India when:3d' },
   { id: "bonds", name: "Bonds & rupee", category: "Rates", query: '("bond yield" OR "10-year yield" OR "government securities" OR rupee OR forex reserves) India when:2d' },
   { id: "commodities", name: "Commodities", category: "Commodities", query: '(MCX OR "gold price" OR "silver price" OR "crude oil" OR "natural gas") India when:2d' },
-  { id: "ipo", name: "IPOs & listings", category: "IPO", query: '(IPO subscription OR "IPO listing" OR "grey market premium" OR "SME IPO") India when:3d' },
+  { id: "ipo", name: "IPOs & listings", category: "IPO", query: '(IPO subscription OR "IPO listing" OR "SME IPO") India when:3d' },
   { id: "results", name: "Results", category: "Earnings", query: '("quarterly results" OR "net profit" OR "Q2 results" OR "Q3 results" OR earnings) NSE when:2d' },
   { id: "flows", name: "FII & DII flows", category: "Flows", query: '(FII OR FPI OR DII OR "foreign investors") "Indian equities" when:3d' },
 ];

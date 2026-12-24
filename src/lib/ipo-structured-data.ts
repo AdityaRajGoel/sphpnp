@@ -7,7 +7,7 @@
  * listed gets no listing answer rather than an empty one.
  */
 import type { Ipo } from "@/lib/ipo";
-import { formatDate, formatRupees, gmpPercent } from "@/lib/ipo";
+import { formatDate, formatRupees } from "@/lib/ipo";
 import { istDay, signedPct } from "@/lib/seo-title";
 
 export type FaqItem = { question: string; answer: string };
@@ -69,26 +69,7 @@ export function ipoFaqItems(ipo: Ipo | null): FaqItem[] {
     });
   }
 
-  if (ipo.gmp != null) {
-    const pctOfBand = gmpPercent(ipo);
-    const on = istDay(ipo.data_as_of);
-    items.push({
-      question: `What is the unofficial GMP of the ${ipo.name} IPO?`,
-      answer: `The unofficial GMP of the ${ipo.name} IPO was ${gmpAmount(ipo.gmp)}${pctOfBand !== null ? `, ${signedPct(pctOfBand, 1)} of the upper band` : ""}${on ? ` on ${on}` : ""}. GMP is unregulated and is not a guide to the listing price.`,
-    });
-  }
-
   return items;
-}
-
-const gmpAmount = (v: number) => `${v < 0 ? "-" : ""}₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-
-/** "Unofficial GMP ₹12 (+11.4% of the upper band) on 19 Dec." for an issue that has not listed; else null. */
-export function ipoGmpLead(ipo: Ipo): string | null {
-  if (ipo.gmp == null || ipo.status === "listed") return null;
-  const pctOfBand = gmpPercent(ipo);
-  const on = istDay(ipo.data_as_of);
-  return `Unofficial GMP ${gmpAmount(ipo.gmp)}${pctOfBand !== null ? ` (${signedPct(pctOfBand, 1)} of the upper band)` : ""}${on ? ` on ${on}` : ""}.`;
 }
 
 /** Dataset markup for the issue's own record: dates, band, subscription, listing. */
@@ -100,7 +81,6 @@ export function ipoDataset(ipo: Ipo | null): Record<string, unknown> | null {
     ipo.lot_size !== null ? "Lot size" : null,
     ipo.subscription_retail !== null ? "Subscription by category" : null,
     ipo.listing_price !== null ? "Listing price and listing gain" : null,
-    ipo.gmp_history?.length ? "Grey market premium history (unofficial)" : null,
   ].filter((m): m is string => m !== null);
 
   return {
@@ -123,16 +103,17 @@ export function ipoDataset(ipo: Ipo | null): Record<string, unknown> | null {
 const TITLE_MAX = 60;
 
 /**
- * The page's <title>. Searchers type "<name> ipo gmp", so GMP comes right after
- * the name; the tail shrinks before the name does, and a name too long for even
- * "<name> IPO GMP" is cut at a word with an ellipsis. Kept within 60 characters.
+ * The page's <title>: the name, then what the page answers. The tail shrinks
+ * before the name does, and a name too long for even "<name> IPO" is cut at a
+ * word with an ellipsis. Kept within 60 characters. GMP is not in the title:
+ * the page shows none before listing (SEBI advisory, 16 Dec 2026).
  */
 export function ipoPageTitle(name: string): string {
-  for (const tail of [" IPO GMP, price band, dates", " IPO GMP, price band", " IPO GMP"]) {
+  for (const tail of [" IPO: price band, dates, subscription", " IPO: price band and dates", " IPO: price band", " IPO"]) {
     if (name.length + tail.length <= TITLE_MAX) return `${name}${tail}`;
   }
-  const room = TITLE_MAX - " IPO GMP".length - 1;
-  return `${name.slice(0, room).replace(/\s+\S*$/, "").trimEnd() || name.slice(0, room)}… IPO GMP`;
+  const room = TITLE_MAX - " IPO".length - 1;
+  return `${name.slice(0, room).replace(/\s+\S*$/, "").trimEnd() || name.slice(0, room)}… IPO`;
 }
 
 const DESC_MIN = 110;
@@ -157,22 +138,10 @@ export function ipoMetaDescription(ipo: Ipo): string {
   const timing = listedOn
     ? `listed ${listedOn}${gain !== null ? ` at ${gain >= 0 ? "+" : ""}${gain.toFixed(1)}% vs issue` : ""}`
     : open && close ? `bidding ${open} to ${close}` : null;
-  const gmpLead = ipoGmpLead(ipo);
-  if (gmpLead) {
-    // Lower-priority facts go first; the band, the GMP lead and the disclaimer stay.
-    const tail = "Information only, not advice.";
-    const band = b && `price band ${b}`;
-    for (const facts of [[band, lot, timing], [band, timing], [band, lot], [band], []]) {
-      const f = facts.filter(Boolean);
-      const s = `${gmpLead} ${head}${f.length ? `: ${f.join(", ")}` : ""}. ${tail}`;
-      if (s.length <= DESC_MAX) return s;
-    }
-    return `${gmpLead} ${tail}`.slice(0, DESC_MAX);
-  }
   const facts = [b && `price band ${b}`, lot, timing].filter(Boolean);
 
   let s = facts.length ? `${head}: ${facts.join(", ")}.` : `${head}: dates, price band and lot size.`;
-  for (const tail of ["Unofficial GMP, subscription and financials.", "Information only, not advice.", "Tracked by Rajat Finance."]) {
+  for (const tail of ["Subscription, issue breakdown and financials.", "Information only, not advice.", "Tracked by Rajat Finance."]) {
     if (s.length >= DESC_MIN && tail !== "Information only, not advice.") continue;
     if (`${s} ${tail}`.length <= DESC_MAX) s = `${s} ${tail}`;
   }

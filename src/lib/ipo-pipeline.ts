@@ -64,9 +64,20 @@ export function pipelineCounts(companies: PipelineCompany[]): Record<PipelineVie
 /** Only web links are rendered - these URLs come from SEBI's listing. */
 export const isSebiUrl = (url: string) => /^https:\/\/www\.sebi\.gov\.in\//.test(url);
 
+const pipelineTable = () => supabase.from("ipo_pipeline" as never) as ReturnType<typeof supabase.from>;
+const PIPELINE_FIELDS = "key,name,stage,first_filed_on,latest_filed_on,ipo_slug,filings";
+
+/** Companies whose name contains `word` (letters and digits only). */
+export async function searchPipeline(word: string): Promise<PipelineCompany[]> {
+  if (!/^[A-Za-z0-9]+$/.test(word)) return [];
+  const { data, error } = await pipelineTable().select(PIPELINE_FIELDS).ilike("name", `%${word}%`).limit(50);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as PipelineCompany[];
+}
+
 export async function getPipeline(): Promise<PipelineCompany[]> {
-  const { data, error } = await (supabase.from("ipo_pipeline" as never) as ReturnType<typeof supabase.from>)
-    .select("key,name,stage,first_filed_on,latest_filed_on,ipo_slug,filings")
+  const { data, error } = await pipelineTable()
+    .select(PIPELINE_FIELDS)
     .order("latest_filed_on", { ascending: false })
     .limit(1000);
   if (error) throw new Error(error.message);

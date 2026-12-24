@@ -33,9 +33,6 @@ const makeIpo = (overrides: Partial<Ipo>): Ipo => ({
   source: "chittorgarh",
   source_url: null,
   data_as_of: "2026-12-20T00:00:00Z",
-  gmp: 7,
-  est_listing_price: null,
-  gmp_history: [],
   field_sources: null,
   detail_url: null, min_investment: 14840, min_investment_lots: 1, min_investment_shares: 56,
   min_investment_category: "Retail", face_value: null, issue_type: null, sale_type: null, listing_exchanges: null,
@@ -53,14 +50,22 @@ describe("IpoIssueFigures", () => {
   it("shows the five headline figures of an upcoming issue", () => {
     wrap(<IpoIssueFigures ipo={makeIpo({})} />);
     const text = cards("Key figures").map((c) => c.textContent);
-    expect(text).toHaveLength(5);
+    expect(text).toHaveLength(4);
     expect(text[0]).toContain("Minimum investment (Retail)");
     expect(text[0]).toContain("1 lot · 56 shares at the upper price band");
     expect(text[1]).toContain("₹252–265");
     expect(text[2]).toContain("₹429.07 Cr");
-    expect(text[3]).toContain("Latest GMP");
-    expect(text[3]).toContain("+2.6% of the ₹265 upper band");
-    expect(text[4]).toContain("₹272");
+    expect(text[3]).toContain("Lot size");
+    expect(text[3]).toContain("56 shares");
+  });
+
+  it("never prints a GMP figure, listed or not, even if one reaches the page", () => {
+    for (const status of ["upcoming", "open", "closed", "listed"] as const) {
+      const stray = { ...makeIpo({ status }), gmp: 7, est_listing_price: 272 } as Ipo;
+      const { container, unmount } = wrap(<IpoIssueFigures ipo={stray} />);
+      expect(container.textContent).not.toMatch(/₹7\b|₹272|2\.6%|implied|GMP/);
+      unmount();
+    }
   });
 
   it("explains the price band as the IPO band", () => {
@@ -68,14 +73,6 @@ describe("IpoIssueFigures", () => {
     const band = within(cards("Key figures")[1]).getByRole("button", { name: "Price band" });
     const note = document.getElementById(band.getAttribute("aria-describedby")!);
     expect(note?.textContent?.toLowerCase()).toContain("ipo");
-  });
-
-  it("says a listed issue's grey market was not recorded rather than not yet quoted", () => {
-    wrap(<IpoIssueFigures ipo={makeIpo({ status: "listed", gmp: null })} />);
-    const gmp = cards("Key figures")[3].textContent;
-    expect(gmp).toMatch(/^Last GMP/);
-    expect(gmp).toContain("before listing");
-    expect(gmp).toContain("Not recorded");
   });
 
   it("puts every card on the shared three-row grid, so a row's cards share one height", () => {

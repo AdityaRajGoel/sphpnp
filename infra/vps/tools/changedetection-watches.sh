@@ -22,7 +22,7 @@ for uuid in $(api "$API/watch" | python3 -c "import json,sys; print(' '.join(jso
 done
 
 # title | url | hours between checks | CSS filter: the list itself, not menus and
-# tickers; for IPO Watch only the header row, so GMP moves do not alert, a new layout does.
+# tickers; for IPO Watch only the header row, so row changes do not alert, a new layout does.
 while IFS='|' read -r title url hours filter; do
   [ -z "$title" ] && continue
   body=$(TITLE="$title" URL="$url" HOURS="$hours" FILTER="$filter" NOTIFY="$NOTIFY" python3 -c '
@@ -42,7 +42,7 @@ done <<'EOF'
 SEBI circulars|https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0|6|#sample_1
 RBI press releases|https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx|6|table.tablebg
 RBI circulars|https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx|12|table.tablebg
-IPO Watch GMP table layout (sync-ipos parses it)|https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/|6|table thead
+IPO Watch IPO table layout (sync-ipos reads dates and price bands from it)|https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/|6|table thead
 EOF
 
 api "$API/watch" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d), 'watches')"

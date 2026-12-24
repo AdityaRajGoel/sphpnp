@@ -499,7 +499,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     ["gmp", "ipo"], "Listing gain % = (listing price − issue price) ÷ issue price × 100"),
   g("gmp", "GMP (grey market premium)", "ipo",
     "An unofficial, unregulated price quoted for IPO shares before listing. It can differ from the real listing price.",
-    "Grey market trades happen outside the exchange and carry no guarantee. A GMP of ₹20 on a ₹100 issue would imply a ₹120 listing; the actual first price is frequently different. The site shows it for information only.",
+    "Grey market trades happen outside the exchange, are not regulated and carry no guarantee. SEBI advised intermediaries on 16 December 2026 not to publish GMP, so this site shows none for any IPO.",
     ["listing-gain", "ipo"]),
   g("sme-ipo", "SME IPO", "ipo",
     "An IPO by a small or medium company, listed on an exchange's separate SME platform.",

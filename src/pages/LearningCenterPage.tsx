@@ -174,7 +174,7 @@ const REAL_ARTICLES: Article[] = [
   },
   {
     id: "r11", title: "Understanding IPO: Process, Allotment & Listing", slug: "ipo-guide",
-    excerpt: "Complete guide to IPOs in India - DRHP, price bands, lot sizes, ASBA application process, GMP, listing day strategy, and grey market explained.",
+    excerpt: "Complete guide to IPOs in India - DRHP, price bands, lot sizes, ASBA application process, allotment and listing day explained.",
     content: "", category: "basics", cover_image: null, read_time: 10, published: true, created_at: "2025-11-05",
     source: "Rajat Finance research", source_url: "",
     difficulty: "Beginner",

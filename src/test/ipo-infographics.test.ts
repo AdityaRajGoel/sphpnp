@@ -204,9 +204,6 @@ describe("compareInfographic", () => {
     source: "chittorgarh",
     source_url: null,
     data_as_of: "2026-09-10T00:00:00Z",
-    gmp: 50,
-    est_listing_price: null,
-    gmp_history: [],
     field_sources: null,
     detail_url: null, min_investment: null, min_investment_lots: null, min_investment_shares: null,
     min_investment_category: null, face_value: null, issue_type: null, sale_type: null, listing_exchanges: null,
@@ -219,13 +216,11 @@ describe("compareInfographic", () => {
 
   it("charts only the measures where at least two issues have a figure", () => {
     const chart = compareInfographic([
-      makeIpo({ slug: "a", name: "Alpha", gmp: 22, price_band_max: 110, subscription_total: 4.1, min_investment: 15000 }),
-      makeIpo({ slug: "b", name: "Beta", gmp: -5, price_band_max: 100, subscription_total: 1.2, min_investment: 28000 }),
+      makeIpo({ slug: "a", name: "Alpha", subscription_total: 4.1, min_investment: 15000 }),
+      makeIpo({ slug: "b", name: "Beta", subscription_total: 1.2, min_investment: 28000 }),
     ]);
 
-    expect(chart?.groups.map((group) => group.label)).toEqual(["GMP % (unofficial)", "Subscribed", "Min. investment"]);
-    // A negative GMP keeps its sign so the bar can be drawn the other colour.
-    expect(chart?.groups[0].bars[1].value).toBeCloseTo(-5);
+    expect(chart?.groups.map((group) => group.label)).toEqual(["Subscribed", "Min. investment"]);
   });
 
   it("leaves an issue with no figure out of that row rather than drawing it as zero", () => {

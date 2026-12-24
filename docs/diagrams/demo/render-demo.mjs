@@ -47,7 +47,7 @@ const VW = 1280, VH = 768;
 const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1.25 });
 await ctx.addInitScript(() => {
   Object.defineProperty(navigator, "webdriver", { get: () => false });
-  try { localStorage.setItem("panipat_cookie_consent", "essential"); localStorage.setItem("gmp-warning-2026-12", "seen"); } catch {}
+  try { localStorage.setItem("panipat_cookie_consent", "essential"); localStorage.setItem("gmp-sebi-advisory-2026-12-16", "seen"); } catch {}
   setInterval(() => document.querySelectorAll("body *").forEach((e) => {
     if (e.closest("#demo-ov")) return;
     if (getComputedStyle(e).position !== "fixed") return;

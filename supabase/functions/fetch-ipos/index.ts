@@ -1,7 +1,8 @@
 // Public, read-only IPO catalogue endpoint. Collection happens in sync-ipos;
-// visitors never trigger third-party scraping or create GMP observations.
+// visitors never trigger third-party scraping.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { readJsonObject } from "../_shared/request-body.ts";
 import { deriveIpoStatus, isOrphanIpo, istDate } from "../_shared/ipo-status.ts";
 import { performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink } from "../_shared/ipo-listing.ts";
 import { listingFields, type ListingFigures } from "../_shared/ipo-listing-day.ts";
@@ -54,7 +55,7 @@ const formatDateRange = (ipo: IpoRow) => {
   return ipo.close_date ? `${format(ipo.open_date)} – ${format(ipo.close_date)}` : format(ipo.open_date);
 };
 
-import { forListing, LIST_HISTORY_POINTS } from "../_shared/ipo-payload.ts";
+import { forListing } from "../_shared/ipo-payload.ts";
 import { forPublication } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
 
@@ -68,22 +69,13 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...cors, "Content-Type": "application/json" } });
 
   try {
-    const body = await req.json().catch(() => ({})) as { slug?: string };
+    const body = await readJsonObject<{ slug: string }>(req);
     const supabase = client();
     let query = supabase.from("ipos").select("*").order("open_date", { ascending: true, nullsFirst: false });
     if (body.slug) query = query.eq("slug", body.slug);
     const { data, error } = await query;
     if (error) throw error;
     const ipos = (data ?? []) as IpoRow[];
-
-    const ids = ipos.map((ipo) => ipo.id);
-    // Paged: one read stopped at the oldest 1,000 snapshots, so every recent
-    // issue on the list showed "Not yet quoted" while its own page had a GMP.
-    const snapshots = ids.length
-      ? await allPages<{ ipo_id: string; captured_at: string; gmp: number; est_listing_price: number | null; source: string }>((from, to) =>
-        supabase.from("ipo_gmp_snapshots").select("ipo_id,captured_at,gmp,est_listing_price,source").in("ipo_id", ids)
-          .order("captured_at", { ascending: true }).order("id", { ascending: true }).range(from, to))
-      : [];
 
     // Listing performance from exchange bars, for listed issues the catalogue
     // has no listing price for (which, as of Sept 2026, is all of them). A
@@ -96,7 +88,7 @@ Deno.serve(async (req) => {
         const symbols = (links ?? []).map((l) => l.symbol);
         const earliest = (links ?? []).map((l) => l.listing_date).filter(Boolean).sort()[0];
         if (symbols.length > 0 && earliest) {
-          // Paged for the same reason as the snapshots: `.limit(20000)` was
+          // Paged: `.limit(20000)` was
           // capped at 1,000 bars, so later listings lost their gain and close.
           const bars = await allPages<EodBar>((from, to) =>
             supabase.from("eq_eod").select("symbol,trade_date,open,close").eq("exchange", "NSE").in("symbol", symbols).gte("trade_date", earliest)
@@ -108,20 +100,12 @@ Deno.serve(async (req) => {
       }
     }
 
-    const snapshotMap = new Map<string, typeof snapshots>();
-    for (const snapshot of snapshots ?? []) {
-      const group = snapshotMap.get(snapshot.ipo_id) ?? [];
-      group.push(snapshot);
-      snapshotMap.set(snapshot.ipo_id, group);
-    }
     // Re-derived on every read, not just at sync time: sync-ipos runs three times
     // a day on weekdays, so a stored status can be up to a weekend old. The
     // stored value only ever moves the answer forward (see ipo-status.ts).
     const today = istDate();
     const single = Boolean(body.slug);
     const payload = ipos.map((ipo) => {
-      const history = snapshotMap.get(ipo.id) ?? [];
-      const latest = history.at(-1) ?? null;
       const perf = performance.get(ipo.slug) ?? null;
       // BSE-only listings have no NSE bars: the figures read from the issue pages stand in.
       const page = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
@@ -142,14 +126,10 @@ Deno.serve(async (req) => {
         price: formatPriceBand(ipo),
         date: formatDateRange(ipo),
         size: ipo.issue_size_crore === null ? "—" : `₹${inr(ipo.issue_size_crore)} Cr`,
-        gmp: latest?.gmp ?? null,
-        est_listing_price: latest?.est_listing_price ?? null,
-        // The list draws a sparkline, not the history table; its tail is enough.
-        gmp_history: single ? history : history.slice(-LIST_HISTORY_POINTS),
       };
     })
       .filter((ipo) => single || !isOrphanIpo(ipo))
-      // Drops broker recommendation counts and GMP free text; the GMP fields stay (shown with a warning).
+      // No GMP (SEBI advisory, 16 Dec 2026) and no broker recommendation counts.
       .map((ipo) => forListing(forPublication(ipo), single));
 
     return new Response(JSON.stringify({ success: true, ipos: payload, fetchedAt: new Date().toISOString() }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });

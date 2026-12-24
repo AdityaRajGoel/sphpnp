@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, impliedListingPrice, isKeyValueTable,
+  cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable,
   isPriceJourneyTable, unifyRupeeColumns,
 } from "@/lib/ipo-sections";
 import { tidySectionCell } from "@/lib/ipo";
@@ -38,15 +38,6 @@ describe("hideEmptyCategoryApplications", () => {
   it("leaves real counts alone", () => {
     const rows = [header, ["QIB", "5", "1", "2", "10"], ["Total", "5", "3", "4", "30"]];
     expect(hideEmptyCategoryApplications(rows)).toEqual(rows);
-  });
-});
-
-describe("impliedListingPrice", () => {
-  it("adds GMP to the upper band when the source gave none", () => {
-    expect(impliedListingPrice({ est_listing_price: null, gmp: 25, price_band_max: 819 })).toBe(844);
-    expect(impliedListingPrice({ est_listing_price: 850, gmp: 25, price_band_max: 819 })).toBe(850);
-    expect(impliedListingPrice({ est_listing_price: null, gmp: null, price_band_max: 819 })).toBeNull();
-    expect(impliedListingPrice({ est_listing_price: null, gmp: 0, price_band_max: 93 })).toBe(93);
   });
 });
 

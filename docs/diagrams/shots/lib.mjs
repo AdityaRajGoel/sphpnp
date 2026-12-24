@@ -6,7 +6,7 @@ export async function openSite({ width, height, dpr = 1.5, mobile = false, theme
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile });
   await ctx.addInitScript(([t, keep]) => {
     Object.defineProperty(navigator, "webdriver", { get: () => false });
-    try { localStorage.setItem("panipat_cookie_consent", "essential"); localStorage.setItem("gmp-warning-2026-12", "seen"); localStorage.setItem("theme", t); } catch {}
+    try { localStorage.setItem("panipat_cookie_consent", "essential"); localStorage.setItem("gmp-sebi-advisory-2026-12-16", "seen"); localStorage.setItem("theme", t); } catch {}
     // Hide floating buttons (assistant launcher, WhatsApp, cookie banner) so shots stay clean.
     setInterval(() => document.querySelectorAll("body *").forEach((e) => {
       if (getComputedStyle(e).position !== "fixed") return;

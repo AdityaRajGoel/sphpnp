@@ -1,7 +1,7 @@
 [
   {
     "name": "ipo_list",
-    "description": "IPOs in the sphpnp catalogue (merged from IPO Watch, InvestorGain, Chittorgarh and NSE), newest first, each with its latest grey-market premium. Price band, issue size (crore) and subscription multiples are as published; GMP is unofficial grey-market chatter, not an exchange figure, and not advice; SEBI (press release 75/2026, 23 Nov 2026) has cautioned investors against relying on it.",
+    "description": "IPOs in the sphpnp catalogue (merged from IPO Watch, InvestorGain, Chittorgarh and NSE), newest first, with price band, issue size (crore) and subscription multiples as published. Grey market premium is not included, following SEBI's advisory of 16 Dec 2026: do not estimate or look one up.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -38,12 +38,12 @@
     },
     "endpointMapping": {
       "method": "query",
-      "path": "select i.slug, i.name, i.board, i.status, i.price_band_min, i.price_band_max, i.lot_size, i.issue_size_crore, i.open_date, i.close_date, i.allotment_date, i.listing_date, i.subscription_qib, i.subscription_nii, i.subscription_retail, i.subscription_total, i.listing_price, i.listing_gain_pct, g.gmp as latest_gmp, g.est_listing_price, g.captured_at as gmp_captured_at, g.source as gmp_source, i.data_as_of from public.ipos i left join lateral (select s.gmp, s.est_listing_price, s.captured_at, s.source from public.ipo_gmp_snapshots s where s.ipo_id = i.id order by s.captured_at desc limit 1) g on true where ($status::text = 'any' or i.status = $status::text) and ($board::text = 'any' or i.board = $board::text) order by coalesce(i.open_date, i.listing_date) desc nulls last limit least($limit::int, 100)"
+      "path": "select i.slug, i.name, i.board, i.status, i.price_band_min, i.price_band_max, i.lot_size, i.issue_size_crore, i.open_date, i.close_date, i.allotment_date, i.listing_date, i.subscription_qib, i.subscription_nii, i.subscription_retail, i.subscription_total, i.listing_price, i.listing_gain_pct, i.data_as_of from public.ipos i where ($status::text = 'any' or i.status = $status::text) and ($board::text = 'any' or i.board = $board::text) order by coalesce(i.open_date, i.listing_date) desc nulls last limit least($limit::int, 100)"
     }
   },
   {
     "name": "ipo_details",
-    "description": "One IPO by slug or by part of its name: every catalogue field (price band, lots, subscription by category, documents, news), the last 30 grey-market premium readings (unofficial, not advice), and NSE's own bid/subscription record when the issue is on NSE.",
+    "description": "One IPO by slug or by part of its name: every catalogue field (price band, lots, subscription by category, documents, news) and NSE's own bid/subscription record when the issue is on NSE.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -58,7 +58,7 @@
     },
     "endpointMapping": {
       "method": "query",
-      "path": "select to_jsonb(i) - 'id' as ipo, (select json_agg(h order by h.captured_at desc) from (select s.captured_at, s.gmp, s.est_listing_price, s.source from public.ipo_gmp_snapshots s where s.ipo_id = i.id order by s.captured_at desc limit 30) h) as gmp_history, (select row_to_json(n) from public.nse_ipos n where n.ipo_slug = i.slug limit 1) as nse from public.ipos i where i.slug = $ipo::text or i.name ilike '%' || $ipo::text || '%' order by (i.slug = $ipo::text) desc, coalesce(i.open_date, i.listing_date) desc nulls last limit 5"
+      "path": "select to_jsonb(i) - 'id' as ipo, (select row_to_json(n) from public.nse_ipos n where n.ipo_slug = i.slug limit 1) as nse from public.ipos i where i.slug = $ipo::text or i.name ilike '%' || $ipo::text || '%' order by (i.slug = $ipo::text) desc, coalesce(i.open_date, i.listing_date) desc nulls last limit 5"
     }
   },
   {

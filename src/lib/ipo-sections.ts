@@ -102,10 +102,3 @@ export function hideEmptyCategoryApplications(rows: string[][]): string[][] {
   if (!total || isZero(total[col]) || categories.length === 0 || !categories.every((row) => isZero(row[col]))) return rows;
   return rows.map((row, i) => (i === 0 || row === total ? row : row.map((cell, c) => (c === col ? "—" : cell))));
 }
-
-/** The price a GMP implies: the source's own figure when it gave one, else the upper band plus GMP. */
-export function impliedListingPrice(ipo: Pick<Ipo, "est_listing_price" | "gmp" | "price_band_max">): number | null {
-  if (ipo.est_listing_price !== null && ipo.est_listing_price !== undefined) return ipo.est_listing_price;
-  if (ipo.gmp === null || ipo.gmp === undefined || ipo.price_band_max === null || ipo.price_band_max <= 0) return null;
-  return ipo.price_band_max + ipo.gmp;
-}

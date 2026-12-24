@@ -21,8 +21,8 @@ import IpoMarketStats from "@/components/ipo/IpoMarketStats";
 import StockTicker from "@/components/StockTicker";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
 import { istToday } from "@/lib/market-data";
-import { formatGmp, formatGmpPercent, formatMinInvestment, formatRupees, formatSubscription, getIpos, gmpPercent, type Ipo } from "@/lib/ipo";
-import GmpNotice, { GmpAdvisoryDialog, GmpNote } from "@/components/ipo/GmpNotice";
+import { formatMinInvestment, formatRupees, formatSubscription, getIpos, type Ipo } from "@/lib/ipo";
+import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
 import IpoTimeline from "@/components/ipo/IpoTimeline";
 import {
   compareSlugsToParam,
@@ -136,13 +136,13 @@ export default function IpoPage() {
         {/* The prerender waits for "ready" before capturing - see scripts/lib/ipo-routes.mjs. */}
         <div className="mt-6" data-ipo-state={loading ? "loading" : error ? "error" : "ready"}>
           {loading ? (
-            <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading IPOs" slowHint="Fetching subscription, GMP and listing data for every issue." /><div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{[1, 2, 3, 4, 5, 6].map((item) => <div key={item} className="h-56 animate-pulse rounded-xl bg-muted" />)}</div></div>
+            <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading IPOs" slowHint="Fetching subscription and listing data for every issue." /><div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{[1, 2, 3, 4, 5, 6].map((item) => <div key={item} className="h-56 animate-pulse rounded-xl bg-muted" />)}</div></div>
           ) : error ? (
             <Card><CardContent className="p-6 text-sm text-muted-foreground">{error}. Please try again shortly.</CardContent></Card>
           ) : ipos.length === 0 ? (
             <Card><CardContent className="p-8 text-center text-muted-foreground">No IPOs are published yet. The next scheduled sync will populate the calendar.</CardContent></Card>
           ) : sorted.length === 0 ? (
-            <Card><CardContent className="p-8 text-center text-muted-foreground">No IPOs match these filters. Try widening the status, board or GMP band.</CardContent></Card>
+            <Card><CardContent className="p-8 text-center text-muted-foreground">No IPOs match these filters. Try widening the status, board or listing date.</CardContent></Card>
           ) : view === "table" ? (
             <IPOTable ipos={sorted.slice(0, limit)} sortKey={sortKey} sortDir={sortDir} onSort={handleSort} compareSlugs={compareSlugs} onToggleCompare={toggleCompare} />
           ) : (
@@ -171,7 +171,6 @@ export default function IpoPage() {
 type IpoCardProps = { ipo: Ipo; hidden: boolean; selected: boolean; compareDisabled: boolean; onToggleCompare: () => void };
 
 function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: IpoCardProps) {
-  const gmpPct = gmpPercent(ipo);
   const min = formatMinInvestment(ipo)?.amount;
   const subscribed = formatSubscription(ipo.subscription_total);
   const listed = ipo.status === "listed" && ipo.listing_price !== null;
@@ -192,15 +191,13 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
       </div>
       <dl className="grid grid-cols-3 gap-x-3 gap-y-4 mt-5 text-sm">
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Price band</dt><dd className="font-semibold mt-1 break-words">{ipo.price}</dd></div>
-        {/* Neutral ink: GMP is an unofficial indication, not a verdict. The card is a link, so the note is plain text. */}
-        {/* Once listed, the real listing price replaces the grey-market guess. */}
+        {/* No GMP on any card: SEBI's advisory of 16 Dec 2026. The notice at the top of the page says so. */}
         {listed ? (
           <div className="min-w-0"><dt className="text-xs text-muted-foreground">Listing price</dt><dd className="font-semibold mt-1">{formatRupees(ipo.listing_price, 2)}{ipo.listing_gain_pct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({ipo.listing_gain_pct >= 0 ? "+" : ""}{ipo.listing_gain_pct.toFixed(1)}%)</span>}</dd></div>
         ) : (
-          <div className="min-w-0"><dt className="text-xs text-muted-foreground">GMP (unofficial)</dt><dd className="font-semibold mt-1">{formatGmp(ipo.gmp)}{gmpPct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({formatGmpPercent(gmpPct)})</span>}</dd></div>
+          <div className="min-w-0"><dt className="text-xs text-muted-foreground">Issue size</dt><dd className="font-semibold mt-1 break-words">{ipo.size}</dd></div>
         )}
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Subscribed</dt><dd className="font-semibold mt-1">{subscribed ?? <span className="text-muted-foreground font-normal text-xs">{ipo.status === "upcoming" ? "Opens soon" : "Not yet reported"}</span>}</dd></div>
-        {!listed && <div className="col-span-3 -mt-3"><GmpNote linked={false} /></div>}
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Min. investment</dt><dd className="font-semibold mt-1">{min ?? <span className="text-muted-foreground font-normal text-xs">Not yet published</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Lot size</dt><dd className="font-semibold mt-1">{ipo.lot_size === null ? <span className="text-muted-foreground font-normal text-xs">Not disclosed</span> : `${ipo.lot_size.toLocaleString("en-IN")} shares`}</dd></div>
         <div className="col-span-3 flex items-center gap-2 text-muted-foreground text-xs sm:text-sm"><CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />{ipo.date}</div>

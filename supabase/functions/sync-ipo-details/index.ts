@@ -19,6 +19,7 @@ import { CHITTORGARH_ISSUE_URL } from "../_shared/ipo-parse.ts";
 import { deriveIpoStatus, istDate } from "../_shared/ipo-status.ts";
 import { listingFigures, peerListings } from "../_shared/ipo-listing-day.ts";
 import type { DetailSection } from "../_shared/ipo-detail.ts";
+import { publishableSections } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
 
 /** Pages per run. Each direct fetch is ~1s plus pacing; an Apify fallback ~10s. */
@@ -149,7 +150,7 @@ function subscriptionUpdate(sub: IpoSubscription | null): Record<string, unknown
 function updateFor(row: Row, detail: IpoDetail, source: string, now: string): Record<string, unknown> {
   const f = detail.facts;
   const update: Record<string, unknown> = {
-    details: { sections: detail.sections },
+    details: { sections: publishableSections(detail.sections) },
     details_source: source,
     details_fetched_at: now,
     details_attempted_at: now,

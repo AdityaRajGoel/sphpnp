@@ -5,7 +5,8 @@ import { EASE_OUT } from "@/lib/motion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import SectionHeader from "@/components/ui/section-header";
-import { getIpos, formatGmp, formatGmpPercent, formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
+import { GmpWithheldLine } from "@/components/ipo/GmpNotice";
+import { getIpos, formatSubscription, type Ipo } from "@/lib/ipo";
 import { subscriptionBarPct } from "@/lib/subscription-bar";
 
 const STATUS: Record<Ipo["status"], { label: string; cls: string }> = {
@@ -24,8 +25,8 @@ const band = (ipo: Ipo) =>
 /**
  * The page's live thing: this week's issues set as a departure board. Each row is a
  * button; the open row (the first issue taking bids, else the fourth) shows its lot,
- * size and subscription, and any other row opens on click. GMP sits in neutral ink,
- * marked unofficial, with the warning below the board linking to the IPO page's notice.
+ * size and subscription, and any other row opens on click. No GMP: the line below the
+ * board says why and links to the IPO page's notice.
  */
 export default function IpoBoard() {
   const { data, isLoading } = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
@@ -97,14 +98,11 @@ export default function IpoBoard() {
                   {day(ipo.open_date)} to {day(ipo.close_date)}
                 </span>
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">{band(ipo)}</span>
-                {/* The listing gain once listed, else the GMP, marked unofficial beside the figure. */}
+                {/* The listing gain once listed, else the issue size. */}
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">
                   {ipo.status === "listed" && ipo.listing_gain_pct !== null
                     ? `Listed ${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`
-                    : ipo.gmp === null ? "GMP –" : <>
-                      {`GMP ${formatGmp(ipo.gmp)}${gmpPercent(ipo) === null ? "" : ` (${formatGmpPercent(gmpPercent(ipo))})`}`}
-                      <span className="block text-xs">unofficial, not advice</span>
-                    </>}
+                    : ipo.size}
                 </span>
                 <motion.span
                   key={ipo.status}
@@ -148,8 +146,7 @@ export default function IpoBoard() {
         })}
       </div>
       <p className="px-3 pt-4 font-sans text-sm text-white/75 md:px-4">
-        GMP is an unofficial grey-market figure from third-party sources, not from NSE, BSE or the issuer. Not advice or a recommendation to apply.{" "}
-        <Link to="/ipo#gmp-notice" className="font-semibold text-white underline underline-offset-4">Read the GMP note</Link>
+        <GmpWithheldLine />
         {" · "}
         <Link to="/ipo" className="font-semibold text-white underline underline-offset-4">Every IPO</Link>
       </p>

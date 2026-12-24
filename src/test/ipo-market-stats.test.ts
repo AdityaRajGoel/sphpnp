@@ -10,7 +10,7 @@ const ipo = (over: Partial<Ipo>): Ipo => ({
   price_band_min: 90, price_band_max: 100, price: "₹90-100", lot_size: 150, issue_size_crore: null, size: "",
   open_date: null, close_date: null, date: "", allotment_date: null, listing_date: null, registrar: null, rhp_url: null, drhp_url: null,
   subscription_qib: null, subscription_nii: null, subscription_retail: null, listing_price: null, listing_gain_pct: null,
-  source: "test", source_url: null, data_as_of: "2026-09-14T00:00:00Z", gmp: null, est_listing_price: null, gmp_history: [], field_sources: null,
+  source: "test", source_url: null, data_as_of: "2026-09-14T00:00:00Z", field_sources: null,
   detail_url: null, min_investment: null, min_investment_lots: null, min_investment_shares: null, min_investment_category: null, face_value: null,
   issue_type: null, sale_type: null, listing_exchanges: null, fresh_issue_crore: null, ofs_crore: null, refund_date: null, credit_date: null,
   lead_managers: null, promoter_holding_pre: null, promoter_holding_post: null, details: null, details_source: null, details_fetched_at: null,

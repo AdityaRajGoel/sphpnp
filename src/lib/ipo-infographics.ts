@@ -17,7 +17,7 @@
  * Pure string/number work, no React and no I/O, so the guards are testable
  * directly (src/test/ipo-infographics.test.ts).
  */
-import { decodeEntities, formatGmpPercent, formatRupees, formatSubscription, gmpPercent, type Ipo } from "@/lib/ipo";
+import { decodeEntities, formatRupees, formatSubscription, type Ipo } from "@/lib/ipo";
 
 export type InfographicBar = {
   /** The row/column the value came from, e.g. "Retail" or "31 Mar 2026". */
@@ -300,18 +300,17 @@ export function deriveSectionInfographic(section: { title: string; tables: strin
 }
 
 /**
- * The comparison the compare dialog's table cannot make: three measures where
+ * The comparison the compare dialog's table cannot make: two measures where
  * "bigger" actually means something, drawn as bars across the issues the
  * visitor picked.
  *
- * Only these three. Price band and issue size are also numbers, but a larger
+ * Only these two. Price band and issue size are also numbers, but a larger
  * issue is not a better one and a higher band is not a worse one - drawing
- * them as bars would imply a ranking that does not exist. GMP %, subscription
- * and what an application costs are the three a visitor is actually weighing
- * against each other.
+ * them as bars would imply a ranking that does not exist. Subscription and what
+ * an application costs are what a visitor is actually weighing against each
+ * other. GMP is left out: it is not published.
  */
 const COMPARE_MEASURES: { label: string; value: (ipo: Ipo) => number | null; display: (ipo: Ipo) => string | null }[] = [
-  { label: "GMP % (unofficial)", value: gmpPercent, display: (ipo) => formatGmpPercent(gmpPercent(ipo)) },
   { label: "Subscribed", value: (ipo) => ipo.subscription_total, display: (ipo) => formatSubscription(ipo.subscription_total) },
   { label: "Min. investment", value: (ipo) => ipo.min_investment, display: (ipo) => (ipo.min_investment === null ? null : formatRupees(ipo.min_investment)) },
 ];

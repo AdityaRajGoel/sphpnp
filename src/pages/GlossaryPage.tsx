@@ -79,7 +79,7 @@ export default function GlossaryPage() {
     <div className="min-h-svh bg-background">
       <SEOHead
         title="Stock Market Glossary: Terms Explained in Plain English"
-        description="Plain-English meanings of P/E, ROE, open interest, PCR, GMP, repo rate, NAV and 140+ other market terms used on Rajat Finance. Educational, not advice."
+        description="Plain-English meanings of P/E, ROE, open interest, PCR, repo rate, NAV and 140+ other market terms used on Rajat Finance. Educational, not advice."
         breadcrumbs={crumbs}
         jsonLd={{
           "@type": "DefinedTermSet",

@@ -65,17 +65,17 @@ describe("ipoMetaDescription", () => {
 });
 
 describe("ipoPageTitle", () => {
-  it("puts GMP right after the name, within 60 characters", () => {
-    expect(ipoPageTitle("Bharat Coking Coal")).toBe("Bharat Coking Coal IPO GMP, price band, dates");
+  it("says what the page answers after the name, within 60 characters", () => {
+    expect(ipoPageTitle("Bharat Coking Coal")).toBe("Bharat Coking Coal IPO: price band, dates, subscription");
     for (const n of ["A", "Shreesidhi", "Asset Reconstruction Company (India)", "Very Long Name Engineering And Infrastructure Projects (India) Private Limited"]) {
       const t = ipoPageTitle(n);
       expect(t.length).toBeLessThanOrEqual(60);
-      expect(t).toContain("IPO GMP");
+      expect(t).toContain(" IPO");
     }
   });
 
   it("shortens the tail, then the name, for long names", () => {
-    expect(ipoPageTitle("Asset Reconstruction Company (India)")).toBe("Asset Reconstruction Company (India) IPO GMP, price band");
-    expect(ipoPageTitle("Very Long Name Engineering And Infrastructure Projects (India) Private Limited")).toMatch(/^Very Long Name .*… IPO GMP$/);
+    expect(ipoPageTitle("Asset Reconstruction Company (India)")).toBe("Asset Reconstruction Company (India) IPO: price band");
+    expect(ipoPageTitle("Very Long Name Engineering And Infrastructure Projects (India) Private Limited")).toMatch(/^Very Long Name .*… IPO$/);
   });
 });

@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DEFAULT_FILTERS,
-  GMP_BAND_OPTIONS,
   LISTING_WINDOW_OPTIONS,
   type BoardFilter,
   type IpoFilters,
@@ -105,11 +104,6 @@ export default function IPOFilterBar({ filters, onChange, counts }: Props) {
       <Select value={filters.board} onValueChange={(value: BoardFilter) => onChange({ ...filters, board: value })}>
         <SelectTrigger className="h-9 w-[136px] text-sm"><SelectValue /></SelectTrigger>
         <SelectContent>{BOARD_OPTIONS.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent>
-      </Select>
-
-      <Select value={filters.gmpBand} onValueChange={(value) => onChange({ ...filters, gmpBand: value as IpoFilters["gmpBand"] })}>
-        <SelectTrigger className="h-9 w-[152px] text-sm"><SelectValue /></SelectTrigger>
-        <SelectContent>{GMP_BAND_OPTIONS.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent>
       </Select>
 
       <Select value={filters.listingWindow} onValueChange={(value) => onChange({ ...filters, listingWindow: value as IpoFilters["listingWindow"] })}>

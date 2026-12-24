@@ -3,7 +3,7 @@ import {
   giftNiftyDescription, giftNiftyLead, giftNiftyTitle, indexMetaDescription, indexPageTitle, stockMetaDescription,
 } from "@/lib/seo-title";
 import { MOVER_LISTS, moverMetaDescription } from "@/lib/market-movers";
-import { ipoFaqItems, ipoGmpLead, ipoMetaDescription } from "@/lib/ipo-structured-data";
+import { ipoFaqItems, ipoMetaDescription, ipoPageTitle } from "@/lib/ipo-structured-data";
 import type { Ipo } from "@/lib/ipo";
 
 const TITLE_MAX = 60;
@@ -43,32 +43,18 @@ const ipo = {
   listing_price: null, listing_gain_pct: null, data_as_of: "2026-12-18T05:00:00Z", gmp: 21,
 } as unknown as Ipo;
 
-describe("IPO GMP in meta", () => {
-  it("leads with the unofficial GMP and keeps the disclaimer within 160", () => {
-    const d = ipoMetaDescription(ipo);
-    expect(d.startsWith("Unofficial GMP ₹21 (+20.0% of the upper band) on 18 Dec.")).toBe(true);
-    expect(d.endsWith("Information only, not advice.")).toBe(true);
-    expect(d).toContain("price band");
-    expect(d.length).toBeLessThanOrEqual(160);
+describe("IPO GMP in search text", () => {
+  // A figure that reached the page by mistake must still not reach the title, description or FAQ.
+  it("puts no GMP figure in the title or description, listed or not", () => {
+    for (const status of ["upcoming", "open", "closed", "listed"] as const) {
+      const row = { ...ipo, status } as Ipo;
+      expect(ipoPageTitle(row.name)).not.toMatch(/GMP/i);
+      expect(ipoMetaDescription(row)).not.toMatch(/GMP|₹21\b/i);
+      expect(ipoMetaDescription(row).length).toBeLessThanOrEqual(160);
+    }
   });
-  it("trims lower-priority facts for a long name", () => {
-    const d = ipoMetaDescription({ ...ipo, name: "Infra Tech Limited" } as Ipo);
-    expect(d.length).toBeLessThanOrEqual(160);
-    expect(d).toContain("Information only, not advice.");
-    expect(d).toContain("price band");
-  });
-  it("has no GMP lead when unknown or already listed", () => {
-    expect(ipoGmpLead({ ...ipo, gmp: null } as Ipo)).toBeNull();
-    expect(ipoGmpLead({ ...ipo, status: "listed" } as Ipo)).toBeNull();
-    expect(ipoMetaDescription({ ...ipo, gmp: null } as Ipo)).not.toContain("GMP ₹");
-  });
-  it("adds the FAQ only when GMP is known", () => {
-    const q = "What is the unofficial GMP of the Acme Ltd IPO?";
-    const item = ipoFaqItems(ipo).find((i) => i.question === q)!;
-    expect(item.answer).toContain("₹21");
-    expect(item.answer).toContain("18 Dec");
-    expect(item.answer).toContain("GMP is unregulated and is not a guide to the listing price.");
-    expect(ipoFaqItems({ ...ipo, gmp: null } as Ipo).some((i) => i.question === q)).toBe(false);
+  it("asks and answers nothing about GMP in the FAQ, listed or not", () => {
+    for (const status of ["open", "listed"] as const) expect(JSON.stringify(ipoFaqItems({ ...ipo, status } as Ipo))).not.toMatch(/GMP|grey market/i);
   });
 });
 

@@ -7,11 +7,10 @@
  * figure as "excluded from a band that requires a value", never as zero.
  */
 
-import { gmpPercent, type Ipo } from "@/lib/ipo";
+import { type Ipo } from "@/lib/ipo";
 
 export type StatusFilter = "all" | Ipo["status"];
 export type BoardFilter = "all" | Ipo["board"];
-export type GmpBandId = "all" | "awaited" | "negative" | "modest" | "strong" | "hot";
 export type ListingWindowId = "all" | "past" | "next7" | "next30" | "later";
 export type SortKey =
   | "name"
@@ -24,8 +23,6 @@ export type SortKey =
   | "open_date"
   | "close_date"
   | "listing_date"
-  | "gmp"
-  | "gmp_pct"
   | "subscription_total"
   | "listing_gain_pct";
 export type SortDir = "asc" | "desc";
@@ -33,7 +30,6 @@ export type SortDir = "asc" | "desc";
 export type IpoFilters = {
   status: StatusFilter;
   board: BoardFilter;
-  gmpBand: GmpBandId;
   listingWindow: ListingWindowId;
   /** Free-text search on the issuer's name or NSE symbol; empty means no search. */
   query: string;
@@ -42,24 +38,9 @@ export type IpoFilters = {
 export const DEFAULT_FILTERS: IpoFilters = {
   status: "all",
   board: "all",
-  gmpBand: "all",
   listingWindow: "all",
   query: "",
 };
-
-/**
- * GMP bands, in rupees. "awaited" is its own band rather than folded into
- * "all" so a visitor can deliberately ask for "issues nobody has quoted yet" -
- * a meaningfully different question from "issues trading at/below par".
- */
-export const GMP_BAND_OPTIONS: { id: GmpBandId; label: string; test: (gmp: number | null) => boolean }[] = [
-  { id: "all", label: "Any GMP", test: () => true },
-  { id: "awaited", label: "Not yet quoted", test: (gmp) => gmp === null },
-  { id: "negative", label: "At or below par", test: (gmp) => gmp !== null && gmp <= 0 },
-  { id: "modest", label: "₹1–50", test: (gmp) => gmp !== null && gmp > 0 && gmp <= 50 },
-  { id: "strong", label: "₹51–150", test: (gmp) => gmp !== null && gmp > 50 && gmp <= 150 },
-  { id: "hot", label: "₹150+", test: (gmp) => gmp !== null && gmp > 150 },
-];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Longest search kept from a shared link. */
@@ -123,7 +104,6 @@ export function matchesIpoQuery(ipo: Ipo, query: string): boolean {
 }
 
 export function filterIpos(ipos: Ipo[], filters: IpoFilters, now: Date = new Date()): Ipo[] {
-  const gmpTest = GMP_BAND_OPTIONS.find((option) => option.id === filters.gmpBand)?.test ?? (() => true);
   const query = filters.query.trim();
   // Asking for listed issues (by status, listing window or a search) is asking for
   // the archive; only the unfiltered calendar view hides long-listed ones.
@@ -133,7 +113,6 @@ export function filterIpos(ipos: Ipo[], filters: IpoFilters, now: Date = new Dat
     if (!wantsArchive && ipo.status === "listed" && !isRecentlyListed(ipo, now)) return false;
     if (filters.status !== "all" && ipo.status !== filters.status) return false;
     if (filters.board !== "all" && ipo.board !== filters.board) return false;
-    if (!gmpTest(ipo.gmp)) return false;
     if (!matchesListingWindow(ipo.listing_date, filters.listingWindow, now)) return false;
     return true;
   });
@@ -195,10 +174,6 @@ export function sortIpos(ipos: Ipo[], key: SortKey, dir: SortDir): Ipo[] {
         return ipo.close_date;
       case "listing_date":
         return ipo.listing_date;
-      case "gmp":
-        return ipo.gmp;
-      case "gmp_pct":
-        return gmpPercent(ipo);
       case "subscription_total":
         return ipo.subscription_total;
       case "listing_gain_pct":
@@ -225,12 +200,10 @@ export function sortIpos(ipos: Ipo[], key: SortKey, dir: SortDir): Ipo[] {
 export function ipoFiltersFromSearchParams(params: URLSearchParams): IpoFilters {
   const status = params.get("status");
   const board = params.get("board");
-  const gmpBand = params.get("gmp");
   const listingWindow = params.get("listing");
   return {
     status: isStatus(status) ? status : "all",
     board: isBoard(board) ? board : "all",
-    gmpBand: GMP_BAND_OPTIONS.some((o) => o.id === gmpBand) ? (gmpBand as GmpBandId) : "all",
     listingWindow: LISTING_WINDOW_OPTIONS.some((o) => o.id === listingWindow) ? (listingWindow as ListingWindowId) : "all",
     query: (params.get("q") ?? "").slice(0, MAX_QUERY_LENGTH),
   };
@@ -251,7 +224,8 @@ export function ipoFiltersToSearchParams(filters: IpoFilters, base: URLSearchPar
   };
   set("status", filters.status, "all");
   set("board", filters.board, "all");
-  set("gmp", filters.gmpBand, "all");
+  // The GMP filter was removed with GMP; drop it from an old shared link.
+  params.delete("gmp");
   set("listing", filters.listingWindow, "all");
   set("q", filters.query.trim(), "");
   return params;

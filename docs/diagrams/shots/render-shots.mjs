@@ -51,8 +51,8 @@ const SHOTS = {
   ipo: { path: "/ipo", height: 920, scroll: "() => $t(/^IPO market this year$/).getBoundingClientRect().top + scrollY - 156", marks: [
     { n: 1, label: "Open issues, average subscription and listing gain", side: "top", box: () => $union($card(/upcoming . \d+ closing within/), $card(/^Average subscription, live issues$/), $card(/^Raised by this year/)) },
     { n: 2, label: "Closing soon, subscription multiples and past listing gains", side: "top", box: () => $union($card(/^Closing soon$/), $card(/^Best and worst listings$/)) },
-    { n: 3, label: "Filter by board, listing date and unofficial GMP", side: "bottom", box: () => $union($t(/^Filters$/), $t(/^Any listing date$/)) },
-    { n: 4, label: "Price band, lot size and dates; GMP flagged as unofficial", side: "bottom", box: () => $box($card(/^Price band$/)) },
+    { n: 3, label: "Filter by board and listing date", side: "bottom", box: () => $union($t(/^Filters$/), $t(/^Any listing date$/)) },
+    { n: 4, label: "Price band, lot size and dates", side: "bottom", box: () => $box($card(/^Price band$/)) },
   ] },
   derivatives: { path: "/fno", height: 920, scroll: "() => $t(/^Put-Call Ratio/).getBoundingClientRect().top + scrollY - 300", marks: [
     { n: 1, label: "Pick the index and expiry; spot price at a glance", side: "top", box: () => $union($t(/^Spot:/), $t(/^NIFTY 50$/, 0, "button,[role=combobox]"), $t(/^Export CSV$/)) },

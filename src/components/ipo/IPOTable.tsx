@@ -1,11 +1,9 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import GmpSparkline from "./GmpSparkline";
 import { Link } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, formatGmp, formatGmpPercent, formatLotSize, formatMinInvestment, formatRupees, formatSubscription, gmpPercent, signTone, type Ipo } from "@/lib/ipo";
-import { GmpNote } from "@/components/ipo/GmpNotice";
+import { formatDate, formatLotSize, formatMinInvestment, formatRupees, formatSubscription, signTone, type Ipo } from "@/lib/ipo";
 import { MAX_COMPARE, type SortDir, type SortKey } from "@/lib/ipo-filters";
 import { TermInfo } from "@/components/ui/term";
 
@@ -21,8 +19,6 @@ const COLUMNS: { key: SortKey; label: string; align?: "right"; term?: string }[]
   { key: "min_investment", label: "Min. investment", align: "right" },
   { key: "close_date", label: "Closes", align: "right" },
   { key: "listing_date", label: "Listing", align: "right" },
-  { key: "gmp", label: "GMP (unofficial)", align: "right", term: "gmp" },
-  { key: "gmp_pct", label: "GMP %", align: "right" },
   { key: "subscription_total", label: "Subscribed", align: "right", term: "subscription" },
   { key: "listing_gain_pct", label: "Listing gain", align: "right" },
 ];
@@ -40,8 +36,7 @@ type Props = {
 export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs, onToggleCompare }: Props) {
   return (
     <div className="surface rounded-surface border overflow-hidden bg-card">
-      <p className="border-b px-3 py-2"><GmpNote /></p>
-      {/* 14 columns: compact cells, and the checkbox + name stay pinned while the figures scroll on phones. */}
+      {/* 11 columns: compact cells, and the checkbox + name stay pinned while the figures scroll on phones. */}
       <Table className="[&_th]:h-10 [&_th]:px-3 [&_th]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -85,16 +80,6 @@ export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs,
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatMinInvestment(ipo)?.amount ?? <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatDate(ipo.close_date)}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">{formatDate(ipo.listing_date)}</TableCell>
-                {/* Neutral ink: GMP is an unofficial indication, not a verdict. */}
-                <TableCell className="text-right tabular-nums font-semibold">
-                  <span className="inline-flex items-center justify-end gap-2">
-                    <GmpSparkline history={ipo.gmp_history ?? []} />
-                    {ipo.gmp === null ? <span className="font-normal text-muted-foreground">—</span> : formatGmp(ipo.gmp)}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right tabular-nums whitespace-nowrap">
-                  {formatGmpPercent(gmpPercent(ipo)) ?? <span className="text-muted-foreground">—</span>}
-                </TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">
                   {formatSubscription(ipo.subscription_total) ?? <span className="text-muted-foreground">—</span>}
                 </TableCell>

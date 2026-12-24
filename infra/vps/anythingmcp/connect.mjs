@@ -17,11 +17,11 @@ const API = (process.env.AMCP_API ?? "http://127.0.0.1:8461").replace(/\/$/, "")
 const CONNECTOR = "sphpnp-market-data";
 const SERVER = "sphpnp";
 const INSTRUCTIONS =
-  "Indian equity research data from www.sphpnp.com: IPOs with grey-market premium, SEBI " +
+  "Indian equity research data from www.sphpnp.com: IPOs with subscription and listing gains, SEBI " +
   "offer-document pipeline, company fundamentals, financial statements, a stock screener " +
-  "and Kronos model forecast bands. Figures are as collected from public sources; GMP is " +
-  "unofficial and unregulated, and SEBI (press release 75/2026, 23 Nov 2026) has cautioned investors " +
-  "against relying on it. Nothing here is investment advice; relay any disclaimer column verbatim.";
+  "and Kronos model forecast bands. Figures are as collected from public sources. No grey " +
+  "market premium is given (SEBI advisory, 16 Dec 2026). " +
+  "Nothing here is investment advice; relay any disclaimer column verbatim.";
 
 const env = Object.fromEntries(
   readFileSync(join(here, ".env"), "utf8")

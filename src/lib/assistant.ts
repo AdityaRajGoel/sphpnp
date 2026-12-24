@@ -38,18 +38,18 @@ export const storageKey = (ctx: AssistantContext): string => `rf_assistant:${ctx
 const CHIPS: Record<AssistantLanguage, Record<AssistantContextKey, (symbol: string | null) => string[]>> = {
   en: {
     stock: (s) => [`Summarise ${s}'s key numbers`, `Latest news on ${s}`, `What are the risks in ${s}'s data?`, "Explain P/E and market cap"],
-    ipo: () => ["What is an IPO GMP?", "How does IPO allotment work?", "Which IPOs are open now?", "What is the lot size and price band?"],
+    ipo: () => ["How does IPO allotment work?", "What is a red herring prospectus?", "Which IPOs are open now?", "What is the lot size and price band?"],
     economy: () => ["What is the current repo rate?", "How does inflation affect stocks?", "Latest RBI news", "What is CPI?"],
     markets: () => ["How is Nifty doing today?", "What are FII and DII flows?", "Latest market news", "What is F&O open interest?"],
-    home: () => ["How is the market today?", "What is an IPO GMP?", "How are gains on equity taxed?", "How does a SIP work?"],
+    home: () => ["How is the market today?", "How does IPO allotment work?", "How are gains on equity taxed?", "How does a SIP work?"],
     general: () => ["How is the market today?", "What is a demat account?", "How does a SIP work?", "Latest market news"],
   },
   hi: {
     stock: (s) => [`${s} के मुख्य आंकड़े बताएं`, `${s} की ताज़ा खबर`, `${s} के डेटा में क्या जोखिम हैं?`, "P/E और मार्केट कैप समझाएं"],
-    ipo: () => ["IPO GMP क्या है?", "IPO अलॉटमेंट कैसे होता है?", "अभी कौन से IPO खुले हैं?", "लॉट साइज़ और प्राइस बैंड क्या है?"],
+    ipo: () => ["IPO अलॉटमेंट कैसे होता है?", "रेड हेरिंग प्रॉस्पेक्टस क्या है?", "अभी कौन से IPO खुले हैं?", "लॉट साइज़ और प्राइस बैंड क्या है?"],
     economy: () => ["रेपो रेट अभी कितना है?", "महंगाई का शेयरों पर असर कैसे पड़ता है?", "RBI की ताज़ा खबर", "CPI क्या है?"],
     markets: () => ["आज निफ्टी कैसा है?", "FII और DII फ्लो क्या है?", "बाजार की ताज़ा खबर", "F&O ओपन इंटरेस्ट क्या है?"],
-    home: () => ["आज बाजार कैसा है?", "IPO GMP क्या है?", "इक्विटी पर टैक्स कैसे लगता है?", "SIP कैसे काम करती है?"],
+    home: () => ["आज बाजार कैसा है?", "IPO अलॉटमेंट कैसे होता है?", "इक्विटी पर टैक्स कैसे लगता है?", "SIP कैसे काम करती है?"],
     general: () => ["आज बाजार कैसा है?", "डीमैट अकाउंट क्या है?", "SIP कैसे काम करती है?", "बाजार की ताज़ा खबर"],
   },
 };
