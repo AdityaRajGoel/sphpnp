@@ -81,7 +81,7 @@ export function renderLiteStockPage(shell, { symbol, name, board, close, prevClo
   const block =
     `<noscript>
       <h1>${escapeHtml(label)} (${escapeHtml(symbol)}) share price</h1>
-      <p>${escapeHtml(label)} is listed on ${exchange} as ${escapeHtml(symbol)}${fact ? ` and ${escapeHtml(fact)}` : ''}. The page carries the 52-week range, returns, volume and delivery percentage from NSE's daily data. Information only, not investment advice.</p>
+      <p>${escapeHtml(label)} is listed on ${exchange} as ${escapeHtml(symbol)}${fact ? ` and ${escapeHtml(fact)}` : ''}. The page carries the 52-week range, returns, volume and delivery percentage from NSE's daily data, with the company's results, shareholding, documents, filings and news where they are available. Information only, not investment advice.</p>
       <nav>
         <ul>
           <li><a href="/screener">Stock screener</a></li>

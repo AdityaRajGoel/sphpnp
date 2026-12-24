@@ -27,7 +27,13 @@ const cors = {
     "authorization, x-client-info, apikey, content-type, x-sync-secret",
 };
 
-const JOB = "fundamentals";
+/**
+ * Two passes share this function, each with its own cursor. The default walks the
+ * screener universe. `{"universe":"rest"}` walks the other traded NSE stocks (the
+ * lighter pages, ~2,500): their statements came from one website alone, so when it
+ * kept an abandoned page the stock silently stopped a year back (Dec 2026).
+ */
+interface Pass { job: string; batchSize: number; maxFilings: number; maxDocuments: number }
 /**
  * Symbols per invocation. Sized against the edge worker's compute ceiling, not
  * the HTTP timeout.
@@ -73,6 +79,15 @@ const MAX_PARSE_ATTEMPTS = 5;
  */
 const MAX_FILINGS_PER_SYMBOL = 12;
 
+const UNIVERSE_PASS: Pass = { job: "fundamentals", batchSize: BATCH_SIZE, maxFilings: MAX_FILINGS_PER_SYMBOL, maxDocuments: Infinity };
+/**
+ * Ten filings cover five quarters on both bases: the latest and the same quarter a
+ * year earlier. Once a stock is caught up it costs two calls and no documents, so the
+ * batch is wider; no new stock starts after 14 documents, which keeps a run within the
+ * 24 the comment on BATCH_SIZE measured.
+ */
+const REST_PASS: Pass = { job: "fundamentals_rest", batchSize: 8, maxFilings: 10, maxDocuments: 14 };
+
 /**
  * Wall-clock budget for one invocation. Supabase terminates an edge function at
  * 150s (IDLE_TIMEOUT), so this sits far enough below that the current filing can
@@ -108,11 +123,14 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  // Universe comes from screener_stocks, which already holds the tracked symbols.
-  const { data: universe, error: uErr } = await supabase
-    .from("screener_stocks")
-    .select("symbol")
-    .order("symbol");
+  const body = (await req.json().catch(() => ({}))) as { universe?: string } | null;
+  const pass = body?.universe === "rest" ? REST_PASS : UNIVERSE_PASS;
+  const JOB = pass.job;
+
+  // The tracked symbols, or every other traded NSE stock (one array, so no 1,000-row cap).
+  const { data: universe, error: uErr } = pass === REST_PASS
+    ? await supabase.rpc("lite_stock_symbols")
+    : await supabase.from("screener_stocks").select("symbol").order("symbol");
   if (uErr) {
     return new Response(JSON.stringify({ error: uErr.message }), {
       status: 500,
@@ -120,7 +138,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const symbols = (universe ?? []).map((r: { symbol: string }) => r.symbol);
+  const symbols = ((universe ?? []) as Array<string | { symbol: string }>).map((r) => (typeof r === "string" ? r : r.symbol));
   const { data: cursorRow } = await supabase
     .from("sync_cursors").select("cursor").eq("job", JOB).maybeSingle();
 
@@ -141,7 +159,7 @@ Deno.serve(async (req) => {
       start = idx + 1;
     }
   }
-  const batch = symbols.slice(Math.max(0, start), Math.max(0, start) + BATCH_SIZE);
+  const batch = symbols.slice(Math.max(0, start), Math.max(0, start) + pass.batchSize);
   const summary = {
     symbols: batch.length,
     filings: 0,
@@ -167,7 +185,7 @@ Deno.serve(async (req) => {
     batch,
     cursorStart: start,
     universeSize: symbols.length,
-    batchSize: BATCH_SIZE,
+    batchSize: pass.batchSize,
   });
 
   // Documents NSE has 404'd. The registry skips them, so a withdrawn revision
@@ -176,7 +194,9 @@ Deno.serve(async (req) => {
   if (deadErr) console.error("nse_dead_documents read:", deadErr.message);
   const dead = new Set((deadRows ?? []).map((r: { url: string }) => r.url));
 
+  let documents = 0;
   for (const symbol of batch) {
+    if (documents >= pass.maxDocuments) break; // the next run starts at this stock
     // Supabase kills an edge function at 150s. A batch of 2 symbols x up to 12
     // filings, each paced by NSE_DELAY_MS on top of however long NSE itself
     // takes, runs right at that ceiling - the run that prompted this died at
@@ -226,7 +246,7 @@ Deno.serve(async (req) => {
     // 12 filings happened to come back first - possibly all from 2007.
     const recent = [...registry]
       .sort((a, b) => b.toDate.localeCompare(a.toDate))
-      .slice(0, MAX_FILINGS_PER_SYMBOL);
+      .slice(0, pass.maxFilings);
 
     for (const f of recent) {
       // Checked per filing, not just per symbol: one symbol can hold 12 filings,
@@ -325,6 +345,7 @@ Deno.serve(async (req) => {
       }
 
       let xml: string | null = null;
+      documents++;
       try {
         xml = await fetchXbrl(f.xbrlUrl);
       } catch (err) {
@@ -522,7 +543,7 @@ Deno.serve(async (req) => {
     const { error: curErr } = await supabase.from("sync_cursors").upsert({
       job: JOB,
       // Null restarts the universe once the end is reached.
-      cursor: isLastSymbol && start + BATCH_SIZE >= symbols.length ? null : symbol,
+      cursor: isLastSymbol && start + pass.batchSize >= symbols.length ? null : symbol,
       updated_at: new Date().toISOString(),
     }, { onConflict: "job" });
     // Unchecked, a failing cursor write is indistinguishable from success and the

@@ -150,5 +150,6 @@ export function aboutBlocks(paragraphs: readonly string[]): AboutBlock[] {
     if (/^about\b/i.test(line)) return;
     blocks.push({ kind: "heading", text: line.replace(/^\(?\d{1,2}[.)]\s*/, "") });
   });
-  return blocks;
+  // A heading left with nothing under it (its text was a table or an image) is dropped.
+  return blocks.filter((b, i) => b.kind !== "heading" || (i + 1 < blocks.length && blocks[i + 1].kind !== "heading"));
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseScreenerPage, screenerNumber, monthEnd, searchResultPath } from "../../supabase/functions/_shared/screener-in";
+import { parseScreenerPage, screenerNumber, monthEnd, searchResultPath, newestQuarter, quarterOverdue, fresherPage, type ScreenerPage } from "../../supabase/functions/_shared/screener-in";
 import { parseStatement } from "../../supabase/functions/_shared/indianapi";
 
 /*
@@ -124,5 +124,46 @@ describe("searchResultPath", () => {
     expect(searchResultPath([{ url: "https://evil.example/company/X/" }])).toBeNull();
     expect(searchResultPath([{ url: "/screens/123/" }])).toBeNull();
     expect(searchResultPath({ url: "/company/X/" })).toBeNull();
+  });
+});
+
+/*
+ * A company that stops reporting consolidated results keeps its old
+ * consolidated page: on 24 Dec 2026 Tata Elxsi's ended at Mar 2015 while its
+ * standalone page had Sep 2026, and the stock page showed the 2015 quarter.
+ */
+describe("choosing between the consolidated and standalone pages", () => {
+  const upTo = (end: string, basis: ScreenerPage["basis"]): ScreenerPage => ({
+    ...reliance,
+    basis,
+    statements: { ...reliance.statements, quarter_results: { periods: ["older", "newest"], period_ends: ["2008-03-31", end], rows: [] } },
+  });
+  const noQuarters: ScreenerPage = { ...reliance, statements: {} };
+
+  it("reads the newest quarter, whatever the column order", () => {
+    expect(newestQuarter(upTo("2026-09-30", "consolidated"))).toBe("2026-09-30");
+    expect(newestQuarter(noQuarters)).toBeNull();
+    expect(newestQuarter(null)).toBeNull();
+  });
+
+  it("calls a page overdue once the next results must have been filed", () => {
+    expect(quarterOverdue(upTo("2026-09-30", "consolidated"), "2026-12-24")).toBe(false);
+    expect(quarterOverdue(upTo("2026-06-30", "consolidated"), "2026-12-24")).toBe(true);
+    // The March quarter is due by 30 May, when December's is 150 days old.
+    expect(quarterOverdue(upTo("2025-12-31", "consolidated"), "2026-05-30")).toBe(false);
+    expect(quarterOverdue(noQuarters, "2026-12-24")).toBe(true);
+  });
+
+  it("takes the standalone page only when its quarters are newer", () => {
+    const abandoned = upTo("2015-03-31", "consolidated");
+    const current = upTo("2026-09-30", "standalone");
+    expect(fresherPage(abandoned, current)).toBe(current);
+    // A late filer is late on both: keep the consolidated figures.
+    const late = upTo("2026-06-30", "consolidated");
+    expect(fresherPage(late, upTo("2026-06-30", "standalone"))).toBe(late);
+    expect(fresherPage(late, null)).toBe(late);
+    expect(fresherPage(null, current)).toBe(current);
+    expect(fresherPage(noQuarters, current)).toBe(current);
+    expect(fresherPage(null, null)).toBeNull();
   });
 });

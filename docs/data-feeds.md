@@ -44,7 +44,7 @@ with a plain fetch. Findings that matter, each re-checked from the VPS:
 
 | Source | Endpoint | Plain fetch | Use |
 |---|---|---|---|
-| InvestorGain GMP table | `webnodejs.investorgain.com/cloud/v2/report/data-read/331/...` | yes | **In use** by `sync-ipos`; the headless browser stays as its fallback. Published with a warning (see below) |
+| InvestorGain GMP table | `webnodejs.investorgain.com/cloud/v2/report/data-read/331/...` | yes | **In use** by `sync-ipos`; the headless browser stays as its fallback. Its GMP column is not stored (see below) |
 | Chittorgarh IPO lists | `webnodejs.chittorgarh.com/cloud/report/data-read/82/.../{mainboard,sme}/0` | yes | **In use** by `sync-ipos`; the whole calendar year, not the first 50 rows |
 | InvestorGain | `.../cloud/v2/ipo/ipo-url-lists` | yes | 2,175 IPOs since 2019 (name, slug, open/close dates): a backfill source |
 | Screener.in | `/api/company/<id>/chart/?q=Price-DMA50-DMA200-Volume&days=365` | yes | price, 50/200-DMA and volume history per company |
@@ -75,18 +75,17 @@ posts to `sync-monthly-data`; parsers are `_shared/monthly-datasets.ts` (tests: 
 
 ## GMP publication
 
-GMP is published for every issue, upcoming to listed, with a warning beside each figure and a
-fuller notice on the IPO pages: unofficial and unregulated, collected from third-party sources,
-not published by NSE/BSE or the issuer, not advice, and SEBI has cautioned investors against
-relying on it (press release 75/2026, 23 Nov 2026). From 28 Nov to 11 Dec 2026 it was withheld
-before listing; `ipo_gmp_snapshots` stayed append-only and complete throughout.
+No GMP is published for any IPO, listed or not. SEBI's advisory of 16 Dec 2026
+(HO/49/14/17(50)2026-CFD-POD1/I/28018/2026, sent to NSE members on 23 Dec) tells registered
+intermediaries and their agents not to publish GMP "and any related information". Collection
+stopped on 24 Dec 2026; the rows in `ipo_gmp_snapshots` are kept, private.
 
-- RLS (`20261211120000_gmp_public_with_warning.sql`, replacing `20261128120000_gmp_listed_only.sql`)
-  lets `anon` read every snapshot again: the public REST API, `fetch-ipos` and the AnythingMCP reader.
-- `_shared/ipo-publication.ts` strips the issue page's broker "IPO Recommendations" counts, and GMP
-  lines and headlines from its free text, from `fetch-ipos`. Ticker lines carry "unofficial GMP …,
-  not advice".
-
+- `20261224120000_gmp_withdrawn.sql` leaves `ipo_gmp_snapshots` readable by the service role only,
+  and takes grey market headlines out of `ipos.news`.
+- `_shared/ipo-publication.ts` empties the old GMP fields in `fetch-ipos` and again in the page's own
+  loader, and drops GMP lines, sections and headlines from third-party text. Good manufacturing
+  practice ("WHO-GMP plant") is not mistaken for it.
+- The ticker, news feeds, page titles, descriptions and the assistant carry no GMP figures.
 
 ## NSE filings and ETFs (11 Dec 2026)
 
@@ -145,3 +144,12 @@ Migration `20261211170000_company_profile_news.sql`. Nothing here is a new paid 
 | Valuation sentence | `index_valuation_daily` (full history, paged) | `ValuationSentence` on /indices | existing |
 
 Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only plain http(s) hosts and the card re-checks at render. A BSE answer with empty tables never overwrites a stored profile (ingest returns 502). Announcement categories are matched on the subject only, so the same patterns run in the browser and as `ilike` filters on the hub; "Routine notices" (lost certificates, newspaper copies, trading-window) are hidden unless asked. No Economic Times, Mint or other publisher feed is used (their terms forbid it); Google News stays on the stock page only. The hub reads page n as the newest (n+1) x 40 rows of each stream, so it stops at page 25 (PostgREST's 1,000-row cap); older items are reached by narrowing the filters. Freshness checks: "Company profiles (BSE)" in `freshness.sh`.
+
+## Unlisted companies and smaller listed stocks (24 Dec 2026)
+
+| Table or job | Source | Notes | Schedule |
+|---|---|---|---|
+| `unlisted_company_news` (`sync-unlisted-news`) | Google News RSS searches by company name, and `bse_announcements` rows from listed companies that name it | Headline, publisher, date, link and a topic (orders, deals, results...) only. The company must be named in the headline; share-price tips and dealer posts are dropped. Google answers HTTP 429 to fast searches: 4 s apart, and a 429 ends the run with the cursor kept | 09:20 IST daily |
+| `unlisted_profiles`, web facts (`sync-unlisted-web`) | Wikidata, Wikipedia and the company's own website | Up to three paragraphs quoted from the company's about page, and a link to its annual reports or investor page. Checked names and websites are in `_shared/unlisted-seeds.ts` | 30-day refresh |
+| `sync-fundamentals` with `{"universe":"rest"}` | NSE results filings (XBRL) | Listed stocks outside the 750 in the screener. A small batch each run, so the first pass takes about nine days | every 15 min |
+| `sync-screener-in` | Published company statements | Uses the standalone page when the consolidated one has stopped updating | unchanged |

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ExternalLink, MessageCircle, Phone, Rocket } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, Phone, Rocket } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -15,8 +15,11 @@ import { AutoTerm, Term } from "@/components/ui/term";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BRAND } from "@/config/brand";
-import { useUnlistedCompanies, useUnlistedDetails, useUnlistedProfile, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
+import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnlistedNews, useUnlistedProfile, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
 import { BoardAndManagement, CompanyFacts, extraAbout, ProfileStatements, StrengthsRisks } from "@/components/unlisted/ProfileSections";
+import { CompanyNews } from "@/components/unlisted/CompanyNews";
+import { IpoFilings } from "@/components/unlisted/IpoFilings";
+import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
 import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
 import { unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos } from "@/lib/ipo";
@@ -198,28 +201,6 @@ function Shareholding({ title, holders }: { title: string; holders: Array<{ name
   );
 }
 
-function News({ details }: { details: UnlistedDetails }) {
-  if (!details.news?.length) return null;
-  return (
-    <section aria-labelledby="news-h" className="space-y-3">
-      <h2 id="news-h" className="text-h3">In the news</h2>
-      <ul className="divide-y rounded-xl border">
-        {details.news.map((n) => (
-          <li key={n.url}>
-            <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" className="group flex min-h-12 items-start justify-between gap-3 px-4 py-3">
-              <span className="min-w-0">
-                <span className="block font-medium group-hover:text-secondary group-hover:underline">{n.title}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{n.source}{n.published_at ? ` · ${new Date(n.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}</span>
-              </span>
-              <ExternalLink className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** The company's IPO page, once it has filed: the same company, now with a prospectus and dates. */
 function IpoLink({ slug }: { slug: string }) {
   const ipos = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
@@ -245,7 +226,11 @@ export default function UnlistedCompanyPage() {
   const detailsQuery = useUnlistedDetails(slug);
   const company = companies.data?.find((c) => c.slug === slug) ?? null;
   const details = detailsQuery.data ?? null;
-  const profile = useUnlistedProfile(slug, details?.isin).data ?? null;
+  const profileQuery = useUnlistedProfile(slug, details?.isin);
+  const profile = profileQuery.data ?? null;
+  const news = useUnlistedNews(slug);
+  const filingsQuery = useUnlistedIpoFilings(slug, company?.name);
+  const filings = filingsQuery.data ?? null;
   // Two spellings of one company share a page: an alias slug moves to the merged one.
   const canonical = canonicalKey(slug);
   // The company shows once prices load; details (about, financials, news) fill in after.
@@ -261,6 +246,10 @@ export default function UnlistedCompanyPage() {
   const holders = details?.shareholding
     ? { title: `Shareholding, ${details.shareholding.year}`, list: details.shareholding.holders }
     : { title: "Shareholding", list: (profile?.shareholding ?? []).map((h) => ({ name: h.holder, pct: h.pct })) };
+  const siteAbout = profile?.site_about ?? null;
+  // Said only once every source has answered, so it never flashes up before the data does.
+  const littleKnown = about.length === 0 && !siteAbout && !details?.financials.length && !profile?.statements && !filings
+    && ![detailsQuery, profileQuery, filingsQuery].some((q) => q.isLoading);
   const listed = company?.listedSymbol ?? null;
   const title = !company ? "Unlisted share" : listed ? `${company.name}: Now Listed on NSE (${listed})` : `${company.name} Unlisted Shares: Price, Financials & How to Buy`;
   const description = company && listed
@@ -332,13 +321,16 @@ export default function UnlistedCompanyPage() {
                     )}
                   </section>
                 )}
+                {siteAbout && <SiteAbout about={siteAbout} standalone={about.length === 0} />}
+                {littleKnown && <LittleKnown companyName={company.name} investorPage={profile?.investor_page ?? null} />}
+                {news.data && <CompanyNews key={company.slug} stories={news.data} companyName={company.name} />}
+                {filings && <IpoFilings company={filings} />}
                 {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} />}
                 {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
                 {profile && <ProfileStatements profile={profile} />}
                 {profile && <BoardAndManagement profile={profile} />}
                 <Shareholding title={holders.title} holders={holders.list} />
-                {details && <News details={details} />}
               </div>
               <aside className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">{listed ? <ListedPanel company={company} symbol={listed} /> : <PricePanel company={company} details={details} />}</aside>
             </div>

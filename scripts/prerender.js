@@ -98,6 +98,7 @@ const routes = [
   // Per-browser and noindex, so absent from the sitemap - but prerendered so a
   // direct visit or refresh gets a real page instead of the static 404.
   '/watchlist',
+  '/portfolio',
   '/reports',
   '/careers',
   '/privacy-policy',

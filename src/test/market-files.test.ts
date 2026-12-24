@@ -4,7 +4,7 @@ import {
   num, isoDate, csvRows, parseIndexCloseAll, parseParticipantOi, parseNseBhavdataFull, parseBseBhavcopy, parsePledges,
   parseDeals, dealFromCsvCells, dealKey, parseNseIpos, priceRange, parseWeek52, parseMovers, parseConstituents, parseLotSizes, parseFoBan, parseAsm,
   parseGsm, weekdaysBack, ddmmyyyy, yyyymmdd, parseVariations, parseWeek52Live, parseBandHitters, parseBreadth,
-  parseMarketStatus, parsePreOpen,
+  parseMarketStatus, parsePreOpen, parseGiftNiftyFutures, pickGiftNifty, withGiftNifty,
 } from "../../supabase/functions/_shared/market-files";
 
 /* NSE and BSE files and market JSON, captured 2026-09-11 (src/test/fixtures/nse-market). */
@@ -198,6 +198,58 @@ describe("live market snapshots", () => {
       gift_nifty: { last: 22827.5, change: 3, change_pct: 0.01, expiry: "2026-09-29", as_of: "2026-09-28T11:43:00.000Z" },
       nifty: { last: 22780.25, change: -360.25, change_pct: -1.56, status: "Closed", as_of: "2026-09-28T10:00:00.000Z" },
     });
+  });
+
+  // 24 Dec 2026: api/marketStatus still answered 200, with every giftnifty field null.
+  it("has no GIFT Nifty quote when NSE blanks the field", () => {
+    const blank = { ...json("market_status.json"), giftnifty: { LASTPRICE: null, DAYCHANGE: null, EXPIRYDATE: null, TIMESTMP: null } };
+    expect(parseMarketStatus(blank).gift_nifty).toBeNull();
+    expect(parseMarketStatus(blank).nifty?.last).toBe(22780.25);
+  });
+
+  it("reads the near-month GIFT Nifty future from NSE IX, whatever order the contracts come in", () => {
+    const rates = json("nseix_market_rate.json");
+    const near = { last: 25368.5, change: 64, change_pct: 0.25, expiry: "2026-12-29", as_of: "2026-12-24T15:58:56.000Z" };
+    expect(parseGiftNiftyFutures(rates, "2026-12-24")).toEqual(near);
+    expect(parseGiftNiftyFutures({ data: [...rates.data].reverse() }, "2026-12-24")).toEqual(near);
+    // Still the near month on its expiry day; the next contract the day after.
+    expect(parseGiftNiftyFutures(rates, "2026-12-29")?.expiry).toBe("2026-12-29");
+    expect(parseGiftNiftyFutures(rates, "2026-12-30")).toMatchObject({ last: 25489.5, expiry: "2027-01-25" });
+  });
+
+  it("ignores untraded contracts, options and other symbols on NSE IX", () => {
+    const [jan, , feb] = json("nseix_market_rate.json").data;
+    expect(parseGiftNiftyFutures({ data: [feb] }, "2026-12-24")).toBeNull();
+    expect(parseGiftNiftyFutures({ data: [{ ...jan, SYMBOL: "BANKNIFTY" }, { ...jan, INSTRUMENTTYPE: "OPTIDX" }] }, "2026-12-24")).toBeNull();
+    expect(parseGiftNiftyFutures({}, "2026-12-24")).toBeNull();
+    expect(parseGiftNiftyFutures(null, "2026-12-24")).toBeNull();
+  });
+
+  it("keeps the newest GIFT Nifty quote, and the stored one only while it is recent", () => {
+    const quote = (as_of: string | null, last = 1) => ({ last, change: null, change_pct: null, expiry: null, as_of });
+    const now = Date.parse("2026-12-24T16:00:00Z");
+    const older = quote("2026-12-24T10:00:00Z", 1), newer = quote("2026-12-24T15:58:56Z", 2);
+    expect(pickGiftNifty([older, newer], null, now)).toBe(newer);
+    expect(pickGiftNifty([null, newer], older, now)).toBe(newer);
+    // Both sources down: the last good quote stays, dated, rather than an empty tile.
+    expect(pickGiftNifty([null, null], older, now)).toBe(older);
+    expect(pickGiftNifty([null, null], quote("2026-12-18T10:00:00Z"), now)).toBeNull();
+    expect(pickGiftNifty([null, null], quote(null), now)).toBeNull();
+    expect(pickGiftNifty([null, null], null, now)).toBeNull();
+  });
+
+  it("puts a newer GIFT Nifty quote into the stored status without touching the Nifty and VIX", () => {
+    const quote = (as_of: string | null, last: number) => ({ last, change: null, change_pct: null, expiry: null, as_of });
+    const nifty = { last: 25280.4, change: -245, change_pct: -0.96, status: "Closed", as_of: "2026-12-24T10:00:00Z" };
+    const stored = { gift_nifty: quote("2026-12-24T10:10:00Z", 1), nifty, vix: { last: 12.66, change_pct: -3.19 } as never };
+    const evening = quote("2026-12-24T15:58:56Z", 2);
+    expect(withGiftNifty(stored, evening)).toEqual({ ...stored, gift_nifty: evening });
+    expect(stored.gift_nifty.last).toBe(1);
+    // Between sessions and on holidays NSE IX repeats its last quote: nothing to write.
+    expect(withGiftNifty(stored, stored.gift_nifty)).toBeNull();
+    expect(withGiftNifty(stored, quote(null, 3))).toBeNull();
+    expect(withGiftNifty({ gift_nifty: null, nifty }, evening)).toEqual({ gift_nifty: evening, nifty });
+    expect(withGiftNifty(null, evening)).toEqual({ gift_nifty: evening, nifty: null });
   });
 
   it("reads the pre-open session, turnover given in rupees", () => {

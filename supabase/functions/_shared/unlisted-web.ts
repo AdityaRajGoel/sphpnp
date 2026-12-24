@@ -238,7 +238,11 @@ function squash(v: unknown): string {
 
 /** True for a description that says something about the company: right length, not a banner, not shouting, no dealer named. */
 export function usableDescription(text: string): boolean {
-  if (text.length < MIN_DESCRIPTION || text.length > MAX_DESCRIPTION) return false;
+  return text.length >= MIN_DESCRIPTION && text.length <= MAX_DESCRIPTION && usableParagraph(text);
+}
+
+/** The same test without the length limits, for a paragraph of a company's about page. */
+export function usableParagraph(text: string): boolean {
   if (BOILERPLATE.test(text) || DEALER_NAMES.test(text) || namesPrivateSource(text)) return false;
   const letters = text.replace(/[^A-Za-z]/g, "");
   return letters.length > 0 && letters.replace(/[^A-Z]/g, "").length / letters.length <= 0.6;
@@ -365,8 +369,11 @@ export function wikipediaSummary(json: unknown, asked?: string): WikipediaSummar
   return { text, url };
 }
 
+/** Paragraphs from the company's own about page and the page they came from. */
+export interface SiteAbout { paragraphs: string[]; url: string }
+
 /** One rank-3 profile from Wikidata, Wikipedia and the homepage (the register leads on facts, the site fills in); null when none said anything. */
-export function buildWebProfile(wiki: WikidataFacts | null, home: HomepageInfo | null, siteUrl: string | null, article: WikipediaSummary | null = null): Profile | null {
+export function buildWebProfile(wiki: WikidataFacts | null, home: HomepageInfo | null, siteUrl: string | null, article: WikipediaSummary | null = null, about: SiteAbout | null = null, investorPage: string | null = null): Profile | null {
   const wf = wiki?.facts;
   const description = home?.description ?? (wiki?.description ? `${wiki.description.charAt(0).toUpperCase()}${wiki.description.slice(1)}.` : null);
   const facts: ProfileFacts = {
@@ -380,8 +387,10 @@ export function buildWebProfile(wiki: WikidataFacts | null, home: HomepageInfo |
     board: wiki?.people.board ?? [], management: wiki?.people.management ?? [], shareholding: [],
     facts, valuation: null, statements: null,
     about_source: article ? { name: "Wikipedia", url: article.url, licence: "CC BY-SA 4.0" } : null,
+    site_about: about?.paragraphs.length ? about : null,
+    investor_page: investorPage,
   };
   const hasFact = Object.entries(facts).some(([k, v]) => k !== "isin" && v !== null);
   const hasPeople = profile.board.length > 0 || profile.management.length > 0;
-  return hasFact || description || article || hasPeople ? profile : null;
+  return hasFact || description || article || hasPeople || profile.site_about || investorPage ? profile : null;
 }

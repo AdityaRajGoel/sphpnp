@@ -479,8 +479,10 @@ export function parseBreadth(raw: unknown): Breadth | null {
 
 export type IndexQuote = { last: number; change: number | null; change_pct: number | null; prev_close: number | null; as_of: string | null };
 
+export type GiftNiftyQuote = { last: number; change: number | null; change_pct: number | null; expiry: string | null; as_of: string | null };
+
 export type MarketStatus = {
-  gift_nifty: { last: number; change: number | null; change_pct: number | null; expiry: string | null; as_of: string | null } | null;
+  gift_nifty: GiftNiftyQuote | null;
   nifty: { last: number; change: number | null; change_pct: number | null; status: string | null; as_of: string | null } | null;
   /** From api/allIndices; absent on snapshots written before it was collected. */
   vix?: IndexQuote | null;
@@ -512,6 +514,41 @@ export function parseMarketStatus(raw: unknown): MarketStatus {
       ? { last: niftyLast, change: num(cm.variation), change_pct: num(cm.percentChange), status: str(cm.marketStatus), as_of: istTimestamp(cm.tradeDate) }
       : null,
   };
+}
+
+/** NSE IX's own rates list: GIFT Nifty from the exchange it trades on. */
+export const NSE_IX_RATES_URL = "https://www.nseix.com/api/market-rate?type=derivatives";
+
+/**
+ * GIFT Nifty's near-month future from NSE IX. NSE's marketStatus copies this
+ * quote, and on 24 Dec 2026 began sending it with every field null. Contracts
+ * come in no fixed order, and one that has not traded has "-" for a price.
+ */
+export function parseGiftNiftyFutures(raw: unknown, today: string): GiftNiftyQuote | null {
+  const contracts = jsonRows(isRecord(raw) ? raw.data : null).flatMap((r) => {
+    const last = num(r.LASTPRICE), expiry = isoDate(r.EXPIRYDATE);
+    if (r.SYMBOL !== "NIFTY" || r.INSTRUMENTTYPE !== "FUTIDX" || last === null || !expiry || expiry < today) return [];
+    return [{ last, change: num(r.DAYCHANGE), change_pct: num(r.PERCHANGE), expiry, as_of: istTimestamp(r.TIMESTMP) }];
+  });
+  return contracts.sort((a, b) => a.expiry.localeCompare(b.expiry))[0] ?? null;
+}
+
+/** Long enough for a weekend and a holiday; past it a kept quote would mislead more than a gap. */
+const GIFT_NIFTY_KEEP_MS = 4 * 86_400_000;
+const quoteTime = (q: GiftNiftyQuote): number => (q.as_of ? Date.parse(q.as_of) : 0);
+
+/** The newest quote the sources gave, else the stored one while it is recent: a blank answer never erases a good quote. */
+export function pickGiftNifty(fetched: (GiftNiftyQuote | null)[], stored: GiftNiftyQuote | null, now: number): GiftNiftyQuote | null {
+  const [newest] = fetched.filter((q): q is GiftNiftyQuote => q !== null).sort((a, b) => quoteTime(b) - quoteTime(a));
+  if (newest) return newest;
+  return stored && now - quoteTime(stored) <= GIFT_NIFTY_KEEP_MS ? stored : null;
+}
+
+/** The stored market-status row with a newer GIFT Nifty quote in it, or null when the quote is no newer. */
+export function withGiftNifty(stored: MarketStatus | null, quote: GiftNiftyQuote): MarketStatus | null {
+  const held = stored?.gift_nifty ?? null;
+  if (held && quoteTime(quote) <= quoteTime(held)) return null;
+  return { ...(stored ?? { nifty: null }), gift_nifty: quote };
 }
 
 /** The 09:00-09:08 pre-open session (api/market-data-pre-open). Turnover is in rupees. */

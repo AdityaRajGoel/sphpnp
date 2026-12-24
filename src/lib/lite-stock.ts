@@ -1,9 +1,10 @@
 /**
  * The lighter stock page: every NSE stock outside the screener universe, from
  * NSE's own data - the securities list (nse_securities) and the daily bhavcopy
- * with delivery (eq_eod). No financial statements; the screener's 750 have those.
+ * with delivery (eq_eod). The company panels on the page load their own data.
  */
 import { supabase } from "@/integrations/supabase/client";
+import type { CorporateAction } from "@/hooks/useStockFundamentals";
 
 export type Security = { symbol: string; name: string; series: string; board: "main" | "sme"; listing_date: string | null; isin: string | null; face_value: number | null };
 export type EodBar = { trade_date: string; open: number | null; high: number | null; low: number | null; close: number; prev_close: number | null; volume: number | null; deliv_pct: number | null; turnover_lacs: number | null };
@@ -48,4 +49,12 @@ export function summarise(bars: EodBar[]) {
     avgVolume20: avgVolume,
     volumeVsAvg: avgVolume && last.volume ? last.volume / avgVolume : null,
   };
+}
+
+/** Dividends, splits, bonuses and rights from NSE, newest first. */
+export async function loadCorporateActions(symbol: string): Promise<CorporateAction[]> {
+  const { data, error } = await table("fundamentals_corporate_actions")
+    .select("ex_date,record_date,action_type,value,description").eq("symbol", symbol).order("ex_date", { ascending: false }).limit(50);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as CorporateAction[];
 }

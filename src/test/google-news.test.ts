@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseGoogleNewsRss, ipoNewsQuery, parseStockNewsRss, stockNewsQuery, unlistedNewsQuery } from "../../supabase/functions/_shared/google-news";
+import { parseGoogleNewsRss, ipoNewsQuery, parseStockNewsRss, stockNewsQuery } from "../../supabase/functions/_shared/google-news";
 
 /*
  * Per-IPO news from Google News' RSS search, captured 2026-09-11 for
@@ -98,12 +98,11 @@ describe("rssItems - collection sources", () => {
     </channel></rss>`;
     expect(parseGoogleNewsRss(xml, "X").map((i) => i.source)).toEqual(["Mint"]);
   });
-});
 
-describe("unlistedNewsQuery", () => {
-  it("searches the company's own name, without the dealer's 'Unlisted Shares' or legal suffix", () => {
-    expect(unlistedNewsQuery("CHENNAI SUPER KINGS CRICKET LIMITED")).toBe('"CHENNAI SUPER KINGS CRICKET" (shares OR IPO OR results OR valuation OR funding) when:90d');
-    expect(unlistedNewsQuery("Ani technologies (OLA) Unlisted Share")).toBe('"Ani technologies" (shares OR IPO OR results OR valuation OR funding) when:90d');
+  it("leaves out GMP headlines, whoever publishes them", () => {
+    const item = (title: string, link: string) => `<item><title>${title} - Mint</title><link>https://news.google.com/${link}</link><pubDate>Thu, 10 Sep 2026 10:00:00 GMT</pubDate><source url="x">Mint</source></item>`;
+    const xml = `<rss><channel>${item("X IPO GMP hints at 20% gain", "a")}${item("X IPO grey market premium rises", "b")}${item("X IPO subscribed 4x", "c")}</channel></rss>`;
+    expect(parseGoogleNewsRss(xml, "X").map((i) => i.title)).toEqual(["X IPO subscribed 4x"]);
   });
 });
 
@@ -124,5 +123,12 @@ describe("rssItems drops pages that are not news stories", () => {
       ["Polymatech Electronics files DRHP with SEBI", "Business Standard"],
     ]), "Polymatech Electronics");
     expect(items.map((i) => i.title)).toEqual(["Polymatech Electronics files DRHP with SEBI"]);
+  });
+});
+
+describe("publisher names", () => {
+  it("shows a publisher that sends its address as its name without the https://", () => {
+    const xml = `<item><title>Acme IPO opens Monday - https://www.acmenews.in/</title><link>https://news.google.com/a</link><pubDate>Mon, 21 Dec 2026 04:00:00 GMT</pubDate><source url="https://www.acmenews.in/">https://www.acmenews.in/</source></item>`;
+    expect(parseGoogleNewsRss(xml, "Acme")).toMatchObject([{ title: "Acme IPO opens Monday", source: "acmenews.in" }]);
   });
 });

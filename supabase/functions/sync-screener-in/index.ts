@@ -11,7 +11,7 @@
 // Trigger: GitHub Actions (.github/workflows/free-sources-sync.yml). Protected by SYNC_SECRET.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { parseScreenerPage, searchResultPath, type ScreenerPage } from "../_shared/screener-in.ts";
+import { fresherPage, parseScreenerPage, quarterOverdue, searchResultPath, type ScreenerPage } from "../_shared/screener-in.ts";
 import { deriveRoe } from "../_shared/indianapi.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 
@@ -43,15 +43,20 @@ async function fetchPage(path: string): Promise<string | null> {
   return await res.text();
 }
 
-/** The consolidated page when the company reports one, the standalone page otherwise. */
+/**
+ * The consolidated page while the company still reports one, the standalone page
+ * otherwise. The second request is made only when the consolidated page has no
+ * quarter recent enough to be the latest (see fresherPage).
+ */
 async function companyPage(symbol: string): Promise<ScreenerPage | null> {
   const slug = encodeURIComponent(symbol);
+  const today = new Date().toISOString().slice(0, 10);
   const consolidated = await fetchPage(`/company/${slug}/consolidated/`);
   const page = consolidated ? parseScreenerPage(consolidated) : null;
-  if (page?.statements.quarter_results) return page;
+  if (!quarterOverdue(page, today)) return page;
   await sleep(PACE_MS);
   const standalone = await fetchPage(`/company/${slug}/`);
-  if (consolidated || standalone) return standalone ? parseScreenerPage(standalone) : page;
+  if (consolidated || standalone) return fresherPage(page, standalone ? parseScreenerPage(standalone) : null);
   // Neither page exists under the symbol: a BSE-only company is filed under its
   // scrip code, which screener.in's own search resolves.
   await sleep(PACE_MS);
@@ -61,10 +66,10 @@ async function companyPage(symbol: string): Promise<ScreenerPage | null> {
   await sleep(PACE_MS);
   const found = await fetchPage(path);
   const foundPage = found ? parseScreenerPage(found) : null;
-  if (foundPage?.statements.quarter_results || !path.endsWith("/consolidated/")) return foundPage;
+  if (!path.endsWith("/consolidated/") || !quarterOverdue(foundPage, today)) return foundPage;
   await sleep(PACE_MS);
   const foundStandalone = await fetchPage(path.replace(/consolidated\/$/, ""));
-  return foundStandalone ? parseScreenerPage(foundStandalone) : foundPage;
+  return fresherPage(foundPage, foundStandalone ? parseScreenerPage(foundStandalone) : null);
 }
 
 Deno.serve(async (req) => {

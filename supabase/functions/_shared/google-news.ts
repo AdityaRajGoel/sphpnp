@@ -3,9 +3,11 @@
 // Free and keyless. The IPO detail page used to filter the general market-news
 // feed for words from the company's name, which found nothing for most issues;
 // a search for the company's name as a phrase finds the coverage that exists -
-// subscription updates, GMP pieces, reviews, listing reports.
+// subscription updates, reviews, listing reports. GMP headlines are left out (SEBI advisory, 16 Dec 2026).
 //
 // Pure: no fetch, no Deno APIs.
+
+import { mentionsGmp } from "./ipo-publication.ts";
 
 /** A character from an entity's code point; nothing for a code point no character has (String.fromCodePoint would throw). */
 const codePoint = (n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
@@ -36,12 +38,6 @@ export function ipoNewsQuery(name: string): string {
   return `"${plainName(name)}" IPO when:60d`;
 }
 
-/** The search for an unlisted company: its name as a phrase, with its shares, IPO or results, from the last 90 days. */
-export function unlistedNewsQuery(name: string): string {
-  const core = plainName(name).replace(/\b(unlisted|pre-?ipo)\b.*$/i, "").replace(/\s+(limited|ltd\.?)$/i, "").trim();
-  return `"${core}" (shares OR IPO OR results OR valuation OR funding) when:90d`;
-}
-
 /**
  * Pages Google News lists that are not stories. A site's topic page carries the search term
  * as its whole title, in lowercase ("chennai super kings - Cricbuzz"). Unlisted-share dealers
@@ -49,7 +45,7 @@ export function unlistedNewsQuery(name: string): string {
  * "... Unlisted Share Price Today"): those are another seller's catalogue, never shown here.
  */
 const DEALER_PAGE = /\b(latest shareholding|unlisted shares? price|pre-?ipo shares? price|buy .{0,60}\b(unlisted|pre-?ipo) shares?|(unlisted|pre-?ipo) shares? (of|price|today)|share price today.{0,20}unlisted)\b/i;
-const DEALER_SOURCE = /\b(unlisted|pre-?ipo|planify|precize|sharescart|share ?scart|incred ?money|altius|wwipl)\b/i;
+const DEALER_SOURCE = /\b(unlisted\w*|pre-?ipo|planify|precize|sharescart|share ?scart|incred ?money|altius|wwipl)\b/i;
 const isTopicPage = (title: string) => title === title.toLowerCase();
 
 /** Every story in the RSS, as published: headline without its " - Publisher" suffix. */
@@ -64,8 +60,10 @@ export function rssItems(xml: string): NewsItem[] {
     if (!title || !/^https:\/\//.test(url) || Number.isNaN(published)) continue;
     // Stories published by the sites our IPO data is collected from are not shown.
     if (/chittorgarh|ipo ?watch|investorgain/i.test(source)) continue;
+    if (mentionsGmp(title)) continue;
     if (isTopicPage(title) || DEALER_PAGE.test(title) || DEALER_SOURCE.test(source)) continue;
-    items.push({ title, source, url, published_at: new Date(published).toISOString() });
+    // Some small publishers send their address as their name.
+    items.push({ title, source: source.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/$/, ""), url, published_at: new Date(published).toISOString() });
   }
   return items;
 }

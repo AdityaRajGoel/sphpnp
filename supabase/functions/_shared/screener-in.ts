@@ -218,3 +218,33 @@ export function parseScreenerPage(html: string): ScreenerPage {
     documents: parseDocuments(html),
   };
 }
+
+/**
+ * Longest a latest quarter stays current: results are due 45 days after a
+ * quarter ends, 60 after the March one, so December's quarter is the newest on
+ * record until 30 May, 150 days on.
+ */
+const QUARTER_CURRENT_DAYS = 155;
+const DAY_MS = 86_400_000;
+
+/** The last quarter end in a page's quarterly results ("2026-09-30"), or null without any. */
+export function newestQuarter(page: ScreenerPage | null): string | null {
+  const ends = (page?.statements.quarter_results?.period_ends ?? []).filter((end): end is string => end !== null);
+  return ends.length > 0 ? ends.reduce((a, b) => (a > b ? a : b)) : null;
+}
+
+/** Whether a page has no quarter recent enough to be the latest one filed. */
+export function quarterOverdue(page: ScreenerPage | null, today: string): boolean {
+  const newest = newestQuarter(page);
+  return newest === null || Date.parse(today) - Date.parse(newest) > QUARTER_CURRENT_DAYS * DAY_MS;
+}
+
+/**
+ * The consolidated page unless the standalone one has a newer quarter. A
+ * company that stops consolidating keeps its last consolidated page for good:
+ * in Dec 2026 Tata Elxsi's still ended at Mar 2015, its standalone at Sep 2026.
+ */
+export function fresherPage(consolidated: ScreenerPage | null, standalone: ScreenerPage | null): ScreenerPage | null {
+  if (!consolidated || !standalone) return consolidated ?? standalone;
+  return (newestQuarter(standalone) ?? "") > (newestQuarter(consolidated) ?? "") ? standalone : consolidated;
+}

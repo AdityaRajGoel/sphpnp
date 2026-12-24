@@ -14,18 +14,41 @@ import NotFound from "@/pages/NotFound";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { loadEodHistory, loadSecurity, summarise } from "@/lib/lite-stock";
+import { loadCorporateActions, loadEodHistory, loadSecurity, summarise } from "@/lib/lite-stock";
 import { trailingReturns } from "@/lib/index-performance";
 import { useStockStatements } from "@/hooks/useStockStatements";
+import type { CorporateAction } from "@/hooks/useStockFundamentals";
+import { useStockDisclosures } from "@/hooks/useStockDisclosures";
+import { fallbackStats, googleRoe } from "@/lib/statements";
 import { shortDate } from "@/lib/market-data";
 import SectionHeader from "@/components/ui/section-header";
 import { Term, AutoTerm } from "@/components/ui/term";
 import RangeBar from "@/components/stock/RangeBar";
+import MobileSection from "@/components/mobile/MobileSection";
+import BseAnnouncements from "@/components/stock/BseAnnouncements";
+import CompanyDocuments from "@/components/stock/CompanyDocuments";
+import CorporateActionsList from "@/components/stock/CorporateActionsList";
+import CompanyProfileCard from "@/components/stock/CompanyProfileCard";
+import EfficiencyDays from "@/components/stock/EfficiencyDays";
+import InsiderTrades from "@/components/stock/InsiderTrades";
+import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
+import LatestResults from "@/components/stock/LatestResults";
+import LegalWatch from "@/components/stock/LegalWatch";
+import NewsFilingsTimeline from "@/components/stock/NewsFilingsTimeline";
+import PledgeTrend from "@/components/stock/PledgeTrend";
+import RedFlagsCard from "@/components/stock/RedFlagsCard";
+import SebiActionsList from "@/components/stock/SebiActionsList";
+import ShareholdingTable from "@/components/stock/ShareholdingTable";
+import StockDeals from "@/components/stock/StockDeals";
+import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
+import StockIndexLinks from "@/components/stock/StockIndexLinks";
 
 // recharts only for visitors who reach the chart; the page itself is small.
 const LiteStockChart = lazy(() => import("@/components/stock/LiteStockChart"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
+const StockCharts = lazy(() => import("@/components/stock/StockCharts"));
 
+const NO_ACTIONS: CorporateAction[] = [];
 const rupees = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
@@ -34,8 +57,10 @@ const count = (v: number | null | undefined) => (v === null || v === undefined ?
 /**
  * /stock/:symbol for NSE stocks outside the screener universe: the price,
  * the day, the year's range and returns, delivery and volume, and the listing
- * facts, all from NSE's own files. No financial statements - those are kept
- * for the 750 stocks in the screener, which get the full page.
+ * facts from NSE's own files; then the full page's own panels for everything we
+ * hold on the company - results, statements, shareholding, documents, filings,
+ * deals and news. Each panel shows nothing when it has no data. What stays with
+ * the screener's stocks is what needs its live quote: peers, scores and AI reports.
  */
 export default function LiteStockPage({ symbol }: { symbol: string }) {
   const security = useQuery({ queryKey: ["nse-security", symbol], queryFn: () => loadSecurity(symbol), staleTime: 24 * 60 * 60_000 });
@@ -46,6 +71,8 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   // Financials arrive as the screener.in pass reaches this stock; shown when they exist.
   const st = useStockStatements(symbol);
   const hasStatements = Object.keys(st.statements).length > 0;
+  const disclosures = useStockDisclosures(symbol);
+  const actions = useQuery({ queryKey: ["corporate-actions", symbol], queryFn: () => loadCorporateActions(symbol), staleTime: 60 * 60_000 }).data ?? NO_ACTIONS;
 
   const loading = security.isLoading || history.isLoading || st.loading;
   if (!loading && (!security.data || !s)) return <NotFound />;
@@ -134,12 +161,63 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               </Card>
             </section>
 
+            <div className="space-y-3 empty:hidden">
+              <LatestResults symbol={symbol} />
+              <RedFlagsCard symbol={symbol} />
+              <StockIndexLinks symbol={symbol} />
+            </div>
+
+            <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
+              <CompanyProfileCard symbol={symbol} />
+            </MobileSection>
+
+            <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
+              <NewsFilingsTimeline symbol={symbol} name={name} />
+            </MobileSection>
+
             {hasStatements && (
-              <section aria-labelledby="financials">
-                <SectionHeader compact as="h2" id="financials" eyebrow="Company filings" title="Financials" description="Sales, costs and profit as the company reported them." className="mb-4" />
-                <Suspense fallback={<Skeleton className="h-64 w-full" />}><StatementsSection statements={st.statements} symbol={symbol} /></Suspense>
-              </section>
+              <MobileSection id="financials" title="Financial statements" summary="Results, profit and loss, balance sheet, cash flow and ratios, with charts">
+                {st.profile && (
+                  <KeyMetricsGrid
+                    keyMetrics={st.profile.key_metrics}
+                    roe={st.profile.roe_history}
+                    ratios={st.statements.ratios?.rows ?? []}
+                    movingAverages={st.profile.moving_averages}
+                    price={s.last.close}
+                    fallback={fallbackStats(st.profile.screener?.top_ratios, st.profile.google_finance, googleRoe(st.statements), s.last.close)}
+                  />
+                )}
+                <Suspense fallback={<Skeleton className="h-[420px] w-full" />}>
+                  <StockCharts statements={st.statements} shareholding={st.profile?.shareholding ?? []} roeHistory={st.profile?.roe_history} actions={actions} source="company filings" />
+                </Suspense>
+                <section aria-labelledby="financials">
+                  <SectionHeader compact as="h2" id="financials" eyebrow="Company filings" title="Financials" description="Sales, costs and profit as the company reported them." className="mb-4" />
+                  <Suspense fallback={<Skeleton className="h-64 w-full" />}><StatementsSection statements={st.statements} symbol={symbol} /></Suspense>
+                </section>
+                <EfficiencyDays ratios={st.statements.ratios} />
+              </MobileSection>
             )}
+
+            {st.profile && st.profile.shareholding.length > 0 && (
+              <MobileSection id="shareholding" title="Shareholding" summary="Promoter, FII, DII and public holding by quarter, and promoter pledges">
+                <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />
+                <PledgeTrend symbol={symbol} />
+              </MobileSection>
+            )}
+
+            <MobileSection id="filings" title="Documents, insider trades and deals" summary="Annual reports and concalls, insider and bulk deals, announcements and regulatory filings">
+              {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
+              {disclosures && <InsiderTrades trades={disclosures.trades} />}
+              <StockExchangeFilings symbol={symbol} />
+              <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0 empty:hidden">
+                {/* Its empty state says none are recorded, which is untrue before the sync reaches a stock. */}
+                {actions.length > 0 && <CorporateActionsList actions={actions} />}
+                <StockDeals symbol={symbol} />
+                {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
+                <LegalWatch symbol={symbol} />
+                <SebiActionsList symbol={symbol} />
+              </div>
+            </MobileSection>
 
             <section aria-labelledby="listing" className="grid gap-4 md:grid-cols-2">
               <Card className="p-5">
@@ -159,11 +237,11 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                   <Link to="/open-account" className="inline-flex min-h-[44px] items-center rounded-lg bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90">Open a Demat account</Link>
                   <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold hover:text-secondary bg-card">Research 750 stocks</Link>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials from company filings via screener.in; research profiles are kept for the 750 stocks in the screener." : "Financials appear here as our data pass reaches this company; research profiles are kept for the 750 stocks in the screener."}</p>
+                <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials come from the company's own filings." : "Financials appear here once we have read this company's filings."} Peer comparison, scores and AI reports cover the 750 stocks in the screener.</p>
               </Card>
             </section>
 
-            <p className="text-xs text-muted-foreground">End-of-day figures from NSE's bhavcopy with delivery data and NSE's list of listed securities. Market data, not investment advice.</p>
+            <p className="text-xs text-muted-foreground">Prices are end-of-day figures from NSE's bhavcopy with delivery data; company data comes from exchange filings. Market data, not investment advice.</p>
           </div>
         )}
       </main>

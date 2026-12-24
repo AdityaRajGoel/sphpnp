@@ -4,7 +4,7 @@
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
 //          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs"
-//          | "macro_ingest", backfill?: true, rows?: [...] }
+//          | "gift_nifty" | "macro_ingest", backfill?: true, rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
 // a cursor (sync_cursors "backfill:<dataset>") and answers `wrapped` when it
@@ -24,8 +24,8 @@ import { symbolResolver } from "../_shared/ticker.ts";
 import {
   ddmmyyyy, isoDate, parseAsm, parseBseBhavcopy, parseConstituents, parseDeals, parseFoBan, parseGsm, parseIndexCloseAll,
   parseCombineOi, parseLotSizes, parseMovers, parseOiSpurts, parseNseBhavdataFull, parseNseIpos, parseParticipantOi, parsePledges, parseWeek52,
-  parseBandHitters, parseBreadth, parseMarketStatus, parseVix, parsePreOpen, parseVariations, parseWeek52Live,
-  weekdaysBack, yyyymmdd,
+  NSE_IX_RATES_URL, parseBandHitters, parseBreadth, parseGiftNiftyFutures, parseMarketStatus, parseVix, pickGiftNifty, parsePreOpen, parseVariations, parseWeek52Live,
+  weekdaysBack, yyyymmdd, withGiftNifty, type GiftNiftyQuote, type MarketStatus,
 } from "../_shared/market-files.ts";
 import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFpiSectorFortnightly, parseNseEventCalendar, type MacroMonthly } from "../_shared/market-extra.ts";
 import { parseAnnouncementsJson, parseCreditRatings, parseSast, ratingSymbolLookup } from "../_shared/nse-filings.ts";
@@ -64,6 +64,20 @@ async function fetchJson(url: string, headers: Record<string, string> = NSE_HEAD
     if (/^HTTP 404 /.test((e as Error).message)) throw new NotFound(url);
     throw e;
   }
+}
+
+/** GIFT Nifty from NSE's status feed and NSE IX, whichever is newer; the stored quote when neither has one. */
+async function giftNifty(sb: SupabaseClient, fromNse: GiftNiftyQuote | null, today: string): Promise<GiftNiftyQuote | null> {
+  const fromIx = await fetchJson(NSE_IX_RATES_URL).then((raw) => parseGiftNiftyFutures(raw, today)).catch((e) => {
+    console.error(`sync-market-data: NSE IX rates failed: ${(e as Error).message}`);
+    return null;
+  });
+  const quote = pickGiftNifty([fromNse, fromIx], null, Date.now());
+  if (quote) return quote;
+  console.error("sync-market-data: no GIFT Nifty quote from NSE or NSE IX - keeping the stored one while it is recent");
+  const { data, error } = await sb.from("market_snapshots").select("payload").eq("kind", "market_status").maybeSingle();
+  if (error) console.error(`sync-market-data: stored GIFT Nifty read failed: ${error.message}`);
+  return pickGiftNifty([], (data?.payload as MarketStatus | undefined)?.gift_nifty ?? null, Date.now());
 }
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
@@ -387,12 +401,24 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
           : []),
         ...(breadth ? [{ kind: "breadth", as_of: breadth.as_of, payload: breadth }] : []),
       ];
-      const status = parseMarketStatus(await api("marketStatus"));
+      const nse = parseMarketStatus(await api("marketStatus"));
+      const status = { ...nse, gift_nifty: await giftNifty(sb, nse.gift_nifty, today) };
       // India VIX from NSE itself, for the price feed and the header strip; a failure here never costs the rest.
       const vix = await api("allIndices").then(parseVix).catch(() => null);
       if (status.gift_nifty || status.nifty) snapshots.push({ kind: "market_status", as_of: status.gift_nifty?.as_of ?? status.nifty?.as_of ?? null, payload: { ...status, vix } });
       const rows = snapshots.map((s) => ({ ...s, fetched_at: now }));
       return { rows: await upsert(sb, "market_snapshots", rows, "kind"), kinds: rows.map((r) => r.kind) };
+    }
+    // GIFT Nifty alone, for its evening session: one call to NSE IX. The Nifty and VIX beside it stay as
+    // the last movers run stored them.
+    case "gift_nifty": {
+      const quote = parseGiftNiftyFutures(await fetchJson(NSE_IX_RATES_URL), today);
+      if (!quote) throw new Error("gift_nifty: NSE IX gave no Nifty future with a price");
+      const { data, error } = await sb.from("market_snapshots").select("payload").eq("kind", "market_status").maybeSingle();
+      if (error) throw new Error(`gift_nifty: stored snapshot read failed: ${error.message}`);
+      const payload = withGiftNifty((data?.payload as MarketStatus | undefined) ?? null, quote);
+      if (!payload) return { rows: 0, as_of: quote.as_of, note: "no newer quote than the stored one" };
+      return { rows: await upsert(sb, "market_snapshots", [{ kind: "market_status", as_of: quote.as_of, payload, fetched_at: new Date().toISOString() }], "kind"), as_of: quote.as_of };
     }
     case "securities": {
       // Every NSE-listed security, for the lighter stock pages. Both lists or

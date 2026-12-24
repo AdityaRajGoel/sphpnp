@@ -51,7 +51,7 @@ export function StrengthsRisks({ profile }: { profile: Profile }) {
 
 type FactRow = [label: string, value: string | null, href?: string];
 
-function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
+function factRows(f: ProfileFacts, isin: string | null, investorPage: string | null): FactRow[] {
   return [
     ["CIN", f.cin],
     ["ISIN", isin ?? f.isin],
@@ -59,6 +59,7 @@ function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
     ["Book value", f.book_value === null ? null : `₹${fmt(f.book_value)}`],
     ["DRHP status", f.drhp_status],
     ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
+    ["Annual reports", investorPage ? "Investor page" : null, investorPage ?? undefined],
     ["Founded", f.founded_year == null ? null : String(f.founded_year)],
     ["Headquarters", f.headquarters ?? null],
     ["Founders", formatFounders(f.founders)],
@@ -72,7 +73,7 @@ function factRows(f: ProfileFacts, isin: string | null): FactRow[] {
 const IDENTIFIERS = new Set(["CIN", "ISIN"]);
 
 export function CompanyFacts({ profile, isin }: { profile: Profile; isin: string | null }) {
-  const rows = factRows(profile.facts, isin).filter((r) => r[1] !== null && r[1].trim() !== "");
+  const rows = factRows(profile.facts, isin, profile.investor_page ?? null).filter((r) => r[1] !== null && r[1].trim() !== "");
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="facts-h" className="space-y-3">

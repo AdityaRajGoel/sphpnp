@@ -4,7 +4,7 @@ import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { marketSnapshots, type MarketStatus, type Snapshot } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 
-type Quote = { label: string; title: string; to: string; value: string | null; change: string | null; up: boolean | null };
+type Quote = { label: string; title: string; to: string; value: string | null; change: string | null; up: boolean | null; pending: boolean };
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
 const isFlat = (change: string | null) => !!change && /^[+-]?0(\.0+)?%$/.test(change.trim());
@@ -35,8 +35,8 @@ export default function MarketStrip() {
   const bank = index("BANKNIFTY");
 
   const quotes: Quote[] = [
-    { label: "NIFTY 50", title: "NIFTY 50 index", to: "/indices/nifty-50", value: nifty?.price ?? null, change: nifty?.change ?? null, up: nifty?.up ?? null },
-    { label: "BANK NIFTY", title: "NIFTY BANK index", to: "/indices/nifty-bank", value: bank?.price ?? null, change: bank?.change ?? null, up: bank?.up ?? null },
+    { label: "NIFTY 50", title: "NIFTY 50 index", to: "/indices/nifty-50", value: nifty?.price ?? null, change: nifty?.change ?? null, up: nifty?.up ?? null, pending: loading },
+    { label: "BANK NIFTY", title: "NIFTY BANK index", to: "/indices/nifty-bank", value: bank?.price ?? null, change: bank?.change ?? null, up: bank?.up ?? null, pending: loading },
     {
       label: `GIFT NIFTY${gift?.expiry ? ` ${monthOf(gift.expiry)}` : ""}`,
       title: `Nifty 50 futures on NSE International Exchange${gift?.expiry ? `, ${monthOf(gift.expiry)} contract` : ""}${gift?.as_of ? `, as of ${timeOf(gift.as_of)} IST` : ""}`,
@@ -44,8 +44,9 @@ export default function MarketStrip() {
       value: gift ? gift.last.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : null,
       change: pct(gift?.change_pct),
       up: gift?.change_pct == null ? null : gift.change_pct >= 0,
+      pending: status.isPending,
     },
-    { label: "INDIA VIX", title: "India VIX, NSE's volatility index", to: "/market-pulse", value: vix?.price ?? null, change: vix?.change ?? null, up: vix?.up ?? null },
+    { label: "INDIA VIX", title: "India VIX, NSE's volatility index", to: "/market-pulse", value: vix?.price ?? null, change: vix?.change ?? null, up: vix?.up ?? null, pending: loading },
   ];
 
   return (
@@ -55,8 +56,12 @@ export default function MarketStrip() {
           <li key={q.title} className="shrink-0">
             <Link to={q.to} title={q.title} className="inline-flex min-h-6 items-center gap-1.5 whitespace-nowrap hover:text-secondary">
               <span className="font-semibold text-primary-foreground/70">{q.label}</span>
-              {q.value === null ? (
-                <span aria-label="loading" className={`inline-block h-2.5 w-14 rounded bg-white/15 ${loading ? "animate-pulse" : ""}`} />
+              {q.value === null && q.pending ? (
+                <span aria-label="loading" className="inline-block h-2.5 w-14 animate-pulse rounded bg-white/15" />
+              ) : q.value === null ? (
+                // Loaded, and the feed has no quote: say so rather than look like it is still loading.
+                // `relative` keeps the hidden text inside the strip's scroll area; without it, it widened every phone page.
+                <span className="relative text-primary-foreground/60"><span aria-hidden="true">—</span><span className="sr-only">not available</span></span>
               ) : (
                 <>
                   <span className="tabular-nums font-medium">{q.value}</span>

@@ -1,6 +1,11 @@
-// Company facts for the unlisted company pages from open sources: Wikidata (CC0) and the
-// company's own homepage (parser: _shared/unlisted-web.ts). Stored as source "w", rank 3, so the
-// two directories (sync-unlisted-profiles) win conflicts and this only fills gaps.
+// Company facts for the unlisted company pages from open sources: Wikidata (CC0), Wikipedia and
+// the company's own homepage and about page (parsers: _shared/unlisted-web.ts and
+// unlisted-site-about.ts). Stored as source "w", rank 3, so the two directories
+// (sync-unlisted-profiles) win conflicts and this only fills gaps.
+//
+// The website and Wikipedia article come from the hand-checked list (_shared/unlisted-seeds.ts)
+// where it has them. Searching Wikidata for the price list's legal names found 23 of 95
+// companies (Dec 2026); a known article leads straight to the right entry.
 //
 // A few companies per call, the stalest first, spaced out; the VPS runner calls it in a loop
 // (jobs/sync.sh loop) until a call reports `wrapped`, meaning every company has been tried
@@ -8,11 +13,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { allPages } from "../_shared/paging.ts";
 import { requirePrivateSources } from "../_shared/private-sources.ts";
+import { seedFor, type CompanySeed } from "../_shared/unlisted-seeds.ts";
+import { aboutPageUrl, investorPageUrl, siteAbout } from "../_shared/unlisted-site-about.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
 import { safeWebsite, type Profile } from "../_shared/unlisted-profile.ts";
 import {
   buildWebProfile, homepageInfo, isPublicHttpsUrl, pickWikidataEntity, wikidataFacts, wikidataLabelIds, wikidataLabels, wikidataSearchNames,
-  wikipediaSummary, wikipediaTitle, type WikipediaSummary,
+  wikipediaSummary, wikipediaTitle, type SiteAbout, type WikipediaSummary,
   type HomepageInfo, type WikidataFacts,
 } from "../_shared/unlisted-web.ts";
 
@@ -68,17 +75,30 @@ interface Found {
   article: string | null;
 }
 
-/** The company's Wikidata entry with its facts, or null when no entry is the company beyond doubt. */
-async function lookupWikidata(name: string): Promise<Found | null> {
-  let hit = null;
+const ENTITY_PROPS = { action: "wbgetentities", props: "claims|descriptions|sitelinks", sitefilter: "enwiki", languages: "en" };
+
+/** The Wikidata entity behind a Wikipedia article known to be the company's, or null. */
+async function entityOfArticle(title: string): Promise<{ id: string; entity: unknown } | null> {
+  const entity = await wikidata({ ...ENTITY_PROPS, sites: "enwiki", titles: title });
+  const id = Object.keys((entity as { entities?: Record<string, unknown> }).entities ?? {}).find((k) => /^Q\d+$/.test(k));
+  return id ? { id, entity } : null;
+}
+
+/** The Wikidata entity whose name is exactly the company's, or null. */
+async function entityByName(name: string): Promise<{ id: string; entity: unknown } | null> {
   for (const search of wikidataSearchNames(name)) {
-    hit = pickWikidataEntity(await wikidata({ action: "wbsearchentities", search, language: "en", limit: "7" }), search);
-    if (hit) break;
+    const hit = pickWikidataEntity(await wikidata({ action: "wbsearchentities", search, language: "en", limit: "7" }), search);
     await sleep(SPACING_MS);
+    if (hit) return { id: hit.id, entity: await wikidata({ ...ENTITY_PROPS, ids: hit.id }) };
   }
+  return null;
+}
+
+/** The company's Wikidata entry with its facts, or null when no entry is the company beyond doubt. */
+async function lookupWikidata(name: string, seed: CompanySeed): Promise<Found | null> {
+  const hit = seed.wikipedia ? await entityOfArticle(seed.wikipedia) : await entityByName(name);
   if (!hit) return null;
-  await sleep(SPACING_MS);
-  const entity = await wikidata({ action: "wbgetentities", ids: hit.id, props: "claims|descriptions|sitelinks", sitefilter: "enwiki", languages: "en" });
+  const { id, entity } = hit;
   const ids = wikidataLabelIds(entity);
   let labels: Record<string, string> = {};
   if (ids.length > 0) {
@@ -86,7 +106,7 @@ async function lookupWikidata(name: string): Promise<Found | null> {
     labels = wikidataLabels(await wikidata({ action: "wbgetentities", ids: ids.join("|"), props: "labels", languages: "en" }));
   }
   const facts = wikidataFacts(entity, labels);
-  return facts ? { qid: hit.id, facts, article: wikipediaTitle(entity) } : null;
+  return facts ? { qid: id, facts, article: wikipediaTitle(entity) } : null;
 }
 
 /** The lead of the company's Wikipedia article (CC BY-SA, credited on the page); a miss costs only this part. */
@@ -101,16 +121,34 @@ async function lookupWikipedia(title: string | null): Promise<WikipediaSummary |
   }
 }
 
-/** What the company's own homepage says; a site that will not answer costs only this part. */
-async function lookupHomepage(url: string | null): Promise<HomepageInfo | null> {
-  if (!url || !isPublicHttpsUrl(url)) return null;
+interface SiteFacts { home: HomepageInfo | null; about: SiteAbout | null; investorPage: string | null }
+const NO_SITE: SiteFacts = { home: null, about: null, investorPage: null };
+
+const page = async (url: string): Promise<string> => (await (await get(url, "text/html")).text()).slice(0, MAX_HTML_CHARS);
+
+/** What the company says about itself: its homepage, and its about page when that is linked. Either failing costs only that part. */
+async function lookupSite(url: string | null, names: readonly string[]): Promise<SiteFacts> {
+  if (!url || !isPublicHttpsUrl(url)) return NO_SITE;
+  let html: string;
   try {
-    const html = (await (await get(url, "text/html")).text()).slice(0, MAX_HTML_CHARS);
-    return homepageInfo(html, url);
+    html = await page(url);
   } catch (err) {
     console.error(`homepage ${new URL(url).hostname} failed: ${err instanceof Error ? err.message : String(err)}`);
-    return null;
+    return NO_SITE;
   }
+  const home = homepageInfo(html, url);
+  const investorPage = investorPageUrl(html, url);
+  const aboutUrl = aboutPageUrl(html, url);
+  if (aboutUrl) {
+    try {
+      const paragraphs = siteAbout(await page(aboutUrl), names);
+      if (paragraphs.length > 0) return { home, about: { paragraphs, url: aboutUrl }, investorPage };
+    } catch (err) {
+      console.error(`about page ${new URL(url).hostname} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  const own = siteAbout(html, names);
+  return { home, about: own.length > 0 ? { paragraphs: own, url } : null, investorPage };
 }
 
 Deno.serve(async (req) => {
@@ -164,15 +202,16 @@ Deno.serve(async (req) => {
   let handled = 0;
   for (const { slug, name } of batch) {
     try {
-      const found = await lookupWikidata(name);
+      const seed = seedFor(slug, name);
+      const found = await lookupWikidata(name, seed);
       await sleep(SPACING_MS);
-      // The website: Wikidata's, else one a directory already stored for this company.
+      // The website: the checked one, Wikidata's, else one a directory already stored for this company.
       const stored = await supabase.from("unlisted_profiles").select("profile").eq("name_key", slug).neq("source", "w").limit(5);
       const dirSite = ((stored.data ?? []) as Array<{ profile: Profile | null }>).map((r) => safeWebsite(r.profile?.facts?.website)).find((u) => u !== null) ?? null;
-      const site = found?.facts.facts.website ?? dirSite;
-      const home = await lookupHomepage(site);
-      const article = await lookupWikipedia(found?.article ?? null);
-      const profile = buildWebProfile(found?.facts ?? null, home, site, article);
+      const site = seed.website ?? found?.facts.facts.website ?? dirSite;
+      const { home, about, investorPage } = await lookupSite(site, [...seed.names, ...(seed.titles ?? [])]);
+      const article = await lookupWikipedia(seed.wikipedia ?? found?.article ?? null);
+      const profile = buildWebProfile(found?.facts ?? null, home, site, article, about, investorPage);
       const now = new Date().toISOString();
       const pageUrl = found ? `https://www.wikidata.org/wiki/${found.qid}` : site ?? `w:${slug}`;
       // The company's one "w" row: older ones (a stamp from before a match) are removed.

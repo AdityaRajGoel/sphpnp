@@ -34,7 +34,6 @@ FPI flows (NSDL)|select max(report_date) from fpi_daily|6
 Global markets|select max(trade_date) from global_markets_daily|4
 Live quotes (screener)|select max(updated_at) from screener_stocks|3
 Oldest quote - a delisted or renamed stock|select min(updated_at) from screener_stocks|6
-IPO GMP snapshots|select max(captured_at) from ipo_gmp_snapshots|3
 IPO catalogue sync|select max(updated_at) from ipos|3
 NSE announcements|select max(published_at) from nse_announcements|4
 BSE announcements|select max(published_at) from bse_announcements|4
@@ -47,6 +46,7 @@ Promoter pledge (shareholding XBRL)|select max(quarter_end) from nse_shareholdin
 NSE pledge feed - sync|select max(fetched_at) from pledge_snapshots|3
 Quarterly results - newest filing|select max(filing_date) from fundamentals_filings|110
 Income statements - sync ran|select updated_at from sync_cursors where job = 'fundamentals'|3
+NSE results, smaller stocks - sync ran|select updated_at from sync_cursors where job = 'fundamentals_rest'|2
 Fundamental scores|select max(computed_at) from stock_fundamental_scores|3
 Price analytics|select max(computed_at) from stock_price_analytics|4
 SAST Reg 29 disclosures|select max(disclosed_at) from nse_sast_disclosures|7
@@ -56,7 +56,8 @@ ETF board (NSE)|select max(updated_at) from nse_etfs|4
 Surveillance flags (ASM/GSM)|select max(as_of) from surveillance_flags|5
 Corporate actions|select max(fetched_at) from fundamentals_corporate_actions|3
 SEBI actions|select max(fetched_at) from sebi_actions|3
-Market snapshots|select max(fetched_at) from market_snapshots|4
+Market snapshots|select max(fetched_at) from market_snapshots where kind <> 'market_status'|4
+GIFT Nifty quote|select max((payload->'gift_nifty'->>'as_of')::timestamptz) from market_snapshots where kind = 'market_status'|4
 FX rates|select max(rate_date) from fx_rates|5
 CPI (MoSPI)|select max(period) from macro_monthly where series like 'CPI%'|75
 IIP (MoSPI)|select max(period) from macro_monthly where series like 'IIP%'|100
@@ -100,9 +101,11 @@ NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
 Mutual fund NAVs|select max(updated_at) from mf_schemes|3
 NPS NAVs (NPS Trust)|select max(nav_date) from nps_navs|5
 World Bank macro|select max(fetched_at) from macro_indicators|3
-Stock statements (IndianAPI) - sync|select max(fetched_at) from stock_statements|3
+Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
+Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3
 Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3
+Unlisted company news|select max(updated_at) from unlisted_company_news|3
 EOF
 )
 

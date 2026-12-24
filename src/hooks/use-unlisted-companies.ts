@@ -2,13 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
-import type { NewsItem } from "../../supabase/functions/_shared/google-news";
+import type { CompanyStory } from "../../supabase/functions/_shared/unlisted-news";
+import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
+import { searchPipeline, type PipelineCompany } from "@/lib/ipo-pipeline";
 import { mergeProfiles, profileCandidateFilter, rankProfileRows, type Profile } from "../../supabase/functions/_shared/unlisted-profile";
 
 /** These tables post-date the generated types; same cast the bulk-deals hook uses. */
 const quotesTable = () => supabase.from("unlisted_market_quotes" as never) as ReturnType<typeof supabase.from>;
 const profilesTable = () => supabase.from("unlisted_profiles" as never) as ReturnType<typeof supabase.from>;
 const detailsTable = () => supabase.from("unlisted_company_details" as never) as ReturnType<typeof supabase.from>;
+
+const newsTable = () => supabase.from("unlisted_company_news" as never) as ReturnType<typeof supabase.from>;
+/** The most stories one page loads; the busiest companies keep about this many a year. */
+const MAX_STORIES = 150;
 
 const QUOTE_FIELDS = "company_name,price,fetched_at,sector,lot_size,as_of";
 /** The whole dealer feed is ~120 rows; a cap keeps a runaway sync from turning into a huge download. */
@@ -60,7 +66,7 @@ export function useUnlistedCompanies() {
   });
 }
 
-export type UnlistedDetails = CompanyDetails & { fetched_at: string | null; news: NewsItem[] };
+export type UnlistedDetails = CompanyDetails & { fetched_at: string | null };
 
 /** One company's details (about, financials, price history), or null before the nightly job has reached it. */
 export function useUnlistedDetails(slug: string) {
@@ -68,7 +74,7 @@ export function useUnlistedDetails(slug: string) {
     queryKey: ["unlisted-details", slug],
     queryFn: async () => {
       const { data, error } = await detailsTable()
-        .select("about,isin,shares_outstanding,price_series,financials,shareholding,news,fetched_at")
+        .select("about,isin,shares_outstanding,price_series,financials,shareholding,fetched_at")
         .eq("match_key", slug)
         .maybeSingle();
       if (error) throw new Error(`Company details did not load: ${error.message}`);
@@ -77,6 +83,40 @@ export function useUnlistedDetails(slug: string) {
     enabled: slug !== "",
     staleTime: 60 * 60_000,
     // Details are extra: one retry, then the page carries on without them.
+    retry: 1,
+  });
+}
+
+export type UnlistedStory = Pick<CompanyStory, "title" | "source" | "url" | "published_at" | "topic" | "kind">;
+
+/** News and filings naming one company, newest first (sync-unlisted-news). */
+export function useUnlistedNews(slug: string) {
+  return useQuery<UnlistedStory[]>({
+    queryKey: ["unlisted-news", slug],
+    queryFn: async () => {
+      const { data, error } = await newsTable()
+        .select("title,source,url,published_at,topic,kind")
+        .eq("match_key", slug)
+        .order("published_at", { ascending: false })
+        .limit(MAX_STORIES);
+      if (error) throw new Error(`Company news did not load: ${error.message}`);
+      return (data ?? []) as unknown as UnlistedStory[];
+    },
+    enabled: slug !== "",
+    staleTime: 60 * 60_000,
+    retry: 1,
+  });
+}
+
+/** A company's offer documents filed with SEBI, or null when it has filed none. */
+export function useUnlistedIpoFilings(slug: string, name: string | undefined) {
+  // The name's first word narrows the list on the server; the company key decides the match.
+  const word = name?.match(/[A-Za-z0-9]{3,}/)?.[0];
+  return useQuery<PipelineCompany | null>({
+    queryKey: ["unlisted-ipo-filings", slug],
+    queryFn: async () => (await searchPipeline(word ?? "")).find((c) => companyKey(c.name) === slug) ?? null,
+    enabled: slug !== "" && word !== undefined,
+    staleTime: 60 * 60_000,
     retry: 1,
   });
 }

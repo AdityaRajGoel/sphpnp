@@ -1,15 +1,14 @@
 // Company details for the unlisted company pages (/unlisted-space/:slug): description,
-// ISIN, share count, price history, annual financials, shareholding and recent news, read from each
+// ISIN, share count, price history, annual financials and shareholding, read from each
 // company's page on the firm's own unlisted dealing service (parser: _shared/unlisted-company.ts).
 //
 // A few companies per call, the stalest first, spaced out; the VPS runner calls it in a
 // loop (jobs/sync.sh loop) until a call reports `wrapped`, meaning every company has been
 // refreshed within REFRESH_HOURS.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { namesPrivateSource, requirePrivateSources, type PrivateSources } from "../_shared/private-sources.ts";
+import { requirePrivateSources, type PrivateSources } from "../_shared/private-sources.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
 import { parseCompanyPage } from "../_shared/unlisted-company.ts";
-import { parseGoogleNewsRss, unlistedNewsQuery, type NewsItem } from "../_shared/google-news.ts";
 import { findListed, type ListedSecurity } from "../_shared/unlisted-listed.ts";
 import { allPages } from "../_shared/paging.ts";
 
@@ -21,8 +20,6 @@ const SPACING_MS = 1500;
 const FETCH_TIMEOUT_MS = 20_000;
 /** A company refreshed more recently than this is skipped; the pass is done when none are older. */
 const REFRESH_HOURS = 20;
-/** Headlines kept per company. */
-const NEWS_LIMIT = 6;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -36,17 +33,6 @@ async function getPage(url: string): Promise<string> {
   const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "text/html" }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return await res.text();
-}
-
-/** Headlines naming the company; a failure costs only the news, never the company's details. */
-async function fetchNews(name: string): Promise<NewsItem[]> {
-  try {
-    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(unlistedNewsQuery(name))}&hl=en-IN&gl=IN&ceid=IN:en`;
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-    return res.ok ? parseGoogleNewsRss(await res.text(), name.replace(/^the\s+/i, ""), NEWS_LIMIT) : [];
-  } catch {
-    return [];
-  }
 }
 
 /**
@@ -132,9 +118,8 @@ Deno.serve(async (req) => {
       if (d.price_series.length === 0 && d.financials.length === 0 && d.about.length === 0) {
         failures.push({ company: company.name, message: "parsed nothing (markup likely changed)" });
       } else {
-        const news = (await fetchNews(company.name)).filter((n) => !namesPrivateSource(`${n.title} ${n.source}`));
         const { error } = await supabase.from("unlisted_company_details").upsert({
-          match_key: key, company_name: company.name, ...d, news, fetched_at: new Date().toISOString(),
+          match_key: key, company_name: company.name, ...d, fetched_at: new Date().toISOString(),
         }, { onConflict: "match_key" });
         if (error) failures.push({ company: company.name, message: `upsert: ${error.message}` });
         else saved++;

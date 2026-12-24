@@ -41,9 +41,16 @@ Deno.serve(async (req) => {
   }
 
   if (body.mode === "plan") {
-    const { data, error } = await supabase.from("company_profiles").select("symbol,checked_at").limit(5000);
-    if (error) return json({ error: error.message }, 500);
-    const checked = new Map((data ?? []).map((r) => [r.symbol as string, Date.parse(r.checked_at as string)]));
+    // Paged: one read stops at 1,000 rows, so every profile past that looked never checked
+    // and was read again daily while the rest went stale (1,407 profiles on 24 Dec 2026).
+    let checked: Map<string, number>;
+    try {
+      const rows = await allPages<{ symbol: string; checked_at: string }>((from, to) =>
+        supabase.from("company_profiles").select("symbol,checked_at").order("symbol").range(from, to) as never);
+      checked = new Map(rows.map((r) => [r.symbol, Date.parse(r.checked_at)]));
+    } catch (e) {
+      return json({ error: (e as Error).message }, 500);
+    }
     const cutoff = Date.now() - REFRESH_DAYS * 86_400_000;
     const due = tracked
       .filter((p) => (checked.get(p.symbol) ?? 0) < cutoff)

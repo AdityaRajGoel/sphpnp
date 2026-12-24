@@ -60,37 +60,29 @@ const band = (ipo: TickerIpo) =>
       : rupees(ipo.price_band_max);
 const cleanName = (name: string) => name.replace(/\s+(IPO|Limited|Ltd\.?)\s*$/i, "").trim();
 
-function gmpText(gmp: number | undefined, ipo: TickerIpo): string | null {
-  if (gmp === undefined) return null;
-  const pct = ipo.price_band_max && ipo.price_band_max > 0 ? ` (${signedPct((gmp / ipo.price_band_max) * 100)})` : "";
-  // The warning travels with the figure: the line can be read without the IPO page's notice.
-  return `unofficial GMP ${rupees(gmp)}${pct}, not advice`;
-}
-
 /**
  * IPOs worth a line today: open for bids, about to list, opening soon, or
  * listed in the last few days. Status is re-derived from the dates, so an
  * issue that closed overnight never reads "open".
  */
-export function ipoItems(ipos: TickerIpo[], gmpByIpo: Map<string, number>, today = istDate()): TickerItem[] {
+export function ipoItems(ipos: TickerIpo[], today = istDate()): TickerItem[] {
   const rank: Record<string, number> = { open: 0, closed: 1, upcoming: 2, listed: 3 };
   const lines: { rank: number; date: string; item: TickerItem }[] = [];
   for (const ipo of ipos) {
     const status = deriveIpoStatus(ipo, ipo.status, today);
     const name = cleanName(ipo.name);
     const href = `/ipo/${ipo.slug}`;
-    const gmp = gmpText(gmpByIpo.get(ipo.slug), ipo);
     if (status === "open") {
       const closes = ipo.close_date ? (ipo.close_date === today ? "closes today" : `closes ${shortDate(ipo.close_date)}`) : null;
-      const parts = [`${name} IPO open`, closes, band(ipo), gmp,
+      const parts = [`${name} IPO open`, closes, band(ipo),
         ipo.subscription_total !== null ? `subscribed ${ipo.subscription_total.toFixed(2)}x` : null];
       lines.push({ rank: rank.open, date: ipo.close_date ?? "9999", item: { kind: "ipo", tag: "IPO OPEN", text: parts.filter(Boolean).join(" · "), href, tone: "up", external: false } });
     } else if (status === "closed" && (!ipo.listing_date || ipo.listing_date >= today)) {
-      const parts = [ipo.listing_date ? `${name} lists ${shortDate(ipo.listing_date)}` : `${name} IPO closed, listing awaited`, gmp,
+      const parts = [ipo.listing_date ? `${name} lists ${shortDate(ipo.listing_date)}` : `${name} IPO closed, listing awaited`,
         ipo.subscription_total !== null ? `subscribed ${ipo.subscription_total.toFixed(2)}x` : null];
       lines.push({ rank: rank.closed, date: ipo.listing_date ?? "", item: { kind: "ipo", tag: "LISTING", text: parts.filter(Boolean).join(" · "), href, tone: "neutral", external: false } });
     } else if (status === "upcoming" && ipo.open_date && ipo.open_date <= addDays(today, UPCOMING_DAYS)) {
-      const parts = [`${name} IPO opens ${shortDate(ipo.open_date)}`, band(ipo), gmp];
+      const parts = [`${name} IPO opens ${shortDate(ipo.open_date)}`, band(ipo)];
       lines.push({ rank: rank.upcoming, date: ipo.open_date, item: { kind: "ipo", tag: "UPCOMING IPO", text: parts.filter(Boolean).join(" · "), href, tone: "neutral", external: false } });
     } else if (status === "listed" && ipo.listing_date && ipo.listing_date >= addDays(today, -LISTED_DAYS) && ipo.listing_gain_pct !== null) {
       lines.push({

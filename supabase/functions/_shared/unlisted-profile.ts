@@ -66,6 +66,10 @@ export interface Profile {
   web_description?: string | null;
   /** Where a summary paragraph came from when its licence asks for credit (Wikipedia: CC BY-SA). */
   about_source?: { name: string; url: string; licence: string } | null;
+  /** The company's own words from its about page, shown as a quotation with a link. */
+  site_about?: { paragraphs: string[]; url: string } | null;
+  /** The company's own page of annual reports or investor information. */
+  investor_page?: string | null;
   strengths: string[];
   weaknesses: string[];
   board: Array<{ name: string; role: string }>;
@@ -382,6 +386,8 @@ export function mergeProfiles(profiles: Profile[]): Profile {
     summary: dedupeParagraphs(ranked.flatMap((p) => p.summary ?? [])),
     web_description: ranked.find((p) => p.web_description)?.web_description ?? null,
     about_source: ranked.find((p) => p.about_source)?.about_source ?? null,
+    site_about: ranked.find((p) => p.site_about)?.site_about ?? null,
+    investor_page: ranked.find((p) => p.investor_page)?.investor_page ?? null,
     strengths: firstFilled(ranked, (p) => p.strengths ?? []),
     weaknesses: firstFilled(ranked, (p) => p.weaknesses ?? []),
     board: firstFilled(ranked, (p) => p.board ?? []),
@@ -406,7 +412,12 @@ const FILLER = new Set(["and", "the", "of", "company", "co", "ltd", "limited", "
 /** Hand-checked spellings no rule can join: slug -> the key a stored profile uses. */
 const KEY_ALIASES: Record<string, string> = { bira91: "bira" };
 /** A company stored under its legal name, which shares no word with the slug: slug -> those keys. */
-const LEGAL_NAMES: Record<string, string[]> = { bira91: ["b9-beverages"] };
+const LEGAL_NAMES: Record<string, string[]> = {
+  bira91: ["b9-beverages"],
+  bigbasket: ["big-basket"],
+  // ESL Steel was Electrosteel Steels until Vedanta bought it.
+  "esl-steel": ["electrosteel-steels"],
+};
 
 const canonKey = (key: string): string => KEY_ALIASES[key] ?? key;
 

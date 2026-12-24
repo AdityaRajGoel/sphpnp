@@ -1,16 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTerm } from "@/lib/glossary";
 import { aboutBlocks, formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
 
-const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown }));
+const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown }));
 
 vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedCompanies: () => ({ isLoading: false, data: [state.company] }),
   useUnlistedDetails: () => ({ data: state.details }),
   useUnlistedProfile: () => ({ data: state.profile }),
+  useUnlistedNews: () => ({ data: state.news }),
+  useUnlistedIpoFilings: () => ({ data: state.filings }),
 }));
 vi.mock("@/lib/ipo", () => ({ getIpos: () => Promise.resolve([]) }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
@@ -43,7 +45,7 @@ function renderPage() {
   );
 }
 
-beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; });
+beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; });
 
 describe("formatting helpers", () => {
   it("puts an industry list in sentence case, three items at most", () => {
@@ -159,5 +161,70 @@ describe("aboutBlocks", () => {
       { kind: "text", text: "CIAL runs the airport at Kochi." },
       { kind: "text", text: "Founded 1994" },
     ]);
+  });
+});
+
+const story = (topic: string, title: string, extra: Record<string, unknown> = {}) => ({ topic, title, kind: "news", source: "Mint", url: `https://news.example/${encodeURIComponent(title)}`, published_at: "2026-11-02T04:00:00Z", ...extra });
+
+describe("news, orders and deals", () => {
+  it("opens on the stories with a subject, and filters by it", () => {
+    state.news = [
+      story("order", "Acme wins Rs 200 crore order"),
+      story("deal", "Acme raises $20 million", { kind: "filing", source: "Big Parent Ltd" }),
+      story("other", "Acme at the trade fair"),
+    ];
+    renderPage();
+    expect(screen.getByText("Acme wins Rs 200 crore order")).toBeTruthy();
+    expect(screen.getByText(/BSE filing by Big Parent Ltd/)).toBeTruthy();
+    expect(screen.queryByText("Acme at the trade fair")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Orders and contracts/ }));
+    expect(screen.queryByText("Acme raises $20 million")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^All/ }));
+    expect(screen.getByText("Acme at the trade fair")).toBeTruthy();
+  });
+
+  it("shows eight at first and the rest on request", () => {
+    state.news = Array.from({ length: 12 }, (_, i) => story("order", `Acme wins order number ${i}`));
+    renderPage();
+    expect(screen.getAllByText(/Acme wins order number/)).toHaveLength(8);
+    fireEvent.click(screen.getByRole("button", { name: "Show all 12" }));
+    expect(screen.getAllByText(/Acme wins order number/)).toHaveLength(12);
+  });
+
+  it("says so when nothing names the company", () => {
+    renderPage();
+    expect(screen.getByText(/no news or exchange filings naming Acme Ltd/)).toBeTruthy();
+  });
+});
+
+describe("what the company says and files", () => {
+  it("quotes the company's own page with a link, and links its annual reports", () => {
+    state.profile = profile({}, { site_about: { paragraphs: ["Acme makes widgets in Pune."], url: "https://www.acme.com/about-us" }, investor_page: "https://www.acme.com/investors" });
+    renderPage();
+    expect(screen.getByRole("heading", { name: "About the company" })).toBeTruthy();
+    expect(screen.getByText("Acme makes widgets in Pune.").closest("blockquote")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /acme\.com/ }).getAttribute("href")).toBe("https://www.acme.com/about-us");
+    expect(screen.getByRole("link", { name: "Investor page" }).getAttribute("href")).toBe("https://www.acme.com/investors");
+    expect(screen.queryByText("Little is published about this company")).toBeNull();
+  });
+
+  it("says when little is published, and where the accounts are filed", () => {
+    renderPage();
+    expect(screen.getByText("Little is published about this company")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "MCA portal" })).toBeTruthy();
+  });
+
+  it("lists SEBI offer documents newest first and drops links to other sites", () => {
+    const filing = (kind: string, filed_on: string, url: string) => ({ kind, detail: "", filed_on, url, extra_links: [] });
+    state.filings = { key: "acme", name: "Acme Ltd", stage: "udrhp_filed", first_filed_on: "2026-01-02", latest_filed_on: "2026-09-02", ipo_slug: null, filings: [
+      filing("drhp", "2026-01-02", "https://www.sebi.gov.in/a.html"), filing("udrhp", "2026-09-02", "https://www.sebi.gov.in/b.html"), filing("other", "2026-09-03", "https://evil.example/c"),
+    ] };
+    renderPage();
+    const section = screen.getByRole("region", { name: "IPO documents filed with SEBI" });
+    const links = within(section).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(links).toEqual(["https://www.sebi.gov.in/b.html", "https://www.sebi.gov.in/a.html", "/ipo"]);
+    // An offer document is the fullest account of a company there is.
+    expect(screen.queryByText("Little is published about this company")).toBeNull();
   });
 });

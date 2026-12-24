@@ -16,6 +16,11 @@ J=/opt/sphpnp/jobs/sync.sh
 50 8  * * 1-5   deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"movers"}' 170
 */15 9-15 * * 1-5 deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"movers"}' 170
 15 16 * * 1-5   deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"movers"}' 170
+# GIFT Nifty's evening session (16:35 to 02:45 IST): one NSE IX call every 15 minutes. Clear of the 16:15
+# movers run, which writes the same row and shares the lock.
+45 16      * * 1-5 deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"gift_nifty"}' 60
+*/15 17-23 * * 1-5 deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"gift_nifty"}' 60
+*/15 0-2   * * 2-6 deploy flock -n /tmp/sync-movers.lock $J once sync-market-data '{"dataset":"gift_nifty"}' 60
 # OI spurts are a live NSE report: every 15 minutes in market hours, plus the 19:00 market-data pass for the close.
 */15 9-15 * * 1-5 deploy flock -n /tmp/sync-oi-spurts.lock $J once sync-market-data '{"dataset":"oi_spurts"}' 120
 # NSE filings with a symbol: SAST Reg 29 acquisitions, credit ratings and announcements (two-day window,
@@ -37,11 +42,15 @@ J=/opt/sphpnp/jobs/sync.sh
 
 # --- Company data and fundamentals ---
 47 *  * * *     deploy flock -n /tmp/sync-fundamentals.lock $J repeat sync-fundamentals 8 300
+# The same NSE results filings for the ~2,500 traded stocks outside the screener: up to 8 stocks or
+# 14 documents a call, so about nine days for the first pass, then one pass every three or four days.
+10,25,40,55 * * * * deploy flock -n /tmp/sync-fundamentals-rest.lock $J once sync-fundamentals '{"universe":"rest"}' 300
 7  *  * * *     deploy flock -n /tmp/sync-fundamentals-yahoo.lock $J once sync-fundamentals-yahoo '{}' 300
 40 7  * * *     deploy flock -n /tmp/sync-google-finance.lock $J once sync-google-finance '{}' 150
 # IndianAPI profiles, profile-only: 6 symbols x 3 runs = 18 requests a day, a full pass of
 # ~505 stocks in ~28 days, then each rests 45 days - ~340 requests a month (key 429'd at ~480).
-25 7,13,20 * * * deploy flock -n /tmp/sync-stock-statements.lock $J once sync-stock-statements '{}' 150
+# It has refused every call since October 2026, so one try a week now, in case the quota returns.
+25 7  * * 0     deploy flock -n /tmp/sync-stock-statements.lock $J once sync-stock-statements '{}' 150
 # Mutual fund research (/mutual-funds): every open-ended growth scheme from AMFI's NAVAll,
 # then the NAVs a month to five years back from its history report, one call each.
 15 6 * * *     deploy flock -n /tmp/sync-mf.lock bash -c '$J once sync-mf-schemes "{\"part\":\"latest\"}" 160; for a in 1m 3m 6m 1y 3y 5y; do $J once sync-mf-schemes "{\"part\":\"anchor\",\"anchor\":\"$a\"}" 160; done'
@@ -59,6 +68,9 @@ J=/opt/sphpnp/jobs/sync.sh
 40 8  * * *     deploy flock -n /tmp/sync-unlisted-profiles.lock $J loop sync-unlisted-profiles 30
 # Company facts from Wikidata and each company's own homepage (source "w", fills gaps; 30-day refresh):
 50 8  * * *     deploy flock -n /tmp/sync-unlisted-web.lock $J loop sync-unlisted-web 20
+# News, orders, deals and filings for every unlisted company: 12 companies a call, 4 s between searches.
+# Google refuses a fast reader (HTTP 429); the job then stops and resumes at the same company next day.
+20 9  * * *     deploy flock -n /tmp/sync-unlisted-news.lock $J loop sync-unlisted-news 14
 # Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
 30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
 

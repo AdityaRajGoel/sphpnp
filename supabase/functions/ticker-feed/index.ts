@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
   const unitOf = new Map(GLOBAL_TICKERS.map((t) => [t.ticker, t.unit]));
   const [ipoRes, stockRes, actionRes, annRes, news, globalRes] = await Promise.all([
     supabase.from("ipos")
-      .select("id,slug,name,status,open_date,close_date,listing_date,price_band_min,price_band_max,subscription_total,listing_gain_pct")
+      .select("slug,name,status,open_date,close_date,listing_date,price_band_min,price_band_max,subscription_total,listing_gain_pct")
       .or(`status.in.(upcoming,open,closed),listing_date.gte.${addDays(today, -3)}`)
       .limit(200),
     supabase.from("screener_stocks").select("symbol,name,price,change_pct,market_cap,updated_at").limit(1000),
@@ -79,23 +79,14 @@ Deno.serve(async (req) => {
     return json({ error: failed.error.message }, 500);
   }
 
-  // Latest GMP per live issue.
-  const ipos = (ipoRes.data ?? []) as (TickerIpo & { id: string })[];
-  const gmpBySlug = new Map<string, number>();
-  if (ipos.length > 0) {
-    const { data: snaps } = await supabase.from("ipo_gmp_snapshots")
-      .select("ipo_id,gmp,captured_at").in("ipo_id", ipos.map((i) => i.id)).order("captured_at", { ascending: false }).limit(1000);
-    const slugOf = new Map(ipos.map((i) => [i.id, i.slug]));
-    for (const s of snaps ?? []) {
-      const slug = slugOf.get(s.ipo_id);
-      if (slug && !gmpBySlug.has(slug)) gmpBySlug.set(slug, Number(s.gmp));
-    }
-  }
+  const ipos = (ipoRes.data ?? []) as TickerIpo[];
 
   // Quarterly results filed in the last three days, one line each (results-summary.ts).
   const results: TickerItem[] = [];
-  const { data: freshFilings } = await supabase.from("fundamentals_filings").select("symbol").gte("filing_date", addDays(today, -3)).limit(200);
-  const freshSymbols = [...new Set((freshFilings ?? []).map((f) => f.symbol as string))].slice(0, 40);
+  const { data: freshFilings } = await supabase.from("fundamentals_filings").select("symbol").gte("filing_date", addDays(today, -3)).order("filing_date", { ascending: false }).limit(1000);
+  // The screener's stocks only: results of ~2,500 smaller companies are stored too, and would crowd out the names readers know.
+  const tracked = new Set((stockRes.data ?? []).map((s) => s.symbol as string));
+  const freshSymbols = [...new Set((freshFilings ?? []).map((f) => f.symbol as string))].filter((s) => tracked.has(s)).slice(0, 40);
   if (freshSymbols.length > 0) {
     const { data: income } = await supabase.from("fundamentals_income")
       .select("symbol,period_end,is_consolidated,source,revenue,profit_after_tax")
@@ -113,7 +104,7 @@ Deno.serve(async (req) => {
   const stocks = (stockRes.data ?? []).map((s) => ({ ...s, price: Number(s.price) || 0, change_pct: Number(s.change_pct) || 0, market_cap: Number(s.market_cap) || 0 }));
   const symbolOf = symbolResolver(stocks);
   const items = interleave([
-    ipoItems(ipos, gmpBySlug, today).slice(0, 8),
+    ipoItems(ipos, today).slice(0, 8),
     news,
     moverItems(stocks),
     exDateItems(actionRes.data ?? [], symbolOf, today),
