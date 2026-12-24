@@ -15,9 +15,10 @@ import { AutoTerm, Term } from "@/components/ui/term";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BRAND } from "@/config/brand";
-import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnlistedNews, useUnlistedProfile, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
+import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnlistedNews, useUnlistedProfile, useUnlistedRegisters, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
 import { BoardAndManagement, CompanyFacts, extraAbout, ProfileStatements, StrengthsRisks } from "@/components/unlisted/ProfileSections";
 import { CompanyNews } from "@/components/unlisted/CompanyNews";
+import { RegisterFacts } from "@/components/unlisted/RegisterFacts";
 import { IpoFilings } from "@/components/unlisted/IpoFilings";
 import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
 import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
@@ -229,6 +230,7 @@ export default function UnlistedCompanyPage() {
   const profileQuery = useUnlistedProfile(slug, details?.isin);
   const profile = profileQuery.data ?? null;
   const news = useUnlistedNews(slug);
+  const registers = useUnlistedRegisters(slug).data ?? null;
   const filingsQuery = useUnlistedIpoFilings(slug, company?.name);
   const filings = filingsQuery.data ?? null;
   // Two spellings of one company share a page: an alias slug moves to the merged one.
@@ -326,6 +328,7 @@ export default function UnlistedCompanyPage() {
                 {news.data && <CompanyNews key={company.slug} stories={news.data} companyName={company.name} />}
                 {filings && <IpoFilings company={filings} />}
                 {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} />}
+                <RegisterFacts registers={registers} profileCin={profile?.facts.cin ?? null} />
                 {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
                 {profile && <ProfileStatements profile={profile} />}

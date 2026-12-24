@@ -19,6 +19,7 @@ import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
 import { IpoIssueFigures, IpoListingFigures } from "@/components/ipo/IpoKeyFigures";
 import { IPOBreakdownCard, IPOResearchCard } from "@/components/ipo/IPOBreakdown";
 import { istToday } from "@/lib/market-data";
+import IpoInContext from "@/components/ipo/IpoInContext";
 import IPOPageSections from "@/components/ipo/IPOPageSections";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -84,6 +85,7 @@ export default function IpoDetailPage() {
         </section>
         <IPOResearchCard ipo={ipo} />
         {subscriptions.length > 0 && <section className="mt-8"><Card><CardContent className="p-5 md:p-6"><div className="flex flex-wrap items-end justify-between gap-3"><SectionTitle icon={Users} title="Subscription by category" subtitle={ipo.subscription_as_of ? `As of ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ipo.subscription_as_of))}.` : undefined} />{ipo.subscription_total !== null && <div className="text-right"><p className="text-xs text-muted-foreground">Total subscription</p><p className="font-heading text-2xl font-bold">{formatSubscription(ipo.subscription_total)}</p></div>}</div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">{subscriptions.map(([label, value]) => <div key={label}><div className="flex justify-between text-sm"><span>{CAT_TERMS[label] ? <Term id={CAT_TERMS[label]}>{label}</Term> : label}</span><strong>{value.toFixed(2)}×</strong></div><div className="h-2 rounded-full bg-muted mt-2 overflow-hidden"><GrowBar pct={value / subscriptionMax * 100} /></div></div>)}</div></CardContent></Card></section>}
+        <IpoInContext ipo={ipo} />
         <IPOPageSections sections={ipo.details?.sections ?? []} fetchedAt={ipo.details_fetched_at} />
         <section className="mt-8"><Card><CardContent className="p-5 md:p-6"><SectionTitle icon={Newspaper} title={`${ipo.name} IPO in the news`} subtitle="Recent coverage in the financial press. Headlines are the publishers' own; verify details with the RHP." />{news.length === 0 ? <p className="mt-5 text-sm text-muted-foreground">No coverage found yet.</p> : <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-5">{news.map((item) => <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className="min-w-0 rounded-lg border border-border p-4 hover:border-secondary/50 transition-colors"><p className="font-semibold text-sm break-words">{item.title}</p><p className="text-xs text-muted-foreground mt-2">{item.source} · {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(item.published_at))}</p></a>)}</div>}</CardContent></Card></section>
       </>}

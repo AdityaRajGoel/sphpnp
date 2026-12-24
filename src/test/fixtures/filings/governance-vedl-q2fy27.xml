@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl>
+<in-capmkt:ScripCode contextRef="MainI">500295</in-capmkt:ScripCode>
+<in-capmkt:Symbol contextRef="MainI">VEDL</in-capmkt:Symbol>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE205A01025</in-capmkt:ISIN>
+<in-capmkt:NameOfTheCompany contextRef="MainI">VEDANTA LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:DateOfStartOfFinancialYear contextRef="MainI">2026-04-01</in-capmkt:DateOfStartOfFinancialYear>
+<in-capmkt:DateOfEndOfFinancialYear contextRef="MainI">2027-03-31</in-capmkt:DateOfEndOfFinancialYear>
+<in-capmkt:ReportingQuarter contextRef="MainI">Half Yearly</in-capmkt:ReportingQuarter>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="MainI">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:TypeOfCompany contextRef="MainD">Equity</in-capmkt:TypeOfCompany>
+<in-capmkt:WhetherPartAOfAnnexureIOfTheSEBICircularDated31December2024RelatedToComplianceReportOnCorporateGovernanceIsApplicableToTheEntity contextRef="MainD">true</in-capmkt:WhetherPartAOfAnnexureIOfTheSEBICircularDated31December2024RelatedToComplianceReportOnCorporateGovernanceIsApplicableToTheEntity>
+<in-capmkt:WhetherPartBOfAnnexureIOfTheSEBICircularDated31December2024RelatedToInvestorGrievanceRedressalReportIsApplicableToTheEntity contextRef="MainD">true</in-capmkt:WhetherPartBOfAnnexureIOfTheSEBICircularDated31December2024RelatedToInvestorGrievanceRedressalReportIsApplicableToTheEntity>
+<in-capmkt:WhetherPartCOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfAcquisitionOfSharesOrVotingRightsInUnlistedCompaniesIsApplicableToTheEntity contextRef="MainD">true</in-capmkt:WhetherPartCOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfAcquisitionOfSharesOrVotingRightsInUnlistedCompaniesIsApplicableToTheEntity>
+<in-capmkt:WhetherPartDOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfImpositionOfFineOrPenaltyIsApplicableToTheEntity contextRef="MainD">true</in-capmkt:WhetherPartDOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfImpositionOfFineOrPenaltyIsApplicableToTheEntity>
+<in-capmkt:WhetherPartEOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfUpdatesToOngoingTaxLitigationsOrDisputesIsApplicableToTheEntity contextRef="MainD">false</in-capmkt:WhetherPartEOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfUpdatesToOngoingTaxLitigationsOrDisputesIsApplicableToTheEntity>
+<in-capmkt:ReasonForPartEOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfUpdatesToOngoingTaxLitigationsOrDisputesIsNotApplicableToTheEntity contextRef="MainD">There were no ongoing tax litigations or disputes during the quarter ended September 30, 2026.</in-capmkt:ReasonForPartEOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfUpdatesToOngoingTaxLitigationsOrDisputesIsNotApplicableToTheEntity>
+<in-capmkt:WhetherPartFOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfLoansOrGuaranteesOrComfortLettersOrSecuritiesEtcIsApplicableToTheEntity contextRef="MainD">true</in-capmkt:WhetherPartFOfAnnexureIOfTheSEBICircularDated31December2024RelatedToDisclosureOfLoansOrGuaranteesOrComfortLettersOrSecuritiesEtcIsApplicableToTheEntity>
+<in-capmkt:RiskManagementCommittee contextRef="MainD">true</in-capmkt:RiskManagementCommittee>
+<in-capmkt:MarketCapitalisationAsPerImmediatePreviousFinancialYear contextRef="MainD">Top 100 listed entities</in-capmkt:MarketCapitalisationAsPerImmediatePreviousFinancialYear>
+<in-capmkt:TypeOfSubmission contextRef="MainI">Original</in-capmkt:TypeOfSubmission>
+<in-capmkt:DisclosureOfNotesOnCompositionOfBoardOfDirectorsExplanatoryTextBlock contextRef="MainD">1. Mr. Arun Misra has been re-appointed as an Executive Director with effect from June 01, 2026 till July 31, 2026 and further re-appointed as an Executive Director designated as Chief Executive Officer of the Company for a period of 1 year effective from August 01, 2026 to July 31, 2027. 2. Mr. Prasun Kumar Mukherjee has been re-appointed as a Non-Executive Independent Director of the Company for a second and final term of one (1) year, effective from August 11, 2026 to August 10, 2027. 3. Tenure of Mr. P. K. Mukherjee till the end of the quarter is 25 months and 21 days. 4. Tenure of Mr. Raj</in-capmkt:DisclosureOfNotesOnCompositionOfBoardOfDirectorsExplanatoryTextBlock>
+<in-capmkt:WhetherTheListedEntityHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheListedEntityHasARegularChairperson>
+<in-capmkt:WhetherChairpersonIsRelatedToMDOrCEO contextRef="MainD">false</in-capmkt:WhetherChairpersonIsRelatedToMDOrCEO>
+<in-capmkt:Title contextRef="D_CompBOD1">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD1">Anil Kumar Agarwal</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD1">00010883</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD1">Non-Executive - Non Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD1">Chairperson related to Promoter</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD1">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD1">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD1">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD1">2020-04-01</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD1" decimals="INF" unitRef="pure">6</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD1" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD1" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD1" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD2">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD2">Navin Agarwal</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD2">00006303</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD2">Executive Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD2">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD2">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD2">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD2">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD2">2013-08-17</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD2">2023-08-01</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD2" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD2" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD2" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD2" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD3">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD3">Arun Misra</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD3">01835605</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD3">Executive Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD3">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:PositionOfDirectorInBoardThree contextRef="D_CompBOD3">CEO</in-capmkt:PositionOfDirectorInBoardThree>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD3">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD3">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD3">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD3">2023-08-01</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD3">2026-08-01</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD3" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD3" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD3" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD3" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD4">Ms</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD4">Priya Agarwal</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD4">05162177</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD4">Non-Executive - Non Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD4">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD4">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD4">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD4">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD4">2017-05-17</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD4">2023-05-17</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD4" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD4" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD4" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD4" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD5">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD5">Prasun Kumar Mukherjee</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD5">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD5">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD5">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD5">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD5">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD5">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD5">2024-08-11</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD5">2026-08-11</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:TenureOfDirector contextRef="CompBOD5" decimals="INF" unitRef="pure">25</in-capmkt:TenureOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD5" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD5" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD5" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD5" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD6">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD6">Rajarangamani Gopalan</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD6">01624555</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD6">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD6">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD6">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD6">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD6">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD6">2025-02-05</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD6">2025-02-05</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:TenureOfDirector contextRef="CompBOD6" decimals="INF" unitRef="pure">19</in-capmkt:TenureOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD6" decimals="INF" unitRef="pure">5</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD6" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD6" decimals="INF" unitRef="pure">9</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD6" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD7">Mr</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD7">S.V. Murali Dhar Rao</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD7">11003912</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD7">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD7">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD7">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD7">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD7">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD7">2026-04-01</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD7">2026-04-01</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:TenureOfDirector contextRef="CompBOD7" decimals="INF" unitRef="pure">6</in-capmkt:TenureOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD7" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD7" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD7" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD7" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:Title contextRef="D_CompBOD8">Ms</in-capmkt:Title>
+<in-capmkt:NameOftheDirector contextRef="D_CompBOD8">Meena Hemchandra</in-capmkt:NameOftheDirector>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompBOD8">05337181</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:PositionOfDirectorInBoardOne contextRef="D_CompBOD8">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInBoardOne>
+<in-capmkt:PositionOfDirectorInBoardTwo contextRef="D_CompBOD8">Not Applicable</in-capmkt:PositionOfDirectorInBoardTwo>
+<in-capmkt:WhetherTheDirectorIsDisqualified contextRef="D_CompBOD8">false</in-capmkt:WhetherTheDirectorIsDisqualified>
+<in-capmkt:CurrentStatusDirector contextRef="D_CompBOD8">Active</in-capmkt:CurrentStatusDirector>
+<in-capmkt:WhetherSpecialResolutionPassed contextRef="D_CompBOD8">NA</in-capmkt:WhetherSpecialResolutionPassed>
+<in-capmkt:DateOfAppointmentOfDirector contextRef="CompBOD8">2026-05-01</in-capmkt:DateOfAppointmentOfDirector>
+<in-capmkt:DateOfReappointmentOfDirector contextRef="CompBOD8">2026-05-01</in-capmkt:DateOfReappointmentOfDirector>
+<in-capmkt:TenureOfDirector contextRef="CompBOD8" decimals="INF" unitRef="pure">5</in-capmkt:TenureOfDirector>
+<in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD8" decimals="INF" unitRef="pure">5</in-capmkt:NumberOfDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity contextRef="CompBOD8" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorshipInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity contextRef="CompBOD8" decimals="INF" unitRef="pure">5</in-capmkt:NumberOfMembershipsInAuditOrStakeholderCommitteesIncludingThisListedEntity>
+<in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity contextRef="CompBOD8" decimals="INF" unitRef="pure">1</in-capmkt:NumberOfPostOfChairpersonInAuditOrStakeholderCommitteeHeldInListedEntitiesIncludingThisListedEntity>
+<in-capmkt:DisclosureOfNotesOnCompositionOfCommitteesExplanatoryTextBlock contextRef="MainD">Effective 06.06.2020, Risk Management Committee has been consolidated with the Audit Committee and renamed as Audit &amp; Risk Management Committee.</in-capmkt:DisclosureOfNotesOnCompositionOfCommitteesExplanatoryTextBlock>
+<in-capmkt:WhetherTheAuditCommitteeHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheAuditCommitteeHasARegularChairperson>
+<in-capmkt:WhetherTheNominationAndRemunerationCommitteeHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheNominationAndRemunerationCommitteeHasARegularChairperson>
+<in-capmkt:WhetherTheStakeholdersRelationshipCommitteeHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheStakeholdersRelationshipCommitteeHasARegularChairperson>
+<in-capmkt:WhetherTheRiskManagementCommitteeHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheRiskManagementCommitteeHasARegularChairperson>
+<in-capmkt:WhetherTheCorporateSocialResponsibilityCommitteeHasARegularChairperson contextRef="MainD">true</in-capmkt:WhetherTheCorporateSocialResponsibilityCommitteeHasARegularChairperson>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit14">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit14">01624555</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit14">Rajarangamani Gopalan</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit14">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit14">Chairperson</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit14">2026-04-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit15">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit15">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit15">Prasun Kumar Mukherjee</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit15">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit15">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit15">2024-08-11</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit16">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit16">05337181</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit16">Meena Hemchandra</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit16">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit16">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit16">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit17">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit17">11003912</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit17">S.V. Murali Dhar Rao</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit17">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit17">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit17">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit41">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit41">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit41">Prasun Kumar Mukherjee</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit41">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit41">Chairperson</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit41">2024-08-11</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:DisclosureOfNotesOnCommitteeTextBlock contextRef="D_CompComit41">Mr. Prasun Kumar Mukherjee was appointed as a Director on the Board of the Company and as a Member of the Nomination and Remuneration Committee with effect from August 11, 2024. He was subsequently appointed as the Chairperson of the Nomination and Remuneration Committee with effect from May 01, 2026.</in-capmkt:DisclosureOfNotesOnCommitteeTextBlock>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit42">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit42">00010883</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit42">Anil Kumar Agarwal</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit42">Non-Executive - Non Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit42">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit42">2020-05-27</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit43">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit43">01624555</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit43">Rajarangamani Gopalan</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit43">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit43">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit43">2026-04-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:DisclosureOfNotesOnCommitteeTextBlock contextRef="D_CompComit43">Mr. Rajarangamani Gopalan was appointed on the Board of the Company with effect from February 05, 2025. Subsequently, he was designated as the Chairperson of the Nomination &amp; Remuneration Committee (NRC) with effect from April 01, 2026. With effect from May 01, 2026, he ceased to be the Chairperson of the NRC and continues to serve as a Member of the NRC.</in-capmkt:DisclosureOfNotesOnCommitteeTextBlock>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit68">Stakeholders Relationship Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit68">11003912</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit68">S.V. Murali Dhar Rao</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit68">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit68">Chairperson</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit68">2026-04-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:DisclosureOfNotesOnCommitteeTextBlock contextRef="D_CompComit68">Mr. S.V. Murali Dhar Rao was appointed as a Director on the Board of the Company and as a Member of the Stakeholders' Relationship Committee with effect from April 01, 2026. He was subsequently appointed as the Chairperson of the Stakeholders' Relationship Committee with effect from May 01, 2026.</in-capmkt:DisclosureOfNotesOnCommitteeTextBlock>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit69">Stakeholders Relationship Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit69">05337181</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit69">Meena Hemchandra</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit69">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit69">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit69">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit70">Stakeholders Relationship Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit70">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit70">Prasun Kumar Mukherjee</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit70">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit70">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit70">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit71">Stakeholders Relationship Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit71">01835605</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit71">Arun Misra</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit71">Executive Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit71">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit71">2023-08-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit95">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit95">01624555</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit95">Rajarangamani Gopalan</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit95">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit95">Chairperson</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit95">2026-04-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit96">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit96">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit96">Prasun Kumar Mukherjee</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit96">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit96">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit96">2024-08-11</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit97">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit97">05337181</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit97">Meena Hemchandra</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit97">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit97">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit97">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit98">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit98">11003912</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit98">S.V. Murali Dhar Rao</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit98">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit98">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit98">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit122">Corporate Social Responsibility Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit122">05337181</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit122">Meena Hemchandra</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit122">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit122">Chairperson</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit122">2026-05-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit123">Corporate Social Responsibility Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit123">05162177</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit123">Priya Agarwal</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit123">Non-Executive - Non Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit123">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit123">2017-07-12</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit124">Corporate Social Responsibility Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit124">11003912</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit124">S.V. Murali Dhar Rao</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit124">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit124">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit124">2026-04-01</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_CompComit125">Corporate Social Responsibility Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DirectorIdentificationNumberOfDirector contextRef="D_CompComit125">00015999</in-capmkt:DirectorIdentificationNumberOfDirector>
+<in-capmkt:NameOfCommitteeMembers contextRef="D_CompComit125">Prasun Kumar Mukherjee</in-capmkt:NameOfCommitteeMembers>
+<in-capmkt:PositionOfDirectorInCommitteeOne contextRef="D_CompComit125">Non-Executive - Independent Director</in-capmkt:PositionOfDirectorInCommitteeOne>
+<in-capmkt:PositionOfDirectorInCommitteeTwo contextRef="D_CompComit125">Member</in-capmkt:PositionOfDirectorInCommitteeTwo>
+<in-capmkt:DateOfAppointmentOfDirectorInCommittee contextRef="CompComit125">2024-08-11</in-capmkt:DateOfAppointmentOfDirectorInCommittee>
+<in-capmkt:DisclosureOfNotesOnCommitteeTextBlock contextRef="D_CompComit125">Mr. Prasun Kumar Mukherjee was appointed as a Member of Corporate Social Responsibility Committee (CSR Committee) with effect from August 11, 2024. Subsequently, he was designated as the Chairperson of the CSR Committee with effect from April 01, 2026. With effect from May 01, 2026, he ceased to be the Chairperson of the CSR Committee and continues to serve as a Member of the CSR Committee.</in-capmkt:DisclosureOfNotesOnCommitteeTextBlock>
+<in-capmkt:DatesOfMeetingInThePreviousQuarter contextRef="MeetingBOD1">2026-04-20</in-capmkt:DatesOfMeetingInThePreviousQuarter>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingBOD1">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingBOD1" decimals="INF" unitRef="pure">8</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors contextRef="MeetingBOD1" decimals="INF" unitRef="pure">8</in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors>
+<in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting contextRef="MeetingBOD1" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting>
+<in-capmkt:DatesOfMeetingInThePreviousQuarter contextRef="MeetingBOD2">2026-04-29</in-capmkt:DatesOfMeetingInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingBOD2" decimals="INF" unitRef="pure">8</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingBOD2">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingBOD2" decimals="INF" unitRef="pure">8</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors contextRef="MeetingBOD2" decimals="INF" unitRef="pure">8</in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors>
+<in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting contextRef="MeetingBOD2" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting>
+<in-capmkt:DatesOfMeetingInThePreviousQuarter contextRef="MeetingBOD3">2026-05-29</in-capmkt:DatesOfMeetingInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingBOD3" decimals="INF" unitRef="pure">29</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingBOD3">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingBOD3" decimals="INF" unitRef="pure">8</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors contextRef="MeetingBOD3" decimals="INF" unitRef="pure">8</in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors>
+<in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting contextRef="MeetingBOD3" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting>
+<in-capmkt:DatesOfMeetingIfAnyInTheRelevantQuarter contextRef="MeetingBOD4">2026-07-30</in-capmkt:DatesOfMeetingIfAnyInTheRelevantQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingBOD4" decimals="INF" unitRef="pure">61</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingBOD4">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingBOD4" decimals="INF" unitRef="pure">8</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors contextRef="MeetingBOD4" decimals="INF" unitRef="pure">8</in-capmkt:NumberOfDirectorsPresentInMeetingOfBoardOfDirectors>
+<in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting contextRef="MeetingBOD4" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorsAttendingTheMeeting>
+<in-capmkt:DisclosureOfNotesOnMeetingOfCommitteesExplanatoryTextBlock contextRef="MainD">Effective 06.06.2020, the Risk Management Committee (RMC) has been consolidated with Audit Committee (AC) and renamed as Audit &amp; Risk Management Committee comprising of Independent Directors only. The Committee meeting details mentioned under AC tab have also been added under RMC tab</in-capmkt:DisclosureOfNotesOnMeetingOfCommitteesExplanatoryTextBlock>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit1">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit1">2026-04-20</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit1">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit1" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit1" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit1" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit1" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit2">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit2">2026-04-29</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit2" decimals="INF" unitRef="pure">8</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit2">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit2" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit2" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit2" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit2" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit3">Audit Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter contextRef="MeetingComit3">2026-07-30</in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit3" decimals="INF" unitRef="pure">91</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit3">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit3" decimals="INF" unitRef="pure">4</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit3" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit3" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit3" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit4">Corporate Social Responsibility Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit4">2026-04-27</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit4">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit4" decimals="INF" unitRef="pure">4</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit4" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit4" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit4" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit5">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit5">2026-04-29</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit5" decimals="INF" unitRef="pure">1</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit5">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit5" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit5" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit5" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit5" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit6">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit6">2026-05-29</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit6" decimals="INF" unitRef="pure">29</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit6">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit6" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit6" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit6" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit6" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit7">Nomination and remuneration committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter contextRef="MeetingComit7">2026-07-30</in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit7" decimals="INF" unitRef="pure">61</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit7">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit7" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit7" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit7" decimals="INF" unitRef="pure">2</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit7" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit8">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit8">2026-04-20</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit8">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit8" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit8" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit8" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit8" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit9">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter contextRef="MeetingComit9">2026-04-29</in-capmkt:DatesOfMeetingOfTheCommitteeInThePreviousQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit9" decimals="INF" unitRef="pure">8</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit9">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit9" decimals="INF" unitRef="pure">3</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit9" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit9" decimals="INF" unitRef="pure">3</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit9" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:NameOfCommittee contextRef="D_MeetingComit10">Risk Management Committee</in-capmkt:NameOfCommittee>
+<in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter contextRef="MeetingComit10">2026-07-30</in-capmkt:DatesOfMeetingOfTheCommitteeInTheRelevantQuarter>
+<in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings contextRef="MeetingComit10" decimals="INF" unitRef="pure">91</in-capmkt:MaximumGapBetweenAnyTwoConsecutiveMeetings>
+<in-capmkt:WhetherRequirementOfQuorumMet contextRef="D_MeetingComit10">true</in-capmkt:WhetherRequirementOfQuorumMet>
+<in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting contextRef="MeetingComit10" decimals="INF" unitRef="pure">4</in-capmkt:TotalNumberOfDirectorsAsOnDateOfTheMeeting>
+<in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector contextRef="MeetingComit10" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfDirectorPresentInMeetingOfCommitteeAllDirectorsIncludingIndependentDirector>
+<in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee contextRef="MeetingComit10" decimals="INF" unitRef="pure">4</in-capmkt:NumberOfIndependentDirectorAttendingMeetingOfCommittee>
+<in-capmkt:NumberOfMemberAttendingMeetingOfCommittee contextRef="MeetingComit10" decimals="INF" unitRef="pure">0</in-capmkt:NumberOfMemberAttendingMeetingOfCommittee>
+<in-capmkt:ThisReportAndOrTheReportSubmittedInThePreviousQuarterHasBeenPlacedBeforeBoardOfDirectors contextRef="MainD">true</in-capmkt:ThisReportAndOrTheReportSubmittedInThePreviousQuarterHasBeenPlacedBeforeBoardOfDirectors>
+<in-capmkt:DisclosureOfTheSecretarialAuditReportOfTheListedEntityAndTheMaterialSubsidiariesInTheAnnualReport contextRef="MainD">Yes</in-capmkt:DisclosureOfTheSecretarialAuditReportOfTheListedEntityAndTheMaterialSubsidiariesInTheAnnualReport>
+<in-capmkt:ComplianceWithTheConditionsLaidDownForSecretarialAuditorOrThePersonSigningTheSecretarialComplianceReport contextRef="MainD">Yes</in-capmkt:ComplianceWithTheConditionsLaidDownForSecretarialAuditorOrThePersonSigningTheSecretarialComplianceReport>
+<in-capmkt:SubmissionOfAnnualSecretarialComplianceReport contextRef="MainD">Yes</in-capmkt:SubmissionOfAnnualSecretarialComplianceReport>
+<in-capmkt:WhetherCorporateGovernanceReportDisclosedInAnnualReport contextRef="MainD">Yes</in-capmkt:WhetherCorporateGovernanceReportDisclosedInAnnualReport>
+<in-capmkt:WhetherAsPerSubRegulation2baOfRegulation27OfSEBILODRThereHasBeenCyberSecurityIncidentsDuringTheQuarter contextRef="MainD">false</in-capmkt:WhetherAsPerSubRegulation2baOfRegulation27OfSEBILODRThereHasBeenCyberSecurityIncidentsDuringTheQuarter>
+<in-capmkt:DesignationOfPerson contextRef="MainD">Company Secretary and Compliance Officer</in-capmkt:DesignationOfPerson>
+<in-capmkt:Place contextRef="MainD">New Delhi</in-capmkt:Place>
+<in-capmkt:DateOfSigning contextRef="MainI">2026-10-27</in-capmkt:DateOfSigning>
+<in-capmkt:NoOfInvestorComplaints contextRef="PY_I" decimals="0" unitRef="pure">3</in-capmkt:NoOfInvestorComplaints>
+<in-capmkt:NoOfInvestorComplaintsReceivedDuringThePeriod contextRef="MainD" decimals="0" unitRef="pure">95</in-capmkt:NoOfInvestorComplaintsReceivedDuringThePeriod>
+<in-capmkt:NoOfInvestorComplaintsDisposedOffDuringThePeriod contextRef="MainD" decimals="0" unitRef="pure">98</in-capmkt:NoOfInvestorComplaintsDisposedOffDuringThePeriod>
+<in-capmkt:NoOfInvestorComplaints contextRef="MainI" decimals="0" unitRef="pure">0</in-capmkt:NoOfInvestorComplaints>
+<in-capmkt:NoOfInvestorComplaintsDuringThePeriod contextRef="MainD" decimals="0" unitRef="pure">-3</in-capmkt:NoOfInvestorComplaintsDuringThePeriod>
+<in-capmkt:AnyOtherInformationForDisclosureOfAcquisitionOfSharesOrVotingRightsInUnlistedCompaniesExplanatoryTextBlock contextRef="MainD">The National Company Law Tribunal Kolkata (NCLT Kolkata) vide its Order pronounced on December 03, 2025, has granted its approval for the Resolution Plan as submitted by Vedanta Limited for acquisition of Incab Industries Limited under Corporate Insolvency Resolution Process in accordance with the provisions of Insolvency and Bankruptcy Code (IBC), 2016. The Company has accordingly paid acquisition amount and taken over control of Incab Industries Limited with effect from December 10, 2025 and the return for allotment of shares in Form PAS-3 has been filed by the Company on August 05, 2026.
+</in-capmkt:AnyOtherInformationForDisclosureOfAcquisitionOfSharesOrVotingRightsInUnlistedCompaniesExplanatoryTextBlock>
+<in-capmkt:NameOfTheUnlistedCompanyInWhichSharesOrVotingRightsHaveBeenAcquired contextRef="I_AcquisitionShares1">Incab Industries Limited</in-capmkt:NameOfTheUnlistedCompanyInWhichSharesOrVotingRightsHaveBeenAcquired>
+<in-capmkt:DateOfAcquisition contextRef="I_AcquisitionShares1">2026-08-05</in-capmkt:DateOfAcquisition>
+<in-capmkt:PercentageOfAggregateHoldingOfSharesOrVotingRights contextRef="I_AcquisitionShares_PY1" decimals="INF" unitRef="pure">0</in-capmkt:PercentageOfAggregateHoldingOfSharesOrVotingRights>
+<in-capmkt:PercentageOfSharesOrVotingRightsAcquiredDuringTheQuarter contextRef="D_AcquisitionShares1" decimals="INF" unitRef="pure">1</in-capmkt:PercentageOfSharesOrVotingRightsAcquiredDuringTheQuarter>
+<in-capmkt:PercentageOfAggregateHoldingOfSharesOrVotingRights contextRef="I_AcquisitionShares1" decimals="INF" unitRef="pure">1</in-capmkt:PercentageOfAggregateHoldingOfSharesOrVotingRights>
+<in-capmkt:NameOfTheAuthority contextRef="I_ImpositionOfFineOrPenalty1">BSE Limited</in-capmkt:NameOfTheAuthority>
+<in-capmkt:NatureAndDetailsOfTheActionTakenOrOrderPassed contextRef="I_ImpositionOfFineOrPenalty1">Penalty of Rs. 4,55,000 (excluding GST) was levied on Hindustan Zinc Limited (''HZL''), a subsidiary of the company from Bombay Stock Exchange Limited</in-capmkt:NatureAndDetailsOfTheActionTakenOrOrderPassed>
+<in-capmkt:DateOfReceiptOfDirectionOrOrderIncludingAnyAdInterimOrInterimOrdersOrAnyOtherCommunicationFromTheAuthority contextRef="I_ImpositionOfFineOrPenalty1">2026-08-25</in-capmkt:DateOfReceiptOfDirectionOrOrderIncludingAnyAdInterimOrInterimOrdersOrAnyOtherCommunicationFromTheAuthority>
+<in-capmkt:DetailsOfTheViolationOrContraventionCommittedOrAllegedToBeCommitted contextRef="I_ImpositionOfFineOrPenalty1">Non-compliance with the requirements pertaining to the composition of the Board under Regulation 17(1) of SEBI (LODR) Regulations, 2015</in-capmkt:DetailsOfTheViolationOrContraventionCommittedOrAllegedToBeCommitted>
+<in-capmkt:ImpactOnFinancialOrOperationOrOtherActivitiesOfTheListedEntityQuantifiableInMonetaryTermsToTheExtentPossible contextRef="I_ImpositionOfFineOrPenalty1">Not Significant</in-capmkt:ImpactOnFinancialOrOperationOrOtherActivitiesOfTheListedEntityQuantifiableInMonetaryTermsToTheExtentPossible>
+<in-capmkt:NameOfTheAuthority contextRef="I_ImpositionOfFineOrPenalty2">National Stock Exchange of India Limited</in-capmkt:NameOfTheAuthority>
+<in-capmkt:NatureAndDetailsOfTheActionTakenOrOrderPassed contextRef="I_ImpositionOfFineOrPenalty2">Penalty of Rs. 4,55,000 (excluding GST) was levied on Hindustan Zinc Limited (''HZL''), a subsidiary of the company from National Stock Exchange of India Limited</in-capmkt:NatureAndDetailsOfTheActionTakenOrOrderPassed>
+<in-capmkt:DateOfReceiptOfDirectionOrOrderIncludingAnyAdInterimOrInterimOrdersOrAnyOtherCommunicationFromTheAuthority contextRef="I_ImpositionOfFineOrPenalty2">2026-08-25</in-capmkt:DateOfReceiptOfDirectionOrOrderIncludingAnyAdInterimOrInterimOrdersOrAnyOtherCommunicationFromTheAuthority>
+<in-capmkt:DetailsOfTheViolationOrContraventionCommittedOrAllegedToBeCommitted contextRef="I_ImpositionOfFineOrPenalty2">Non-compliance with the requirements pertaining to the composition of the Board under Regulation 17(1) of SEBI (LODR) Regulations, 2015</in-capmkt:DetailsOfTheViolationOrContraventionCommittedOrAllegedToBeCommitted>
+<in-capmkt:ImpactOnFinancialOrOperationOrOtherActivitiesOfTheListedEntityQuantifiableInMonetaryTermsToTheExtentPossible contextRef="I_ImpositionOfFineOrPenalty2">Not Significant</in-capmkt:ImpactOnFinancialOrOperationOrOtherActivitiesOfTheListedEntityQuantifiableInMonetaryTermsToTheExtentPossible>
+<in-capmkt:AnyOtherInformationForDisclosureOfLoansOrGuaranteesOrComfortLettersOrSecuritiesEtcExplanatoryTextBlock contextRef="MainD">Since the columns doesn't provide the option to add textual information, hence, we have mentioned 0 in all columns for validation purpose. Please refer Table D for the details pertaining to Disclosure of Loans, Guarantees, Securities etc.</in-capmkt:AnyOtherInformationForDisclosureOfLoansOrGuaranteesOrComfortLettersOrSecuritiesEtcExplanatoryTextBlock>
+<in-capmkt:TypeOfSecurityOfPromoterOrAnyOtherEntityControlledByThem contextRef="MainD">0</in-capmkt:TypeOfSecurityOfPromoterOrAnyOtherEntityControlledByThem>
+<in-capmkt:TypeOfSecurityOfPromoterGroupOrAnyOtherEntityControlledByThem contextRef="MainD">0</in-capmkt:TypeOfSecurityOfPromoterGroupOrAnyOtherEntityControlledByThem>
+<in-capmkt:TypeOfSecurityOfDirectorsIncludingRelativesOrAnyOtherEntityControlledByThem contextRef="MainD">0</in-capmkt:TypeOfSecurityOfDirectorsIncludingRelativesOrAnyOtherEntityControlledByThem>
+<in-capmkt:TypeOfSecurityOfKMPsOrAnyOtherEntityControlledByThem contextRef="MainD">0</in-capmkt:TypeOfSecurityOfKMPsOrAnyOtherEntityControlledByThem>
+<in-capmkt:AdditionalInformationOfLoansOrGuaranteesOrComfortLettersOrSecuritiesExplanatoryTextBlock contextRef="MainD">Pursuant to the Scheme of Arrangement under Sections 230 to 232 of the Companies Act, 2013, sanctioned by the Hon'ble National Company Law Tribunal, Mumbai Bench, vide orders dated December 16, 2025 and January 09, 2026 (the "Scheme"), the aluminium, merchant power, oil and gas and iron ore undertakings of Vedanta Limited ("Company") were demerged. With effect from May 01, 2026 (the "Effective Date"), they vested in Vedanta Aluminium Metal Limited, Vedanta Power Limited (erstwhile Talwandi Sabo Power Limited), Vedanta Oil and Gas Limited (erstwhile Malco Energy Limited), and Vedanta Iron and S</in-capmkt:AdditionalInformationOfLoansOrGuaranteesOrComfortLettersOrSecuritiesExplanatoryTextBlock>
+<in-capmkt:ComplianceStatus contextRef="MainD">true</in-capmkt:ComplianceStatus>
+<in-capmkt:AdditionalDisclosureDesignation contextRef="MainD">CFO</in-capmkt:AdditionalDisclosureDesignation>
+<in-capmkt:AdditionalDisclosurePlace contextRef="MainD">Mumbai</in-capmkt:AdditionalDisclosurePlace>
+<in-capmkt:AdditionalDisclosureDate contextRef="MainI">2026-10-27</in-capmkt:AdditionalDisclosureDate>
+</xbrli:xbrl>

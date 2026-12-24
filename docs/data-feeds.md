@@ -149,7 +149,19 @@ Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only pl
 
 | Table or job | Source | Notes | Schedule |
 |---|---|---|---|
-| `unlisted_company_news` (`sync-unlisted-news`) | Google News RSS searches by company name, and `bse_announcements` rows from listed companies that name it | Headline, publisher, date, link and a topic (orders, deals, results...) only. The company must be named in the headline; share-price tips and dealer posts are dropped. Google answers HTTP 429 to fast searches: 4 s apart, and a 429 ends the run with the cursor kept | 09:20 IST daily |
+| `unlisted_company_news` (`sync-unlisted-news`) | Google News RSS searches by company name, and `bse_announcements` rows from listed companies that name it | Headline, publisher, date, link and a topic (orders, deals, results...) only. The company must be named in the headline; share-price tips and dealer posts are dropped. Google answers HTTP 429 to fast searches (after five companies on 24 Dec 2026), so four companies are read an hour, 8 s apart, and a 429 ends the run | hourly, whole list about once a day |
 | `unlisted_profiles`, web facts (`sync-unlisted-web`) | Wikidata, Wikipedia and the company's own website | Up to three paragraphs quoted from the company's about page, and a link to its annual reports or investor page. Checked names and websites are in `_shared/unlisted-seeds.ts` | 30-day refresh |
 | `sync-fundamentals` with `{"universe":"rest"}` | NSE results filings (XBRL) | Listed stocks outside the 750 in the screener. A small batch each run, so the first pass takes about nine days | every 15 min |
 | `sync-screener-in` | Published company statements | Uses the standalone page when the consolidated one has stopped updating | unchanged |
+
+## Deeper company facts (25 Dec 2026)
+
+| Table or job | Source | Notes | Schedule |
+|---|---|---|---|
+| `stock_filings` (private queue), `stock_filing_facts` (`sync-stock-filings`) | NSE integrated results, governance and sustainability filings (XBRL) and shareholder voting results | Kinds: `segments`, `governance`, `related_parties`, `sustainability`, `votes`. NSE's separate governance and related-party lists stopped at the end of 2024; both are read from the combined filing. Directors' PAN and date of birth are in the governance file and are never read, stored or shown; relatives in related-party deals are not named | 23:10 IST daily. First fill: `list` with 600 days, `votes` with 400 |
+| `listed_board_seats` (view) | the governance rows above | Links a director's seats on other listed companies by DIN | live |
+| `unlisted_registers`, source `lei` (`sync-unlisted-registers`) | Global LEI Index (GLEIF), CC0, no key | Legal name, CIN, registered office, parent companies. Matched on the CIN, else on the exact legal name. 72 of 95 companies matched | Sundays 07:10 IST |
+| `unlisted_registers`, source `mca` | Company Master Data, Ministry of Corporate Affairs, on data.gov.in | Needs the free `DATA_GOV_IN_API_KEY`; skipped without it. The register has no download beyond a 2015 Goa file. Government Open Data License - India: the provider, dataset, address and licence must be credited, which `RegisterFacts` does | with the LEI run |
+| `unlisted_company_news`, kind `filing` | NSE debt-segment announcements (`{"dataset":"filings"}`), BSE through `scripts/host-unlisted-filings.mts` | Only companies with listed bonds file there: seven of ours | 19:05 IST daily |
+
+Left out on purpose: ICRA (its terms forbid collecting from the site), Zauba Corp and Tofler (their terms or robots file refuse it), and the Ministry's own search page (refuses servers).

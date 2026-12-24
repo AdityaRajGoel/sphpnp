@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl>
+<in-capmkt:NameOfTheCompany contextRef="OneD">Vimta Labs Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:WhetherTheCompanyHasAnyRelatedParty contextRef="OneD">true</in-capmkt:WhetherTheCompanyHasAnyRelatedParty>
+<in-capmkt:WhetherTheCompanyHasEnteredIntoAnyRelatedPartyTransactionDuringThePeriod contextRef="OneD">true</in-capmkt:WhetherTheCompanyHasEnteredIntoAnyRelatedPartyTransactionDuringThePeriod>
+<in-capmkt:WhetherTheUpdatedRelatedPartyTransactionsPolicyHasBeenUploadedOnTheWebsiteOfTheCompanyInComplianceWithRegulation23 contextRef="OneD">true</in-capmkt:WhetherTheUpdatedRelatedPartyTransactionsPolicyHasBeenUploadedOnTheWebsiteOfTheCompanyInComplianceWithRegulation23>
+<in-capmkt:LatestDateOnWhichRelatedPartyTransactionsPolicyIsUpdated contextRef="OneD">2026-01-28</in-capmkt:LatestDateOnWhichRelatedPartyTransactionsPolicyIsUpdated>
+<in-capmkt:WebsiteLinkForUpdatedRelatedPartyTransactionsPolicyOfTheCompany contextRef="OneD">https://vimta.com/wp-content/uploads/2026/04/Policy-on-Related-Party-Transactions-1.pdf</in-capmkt:WebsiteLinkForUpdatedRelatedPartyTransactionsPolicyOfTheCompany>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction1">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction1">Person A</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction1">Executive Chairman</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction1">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction1" decimals="-4" unitRef="INR">11090000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY1" decimals="-4" unitRef="INR">730000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction1" decimals="-4" unitRef="INR">850000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction2">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction2">Person B</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction2">Executive Director (ED) - Operations</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction2">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction2" decimals="-4" unitRef="INR">9410000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY2" decimals="-4" unitRef="INR">710000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction2" decimals="-4" unitRef="INR">730000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction3">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction3">Person C</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction3">Managing Director</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction3">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction3" decimals="-4" unitRef="INR">9410000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY3" decimals="-4" unitRef="INR">720000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction3" decimals="-4" unitRef="INR">740000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction4">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction4">Person D</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction4">Executive Director</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction4">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction4" decimals="-4" unitRef="INR">9410000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY4" decimals="-4" unitRef="INR">730000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction4" decimals="-4" unitRef="INR">740000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction5">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction5">Sample Relative 1</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction5">Son of ED - Operations</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction5">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction5" decimals="-4" unitRef="INR">4560000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY5" decimals="-5" unitRef="INR">200000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction5" decimals="-4" unitRef="INR">230000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction6">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction6">Sample Relative 2</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction6">Daughter of Chairman</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction6">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction6" decimals="-4" unitRef="INR">1970000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY6" decimals="-4" unitRef="INR">160000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction6" decimals="-5" unitRef="INR">200000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction7">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction7">Person G</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction7">Company Secretary</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction7">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction7" decimals="-4" unitRef="INR">2520000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY7" decimals="-4" unitRef="INR">230000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction7" decimals="-4" unitRef="INR">250000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction8">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction8">Person H</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction8">Chief Financial Officer</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction8">Remuneration</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction8" decimals="-4" unitRef="INR">2840000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY8" decimals="-4" unitRef="INR">270000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction8" decimals="-4" unitRef="INR">350000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction9">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction9">Person I</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction9">Independent Director</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction9">Any other transaction</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:DetailsOfOtherRelatedPartyTransaction contextRef="D_RelatedPartyTransaction9">Sitting fee paid to the directors</in-capmkt:DetailsOfOtherRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction9" decimals="-4" unitRef="INR">90000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY9" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction9" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction10">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction10">Person J</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction10">Independent Director</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction10">Any other transaction</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:DetailsOfOtherRelatedPartyTransaction contextRef="D_RelatedPartyTransaction10">Sitting fee paid to the directors</in-capmkt:DetailsOfOtherRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction10" decimals="-4" unitRef="INR">110000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY10" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction10" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction11">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction11">Person K</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction11">Independent Director</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction11">Any other transaction</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:DetailsOfOtherRelatedPartyTransaction contextRef="D_RelatedPartyTransaction11">Sitting fee paid to the directors</in-capmkt:DetailsOfOtherRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction11" decimals="-4" unitRef="INR">110000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY11" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction11" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction12">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction12">Bloomedha Info Solutions Private Limited</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction12">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction12">Purchase of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction12" decimals="-6" unitRef="INR">1000000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY12" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction12" decimals="-4" unitRef="INR">310000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction13">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction13">Eurofins Analytical Services India Pvt Ltd</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction13">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction13">Purchase of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction13" decimals="-4" unitRef="INR">310000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY13" decimals="-4" unitRef="INR">-10000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction13" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction14">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction14">Person L</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction14">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction14">Purchase of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction14" decimals="-4" unitRef="INR">24630000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY14" decimals="-4" unitRef="INR">9740000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction14" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction15">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction15">Escientia Advanced Sciences Private Limited</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction15">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction15">Sale of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction15" decimals="-4" unitRef="INR">1310000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY15" decimals="-4" unitRef="INR">-410000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction15" decimals="-4" unitRef="INR">-210000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction16">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction16">Avanti Frozen Foods Private Limited</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction16">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction16">Sale of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction16" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY16" decimals="-4" unitRef="INR">30000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction16" decimals="-4" unitRef="INR">30000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction17">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction17">Avantel Limited</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction17">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction17">Sale of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction17" decimals="-4" unitRef="INR">2040000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY17" decimals="-4" unitRef="INR">-210000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction17" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction18">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction18">Avanti Feeds Limited</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction18">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction18">Sale of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction18" decimals="-4" unitRef="INR">320000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY18" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction18" decimals="-4" unitRef="INR">-60000</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction contextRef="D_RelatedPartyTransaction19">Vimta Labs Limited</in-capmkt:NameOfListedEntityOrSubsidiaryEnteringIntoTheTransaction>
+<in-capmkt:NameOfCounterParty contextRef="D_RelatedPartyTransaction19">Escientia Biopharma Private Limted</in-capmkt:NameOfCounterParty>
+<in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary contextRef="D_RelatedPartyTransaction19">Companies in which some of the Directors or other relatives are interested</in-capmkt:RelationshipOfTheCounterpartyWithTheListedEntityOrItsSubsidiary>
+<in-capmkt:TypeOfRelatedPartyTransaction contextRef="D_RelatedPartyTransaction19">Sale of goods or services</in-capmkt:TypeOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="D_RelatedPartyTransaction19" decimals="-4" unitRef="INR">20000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction_PY19" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransaction contextRef="I_RelatedPartyTransaction19" decimals="-6" unitRef="INR">0</in-capmkt:AmountOfRelatedPartyTransaction>
+<in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod contextRef="OneD" decimals="-4" unitRef="INR">81150000</in-capmkt:AmountOfRelatedPartyTransactionDuringTheReportingPeriod>
+</xbrli:xbrl>

@@ -68,9 +68,17 @@ J=/opt/sphpnp/jobs/sync.sh
 40 8  * * *     deploy flock -n /tmp/sync-unlisted-profiles.lock $J loop sync-unlisted-profiles 30
 # Company facts from Wikidata and each company's own homepage (source "w", fills gaps; 30-day refresh):
 50 8  * * *     deploy flock -n /tmp/sync-unlisted-web.lock $J loop sync-unlisted-web 20
-# News, orders, deals and filings for every unlisted company: 12 companies a call, 4 s between searches.
-# Google refuses a fast reader (HTTP 429); the job then stops and resumes at the same company next day.
-20 9  * * *     deploy flock -n /tmp/sync-unlisted-news.lock $J loop sync-unlisted-news 14
+# News, orders, deals and filings for every unlisted company: four companies an hour, the whole
+# list about once a day. Google refused a faster reader after five companies (HTTP 429).
+# "loop" with one call, not "once": a refusal must not be asked again 45 s later.
+20 *  * * *     deploy flock -n /tmp/sync-unlisted-news.lock $J loop sync-unlisted-news 1 150
+# Unlisted companies' own filings for their listed bonds: NSE through the function, BSE from this host.
+5  19 * * *     deploy flock -n /tmp/sync-unlisted-filings.lock bash -c '$J once sync-unlisted-registers "{\"dataset\":\"filings\",\"days\":5}" 120; /opt/sphpnp/jobs/host-unlisted-filings.sh'
+# Global LEI Index and company master data for unlisted companies (weekly; 20 companies a call).
+10 7  * * 0     deploy flock -n /tmp/sync-unlisted-registers.lock $J loop sync-unlisted-registers 10
+# Segments, boards, related-party deals, sustainability figures and shareholder votes from companies'
+# NSE filings: list what is new for the whole market, then read the queue until it is empty.
+10 23 * * *     deploy flock -n /tmp/sync-stock-filings.lock bash -c '$J once sync-stock-filings "{\"dataset\":\"list\",\"days\":5}" 170; $J once sync-stock-filings "{\"dataset\":\"votes\",\"days\":10}" 170; $J loop sync-stock-filings 40'
 # Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
 30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
 

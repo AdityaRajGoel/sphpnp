@@ -44,8 +44,14 @@ import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
 import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import AnalystFundView from "@/components/stock/AnalystFundView";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
+import { useFilingFacts } from "@/hooks/useFilingFacts";
 import StockProvenance from "@/components/stock/StockProvenance";
 import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
+const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
+const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
+const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
+const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
+const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
 import RiskPanel from "@/components/stock/RiskPanel";
@@ -78,6 +84,7 @@ export default function StockPage() {
   const s = useStockFundamentals(symbol);
   const st = useStockStatements(symbol);
   const disclosures = useStockDisclosures(symbol);
+  const facts = useFilingFacts(symbol);
   const analytics = useStockAnalytics(symbol);
   // Same query StockIndexLinks runs further down, so the F&O chip costs no request.
   const membership = useStockMembership(symbol?.toUpperCase());
@@ -305,7 +312,19 @@ export default function StockPage() {
             )}
             {s.header && (
               <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
-                <CompanyProfileCard symbol={s.header.symbol} />
+                <CompanyProfileCard symbol={s.header.symbol} hasBoardCard={Boolean(facts?.governance)} />
+                {facts && (
+                  <Suspense fallback={null}>
+                    <BoardGovernance filing={facts.governance} seats={facts.seats} />
+                    <SustainabilityFacts filing={facts.sustainability} />
+                  </Suspense>
+                )}
+              </MobileSection>
+            )}
+
+            {facts && facts.segments.length > 0 && (
+              <MobileSection id="segments" title="Business segments" summary="What each part of the business sold and earned">
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}><BusinessSegments segments={facts.segments} /></Suspense>
               </MobileSection>
             )}
 
@@ -382,8 +401,14 @@ export default function StockPage() {
               </MobileSection>
             )}
 
-            <MobileSection id="filings" title="Insider trades, deals and actions" summary="Insider and bulk deals, corporate actions, announcements and regulatory filings">
+            <MobileSection id="filings" title="Insider trades, deals and actions" summary="Insider, related-party and bulk deals, shareholder votes, corporate actions and filings">
             {disclosures && <InsiderTrades trades={disclosures.trades} />}
+            {facts && (
+              <Suspense fallback={null}>
+                <RelatedPartyDeals filing={facts.relatedParties} />
+                <ShareholderVotes votes={facts.votes} />
+              </Suspense>
+            )}
             {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}
             {/* Short lists, two to a row on wide screens: one per row left half
                 of a desktop blank and made the page's tail a long scroll. Each

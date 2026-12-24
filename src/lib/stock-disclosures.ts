@@ -104,7 +104,8 @@ export function insiderSummary(trades: InsiderTrade[], now = Date.now(), days = 
 export function shortRupees(value: number): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
-  if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(abs >= 1e9 ? 0 : 1)} Cr`;
+  if (abs >= 1e9) return `${sign}₹${Math.round(abs / 1e7).toLocaleString("en-IN")} Cr`;
+  if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(1)} Cr`;
   if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(1)} L`;
   return `${sign}₹${Math.round(abs).toLocaleString("en-IN")}`;
 }

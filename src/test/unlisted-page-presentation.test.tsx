@@ -5,13 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTerm } from "@/lib/glossary";
 import { aboutBlocks, formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
 
-const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown }));
+const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown, registers: null as unknown }));
 
 vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedCompanies: () => ({ isLoading: false, data: [state.company] }),
   useUnlistedDetails: () => ({ data: state.details }),
   useUnlistedProfile: () => ({ data: state.profile }),
   useUnlistedNews: () => ({ data: state.news }),
+  useUnlistedRegisters: () => ({ data: state.registers }),
   useUnlistedIpoFilings: () => ({ data: state.filings }),
 }));
 vi.mock("@/lib/ipo", () => ({ getIpos: () => Promise.resolve([]) }));
@@ -45,7 +46,7 @@ function renderPage() {
   );
 }
 
-beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; });
+beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; state.registers = null; });
 
 describe("formatting helpers", () => {
   it("puts an industry list in sentence case, three items at most", () => {
@@ -170,12 +171,12 @@ describe("news, orders and deals", () => {
   it("opens on the stories with a subject, and filters by it", () => {
     state.news = [
       story("order", "Acme wins Rs 200 crore order"),
-      story("deal", "Acme raises $20 million", { kind: "filing", source: "Big Parent Ltd" }),
+      story("deal", "Acme raises $20 million", { kind: "filing", source: "BSE filing by Big Parent Ltd" }),
       story("other", "Acme at the trade fair"),
     ];
     renderPage();
     expect(screen.getByText("Acme wins Rs 200 crore order")).toBeTruthy();
-    expect(screen.getByText(/BSE filing by Big Parent Ltd/)).toBeTruthy();
+    expect(screen.getByText(/^BSE filing by Big Parent Ltd/)).toBeTruthy();
     expect(screen.queryByText("Acme at the trade fair")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Orders and contracts/ }));
@@ -226,5 +227,40 @@ describe("what the company says and files", () => {
     expect(links).toEqual(["https://www.sebi.gov.in/b.html", "https://www.sebi.gov.in/a.html", "/ipo"]);
     // An offer document is the fullest account of a company there is.
     expect(screen.queryByText("Little is published about this company")).toBeNull();
+  });
+});
+
+describe("company registration", () => {
+  const lei = {
+    lei: "335800TESTTESTTEST01", name: "ACME HOLDINGS LIMITED", cin: "U74899DL1991PLC046774", address: "PLOT 5,SECTOR 9,DELHI", registered: "1991-12-16", status: "ACTIVE",
+    direct_parent: { name: "BIG PARENT LIMITED", country: "IN" }, ultimate_parent: { name: "BIG PARENT LIMITED", country: "IN" },
+  };
+  const section = () => screen.getByRole("heading", { name: "Company registration" }).closest("section") as HTMLElement;
+
+  it("shows the registered name, age, owner and office, once each, with the index credited", () => {
+    state.registers = { lei, leiUrl: "https://search.gleif.org/#/record/335800TESTTESTTEST01", mca: null, mcaUrl: null };
+    renderPage();
+    const s = within(section());
+    for (const text of ["Acme Holdings Limited", "16 Dec 1991", "Public limited company", "Delhi", "Plot 5, Sector 9, Delhi"]) expect(s.getByText(text)).toBeTruthy();
+    expect(s.getAllByText("Big Parent Limited")).toHaveLength(1);
+    expect(s.getByRole("link", { name: "Global LEI Index" }).getAttribute("rel")).toBe("noopener noreferrer");
+    expect(s.queryByText("Paid-up capital")).toBeNull();
+  });
+
+  it("credits the Ministry, the dataset and the licence when its figures are shown", () => {
+    const mca = { cin: "U74899DL1991PLC046774", name: "ACME HOLDINGS LIMITED", status: "ACTIVE", company_class: "Public", category: null, registered: "1991-12-16", authorised_capital: 2.5e9, paid_up_capital: 1.273e9, roc: null, address: null, activity: null };
+    state.registers = { lei: null, leiUrl: null, mca, mcaUrl: "https://www.data.gov.in/catalog/company-master-data" };
+    renderPage();
+    const s = within(section());
+    expect(s.getByText("Paid-up capital").nextSibling?.textContent).toContain("127");
+    expect(s.getByRole("link", { name: "Government Open Data License - India" })).toBeTruthy();
+    expect(s.getByRole("link", { name: "Company Master Data" })).toBeTruthy();
+    expect(section().textContent).toContain("Ministry of Corporate Affairs");
+  });
+
+  it("is absent when no register holds the company", () => {
+    state.registers = { lei: null, leiUrl: null, mca: null, mcaUrl: null };
+    renderPage();
+    expect(screen.queryByRole("heading", { name: "Company registration" })).toBeNull();
   });
 });

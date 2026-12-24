@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
+import type { LeiRecord, McaRecord } from "../../supabase/functions/_shared/unlisted-registers";
 import type { CompanyStory } from "../../supabase/functions/_shared/unlisted-news";
 import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 import { searchPipeline, type PipelineCompany } from "@/lib/ipo-pipeline";
@@ -104,6 +105,30 @@ export function useUnlistedNews(slug: string) {
     },
     enabled: slug !== "",
     staleTime: 60 * 60_000,
+    retry: 1,
+  });
+}
+
+export type UnlistedRegisters = { lei: LeiRecord | null; leiUrl: string | null; mca: McaRecord | null; mcaUrl: string | null };
+
+/** What the LEI index and the Ministry of Corporate Affairs' register say about one company (sync-unlisted-registers). */
+export function useUnlistedRegisters(slug: string) {
+  return useQuery<UnlistedRegisters>({
+    queryKey: ["unlisted-registers", slug],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from("unlisted_registers" as never) as ReturnType<typeof supabase.from>)
+        .select("source,data,source_url").eq("match_key", slug);
+      if (error) throw new Error(`Company registers did not load: ${error.message}`);
+      const rows = (data ?? []) as unknown as Array<{ source: string; data: unknown; source_url: string }>;
+      const of = (source: string) => rows.find((r) => r.source === source);
+      return {
+        lei: (of("lei")?.data as LeiRecord | undefined) ?? null, leiUrl: of("lei")?.source_url ?? null,
+        mca: (of("mca")?.data as McaRecord | undefined) ?? null, mcaUrl: of("mca")?.source_url ?? null,
+      };
+    },
+    enabled: slug !== "",
+    staleTime: 60 * 60_000,
+    // An extra, like the details: the page carries on without it.
     retry: 1,
   });
 }

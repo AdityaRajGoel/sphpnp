@@ -19,6 +19,7 @@ import { trailingReturns } from "@/lib/index-performance";
 import { useStockStatements } from "@/hooks/useStockStatements";
 import type { CorporateAction } from "@/hooks/useStockFundamentals";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
+import { useFilingFacts } from "@/hooks/useFilingFacts";
 import { fallbackStats, googleRoe } from "@/lib/statements";
 import { shortDate } from "@/lib/market-data";
 import SectionHeader from "@/components/ui/section-header";
@@ -45,6 +46,11 @@ import StockIndexLinks from "@/components/stock/StockIndexLinks";
 
 // recharts only for visitors who reach the chart; the page itself is small.
 const LiteStockChart = lazy(() => import("@/components/stock/LiteStockChart"));
+const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
+const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
+const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
+const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
+const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 const StockCharts = lazy(() => import("@/components/stock/StockCharts"));
 
@@ -72,6 +78,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   const st = useStockStatements(symbol);
   const hasStatements = Object.keys(st.statements).length > 0;
   const disclosures = useStockDisclosures(symbol);
+  const facts = useFilingFacts(symbol);
   const actions = useQuery({ queryKey: ["corporate-actions", symbol], queryFn: () => loadCorporateActions(symbol), staleTime: 60 * 60_000 }).data ?? NO_ACTIONS;
 
   const loading = security.isLoading || history.isLoading || st.loading;
@@ -168,12 +175,24 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             </div>
 
             <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
-              <CompanyProfileCard symbol={symbol} />
+              <CompanyProfileCard symbol={symbol} hasBoardCard={Boolean(facts?.governance)} />
+              {facts && (
+                <Suspense fallback={null}>
+                  <BoardGovernance filing={facts.governance} seats={facts.seats} />
+                  <SustainabilityFacts filing={facts.sustainability} />
+                </Suspense>
+              )}
             </MobileSection>
 
             <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
               <NewsFilingsTimeline symbol={symbol} name={name} />
             </MobileSection>
+
+            {facts && facts.segments.length > 0 && (
+              <MobileSection id="segments" title="Business segments" summary="What each part of the business sold and earned">
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}><BusinessSegments segments={facts.segments} /></Suspense>
+              </MobileSection>
+            )}
 
             {hasStatements && (
               <MobileSection id="financials" title="Financial statements" summary="Results, profit and loss, balance sheet, cash flow and ratios, with charts">
@@ -205,9 +224,15 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               </MobileSection>
             )}
 
-            <MobileSection id="filings" title="Documents, insider trades and deals" summary="Annual reports and concalls, insider and bulk deals, announcements and regulatory filings">
+            <MobileSection id="filings" title="Documents, insider trades and deals" summary="Annual reports and concalls, insider, related-party and bulk deals, shareholder votes and filings">
               {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
               {disclosures && <InsiderTrades trades={disclosures.trades} />}
+              {facts && (
+                <Suspense fallback={null}>
+                  <RelatedPartyDeals filing={facts.relatedParties} />
+                  <ShareholderVotes votes={facts.votes} />
+                </Suspense>
+              )}
               <StockExchangeFilings symbol={symbol} />
               <div className="grid gap-10 xl:grid-cols-2 [&>*]:min-w-0 empty:hidden">
                 {/* Its empty state says none are recorded, which is untrue before the sync reaches a stock. */}

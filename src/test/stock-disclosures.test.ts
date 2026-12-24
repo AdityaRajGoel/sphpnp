@@ -27,6 +27,7 @@ describe("insiderSummary", () => {
 describe("shortRupees", () => {
   it("writes rupees in crore, lakh or plain", () => {
     expect(shortRupees(4_30_00_000)).toBe("₹4.3 Cr");
+    expect(shortRupees(2_39_410_00_00_000)).toBe("₹2,39,410 Cr");
     expect(shortRupees(12_50_000)).toBe("₹12.5 L");
     expect(shortRupees(8500)).toBe("₹8,500");
     expect(shortRupees(-3_00_000)).toBe("-₹3.0 L");

@@ -12,7 +12,7 @@ export const TERM_ALIASES: Readonly<Record<string, string>> = {
   "circuit": "circuit", "circuit limit": "circuit", "upper circuit": "circuit", "lower circuit": "circuit", "price band": "price-band",
   "free float": "free-float", "promoter holding": "promoter-holding", "promoters": "promoter-holding", "pledged": "pledge", "pledged shares": "pledge", "promoter pledge": "pledge",
   "fii": "fii-dii", "dii": "fii-dii", "fii/dii": "fii-dii", "fpi": "fpi", "bulk deal": "bulk-deal", "bulk deals": "bulk-deal", "block deal": "block-deal", "block deals": "block-deal",
-  "ex-date": "ex-date", "ex date": "ex-date", "record date": "record-date", "isin": "isin", "beta": "beta", "india vix": "india-vix", "vix": "india-vix",
+  "ex-date": "ex-date", "ex date": "ex-date", "record date": "record-date", "isin": "isin", "cin": "cin", "lei": "lei", "beta": "beta", "india vix": "india-vix", "vix": "india-vix",
   "p/e": "pe", "p/e ratio": "pe", "pe": "pe", "pe ratio": "pe", "price to earnings": "pe", "p/b": "pb", "p/b ratio": "pb", "pb": "pb", "price to book": "pb", "p/s": "ps", "price to sales": "ps",
   "eps": "eps", "roe": "roe", "roce": "roce", "roa": "roa", "debt to equity": "de", "d/e": "de", "debt/equity": "de", "book value": "book-value", "book value per share": "book-value",
   "dividend yield": "dividend-yield", "div. yield": "dividend-yield", "payout ratio": "payout-ratio", "dividend payout": "payout-ratio",

@@ -2,10 +2,9 @@
 // name newspapers use (_shared/unlisted-seeds.ts), plus BSE filings by listed companies that name
 // the company. Sorting and filtering: _shared/unlisted-news.ts.
 //
-// A few companies per call, spaced out; the VPS runner calls it in a loop until a call reports
-// `wrapped`. Google answered 429 after about 250 quick searches (24 Dec 2026) and stock-news uses
-// the same feed from this server, so a refusal ends the pass at once with a 429: the runner stops
-// and the cursor starts the next run at the company that was refused.
+// Four companies an hour, so the whole list is read once a day. Asked faster, Google refuses this
+// server: 429 after five companies on 24 Dec 2026, with stock-news reading the same feed. A
+// refusal ends the call at once with a 429 and the cursor starts the next one at that company.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { allPages } from "../_shared/paging.ts";
@@ -19,10 +18,11 @@ import { companyKey } from "../_shared/unlisted-sources.ts";
 
 const JOB = "unlisted-news";
 const USER_AGENT = "Mozilla/5.0 (compatible; sphpnp-research/1.0; +https://www.sphpnp.com)";
-const BATCH = 12;
-const SPACING_MS = 4_000;
+const BATCH = 4;
+const SPACING_MS = 8_000;
 const FETCH_TIMEOUT_MS = 20_000;
-const RUN_BUDGET_MS = 130_000;
+/** The last company starts by then; its two searches fit in the 150 s the schedule allows. */
+const RUN_BUDGET_MS = 90_000;
 /** Stories saved per company per pass; older ones already stored stay. */
 const STORY_LIMIT = 40;
 const FILING_LIMIT = 60;

@@ -106,6 +106,9 @@ Company statements - 95% of stocks have the quarter ended|select percentile_disc
 Stock news|select max(fetched_at) from stock_news|3
 Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3
 Unlisted company news|select max(updated_at) from unlisted_company_news|3
+Unlisted company registers (weekly)|select max(fetched_at) from unlisted_registers|10
+Company filing facts - sync|select max(fetched_at) from stock_filing_facts|4
+Company filing facts - votes|select max(period_end) from stock_filing_facts where kind = 'votes'|30
 EOF
 )
 

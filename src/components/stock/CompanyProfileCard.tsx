@@ -36,13 +36,14 @@ function Fact({ label, children }: { label: React.ReactNode; children: React.Rea
   );
 }
 
-function Directors({ directors }: { directors: CompanyProfileData["directors"] }) {
+function Directors({ directors: listed, officersOnly }: { directors: CompanyProfileData["directors"]; officersOnly: boolean }) {
   const [all, setAll] = useState(false);
+  const directors = officersOnly ? listed.filter((d) => directorKind(d.designation) === "officer") : listed;
   if (directors.length === 0) return null;
   const shown = all ? directors : directors.slice(0, DIRECTORS_SHOWN);
   return (
     <div className="mt-6 border-t border-border pt-5">
-      <h3 className="text-sm font-semibold">Board and key officers ({directors.length})</h3>
+      <h3 className="text-sm font-semibold">{officersOnly ? "Key officers" : "Board and key officers"} ({directors.length})</h3>
       <div className="mt-2 overflow-x-auto">
         <table className="data-table w-full min-w-[420px] text-sm">
           <caption className="sr-only">Directors and key managerial personnel as listed with BSE</caption>
@@ -71,7 +72,7 @@ function Directors({ directors }: { directors: CompanyProfileData["directors"] }
 }
 
 /** About the company: exchange-filed facts (industry, website, registrar, auditors, board). Facts only, no company copy. */
-export default function CompanyProfileCard({ symbol }: { symbol: string }) {
+export default function CompanyProfileCard({ symbol, hasBoardCard = false }: { symbol: string; /** The board has its own card below, so only officers are listed here. */ hasBoardCard?: boolean }) {
   const { data, isPending, isError } = useQuery({ queryKey: ["company-profile", symbol], queryFn: () => loadCompanyProfile(symbol), staleTime: STALE_MS });
   if (isError || (!isPending && !data)) return null;
   if (isPending) return <Skeleton className="h-56 w-full" />;
@@ -101,7 +102,7 @@ export default function CompanyProfileCard({ symbol }: { symbol: string }) {
           {p.listing_date && <Fact label="Listed on BSE since">{date(p.listing_date)}</Fact>}
           {p.market_lot !== null && <Fact label="Market lot">{p.market_lot} share{p.market_lot === 1 ? "" : "s"}</Fact>}
         </dl>
-        <Directors directors={directors} />
+        <Directors directors={directors} officersOnly={hasBoardCard} />
         <p className="mt-5 text-xs text-muted-foreground">Source: BSE company information, as of {date(p.updated_at)}. Links marked as the company&apos;s site leave Rajat Finance; we do not endorse what they carry.</p>
       </Card>
     </motion.section>

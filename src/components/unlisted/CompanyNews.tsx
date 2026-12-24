@@ -34,7 +34,7 @@ function StoryRow({ story }: { story: UnlistedStory }) {
           <span className="block text-xs font-medium text-muted-foreground">{TOPIC_LABEL[story.topic]}</span>
           <span className="mt-0.5 block break-words font-medium group-hover:text-secondary group-hover:underline">{story.title}</span>
           <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
-            {story.kind === "filing" ? `BSE filing by ${story.source}` : story.source}{story.published_at ? ` · ${day(story.published_at)}` : ""}
+            {story.source}{story.published_at ? ` · ${day(story.published_at)}` : ""}
           </span>
         </span>
         <ExternalLink className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function CompanyNews({ stories, companyName }: { stories: UnlistedStory[]
           {expanded ? "Show fewer" : `Show all ${filtered.length}`}
         </Button>
       )}
-      <p className="text-xs text-muted-foreground">Headlines naming the company, sorted by subject automatically; each opens the publisher's own page. BSE filings are made by listed companies that name it. Not a view on the shares.</p>
+      <p className="text-xs text-muted-foreground">Headlines naming the company, sorted by subject automatically; each opens the publisher's own page. Filings are the company's own, or a listed company's that names it. Not a view on the shares.</p>
     </section>
   );
 }

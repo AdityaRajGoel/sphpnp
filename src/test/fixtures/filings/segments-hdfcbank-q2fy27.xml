@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrli:xbrl>
+<in-capmkt:IsCompanyReportingMultisegmentOrSingleSegment contextRef="OneD">Multi segment</in-capmkt:IsCompanyReportingMultisegmentOrSingleSegment>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable11D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable11D" decimals="-6" unitRef="INR">191503000000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable12D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable12D" decimals="-5" unitRef="INR">791121600000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable13D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable13D" decimals="-5" unitRef="INR">527438700000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable14D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable14D" decimals="-6" unitRef="INR">97002000000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable15D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable15D" decimals="-5" unitRef="INR">268202100000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable16D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable16D" decimals="-5" unitRef="INR">52808600000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable17D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="OneReportable17D" decimals="-7" unitRef="INR">0</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable11D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable11D" decimals="-5" unitRef="INR">373426800000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable12D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable12D" decimals="-5" unitRef="INR">1550009600000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable13D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable13D" decimals="-5" unitRef="INR">1014147200000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable14D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable14D" decimals="-5" unitRef="INR">187442300000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable15D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable15D" decimals="-5" unitRef="INR">627720400000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable16D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable16D" decimals="-5" unitRef="INR">102550100000</in-capmkt:SegmentRevenue>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable17D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentRevenue contextRef="FourReportable17D" decimals="-7" unitRef="INR">0</in-capmkt:SegmentRevenue>
+<in-capmkt:SegmentRevenue contextRef="OneD" decimals="-6" unitRef="INR">1928076000000</in-capmkt:SegmentRevenue>
+<in-capmkt:SegmentRevenue contextRef="FourD" decimals="-5" unitRef="INR">3855296400000</in-capmkt:SegmentRevenue>
+<in-capmkt:InterSegmentRevenue contextRef="OneD" decimals="-5" unitRef="INR">634489100000</in-capmkt:InterSegmentRevenue>
+<in-capmkt:InterSegmentRevenue contextRef="FourD" decimals="-5" unitRef="INR">1230605900000</in-capmkt:InterSegmentRevenue>
+<in-capmkt:SegmentRevenueFromOperations contextRef="OneD" decimals="-5" unitRef="INR">1293586900000</in-capmkt:SegmentRevenueFromOperations>
+<in-capmkt:SegmentRevenueFromOperations contextRef="FourD" decimals="-5" unitRef="INR">2624690500000</in-capmkt:SegmentRevenueFromOperations>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable21D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable21D" decimals="-5" unitRef="INR">20991700000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable22D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable22D" decimals="-5" unitRef="INR">105215900000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable23D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable23D" decimals="-5" unitRef="INR">105632400000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable24D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable24D" decimals="-6" unitRef="INR">32975000000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable25D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable25D" decimals="-5" unitRef="INR">20055900000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable26D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable26D" decimals="-5" unitRef="INR">7471500000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable27D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneReportable27D" decimals="-6" unitRef="INR">-5717000000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable21D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable21D" decimals="-5" unitRef="INR">45057600000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable22D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable22D" decimals="-5" unitRef="INR">206529100000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable23D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable23D" decimals="-5" unitRef="INR">209272800000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable24D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable24D" decimals="-5" unitRef="INR">60933100000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable25D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable25D" decimals="-5" unitRef="INR">37559700000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable26D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable26D" decimals="-5" unitRef="INR">10816300000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:DescriptionOfReportableSegment contextRef="FourReportable27D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourReportable27D" decimals="-5" unitRef="INR">-11611600000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="OneD" decimals="-5" unitRef="INR">286625400000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts contextRef="FourD" decimals="-6" unitRef="INR">558557000000</in-capmkt:SegmentProfitLossBeforeTaxAndFinanceCosts>
+<in-capmkt:SegmentFinanceCosts contextRef="OneD" decimals="-7" unitRef="INR">0</in-capmkt:SegmentFinanceCosts>
+<in-capmkt:SegmentFinanceCosts contextRef="FourD" decimals="-7" unitRef="INR">0</in-capmkt:SegmentFinanceCosts>
+<in-capmkt:SegmentProfitBeforeTax contextRef="OneD" decimals="-5" unitRef="INR">286625400000</in-capmkt:SegmentProfitBeforeTax>
+<in-capmkt:SegmentProfitBeforeTax contextRef="FourD" decimals="-6" unitRef="INR">558557000000</in-capmkt:SegmentProfitBeforeTax>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable31D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable31I" decimals="-5" unitRef="INR">11066060600000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable32D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable32I" decimals="-5" unitRef="INR">16723243900000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable33D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable33I" decimals="-5" unitRef="INR">16604685400000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable34D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable34I" decimals="-5" unitRef="INR">1187195900000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable35D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable35I" decimals="-5" unitRef="INR">4524603900000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable36D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable36I" decimals="-5" unitRef="INR">1356214200000</in-capmkt:SegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable37D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentAssets contextRef="OneReportable37I" decimals="-5" unitRef="INR">196411900000</in-capmkt:SegmentAssets>
+<in-capmkt:SegmentAssets contextRef="OneI" decimals="-5" unitRef="INR">51658415800000</in-capmkt:SegmentAssets>
+<in-capmkt:NetSegmentAssets contextRef="OneI" decimals="-5" unitRef="INR">51658415800000</in-capmkt:NetSegmentAssets>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable41D">Treasury</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable41I" decimals="-5" unitRef="INR">1173783500000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable42D">Retail Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable42I" decimals="-5" unitRef="INR">26776187600000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable43D">Wholesale Banking</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable43I" decimals="-5" unitRef="INR">11646642200000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable44D">Other Banking Operations</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable44I" decimals="-5" unitRef="INR">41924700000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable45D">Insurance Business</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable45I" decimals="-5" unitRef="INR">4326571400000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable46D">Others</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable46I" decimals="-5" unitRef="INR">1075178500000</in-capmkt:SegmentLiabilities>
+<in-capmkt:DescriptionOfReportableSegment contextRef="OneReportable47D">Unallocated</in-capmkt:DescriptionOfReportableSegment>
+<in-capmkt:SegmentLiabilities contextRef="OneReportable47I" decimals="-5" unitRef="INR">6618127900000</in-capmkt:SegmentLiabilities>
+<in-capmkt:SegmentLiabilities contextRef="OneI" decimals="-5" unitRef="INR">51658415800000</in-capmkt:SegmentLiabilities>
+<in-capmkt:NetSegmentLiabilities contextRef="OneI" decimals="-5" unitRef="INR">51658415800000</in-capmkt:NetSegmentLiabilities>
+</xbrli:xbrl>
