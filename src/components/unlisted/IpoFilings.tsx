@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { FILING_LABEL, isSebiUrl, type PipelineCompany } from "@/lib/ipo-pipeline";
 
-const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /** The company's offer documents on SEBI's site: the fullest account of its business there is. */
 export function IpoFilings({ company }: { company: PipelineCompany }) {

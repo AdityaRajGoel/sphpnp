@@ -41,7 +41,7 @@ import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 const inr = (n: number, digits = 2) => (digits === 2 ? formatSharePrice(n) : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`);
 const crore = formatCrore;
 const pct = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)}%`);
-const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 function faqFor(c: UnlistedCompany): { q: string; a: string }[] {
   return [
