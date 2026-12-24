@@ -16,6 +16,7 @@ import {
   KINDS, MAX_LEGS, PICKER_SERIES, cleanExpiries, pickContracts, seriesFor, sortedStrikes, toOption, tradeable, upstreamDate,
   validExpiry, validPositions, validQuery, validSymbol, type Contract, type Kind, type Position,
 } from "../_shared/span-margin.ts";
+import { readJsonObject } from "../_shared/request-body.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -127,7 +128,7 @@ async function calculate(positions: Position[]) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const body = await req.json().catch(() => ({}));
+  const body = await readJsonObject(req);
   try {
     if (body.action === "search") {
       if (!validQuery(body.query)) return json({ success: false, error: "Type at least two letters of a symbol" }, 400);

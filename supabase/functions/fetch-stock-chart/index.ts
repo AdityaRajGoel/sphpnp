@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { readJsonObject } from "../_shared/request-body.ts";
+import { fetchYahooChart, readChartRequest, toYahoo, type ChartRange } from "../_shared/stock-chart-request.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,29 +7,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Map NSE symbols to Yahoo Finance symbols
-function toYahoo(symbol: string): string {
-  if (symbol === "NIFTY" || symbol === "NIFTY 50") return "^NSEI";
-  if (symbol === "BANKNIFTY" || symbol === "BANK NIFTY") return "^NSEBANK";
-  if (symbol === "SENSEX") return "^BSESN";
-  if (symbol === "NIFTYIT" || symbol === "NIFTY IT") return "^CNXIT";
-  if (symbol === "FINNIFTY" || symbol === "NIFTY FIN" || symbol === "NIFTYFIN") return "NIFTY_FIN_SERVICE.NS";
-  
-  // Handle special characters
-  const cleaned = symbol.replaceAll("&", "%26");
-
-  // Idempotent: callers may pass a bare NSE code ("WIPRO") or a symbol that is
-  // already Yahoo-shaped. fetch-stock-prices now forwards the latter, and
-  // appending unconditionally produced "HDFCLIFE.NS.NS", which Yahoo answers
-  // with a 404.
-  if (/^\^/.test(cleaned) || /\.(NS|BO)$/i.test(cleaned)) return cleaned;
-
-  return `${cleaned}.NS`;
-}
-
-type TimeRange = "1d" | "5d" | "1mo" | "3mo" | "6mo" | "1y" | "5y";
-
-const INTERVAL_MAP: Record<TimeRange, string> = {
+const INTERVAL_MAP: Record<ChartRange, string> = {
   "1d": "5m",
   "5d": "15m",
   "1mo": "1d",
@@ -44,29 +23,26 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { symbol, range = "3mo" } = await req.json().catch(() => ({ symbol: "", range: "3mo" }));
-
-    if (!symbol) {
-      return new Response(JSON.stringify({ success: false, error: "Symbol required" }), {
+    const request = readChartRequest(await readJsonObject(req));
+    if (!request) {
+      return new Response(JSON.stringify({ success: false, error: "A valid symbol is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const timeRange = (["1d", "5d", "1mo", "3mo", "6mo", "1y", "5y"].includes(range) ? range : "3mo") as TimeRange;
+    const { symbol, range: timeRange } = request;
     const interval = INTERVAL_MAP[timeRange];
     const yahooSymbol = toYahoo(symbol);
-    const chartUrl = (sym: string) => `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=${timeRange}&interval=${interval}&includePrePost=false`;
-    const headers = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" };
 
     let sym = yahooSymbol;
-    let res = await fetch(chartUrl(sym), { headers });
+    let res = await fetchYahooChart(sym, timeRange, interval);
     // A BSE-only company (NSDL) has no NSE listing; when the symbol was
     // given bare and NSE's is not found, its BSE listing is the chart.
     if (res.status === 404 && yahooSymbol.endsWith(".NS") && !/\.NS$/i.test(symbol)) {
       await res.body?.cancel();
       sym = yahooSymbol.replace(/\.NS$/, ".BO");
-      res = await fetch(chartUrl(sym), { headers });
+      res = await fetchYahooChart(sym, timeRange, interval);
     }
 
     if (!res.ok) {
@@ -91,7 +67,7 @@ Deno.serve(async (req) => {
     // last session instead: five days at the same 5-minute grain, cut to the
     // last date that traded. `session` tells the page which day it is.
     if (timeRange === "1d" && !(result.indicators?.quote?.[0]?.close ?? []).some((c: number | null) => c != null)) {
-      const back = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=5d&interval=5m&includePrePost=false`, { headers });
+      const back = await fetchYahooChart(sym, "5d", "5m");
       const fallback = back.ok ? (await back.json())?.chart?.result?.[0] : null;
       if (fallback) source = fallback;
     }
@@ -138,7 +114,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error("Error:", e);
-    return new Response(JSON.stringify({ success: false, error: e.message }), {
+    return new Response(JSON.stringify({ success: false, error: "Chart data is temporarily unavailable" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

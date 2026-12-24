@@ -13,8 +13,8 @@ import { aiDailyCap, aiDayBucket, dailyCapBody, secondsUntilIstMidnight } from "
 import { parseLanguage, withLanguage, type ResponseLanguage } from "../_shared/response-language.ts";
 import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
 import {
-  CHAT_SYSTEM_PROMPT, buildAssistantPrompt, cleanRoute, fetchNewsSources, groundingSources, headlinesBlock,
-  insertBeforeQuestion, newsQuery, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
+  CHAT_SYSTEM_PROMPT, SCOPE_REMINDER, buildAssistantPrompt, cleanRoute, fetchNewsSources, groundingSources, headlinesBlock,
+  insertBeforeQuestion, newsQuery, offTopicReply, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
   type Source,
 } from "../_shared/chat-assist.ts";
 import { buildAssistantContext } from "../_shared/assistant-context.ts";
@@ -1343,7 +1343,7 @@ ${chatHistory.map((m: any) => `**${m.role === 'user' ? 'CLIENT' : 'ANALYST'}:** 
   prompt += `## Client's Question
 ${chatMessage}
 
-Answer directly from the data above, citing the specific figures and price levels it holds.`;
+${SCOPE_REMINDER} Otherwise answer directly from the data above, citing the specific figures and price levels it holds.`;
   return prompt;
 }
 
@@ -1671,6 +1671,15 @@ serve(async (req) => {
       }));
       (result.result as any).structured_data = sd;
       result = { ...result, result: researchOnly(result.result) };
+    }
+
+    // Out of scope: the set reply, without the sources a web search may have gathered on the way.
+    const offTopic = is_chat ? offTopicReply(result.result, language) : null;
+    if (offTopic) {
+      console.log("[AI Chat] out of scope, declined");
+      result = { ...result, result: offTopic };
+      webSources = [];
+      webState = "off";
     }
 
     console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''}`);

@@ -1,4 +1,5 @@
 import { normaliseIndianMobile } from "../_shared/indian-mobile.ts";
+import { readJsonObject } from "../_shared/request-body.ts";
 import { clientIp } from "../_shared/client-ip.ts";
 
 const corsHeaders = {
@@ -116,7 +117,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const body = await req.json();
+    const body = await readJsonObject(req);
 
     // Honeypot check - if the hidden field has a value, it's a bot
     if (body._website && typeof body._website === 'string' && body._website.trim().length > 0) {

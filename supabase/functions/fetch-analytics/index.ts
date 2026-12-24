@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { readJsonObject } from "../_shared/request-body.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { clientIp as visitorIp, safeEqual } from "../_shared/client-ip.ts";
 
@@ -51,8 +52,7 @@ serve(async (req) => {
       });
     }
 
-    const body = await req.json().catch(() => ({}));
-    const { password, period } = body;
+    const { password, period } = await readJsonObject(req);
 
     // Verify admin password
     const adminPassword = Deno.env.get("ADMIN_PASSWORD");

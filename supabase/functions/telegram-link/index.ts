@@ -2,6 +2,7 @@
 // /start handler (telegram-webhook) redeems the token and subscribes the chat.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { readJsonObject } from "../_shared/request-body.ts";
 import { clientIp } from "../_shared/client-ip.ts";
 
 const cors = {
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
   const bot = Deno.env.get("TELEGRAM_BOT_USERNAME");
   if (!bot) return json({ error: "Telegram alerts are not set up yet" }, 503);
 
-  const body = await req.json().catch(() => ({})) as { symbols?: unknown };
+  const body = await readJsonObject<{ symbols: unknown }>(req);
   const symbols = Array.isArray(body.symbols)
     ? [...new Set(body.symbols.filter((s): s is string => typeof s === "string").map((s) => s.toUpperCase()).filter((s) => SYMBOL.test(s)))].slice(0, MAX_SYMBOLS)
     : [];

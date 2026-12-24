@@ -7,6 +7,7 @@
 // stored company name, never from caller input.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { readJsonObject } from "../_shared/request-body.ts";
 import { parseStockNewsRss, stockNewsQuery, type NewsItem } from "../_shared/google-news.ts";
 
 const cors = {
@@ -22,7 +23,7 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const { symbol: raw } = await req.json().catch(() => ({ symbol: "" }));
+  const { symbol: raw } = await readJsonObject(req);
   const symbol = typeof raw === "string" ? raw.trim().toUpperCase() : "";
   if (!/^[A-Z0-9&-]{1,20}$/.test(symbol)) return json({ error: "A valid NSE symbol is required" }, 400);
 

@@ -3,6 +3,8 @@
 // directly. Responses are cached per scheme for six hours: NAVs publish once a
 // day, and the history is up to a few thousand points.
 
+import { readJsonObject } from "../_shared/request-body.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -17,7 +19,7 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const { scheme_code: raw } = await req.json().catch(() => ({ scheme_code: "" }));
+  const { scheme_code: raw } = await readJsonObject(req);
   const code = typeof raw === "string" || typeof raw === "number" ? String(raw).trim() : "";
   // AMFI scheme codes are plain integers; anything else never reaches the upstream URL.
   if (!/^\d{3,7}$/.test(code)) return json({ success: false, error: "A numeric AMFI scheme code is required" }, 400);
