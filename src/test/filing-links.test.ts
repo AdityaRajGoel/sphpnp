@@ -84,6 +84,13 @@ describe("withoutRelatives", () => {
     ["Acme Romania S.r.l.", "Sister Concern of Holding Company"], ["Acme Industries Limited", "Entities controlled by KMP or their relatives"],
   ])("keeps %s, filed as %s", (party, relationship) => expect(withoutRelatives(party, relationship)).toEqual({ party, relationship }));
 
+  it.each(["Mrs. Jane Roe wife of Mr. John Roe", "Mr. Jack Roe, Father of Mr. John Roe", "Mr. Jack Roe (Relative of (Non Executive Director))", RELATIVE])(
+    "hides %s whatever the relationship column says", (party) => expect(withoutRelatives(party, "Other Related Party")).toEqual({ party: RELATIVE, relationship: null }));
+
+  it("keeps a firm whose name mentions a relative", () => {
+    expect(withoutRelatives("Roe Traders (firm of brother of director)", "Other related party").party).toBe("Roe Traders (firm of brother of director)");
+  });
+
   it("keeps the company but not a sentence that names a relative", () => {
     const filed = withoutRelatives("Roe Limited", "Mrs. Jane Roe, wife of Mr. John Roe, is the director & shareholder");
     expect(filed.party).toBe("Roe Limited");

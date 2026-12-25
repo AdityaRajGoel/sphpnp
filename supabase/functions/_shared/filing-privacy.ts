@@ -13,8 +13,12 @@ const ORGANISATION_SUBJECT = /\b(?:compan(?:y|ies)|entit(?:y|ies)|firms?|enterpr
 const ORGANISATION_NAME = /\b(?:limited|ltd|llp|pvt|private|inc|llc|fze|fzco|dmcc|gmbh|plc|corp|corporation|company|co|firm|trust|foundation|society|association|club|centre|center|kendra|school|college|university|institute|academy|hospitals?|clinic|institutions?|infrastructures?|farms?|exims?|laborator(?:y|ies)|industr(?:y|ies)|enterprises?|ventures?|holdings?|investments?|investors?|estates?|exports?|imports?|international|overseas|trad(?:ers|ing)|agenc(?:y|ies)|services|solutions|systems|technologies|chemicals?|textiles?|motors|brands|foods?|alloys|associates|partners|consultan(?:cy|ts))\b/i;
 const NAMES_A_RELATIVE = /\b(?:shri|smt|mr|mrs|ms|dr|late)\b|\b(?:son|daughter|wife|husband|spouse|brother|sister|father|mother|niece|nephew)s?(?:'s)?\s+(?:wife\s+|husband\s+)?of\b/i;
 
+/** Some companies write the family link into the name itself: "Mrs. X wife of Mr. Y", filed as "Other related party". */
+const PARTY_IS_A_RELATIVE = /\b(?:relative|son|daughter|wife|husband|spouse|brother|sister|father|mother|niece|nephew)\s+of\b/i;
+
 /** The party and relationship as they may be shown. */
 export function withoutRelatives(party: string, relationship: string | null): { party: string; relationship: string | null } {
+  if (PARTY_IS_A_RELATIVE.test(party) && !ORGANISATION_NAME.test(party)) return { party: RELATIVE, relationship: null };
   const family = FAMILY.exec(relationship ?? "");
   if (!relationship || !family) return { party, relationship };
   const isOrganisation = ORGANISATION_NAME.test(party) || ORGANISATION_SUBJECT.test(relationship.slice(0, family.index + family[0].length));
