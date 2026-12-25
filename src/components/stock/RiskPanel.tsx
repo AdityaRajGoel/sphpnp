@@ -106,8 +106,8 @@ export default function RiskPanel({ analytics }: { analytics: PriceAnalytics | n
     <motion.section {...revealSection} aria-labelledby="risk-heading">
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-secondary" />
+          <div className="flex items-start gap-2">
+            <Activity className="mt-0.5 w-5 h-5 text-secondary shrink-0" />
             <div>
               <h2 id="risk-heading" className="text-h3">Risk &amp; trend</h2>
               <p className="text-xs text-muted-foreground">

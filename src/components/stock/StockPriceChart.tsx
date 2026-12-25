@@ -100,8 +100,8 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
     <motion.section {...revealItem()} aria-labelledby={`chart-${symbol}`} className="h-full">
       <Card className="h-full p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <LineChartIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <LineChartIcon className="mt-1 h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
             <div>
               <h2 id={`chart-${symbol}`} className="text-h3">Price history</h2>
               <p className="text-xs text-muted-foreground">How the share price moved. Dashed lines are 20 and 50-day averages.</p>

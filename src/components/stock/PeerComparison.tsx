@@ -29,7 +29,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
     <motion.section {...revealSection} aria-labelledby="peers-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="peers-heading" className="flex items-center gap-2 text-h3">
-          <Users className="h-5 w-5 text-secondary" aria-hidden="true" /> Peer comparison
+          <Users className="h-5 w-5 text-secondary shrink-0" aria-hidden="true" /> Peer comparison
         </h2>
         <Link to={`/screener?sector=${encodeURIComponent(peers.sector)}`} className="link-arrow text-sm font-medium text-secondary">
           All {peers.size} in {peers.sector}

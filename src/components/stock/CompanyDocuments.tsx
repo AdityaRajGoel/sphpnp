@@ -59,7 +59,7 @@ export default function CompanyDocuments({ documents }: { documents: ScreenerPro
         )}
         {credit_ratings.length > 0 && (
           <Card className="p-4">
-            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-secondary" aria-hidden="true" />Credit ratings</h3>
+            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />Credit ratings</h3>
             <LinkList items={credit_ratings.slice(0, LIMIT).map((d) => ({ key: d.url, label: d.title, note: d.note, url: d.url }))} />
           </Card>
         )}

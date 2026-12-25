@@ -43,7 +43,7 @@ export default function LegalWatch({ symbol }: { symbol: string }) {
     <motion.section {...revealSection} aria-labelledby="legal-heading">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="legal-heading" className="flex items-center gap-2 text-h3">
-          <Scale className="h-5 w-5 text-secondary" aria-hidden="true" /> Legal &amp; regulatory watch
+          <Scale className="h-5 w-5 text-secondary shrink-0" aria-hidden="true" /> Legal &amp; regulatory watch
         </h2>
         <p className="text-sm text-muted-foreground tabular-nums">
           {data.length} disclosure{data.length === 1 ? "" : "s"}

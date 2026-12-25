@@ -133,7 +133,7 @@ export default function IpoDetailPage() {
 }
 
 const Message = ({ text }: { text: string }) => <Card><CardContent className="p-8 text-center"><h1 className="font-heading text-2xl font-bold">IPO details unavailable</h1><p className="text-muted-foreground mt-2">{text}</p><Link className="text-secondary text-sm font-semibold inline-block mt-3" to="/ipo">Browse the IPO tracker</Link></CardContent></Card>;
-const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof BarChart3; title: string; subtitle?: string }) => <div className="flex items-center gap-2"><Icon className="w-5 h-5 text-secondary" /><div><h2 className="text-h3">{title}</h2>{subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}</div></div>;
+const SectionTitle = ({ icon: Icon, title, subtitle }: { icon: typeof BarChart3; title: string; subtitle?: string }) => <div className="flex items-start gap-2"><Icon className="mt-0.5 w-5 h-5 text-secondary shrink-0" /><div><h2 className="text-h3">{title}</h2>{subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}</div></div>;
 
 /** A bar that grows from the left once scrolled into view (scaleX, transform only). */
 const GrowBar = ({ pct }: { pct: number }) => (

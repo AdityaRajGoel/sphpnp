@@ -24,7 +24,7 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
     <motion.section {...revealSection} aria-labelledby="efficiency-heading">
       <Card className="p-4 sm:p-5">
         <h2 id="efficiency-heading" className="flex items-center gap-2 text-h3">
-          <Timer className="h-4 w-4 text-secondary" aria-hidden="true" /> Working-capital cycle
+          <Timer className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" /> Working-capital cycle
         </h2>
         <TileGrid plain phone={1} tablet={2} desktop={5} className="mt-4">
           {lines.map((line) => {

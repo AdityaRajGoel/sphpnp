@@ -77,13 +77,13 @@ export default function SebiActionsList({ symbol }: { symbol: string }) {
       </div>
       {corporate.length > 0 && (
         <div>
-          <h3 className="mb-3 flex items-center gap-2 font-semibold"><Landmark className="h-4 w-4 text-secondary" />Buybacks, open offers &amp; rights issues</h3>
+          <h3 className="mb-3 flex items-center gap-2 font-semibold"><Landmark className="h-4 w-4 text-secondary shrink-0" />Buybacks, open offers &amp; rights issues</h3>
           <ActionList actions={corporate} />
         </div>
       )}
       {orders.length > 0 && (
         <div>
-          <h3 className="mb-3 flex items-center gap-2 font-semibold"><Gavel className="h-4 w-4 text-secondary" />Regulatory orders</h3>
+          <h3 className="mb-3 flex items-center gap-2 font-semibold"><Gavel className="h-4 w-4 text-secondary shrink-0" />Regulatory orders</h3>
           <ActionList actions={orders} />
         </div>
       )}

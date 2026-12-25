@@ -56,7 +56,7 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
     <Card className="min-w-0">
       <CardContent className="p-4 md:p-6">
         <div className="flex items-center gap-2">
-          <Landmark className="w-5 h-5 text-secondary" />
+          <Landmark className="w-5 h-5 text-secondary shrink-0" />
           <h2 className="text-h3">Issue details</h2>
         </div>
 

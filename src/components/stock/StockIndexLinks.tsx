@@ -39,7 +39,7 @@ export default function StockIndexLinks({ symbol }: { symbol: string }) {
   return (
     <section aria-labelledby="stock-links" className="rounded-surface bg-card px-4 py-3">
       <h2 id="stock-links" className="flex items-center gap-2 text-sm font-semibold">
-        <Layers className="h-4 w-4 text-secondary" aria-hidden="true" /> {symbol} in NSE indices and F&amp;O
+        <Layers className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" /> {symbol} in NSE indices and F&amp;O
       </h2>
       {data.indices.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -54,7 +54,7 @@ export default function StockIndexLinks({ symbol }: { symbol: string }) {
       )}
       {data.lotSize !== null && (
         <Link to={`/margin-calculator?symbol=${encodeURIComponent(symbol)}`} className="link-arrow mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-secondary">
-          <Calculator className="h-4 w-4" aria-hidden="true" /> F&amp;O margin for one lot of {symbol} ({data.lotSize.toLocaleString("en-IN")} shares)
+          <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" /> F&amp;O margin for one lot of {symbol} ({data.lotSize.toLocaleString("en-IN")} shares)
         </Link>
       )}
     </section>

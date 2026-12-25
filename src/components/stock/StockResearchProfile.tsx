@@ -33,7 +33,7 @@ export default function StockResearchProfile({ symbol }: { symbol: string }) {
     <motion.section {...revealSection} aria-labelledby="research-profile">
       <Card className="p-4 sm:p-5">
         <h2 id="research-profile" className="flex items-center gap-2 text-h3">
-          <Sigma className="h-4 w-4 text-secondary" aria-hidden="true" /> Derived metrics
+          <Sigma className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" /> Derived metrics
         </h2>
 
         {derived.length > 0 && (

@@ -28,7 +28,7 @@ export default function IPOAllotmentCard({ ipo }: { ipo: Ipo }) {
     <Card className="min-w-0">
       <CardContent className="p-4 md:p-6">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="h-5 w-5 text-secondary" aria-hidden="true" />
+          <ClipboardCheck className="h-5 w-5 text-secondary shrink-0" aria-hidden="true" />
           <h2 className="text-h3">Allotment status</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
