@@ -53,6 +53,10 @@ const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
+const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
+const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
+const ClosestCompanies = lazy(() => import("@/components/stock/ClosestCompanies"));
+const ResultReactions = lazy(() => import("@/components/stock/ResultReactions"));
 const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
@@ -62,6 +66,9 @@ import { useStockAnalytics } from "@/hooks/useStockAnalytics";
 import ShareholdingTable from "@/components/stock/ShareholdingTable";
 import StockResearchProfile from "@/components/stock/StockResearchProfile";
 import KeyRatios from "@/components/stock/KeyRatios";
+import { useCompanyLinks } from "@/hooks/useCompanyLinks";
+import { useBusinessPeers, useResultReactions } from "@/hooks/useStockContext";
+import { pageFinder } from "@/lib/company-links";
 import MobileSection from "@/components/mobile/MobileSection";
 import PeerComparison from "@/components/stock/PeerComparison";
 import EfficiencyDays from "@/components/stock/EfficiencyDays";
@@ -87,7 +94,13 @@ export default function StockPage() {
   const st = useStockStatements(symbol);
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
-  const showCompany = hasCompanySection(useCompanyProfile(symbol), facts);
+  const companyProfile = useCompanyProfile(symbol);
+  const showCompany = hasCompanySection(companyProfile, facts);
+  const links = useCompanyLinks("stock", symbol);
+  const findPage = useMemo(() => pageFinder(links?.named ?? []), [links]);
+  const peers = useBusinessPeers(symbol?.toUpperCase(), companyProfile.data?.profile.sub_industry);
+  // Shown to visitors only, beside the price moves.
+  const reactions = useResultReactions(isPrerender() ? undefined : symbol?.toUpperCase());
   const analytics = useStockAnalytics(symbol);
   // Same query StockIndexLinks runs further down, so the F&O chip costs no request.
   const membership = useStockMembership(symbol?.toUpperCase());
@@ -281,6 +294,7 @@ export default function StockPage() {
             {s.header && interactive && (
               <MobileSection id="moves" title="Around recent price moves" summary="Big days in the price, with the filings and deals dated near them">
                 <WhatHappened symbol={s.header.symbol} disclosures={disclosures} />
+                <Suspense fallback={null}><ResultReactions reactions={reactions} /></Suspense>
               </MobileSection>
             )}
 
@@ -297,6 +311,7 @@ export default function StockPage() {
               <MobileSection id="peers" title="Peers and derived metrics" summary="The sector's largest companies side by side, and figures computed from this one's">
                 <StockResearchProfile symbol={s.header.symbol} />
                 <PeerComparison symbol={s.header.symbol} />
+                <Suspense fallback={null}><ClosestCompanies peers={peers} symbol={s.header.symbol} /></Suspense>
               </MobileSection>
             )}
 
@@ -320,6 +335,7 @@ export default function StockPage() {
                 {facts && (
                   <Suspense fallback={null}>
                     <BoardGovernance filing={facts.governance} seats={facts.seats} />
+                    <GroupCompanies filing={facts.relatedParties} findPage={findPage} />
                     <SustainabilityFacts filing={facts.sustainability} />
                   </Suspense>
                 )}
@@ -409,10 +425,11 @@ export default function StockPage() {
             {disclosures && <InsiderTrades trades={disclosures.trades} />}
             {facts && (
               <Suspense fallback={null}>
-                <RelatedPartyDeals filing={facts.relatedParties} />
+                <RelatedPartyDeals filing={facts.relatedParties} findPage={findPage} />
                 <ShareholderVotes votes={facts.votes} />
               </Suspense>
             )}
+            {links && s.header && <Suspense fallback={null}><NamedInFilings links={links.namedBy} name={s.header.name.replace(/\s+(limited|ltd\.?)$/i, "")} /></Suspense>}
             {s.header && interactive && <StockExchangeFilings symbol={s.header.symbol} />}
             {/* Each across the page, its own cards side by side. Paired two to a row, a
                 three-line list sat beside a twenty-row one and left up to 980px blank. */}

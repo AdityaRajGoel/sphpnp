@@ -83,7 +83,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
         </div>
       </Card>
       <p className="mt-2 text-xs text-muted-foreground">
-        Sector as classified in the tracked universe; medians use every tracked {peers.sector} company, and P/E only profitable ones. Tinted figures beat the median.
+        Sector as classified in the tracked universe; medians use every tracked {peers.sector} company, and P/E only profitable ones.
       </p>
     </motion.section>
   );

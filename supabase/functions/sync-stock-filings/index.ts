@@ -4,6 +4,7 @@
 //
 //   {"dataset":"list","days":5}    list new filings for the whole market (a few calls)
 //   {"dataset":"votes","days":10}  shareholder votes filed in the last days (one call a week)
+//   {"dataset":"links"}            which companies deal with each other, from the stored deals (no NSE calls)
 //   {}                             read the next filings in the queue; "wrapped" once it is empty
 //   {"limit":20}                   the same, stopping after that many
 //
@@ -18,6 +19,7 @@ import { parseSegments } from "../_shared/filing-segments.ts";
 import { parseSustainability } from "../_shared/filing-sustainability.ts";
 import { parseVotes } from "../_shared/filing-votes.ts";
 import { fetchNseJsonText, NSE_HEADERS, sleep } from "../_shared/nse.ts";
+import { syncLinks } from "./links.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -164,6 +166,10 @@ Deno.serve(async (req) => {
   const started = Date.now();
   const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number; limit?: number };
   try {
+    if (body.dataset === "links") {
+      const result = await syncLinks(supabase);
+      return json({ dataset: "links", ...result }, result.ok ? 200 : 502);
+    }
     if (body.dataset === "list" || body.dataset === "votes") {
       const result = body.dataset === "list"
         ? await listFilings(supabase, clamp(body.days, 5, MAX_LIST_DAYS), started)

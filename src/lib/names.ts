@@ -2,7 +2,7 @@
 
 const LOWER = new Set(["of", "and", "the", "for", "in"]);
 const SHORT_WORDS = new Set(["co", "ltd", "pvt", "inc", "llp", "new", "sea", "oil", "gas", "raj", "sun", "one", "air", "car", "tea", "sri", "shri", "big", "fit"]);
-const ACRONYMS = new Set(["ICICI", "IDBI", "IDFC", "IIFL", "NIIT", "LLP", "ONGC", "IRCON", "NCDEX", "ESDS"]);
+const ACRONYMS = new Set(["ICICI", "IDBI", "IDFC", "IIFL", "NIIT", "LLP", "ONGC", "IRCON", "NCDEX", "ESDS", "CEAT", "BEML", "BASF", "GAIL", "MOIL", "NOCIL", "ICRA", "IFCI", "CESC", "RITES", "KIOCL"]);
 
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 
@@ -22,6 +22,14 @@ export function companyName(name: string): string {
     return word.length <= 3 && !SHORT_WORDS.has(lower) ? word : capital(word);
   });
 }
+
+const TITLES = new Set(["mr", "mrs", "ms", "dr", "st", "pvt", "ltd"]);
+/** "Krbl" -> "KRBL", "Ceat" -> "CEAT": some lists put initials in ordinary case. Words with a vowel change only when listed above. */
+export const withInitials = (name: string): string =>
+  name.replace(/\b[A-Z][a-z]{1,4}\b/g, (word) => {
+    const upper = word.toUpperCase();
+    return ACRONYMS.has(upper) || (!/[AEIOUY]/.test(upper) && !TITLES.has(word.toLowerCase())) ? upper : word;
+  });
 
 const COMPANY = /\b(?:limited|ltd|llp|private|pvt|bank|trust|inc|corp|corporation|company|fund|foundation|society|scheme|plc|gmbh|llc|industries|enterprises|holdings?|ventures?|services)\b/i;
 /** A party to a deal can be a person or a company. */

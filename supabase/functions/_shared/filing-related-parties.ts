@@ -5,6 +5,8 @@
  * A deal between the company and its subsidiary is filed twice, once by each side, so the
  * totals here add up only the listed company's own rows.
  */
+import { groupMembers, type GroupMember } from "./filing-group.ts";
+import { withoutRelatives } from "./filing-privacy.ts";
 import { clip, factGroups, readFacts, rowsOf, toNumber } from "./xbrl-facts.ts";
 
 export type RelatedPartyDeal = {
@@ -23,6 +25,8 @@ export type RelatedParties = {
   /** All the filing's deals, of which `transactions` holds the largest. */
   count: number;
   by_type: { type: string; amount: number }[];
+  /** Parent, subsidiaries, associates and ventures named anywhere in the filing. Rows stored before 26 Dec 2026 lack it. */
+  group?: GroupMember[];
 };
 
 const MAX_DEALS = 40;
@@ -47,15 +51,7 @@ const MAX_TIMES_COMPANY = 10;
 /** For a filing without those figures: more than any Indian company's half-year sales. */
 const MAX_DEAL = 5e12;
 
-const FAMILY = /\b(relatives?|sons?|daughters?|wife|husband|spouse|brothers?|sisters?|father|mother|parents?|niece|nephew|in-law)\b/i;
-const ORGANISATION = /\b(compan(y|ies)|entit(y|ies)|firms?|enterprises?|subsidiar(y|ies)|associates?|ventures?|trust|foundation|limited|ltd|llp|pvt|private|inc|holding|interested|controlled|influence)\b/i;
-const RELATIVE = "A relative of a director or executive";
-
 const companyWords = (name: string) => name.toLowerCase().replace(/\b(limited|ltd|the)\b|[^a-z0-9]/g, "");
-
-/** Relatives of directors are private people: the deal is shown, the name is not. */
-const isPrivatePerson = (party: string, relationship: string | null) =>
-  FAMILY.test(relationship ?? "") && !ORGANISATION.test(relationship ?? "") && !ORGANISATION.test(party);
 
 export function parseRelatedParties(xml: string): RelatedParties | null {
   const facts = readFacts(xml, (name) => WANTED.has(name));
@@ -68,10 +64,9 @@ export function parseRelatedParties(xml: string): RelatedParties | null {
     const filedType = row.get(FIELDS.type) ?? "Other";
     const detail = row.get(FIELDS.detail);
     const type = /other/i.test(filedType) && detail ? clip(detail, 90) : filedType;
-    const filedRelationship = row.get(FIELDS.relationship) ?? null;
-    const hidden = isPrivatePerson(filedParty, filedRelationship);
-    const party = hidden ? RELATIVE : clip(filedParty, 120);
-    const relationship = hidden || !filedRelationship ? null : clip(filedRelationship, 120);
+    const shown = withoutRelatives(filedParty, row.get(FIELDS.relationship) ?? null);
+    const party = clip(shown.party, 120);
+    const relationship = shown.relationship && clip(shown.relationship, 120);
     const filedEntity = row.get(FIELDS.entity);
     const entity = filedEntity && company && companyWords(filedEntity) !== company ? clip(filedEntity, 120) : null;
     const key = [entity, party, type].join("|").toLowerCase();
@@ -92,5 +87,6 @@ export function parseRelatedParties(xml: string): RelatedParties | null {
     transactions: all.slice(0, MAX_DEALS),
     count: all.length,
     by_type: [...totals].map(([type, amount]) => ({ type, amount })).sort((a, b) => b.amount - a.amount).slice(0, 8),
+    group: groupMembers(all),
   };
 }

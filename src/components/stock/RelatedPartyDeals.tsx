@@ -3,7 +3,9 @@ import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import TileGrid from "@/components/ui/tile-grid";
 import SectionHeader from "@/components/ui/section-header";
+import CompanyLink from "@/components/stock/CompanyLink";
 import FilingSource from "@/components/stock/FilingSource";
+import type { PageFinder } from "@/lib/company-links";
 import { filedMonth, type Filed } from "@/lib/filing-facts";
 import { revealSection } from "@/lib/motion";
 import { companyName, partyName } from "@/lib/names";
@@ -11,9 +13,10 @@ import { shortRupees } from "@/lib/stock-disclosures";
 import type { RelatedParties } from "../../../supabase/functions/_shared/filing-related-parties";
 
 const DEALS_SHOWN = 8;
+const NO_PAGE: PageFinder = () => null;
 
 /** Money that moved between the company and its promoters, directors and group companies in the half year. */
-export default function RelatedPartyDeals({ filing }: { filing: Filed<RelatedParties> | null }) {
+export default function RelatedPartyDeals({ filing, findPage = NO_PAGE }: { filing: Filed<RelatedParties> | null; findPage?: PageFinder }) {
   const [all, setAll] = useState(false);
   if (!filing) return null;
   const { transactions, by_type: byType, count } = filing.data;
@@ -52,7 +55,7 @@ export default function RelatedPartyDeals({ filing }: { filing: Filed<RelatedPar
             {shown.map((t) => (
               <tr key={`${t.entity}|${t.party}|${t.type}`} className="border-b align-top last:border-0 hover:bg-muted/30">
                 <th scope="row" className="p-3 text-left font-medium">
-                  {partyName(t.party)}
+                  <CompanyLink href={findPage(t.party)}>{partyName(t.party)}</CompanyLink>
                   {(t.relationship || t.entity) && <span className="block text-xs font-normal text-muted-foreground">{[t.relationship, t.entity && `deal made by ${companyName(t.entity)}`].filter(Boolean).join(" · ")}</span>}
                 </th>
                 <td className="p-3">{t.type}</td>

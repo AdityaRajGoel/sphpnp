@@ -341,3 +341,51 @@ export function relativeStrength(bars: Bar[], benchmark: Bar[], sessions = 63): 
   const indexReturn = ((indexNow - indexThen) / indexThen) * 100;
   return stockReturn - indexReturn;
 }
+
+export type TechnicalColumns = Record<
+  | "sma_20" | "sma_50" | "sma_200" | "distance_from_200" | "macd" | "macd_signal" | "macd_histogram"
+  | "bollinger_upper" | "bollinger_lower" | "bollinger_percent_b" | "bollinger_bandwidth"
+  | "stochastic_k" | "stochastic_d" | "adx" | "plus_di" | "minus_di" | "obv_trend_20"
+  | "money_flow_index" | "vwap" | "close_vs_vwap" | "relative_strength_3m",
+  number | null
+> & { ma_trend: "golden" | "death" | null };
+
+/**
+ * The technical indicators, flattened to the column names the table uses.
+ * Every one of them is independently nullable: a symbol with eight months of
+ * bars has a real MACD and no 200-day average, and both facts are true at once.
+ */
+export function technicalColumns(bars: Bar[], benchmark: Bar[]): TechnicalColumns {
+  const ma = movingAverages(bars);
+  const macdValue = macd(bars);
+  const bands = bollingerBands(bars);
+  const stoch = stochastic(bars);
+  const directional = adx(bars);
+  const lastBar = bars[bars.length - 1];
+  const vwap = dailyVwap(lastBar as Bar & { turnover_lacs?: number | null });
+
+  return {
+    sma_20: ma.sma20,
+    sma_50: ma.sma50,
+    sma_200: ma.sma200,
+    distance_from_200: ma.distanceFrom200,
+    ma_trend: ma.trend,
+    macd: macdValue?.macd ?? null,
+    macd_signal: macdValue?.signal ?? null,
+    macd_histogram: macdValue?.histogram ?? null,
+    bollinger_upper: bands?.upper ?? null,
+    bollinger_lower: bands?.lower ?? null,
+    bollinger_percent_b: bands?.percentB ?? null,
+    bollinger_bandwidth: bands?.bandwidth ?? null,
+    stochastic_k: stoch?.k ?? null,
+    stochastic_d: stoch?.d ?? null,
+    adx: directional?.adx ?? null,
+    plus_di: directional?.plusDi ?? null,
+    minus_di: directional?.minusDi ?? null,
+    obv_trend_20: obvTrend(bars),
+    money_flow_index: moneyFlowIndex(bars),
+    vwap: vwap?.vwap ?? null,
+    close_vs_vwap: vwap?.closeVsVwap ?? null,
+    relative_strength_3m: relativeStrength(bars, benchmark),
+  };
+}

@@ -28,6 +28,9 @@ import { shortDate } from "@/lib/market-data";
 import SectionHeader from "@/components/ui/section-header";
 import { Term, AutoTerm } from "@/components/ui/term";
 import RangeBar from "@/components/stock/RangeBar";
+import { useCompanyLinks } from "@/hooks/useCompanyLinks";
+import { useBusinessPeers, useResultReactions } from "@/hooks/useStockContext";
+import { pageFinder } from "@/lib/company-links";
 import MobileSection from "@/components/mobile/MobileSection";
 import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import CompanyDocuments from "@/components/stock/CompanyDocuments";
@@ -53,6 +56,11 @@ const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
+const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
+const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
+const ClosestCompanies = lazy(() => import("@/components/stock/ClosestCompanies"));
+const ResultReactions = lazy(() => import("@/components/stock/ResultReactions"));
+const RiskPanel = lazy(() => import("@/components/stock/RiskPanel"));
 const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
 const StockCharts = lazy(() => import("@/components/stock/StockCharts"));
@@ -69,7 +77,7 @@ const count = (v: number | null | undefined) => (v === null || v === undefined ?
  * facts from NSE's own files; then the full page's own panels for everything we
  * hold on the company - results, statements, shareholding, documents, filings,
  * deals and news. Each panel shows nothing when it has no data. What stays with
- * the screener's stocks is what needs its live quote: peers, scores and AI reports.
+ * the screener's stocks is what needs its live quote: scores and AI reports.
  */
 export default function LiteStockPage({ symbol }: { symbol: string }) {
   const security = useQuery({ queryKey: ["nse-security", symbol], queryFn: () => loadSecurity(symbol), staleTime: 24 * 60 * 60_000 });
@@ -84,7 +92,19 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   const hasStatements = Object.keys(st.statements).length > 0;
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
-  const showCompany = hasCompanySection(useCompanyProfile(symbol), facts);
+  const companyProfile = useCompanyProfile(symbol);
+  const showCompany = hasCompanySection(companyProfile, facts);
+  const links = useCompanyLinks("stock", symbol);
+  const findPage = useMemo(() => pageFinder(links?.named ?? []), [links]);
+  const peers = useBusinessPeers(symbol, companyProfile.data?.profile.sub_industry);
+  const reactions = useResultReactions(symbol);
+  const { data: risk } = useQuery({
+    queryKey: ["risk-from-bars", symbol, history.data?.at(-1)?.trade_date],
+    queryFn: async () => (await import("@/lib/risk-from-bars")).loadRisk(history.data ?? [], actions),
+    enabled: Boolean(history.data?.length && actionsQuery.data),
+    staleTime: 60 * 60_000,
+    retry: 1,
+  });
 
   const loading = security.isLoading || history.isLoading || actionsQuery.isLoading || st.loading;
   if (!loading && (!security.data || !s)) return <NotFound />;
@@ -184,10 +204,17 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               {facts && (
                 <Suspense fallback={null}>
                   <BoardGovernance filing={facts.governance} seats={facts.seats} />
+                  <GroupCompanies filing={facts.relatedParties} findPage={findPage} />
                   <SustainabilityFacts filing={facts.sustainability} />
                 </Suspense>
               )}
             </MobileSection>}
+
+            {peers && (
+              <MobileSection id="peers" title="Companies in the same business" summary="Price, size and P/E side by side">
+                <Suspense fallback={null}><ClosestCompanies peers={peers} symbol={symbol} /></Suspense>
+              </MobileSection>
+            )}
 
             <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
               <NewsFilingsTimeline symbol={symbol} name={name} />
@@ -226,15 +253,25 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               </MobileSection>
             )}
 
+            {(risk || reactions.length > 0) && (
+              <MobileSection id="risk" title="Risk and past results days" summary="Volatility, beta, drawdowns, and the price around each quarter's results">
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                  <RiskPanel analytics={risk ?? null} />
+                  <ResultReactions reactions={reactions} />
+                </Suspense>
+              </MobileSection>
+            )}
+
             <MobileSection id="filings" title="Documents, insider trades and deals" summary="Annual reports and concalls, insider, related-party and bulk deals, shareholder votes and filings">
               {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
               {disclosures && <InsiderTrades trades={disclosures.trades} />}
               {facts && (
                 <Suspense fallback={null}>
-                  <RelatedPartyDeals filing={facts.relatedParties} />
+                  <RelatedPartyDeals filing={facts.relatedParties} findPage={findPage} />
                   <ShareholderVotes votes={facts.votes} />
                 </Suspense>
               )}
+              {links && <Suspense fallback={null}><NamedInFilings links={links.namedBy} name={shortName} /></Suspense>}
               <StockExchangeFilings symbol={symbol} />
               {/* Its empty state says none are recorded, which is untrue before the sync reaches a stock. */}
               {actions.length > 0 && <CorporateActionsList actions={actions} />}
@@ -262,7 +299,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                   <Link to="/open-account" className="inline-flex min-h-[44px] items-center rounded-lg bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90">Open a Demat account</Link>
                   <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold hover:text-secondary bg-card">Research 750 stocks</Link>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials come from the company's own filings." : "Financials appear here once we have read this company's filings."} Peer comparison, scores and AI reports cover the 750 stocks in the screener.</p>
+                <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials come from the company's own filings." : "Financials appear here once we have read this company's filings."} Scores and AI reports cover the 750 stocks in the screener.</p>
               </Card>
             </section>
 
