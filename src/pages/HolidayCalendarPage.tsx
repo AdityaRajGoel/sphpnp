@@ -16,7 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { revealItem } from "@/lib/motion";
-import { HOLIDAYS, HOLIDAY_YEAR, SESSIONS, expiryCalendar, tradingDaysBetween, type Exchange } from "@/lib/market-holidays";
+import { HOLIDAYS, HOLIDAY_YEAR, SESSIONS, expiryCalendar, holidaysInYear, sessionsLeftInYear, tradingDaysBetween, type Exchange } from "@/lib/market-holidays";
 import { istToday, trackedSymbols, upcomingEvents } from "@/lib/market-data";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -48,10 +48,11 @@ const HolidayCalendarPage = () => {
   const today = istToday();
   const nextHoliday = HOLIDAYS.find((h) => h.date >= today);
   const daysUntilNext = nextHoliday ? daysFrom(today, nextHoliday.date) : null;
-  const pastCount = HOLIDAYS.filter((h) => h.date < today).length;
+  const yearHolidays = holidaysInYear(today);
+  const pastCount = yearHolidays.filter((h) => h.date < today).length;
   const expiries = useMemo(() => expiryCalendar(today, 45), [today]);
   const nextMonthly = expiries.find((e) => e.exchange === "NSE" && e.kind === "monthly");
-  const sessionsLeftInYear = tradingDaysBetween(today, `${HOLIDAY_YEAR}-12-31`);
+  const sessionsLeft = sessionsLeftInYear(today);
 
   const events = useQuery({ queryKey: ["corporate-calendar", today], queryFn: () => upcomingEvents(today, 21), staleTime: 60 * 60_000 });
   const tracked = useQuery({ queryKey: ["tracked-symbols"], queryFn: trackedSymbols, staleTime: 60 * 60_000 });
@@ -104,8 +105,8 @@ const HolidayCalendarPage = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           <StatCard icon={daysUntilNext === 0 ? PartyPopper : Clock} label="Next holiday" value={daysUntilNext === null ? "—" : daysUntilNext === 0 ? "Today" : `${daysUntilNext} days`} note={nextHoliday ? `${nextHoliday.name}, ${dayMonth(nextHoliday.date)}` : "None left this year"} />
           <StatCard icon={Timer} label="Next NSE monthly expiry" value={nextMonthly ? dayMonth(nextMonthly.date) : "—"} note={nextMonthly ? `${tradingDaysBetween(today, nextMonthly.date)} sessions away${nextMonthly.shifted ? " · moved for a holiday" : ""}` : ""} />
-          <StatCard icon={CalendarClock} label="Sessions left in the year" value={String(sessionsLeftInYear)} note="NSE trading days after today" />
-          <StatCard icon={Landmark} label="Holidays" value={`${HOLIDAYS.length - pastCount} of ${HOLIDAYS.length}`} note={`still to come · ${pastCount} past`} />
+          <StatCard icon={CalendarClock} label="Sessions left in the year" value={String(sessionsLeft)} note="NSE trading days after today" />
+          <StatCard icon={Landmark} label="Holidays" value={`${yearHolidays.length - pastCount} of ${yearHolidays.length}`} note={`still to come · ${pastCount} past`} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] mb-10">
