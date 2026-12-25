@@ -251,7 +251,7 @@ const Footer = () => {
               <ApDisclosure />
               <p className="mt-2 text-primary-foreground/60 text-sm leading-relaxed">
                 Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`} className="tap-area hover:text-secondary transition-colors">{GRIEVANCE_EMAIL}</a>,{" "}
-                <a href={`tel:${BRAND.phone.href}`} className="tap-area hover:text-secondary transition-colors">{BRAND.phone.display}</a>. Mon – Sat, 9AM – 6PM.
+                <a href={`tel:${BRAND.phone.href}`} className="tap-area hover:text-secondary transition-colors">{BRAND.phone.display}</a>. Mon–Fri 9AM–6PM, Sat 9AM–4PM.
               </p>
             </div>
 
