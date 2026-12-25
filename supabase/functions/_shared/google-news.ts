@@ -3,10 +3,11 @@
 // Free and keyless. The IPO detail page used to filter the general market-news
 // feed for words from the company's name, which found nothing for most issues;
 // a search for the company's name as a phrase finds the coverage that exists -
-// subscription updates, reviews, listing reports. GMP headlines are left out (SEBI advisory, 16 Dec 2026).
+// subscription updates, reviews, listing reports. GMP headlines (SEBI advisory, 16 Dec 2026) and buy or sell calls (headline-advice.ts) are left out.
 //
 // Pure: no fetch, no Deno APIs.
 
+import { isAdviceHeadline } from "./headline-advice.ts";
 import { mentionsGmp } from "./ipo-publication.ts";
 
 /** A character from an entity's code point; nothing for a code point no character has (String.fromCodePoint would throw). */
@@ -60,7 +61,7 @@ export function rssItems(xml: string): NewsItem[] {
     if (!title || !/^https:\/\//.test(url) || Number.isNaN(published)) continue;
     // Stories published by the sites our IPO data is collected from are not shown.
     if (/chittorgarh|ipo ?watch|investorgain/i.test(source)) continue;
-    if (mentionsGmp(title)) continue;
+    if (mentionsGmp(title) || isAdviceHeadline(title)) continue;
     if (isTopicPage(title) || DEALER_PAGE.test(title) || DEALER_SOURCE.test(source)) continue;
     // Some small publishers send their address as their name.
     items.push({ title, source: source.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/$/, ""), url, published_at: new Date(published).toISOString() });

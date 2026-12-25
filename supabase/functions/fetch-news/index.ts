@@ -1,6 +1,7 @@
 import { hasFeedItems, parseFeedDate } from "../_shared/rss.ts";
 import { decodeEntities } from "../_shared/html-entities.ts";
 import { mentionsGmp } from "../_shared/ipo-publication.ts";
+import { isAdviceHeadline } from "../_shared/headline-advice.ts";
 import { FINNHUB_NEWS_URL, parseFinnhubNews } from "../_shared/finnhub.ts";
 
 const corsHeaders = {
@@ -137,7 +138,7 @@ async function fetchRss(url: string, sourceName: string, defaultCategory: string
         source: sourceName,
         url
       };
-    }).filter(i => i.title !== "Market Update" && !mentionsGmp(`${i.title} ${i.summary}`));
+    }).filter(i => i.title !== "Market Update" && !mentionsGmp(`${i.title} ${i.summary}`) && !isAdviceHeadline(i.title));
 
     return { ok: true, items: parsed, name: sourceName };
   } catch (e) {
@@ -171,7 +172,7 @@ async function fetchFinnhub(): Promise<RssFetchResult | null> {
       await res.body?.cancel();
       throw new Error(`HTTP ${res.status}`);
     }
-    const items = parseFinnhubNews(await res.json());
+    const items = parseFinnhubNews(await res.json()).filter((i) => !isAdviceHeadline(i.title));
     if (items.length === 0) throw new Error("200 but no stories");
     finnhubCache = { at: Date.now(), items };
     return { ok: true, items, name };

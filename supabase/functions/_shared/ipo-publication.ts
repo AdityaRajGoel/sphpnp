@@ -14,6 +14,8 @@
 // Recommendations: the issue page's "<Name> IPO Recommendations" section
 // counts brokers' Subscribe/Avoid calls. The site publishes research, not calls.
 
+import { isAdviceHeadline } from "./headline-advice.ts";
+
 const GMP_TEXT = /\bGMP\b|\bgr[ea]y[\s-]?market\b/i;
 // The other GMP, good manufacturing practice: "a WHO-GMP certified plant" on a drug maker's page, "EU GMP certificate" in the news.
 const MANUFACTURING_GMP =
@@ -46,7 +48,7 @@ export function forPublication<T extends Publishable>(ipo: T): T & typeof NO_GMP
   return {
     ...ipo,
     ...(sections ? { details: { ...details, sections } } : {}),
-    ...(Array.isArray(news) ? { news: news.filter((n) => !mentionsGmp(n.title)) } : {}),
+    ...(Array.isArray(news) ? { news: news.filter((n) => !mentionsGmp(n.title) && !isAdviceHeadline(n.title)) } : {}),
     ...NO_GMP,
   };
 }
