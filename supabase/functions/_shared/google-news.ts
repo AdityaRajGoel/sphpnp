@@ -113,8 +113,33 @@ const QUOTE_PAGE = [
   /\bcompany information$/i,
   /\bstock pdf\b/i,
   /\bresults \d{4} - find\b/i,
+  /\bmarket cap [–-] [A-Z]+:/i,
 ];
 export const isQuotePage = (title: string): boolean => QUOTE_PAGE.some((pattern) => pattern.test(title.trim()));
+
+/** Another company under the same letters: "NCC Group (LSE:NCC)", "Astral Resources (ASX:AAR)". */
+const FOREIGN_TICKER = /\b(?:LSE|LON|AIM|ASX|NYSE|NASDAQ|XETR|XETRA|FRA|STU|DUS|TSXV?|CVE|JSE|HKEX|SGX|PSX|UPCOM|EPA|AMS)\s?:\s?[A-Z0-9]+\b/;
+
+/**
+ * One-word names that are also people's names, ordinary words or initials others use. On 25 Dec
+ * 2026 Arvind's page listed Arvind Kejriwal and IBM's Arvind Krishna, CESC's listed Cesc Fabregas,
+ * and Skipper's a cricket captain. Checked by eye against all 255 one-word names on NSE.
+ */
+const SHARED_NAMES = new Set([
+  "acc", "amal", "archies", "arvind", "astral", "atul", "bsl", "cesc", "cupid", "ems", "epl", "eternal", "ethos", "fdc", "gfl", "gtl", "hgs", "iti",
+  "kaya", "kcp", "khaitan", "ksb", "kse", "linc", "marsons", "mazda", "midwest", "mps", "mrf", "nava", "ncc", "nile", "pds", "premier", "raymond",
+  "rec", "redington", "rites", "sagility", "sangam", "sis", "skipper", "sobha", "sonam", "srf", "suraj", "symphony", "take", "tarc", "til", "trent",
+  "trf", "trident", "vipul", "yogi",
+]);
+/** What follows a company's name in a story about the company. */
+const COMPANY_WORDS = String.raw`(?:ltd|limited|shares?|stocks?|q[1-4]\w*|h[12]\w*|fy\s?\d+|board|agm|promoters?|co-promoter|management|ceo|cfo|cmd|chairman|net|profit|revenue|results?|earnings|dividend|bonus|buyback|order|to|and|signs?|wins?|bags?|gets?|secures?|announces?|plans?|withdraws?|appoints?|declares?|approves?|clears?|acquires?|sells?|buys?|launch(?:es)?|reports?|posts?|completes?|raises?|allots?|gains?|rises?|rall(?:y|ies)|falls?|slips?|slides?|jumps?|surges?|soars?|drops?|declines?|tumbles?|hits?|among|vs|expects?|targets?|commissions?|starts?|sets?|incorporates?|receives?|revises?)`;
+
+/** For a shared name: the story must treat it as a listed company, not merely contain the word. */
+function readsAsCompany(title: string, name: string, symbol: string): boolean {
+  const own = escapeRegExp(name);
+  return new RegExp(`(?:^|[^a-z0-9])${own}(?:['’]s)?(?:\\s*\\([^)]*\\))?\\s+${COMPANY_WORDS}(?:[^a-z0-9]|$)`, "i").test(title)
+    || new RegExp(`\\b(?:NSE|NSEI|BSE):\\s?${escapeRegExp(symbol)}\\b`, "i").test(title);
+}
 
 /**
  * Stories about one listed stock, newest first, with duplicates of the same
@@ -127,12 +152,16 @@ export function parseStockNewsRss(xml: string, companyName: string, symbol: stri
   const name = stockName(companyName).toLowerCase();
   if (!name) return [];
   const matchers = [wholeWord(name), wholeWord(symbol)];
-  const longer = siblings.map((s) => stockName(s).toLowerCase()).filter((s) => s.startsWith(`${name} `));
+  // Headlines shorten a sister's name: "Vedanta Aluminium" for Vedanta Aluminium Metal Limited.
+  const longer = [...new Set(siblings.map((s) => stockName(s).toLowerCase()).filter((s) => s.startsWith(`${name} `))
+    .map((s) => `${name} ${s.slice(name.length + 1).split(" ")[0]}`))];
   const ownWords = (title: string) => longer.reduce((text, sibling) => text.replaceAll(sibling, " "), title);
   const seen = new Set<string>();
   const items = rssItems(xml).filter((i) => {
     const title = i.title.toLowerCase();
-    if (!matchers.some((m) => m.test(ownWords(title))) || isQuotePage(i.title)) return false;
+    const own = ownWords(title);
+    if (!matchers.some((m) => m.test(own)) || isQuotePage(i.title) || FOREIGN_TICKER.test(i.title)) return false;
+    if (SHARED_NAMES.has(name) && !readsAsCompany(own, name, symbol)) return false;
     const key = title.replace(/[^a-z0-9]+/g, " ").trim();
     if (seen.has(key)) return false;
     seen.add(key);

@@ -91,6 +91,42 @@ describe("parseStockNewsRss", () => {
   });
 });
 
+describe("parseStockNewsRss: names others share", () => {
+  const titles = (list: string[], company: string, symbol: string, siblings: string[] = []) =>
+    parseStockNewsRss(list.map((title, i) => `<item><title>${title} - Mint</title><link>https://news.google.com/${i}</link><pubDate>Wed, 23 Dec 2026 06:00:00 GMT</pubDate><source url="https://livemint.com">Mint</source></item>`).join(""), company, symbol, siblings)
+      .map((i) => i.title);
+
+  // Headlines stored on the companies' pages on 25 Dec 2026.
+  it("leaves out people and other things called by a company's one-word name", () => {
+    expect(titles([
+      "ET Awards for Corporate Excellence: IBM CEO Arvind Krishna named Global Indian of the Year",
+      "Arvind Kejriwal gets interim bail for 21 days",
+      "Form 4 Rubrik Inc: Arvind Nithrakashyap (Director, CTO) For: 15 December",
+      "Arvind Limited ARVIND Trading Window Closure December 2026",
+      "Arvind Q2 results: profit rises 12%",
+    ], "Arvind Limited", "ARVIND")).toEqual(["Arvind Limited ARVIND Trading Window Closure December 2026", "Arvind Q2 results: profit rises 12%"]);
+    expect(titles(["'He can play until he's 60' – Cesc Fabregas hails AC Milan 'phenomenon' Luka Modric", "CESC completes ₹250 crore NCD allotment to Axis Bank"], "CESC Limited", "CESC"))
+      .toEqual(["CESC completes ₹250 crore NCD allotment to Axis Bank"]);
+    expect(titles(["Trent Pheifer Cooks 1,353 Recipes, Shares Top 50 List", "Severn Trent shares slide 1.12% as London gains", "Trent’s Q2 profit rises 23%"], "Trent Limited", "TRENT").at(-1)).toBe("Trent’s Q2 profit rises 23%");
+    expect(titles(["Australian skipper Pat Cummins good to go", "Skipper NSE:SKIPPER Board Meeting Set for 28 December 2026"], "Skipper Limited", "SKIPPER"))
+      .toEqual(["Skipper NSE:SKIPPER Board Meeting Set for 28 December 2026"]);
+  });
+
+  it("leaves out a foreign company under the same letters", () => {
+    expect(titles(["NCC Group (LSE:NCC) Enters The New Year With Fresh Leadership", "Merafe Resources Limited Market Cap – JSE:MRF", "Trishakti Electronics wins Rs 6 crore order from NCC Limited"], "NCC Limited", "NCC"))
+      .toEqual(["Trishakti Electronics wins Rs 6 crore order from NCC Limited"]);
+  });
+
+  it("knows a sister company by the short form of its name", () => {
+    expect(titles(["Vedanta Aluminium clears ₹34bn buyback", "Vedanta approves second interim dividend"], "Vedanta Limited", "VEDL", ["Vedanta Aluminium Metal Limited"]))
+      .toEqual(["Vedanta approves second interim dividend"]);
+  });
+
+  it("keeps ordinary stories for a name nobody shares", () => {
+    expect(titles(["Delhivery opens 4,580 centres for walk-in bookings"], "Delhivery Limited", "DELHIVERY")).toHaveLength(1);
+  });
+});
+
 describe("isQuotePage", () => {
   // Titles as stored on 25 Dec 2026.
   it.each([
