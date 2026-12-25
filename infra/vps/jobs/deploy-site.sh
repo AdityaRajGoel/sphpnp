@@ -22,20 +22,8 @@ pages=$(find "$DIST" -name '*.html' | wc -l)
 [ "$pages" -ge "$MIN_PAGES" ] || { echo "only $pages pages prerendered (need $MIN_PAGES) - not deploying" >&2; exit 1; }
 grep -q '<loc>https://www.sphpnp.com/stock/' "$DIST/sitemap.xml" || { echo "sitemap lists no stock pages - not deploying" >&2; exit 1; }
 
-# Every page's canonical must be its own URL. A build once shipped 247 pages whose
-# canonical pointed at the homepage, which tells Google to drop them as duplicates.
-wrong=0
-while IFS= read -r -d '' f; do
-  rel=${f#"$DIST"}; rel=${rel%.html}
-  case "$rel" in /404|/ipo-shell|/google*|/yandex*) continue ;; /index) rel=/ ;; esac
-  got=$(sed -n '1,/<\/head>/p' "$f" | grep -oE '<link[^>]*rel="canonical"[^>]*>' | head -1 | grep -oE 'href="[^"]*"' | cut -d'"' -f2)
-  # Symbols such as M&M are URL-encoded in the canonical (M%26M); compare decoded.
-  got=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).replace("&amp;", "&"))' "$got")
-  if [ "$got" != "https://www.sphpnp.com$rel" ]; then
-    wrong=$((wrong + 1)); [ "$wrong" -le 5 ] && echo "canonical mismatch: $rel -> ${got:-<none>}" >&2
-  fi
-done < <(find "$DIST" -name '*.html' -print0)
-[ "$wrong" -eq 0 ] || { echo "$wrong pages have a missing or foreign canonical - not deploying" >&2; exit 1; }
+# Every page's canonical must be its own URL (forwarding pages for renamed stocks aside).
+"$(dirname "$0")/check-canonicals.sh" "$DIST"
 
 cp -a "$DIST" "$REL"
 
