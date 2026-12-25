@@ -18,6 +18,7 @@ describe("isAdviceHeadline", () => {
     "Buy R R Kabel Ltd For Target Rs.2,280 by Motilal Oswal Financial Services Ltd",
     "HDB Financial Services (NSEI:HDBFS) Stock Forecast & Analyst Predictions",
     "Brokerage calls for December 23: Macquarie on City Union Bank and L&T, Citi on Dr Reddy's",
+    "Motilal Oswal rates Rentomojo buy, sets ₹750 share target",
     "TCS (NSEI:TCS) Stock Looks Undervalued On Its 27% Three Year Fall",
   ])("drops a call: %s", (title) => expect(isAdviceHeadline(title)).toBe(true));
 
@@ -34,6 +35,8 @@ describe("isAdviceHeadline", () => {
     "Zydus Lifesciences Q1FY27 revenue up 22% to ₹80.2 billion; margins hold at 24.1%",
     "RBL Bank (NSE:RBLBANK) Holds One-on-One Meeting with BofA Securities",
     "InCred Holdings IPO Day 2: Subscription Status, Timeline & Key Issue Details",
+    "Johnsoncab Electricals to host virtual analyst call on December 16, 2026",
+    "Page Industries stock targets women's innerwear growth",
     "Board initiates process to sell cement unit to reduce debt",
     "RBI maintains repo rate at 5.25%, to hold liquidity auctions",
   ])("keeps the news: %s", (title) => expect(isAdviceHeadline(title)).toBe(false));

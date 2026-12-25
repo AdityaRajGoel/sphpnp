@@ -22,10 +22,11 @@ const BROKER =
 
 const ADVICE: readonly RegExp[] = [
   // Price targets.
-  /\b(?:target price|price targets?|(?:share|stock)(?: price)? targets?|stop[- ]?loss|fair value estimate)\b/i,
+  /\b(?:target price|price targets?|(?:share|stock) target|stop[- ]?loss|fair value estimate)\b/i,
   /\bfor target\b|\btargets explained\b|\bpicks \d+ stocks\b/i,
   /\b(?:tp|tgt|sl)\s*(?:of|at|to|:|-|–)?\s*(?:rs\.?|₹|inr)?\s?\d/i,
-  /\b(?:analyst|brokerage|broker) (?:review|calls?|ratings?|views?|recommendations?)\b.{0,30}|\bresearch & ratings\b/i,
+  // An "analyst call" is the company's own results call; a "brokerage call" is a view on the share.
+  /\b(?:analyst|brokerage|broker) (?:review|ratings?|views?|recommendations?)\b|\b(?:brokerage|broker) calls?\b|\bresearch & ratings\b/i,
   /\bsee[sn]?\b.{0,40}\bupsides?\b|\bupside (?:potential|of)\b|\d+% (?:upside|returns? in\b.{0,20}\bstocks?)\b/i,
   // Ratings on the share.
   new RegExp(String.raw`\brated\b.{0,12}\b${CALL}\b|\b(?:upgrad|downgrad)(?:e|es|ed|ing)\b.{0,45}\b(?:to|from|at) ['"‘“]?${CALL}\b`, "i"),
