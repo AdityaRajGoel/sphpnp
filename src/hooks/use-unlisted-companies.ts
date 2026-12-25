@@ -4,6 +4,7 @@ import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type U
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
 import type { LeiRecord, McaRecord } from "../../supabase/functions/_shared/unlisted-registers";
 import type { CompanyStory } from "../../supabase/functions/_shared/unlisted-news";
+import { allPages } from "../../supabase/functions/_shared/paging";
 import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 import { searchPipeline, type PipelineCompany } from "@/lib/ipo-pipeline";
 import { mergeProfiles, profileCandidateFilter, rankProfileRows, type Profile } from "../../supabase/functions/_shared/unlisted-profile";
@@ -84,6 +85,22 @@ export function useUnlistedDetails(slug: string) {
     enabled: slug !== "",
     staleTime: 60 * 60_000,
     // Details are extra: one retry, then the page carries on without them.
+    retry: 1,
+  });
+}
+
+/** The estimated price we stored each day, for a company whose price feed has no history of its own. */
+export function useUnlistedPriceHistory(slug: string, enabled: boolean) {
+  return useQuery<Array<[string, number]>>({
+    queryKey: ["unlisted-price-history", slug],
+    queryFn: async () => {
+      const rows = await allPages<{ price_date: string; price: number }>((from, to) =>
+        (supabase.from("unlisted_price_history" as never) as ReturnType<typeof supabase.from>)
+          .select("price_date,price").eq("match_key", slug).order("price_date").range(from, to) as never);
+      return rows.map((r) => [r.price_date, Number(r.price)]);
+    },
+    enabled: enabled && slug !== "",
+    staleTime: 60 * 60_000,
     retry: 1,
   });
 }

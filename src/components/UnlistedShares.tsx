@@ -34,12 +34,12 @@ const UnlistedShares = ({ children }: { children?: ReactNode }) => {
             <span className="text-primary-foreground/90 text-sm font-medium">Pre-IPO & Unlisted Shares</span>
           </motion.div>
           <motion.h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            Buy and Sell<br />Pre-IPO | Unlisted Shares
+            Buy and Sell{" "}<br />Pre-IPO | Unlisted Shares
           </motion.h1>
           <motion.p className="text-primary-foreground/70 text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
             Grab your chance to invest in India's top companies.
           </motion.p>
-          <motion.p className="text-sky-300 font-semibold text-lg mb-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Get started with just 1 share.</motion.p>
+          <motion.p className="text-sky-300 font-semibold text-lg mb-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>Each company's page shows its estimated price and lot size.</motion.p>
           <motion.div className="flex flex-wrap justify-center lg:justify-start gap-6 text-primary-foreground/60 text-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
             <div className="flex items-center gap-2"><BadgeCheck className="w-4 h-4 text-secondary" /> Settled to your Demat</div>
             <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-brand-gold" /> Off-market transfer to your demat</div>

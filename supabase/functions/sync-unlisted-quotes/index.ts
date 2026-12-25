@@ -24,6 +24,7 @@
 // `fetch`.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { allPages } from "../_shared/paging.ts";
 import {
   classifyFailure,
   classifyHttpStatus,
@@ -33,6 +34,7 @@ import {
   type SourceFailure,
 } from "../_shared/quote-failures.ts";
 import { requirePrivateSources, type PrivateSources } from "../_shared/private-sources.ts";
+import { priceHistoryRows, type EstimateQuote } from "../_shared/unlisted-estimate.ts";
 import {
   parseSourceA,
   parseSourceB,
@@ -105,6 +107,19 @@ async function getHtml(url: string, attempt = 0): Promise<string> {
   }
 }
 
+/** Today's estimate of every unlisted company, for the chart of one without a collected history. */
+async function storePriceHistory(supabase: ReturnType<typeof createClient>): Promise<number> {
+  const [quotes, listed] = await Promise.all([
+    allPages<EstimateQuote & { company_name: string }>((a, b) => supabase.from("unlisted_market_quotes")
+      .select("company_name,price,fetched_at,as_of").order("source").order("match_key").range(a, b)),
+    allPages<{ match_key: string }>((a, b) => supabase.from("unlisted_listed_matches").select("match_key").order("match_key").range(a, b)),
+  ]);
+  const rows = priceHistoryRows(quotes, new Set(listed.map((l) => l.match_key)));
+  const { error } = await supabase.from("unlisted_price_history").upsert(rows, { onConflict: "match_key,price_date" });
+  if (error) throw new Error(error.message);
+  return rows.length;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -162,6 +177,7 @@ Deno.serve(async (req) => {
     }
   }
 
+  let historyRows = 0;
   if (collected.length > 0) {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -177,6 +193,14 @@ Deno.serve(async (req) => {
         { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
       );
     }
+    try {
+      historyRows = await storePriceHistory(supabase);
+    } catch (err) {
+      return new Response(
+        JSON.stringify({ error: `Price history failed: ${errorMessage(err)}` }),
+        { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
+      );
+    }
   }
 
   // A source that silently stops parsing is the failure worth catching: its
@@ -186,7 +210,7 @@ Deno.serve(async (req) => {
   // 200 instead - see summarizeRun for the full rule and why it is split.
   const { status, body } = summarizeRun(collected.length, failures);
   return new Response(
-    JSON.stringify(body),
+    JSON.stringify({ ...body, history: historyRows }),
     { status, headers: { ...cors, "Content-Type": "application/json" } },
   );
 });

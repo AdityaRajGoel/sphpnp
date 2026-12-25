@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, MessageCircle, Phone, Rocket } from "lucide-reac
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import { unlistedMetaDescription, unlistedPageTitle } from "@/lib/unlisted-seo";
 import PageTransition from "@/components/PageTransition";
 import TileGrid from "@/components/ui/tile-grid";
 import { COMPANY_MAIN, COMPANY_STACK } from "@/lib/page-layout";
@@ -17,12 +18,16 @@ import { AutoTerm, Term } from "@/components/ui/term";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BRAND } from "@/config/brand";
-import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnlistedNews, useUnlistedProfile, useUnlistedRegisters, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
+import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnlistedNews, useUnlistedPriceHistory, useUnlistedProfile, useUnlistedRegisters, type UnlistedDetails } from "@/hooks/use-unlisted-companies";
 import { BoardAndManagement, CompanyFacts, extraAbout, ProfileStatements, StrengthsRisks } from "@/components/unlisted/ProfileSections";
 import { CompanyNews } from "@/components/unlisted/CompanyNews";
 import { RegisterFacts } from "@/components/unlisted/RegisterFacts";
 import { IpoFilings } from "@/components/unlisted/IpoFilings";
+import SameBusiness from "@/components/unlisted/SameBusiness";
 import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
+import NamedInFilings from "@/components/stock/NamedInFilings";
+import { useCompanyLinks } from "@/hooks/useCompanyLinks";
+import { growthPct, shareOfRevenue } from "@/lib/unlisted-margins";
 import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
 import { returnRatios, unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos, type Ipo } from "@/lib/ipo";
@@ -36,6 +41,9 @@ import type { UnlistedCompany } from "@/lib/unlisted";
 import { formatCrore, formatEps, formatSharePrice, formatTableCrore } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
+
+/** Fewer days than this is a flat line, not a history. */
+const MIN_CHART_POINTS = 20;
 
 /** A share price (₹50.40); with digits 0, a whole-rupee amount such as a minimum investment. */
 const inr = (n: number, digits = 2) => (digits === 2 ? formatSharePrice(n) : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`);
@@ -168,16 +176,23 @@ const tableCrore = formatTableCrore;
 
 function Financials({ details }: { details: UnlistedDetails }) {
   if (details.financials.length === 0) return null;
-  const rows: Array<[string, (y: UnlistedDetails["financials"][number]) => string]> = [
+  const years = details.financials;
+  type Row = [label: string, cell: (y: UnlistedDetails["financials"][number], i: number) => string];
+  const all: Row[] = [
     ["Revenue", (y) => tableCrore(y.revenue)],
+    ["Revenue growth", (y, i) => pct(growthPct(y.revenue, years[i + 1]?.revenue))],
     ["EBITDA", (y) => tableCrore(y.ebitda)],
+    ["EBITDA margin", (y) => pct(shareOfRevenue(y.ebitda, y.revenue))],
     ["Net profit", (y) => tableCrore(y.pat)],
+    ["Net margin", (y) => pct(shareOfRevenue(y.pat, y.revenue))],
     ["EPS", (y) => (y.eps === null ? "–" : formatEps(y.eps))],
     ["Net worth", (y) => tableCrore(y.net_worth)],
     ["Borrowings", (y) => tableCrore(y.borrowings)],
     ["ROE", (y) => pct(y.roe)],
     ["ROCE", (y) => pct(y.roce)],
   ];
+  // A lender files no revenue or EBITDA the way a factory does: a row of dashes says nothing.
+  const rows = all.filter(([, cell]) => years.some((y, i) => cell(y, i) !== "–"));
   return (
     <section aria-labelledby="fin-h" className="space-y-3">
       <h2 id="fin-h" className="text-h3">Financials</h2>
@@ -185,11 +200,11 @@ function Financials({ details }: { details: UnlistedDetails }) {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
-            <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>{details.financials.map((y) => <th key={y.year} scope="col" className="px-4 py-2.5 text-right font-medium">FY{String(y.year).slice(2)}</th>)}</tr>
+            <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>{years.map((y) => <th key={y.year} scope="col" className="px-4 py-2.5 text-right font-medium">FY{String(y.year).slice(2)}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {rows.map(([label, cell]) => (
-              <tr key={label}><th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{label}</AutoTerm></th>{details.financials.map((y) => <td key={y.year} className="px-4 py-2.5 text-right tabular-nums">{cell(y)}</td>)}</tr>
+              <tr key={label}><th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{label}</AutoTerm></th>{years.map((y, i) => <td key={y.year} className="px-4 py-2.5 text-right tabular-nums">{cell(y, i)}</td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -241,6 +256,7 @@ export default function UnlistedCompanyPage() {
   const profile = profileQuery.data ?? null;
   const news = useUnlistedNews(slug);
   const registers = useUnlistedRegisters(slug).data ?? null;
+  const links = useCompanyLinks("unlisted", slug);
   const filingsQuery = useUnlistedIpoFilings(slug, company?.name);
   const filings = filingsQuery.data ?? null;
   // Two spellings of one company share a page: an alias slug moves to the merged one.
@@ -248,9 +264,12 @@ export default function UnlistedCompanyPage() {
   // The company shows once prices load; details (about, financials, news) fill in after.
   const loading = companies.isLoading;
   const state = loading ? "loading" : company ? "ready" : "missing";
-  const series = details?.price_series ?? [];
+  const collected = details?.price_series ?? [];
+  // A price feed without a history of its own: the estimates stored here day by day.
+  const own = useUnlistedPriceHistory(slug, !detailsQuery.isLoading && collected.length <= MIN_CHART_POINTS).data ?? [];
+  const series = collected.length > MIN_CHART_POINTS ? collected : own;
   // Draw the chart only when its history has at least two valid points, so no placeholder appears and vanishes.
-  const drawable = series.length > 20 && rangeSummary(priceRange(series, "all")) !== null;
+  const drawable = series.length > MIN_CHART_POINTS && rangeSummary(priceRange(series, "all")) !== null;
   const baseAbout = company?.own?.description ? [company.own.description] : details?.about ?? [];
   const fullAbout = realParagraphs(profile ? [...baseAbout, ...extraAbout(baseAbout, profile.summary)] : baseAbout);
   // The company's own one-line description only when nothing else says what it does.
@@ -267,11 +286,11 @@ export default function UnlistedCompanyPage() {
   const listing: Listing | null = company?.listedSymbol ? { symbol: company.listedSymbol } : ipo?.status === "listed" ? { ipo } : null;
   const listedAs = listing === null ? null : "symbol" in listing ? `NSE (${listing.symbol})` : exchangeOf(listing.ipo);
   const sector = company?.sector ?? profile?.facts.sector ?? null;
-  const title = !company ? "Unlisted share" : listedAs ? `${company.name}: Now Listed on ${listedAs}` : `${company.name} Unlisted Shares: Price, Financials & How to Buy`;
+  const title = !company ? "Unlisted share" : listedAs ? `${company.name}: Now Listed on ${listedAs}` : unlistedPageTitle(company);
   const description = company && listedAs
     ? `${company.name} is now listed on ${listedAs}. Company background, financials and shareholding from its unlisted years.`
     : company
-    ? `${company.name} unlisted (pre-IPO) shares${company.sector ? `, ${company.sector}` : ""}: estimated market price, lot size, financials, shareholding, tax and risks. Contact Rajat Finance for the live price and availability.`
+    ? unlistedMetaDescription(company)
     : "Unlisted and pre-IPO shares: estimated prices, financials and how to buy.";
   const crumbs = [{ name: "Home", url: "/" }, { name: "Unlisted Space", url: "/unlisted-space" }, { name: company?.name ?? "Company" }];
 
@@ -296,10 +315,10 @@ export default function UnlistedCompanyPage() {
           <div className={COMPANY_STACK}>
             <div className="space-y-4">
             <header className="flex items-center gap-4">
-              <CompanyLogo name={company.name} symbol={company.listedSymbol ?? `unlisted-${company.slug}`} size="lg" />
+              <CompanyLogo name={company.name} symbol={company.listedSymbol} fallbackSymbol={`unlisted-${company.slug}`} size="lg" />
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{listing ? "Now listed" : "Unlisted share"}{sector ? ` · ${sector}` : ""}</p>
-                <h1 className="text-h2 break-words">{company.name}</h1>
+                <h1 className="text-h2 break-words">{company.name}{!listing && <span className="font-medium text-muted-foreground"> unlisted share price</span>}</h1>
               </div>
             </header>
             <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
@@ -346,9 +365,11 @@ export default function UnlistedCompanyPage() {
                 <RegisterFacts registers={registers} profileCin={profile?.facts.cin ?? null} />
                 {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
-                {profile && <ProfileStatements profile={profile} />}
+                {profile && <ProfileStatements profile={profile} withRatios={!details?.financials.length} />}
                 {profile && <BoardAndManagement profile={profile} />}
                 <Shareholding title={holders.title} holders={holders.list} />
+                {links && <NamedInFilings links={links.namedBy} name={company.name} />}
+                <SameBusiness company={company} companies={companies.data ?? []} />
               </div>
               {/* Sticky with the price and the buttons always in view. On a short screen it sits higher, so its last rows show too. */}
               <aside className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-24 lg:self-start lg:[@media(max-height:780px)]:-top-20">

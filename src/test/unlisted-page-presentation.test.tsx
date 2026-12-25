@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTerm } from "@/lib/glossary";
 import { aboutBlocks, formatFounders, formatIndustry, realParagraphs } from "@/components/unlisted/unlisted-text";
 
-const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown, registers: null as unknown, ipos: [] as unknown[] }));
+const state = vi.hoisted(() => ({ company: null as unknown, details: null as unknown, profile: null as unknown, news: [] as unknown[], filings: null as unknown, registers: null as unknown, ipos: [] as unknown[], history: [] as unknown[], links: null as unknown, figures: [] as unknown[] }));
 
 vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedCompanies: () => ({ isLoading: false, data: [state.company] }),
@@ -14,7 +14,10 @@ vi.mock("@/hooks/use-unlisted-companies", () => ({
   useUnlistedNews: () => ({ data: state.news }),
   useUnlistedRegisters: () => ({ data: state.registers }),
   useUnlistedIpoFilings: () => ({ data: state.filings }),
+  useUnlistedPriceHistory: () => ({ data: state.history }),
 }));
+vi.mock("@/hooks/useCompanyLinks", () => ({ useCompanyLinks: () => state.links }));
+vi.mock("@/lib/business-peers", () => ({ loadFigures: () => Promise.resolve(state.figures) }));
 vi.mock("@/lib/ipo", () => ({ getIpos: () => Promise.resolve(state.ipos) }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
@@ -46,7 +49,7 @@ function renderPage() {
   );
 }
 
-beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; state.registers = null; state.ipos = []; });
+beforeEach(() => { state.company = baseCompany; state.details = null; state.profile = null; state.news = []; state.filings = null; state.registers = null; state.ipos = []; state.history = []; state.links = null; state.figures = []; });
 
 describe("formatting helpers", () => {
   it("puts an industry list in sentence case, three items at most", () => {
@@ -291,5 +294,41 @@ describe("company registration", () => {
     state.registers = { lei: null, leiUrl: null, mca: null, mcaUrl: null };
     renderPage();
     expect(screen.queryByRole("heading", { name: "Company registration" })).toBeNull();
+  });
+});
+
+describe("what the page adds beside the company's own figures", () => {
+  const year = (y: number, revenue: number | null, pat: number) => ({ year: y, revenue, ebitda: null, pat, eps: null, net_worth: null, borrowings: null, roe: null, roce: null });
+  const details = (over: object) => ({ about: [], isin: null, shares_outstanding: null, price_series: [], financials: [], shareholding: null, fetched_at: null, ...over });
+
+  it("works out growth and margin, and drops a row no year has a figure for", () => {
+    state.details = details({ financials: [year(2026, 200, 20), year(2025, 100, -5)] });
+    renderPage();
+    const table = screen.getByRole("heading", { name: "Financials" }).closest("section")!;
+    const row = (name: RegExp) => within(table).getByRole("rowheader", { name }).closest("tr")!;
+    expect(within(row(/^Revenue growth/)).getAllByRole("cell").map((c) => c.textContent)).toEqual(["100.0%", "–"]);
+    expect(within(row(/^Net margin/)).getAllByRole("cell").map((c) => c.textContent)).toEqual(["10.0%", "-5.0%"]);
+    expect(within(table).queryByRole("rowheader", { name: /^EBITDA/ })).toBeNull();
+  });
+
+  it("names the listed companies that report business with it", () => {
+    const link = { filer: "FLUOROCHEM", filer_name: "Gujarat Fluorochemicals Limited", target_kind: "unlisted", target: "acme", target_name: "Acme Ltd", relationship: "Fellow subsidiary", deals: [{ type: "Sale of goods", amount: 5e7 }], by_subsidiary: false, period_end: "2026-09-30", source_url: null };
+    state.links = { named: [], namedBy: [link] };
+    renderPage();
+    expect(screen.getByRole("link", { name: "Gujarat Fluorochemicals" })).toHaveAttribute("href", "/stock/FLUOROCHEM");
+  });
+
+  it("shows listed and unlisted companies in the same business", async () => {
+    state.company = { ...baseCompany, slug: "zepto", name: "Zepto" };
+    state.figures = [{ symbol: "SWIGGY", name: "Swiggy Limited", sub_industry: null, close: 400, change_pct: 1, market_cap_cr: 90000, pe: null, high_52: 500, low_52: 300, trade_date: "2026-12-24" }];
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/unlisted-space/zepto"]}>
+          <Routes><Route path="/unlisted-space/:slug" element={<UnlistedCompanyPage />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Others in quick commerce and online retail" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Swiggy" })).toHaveAttribute("href", "/stock/SWIGGY");
   });
 });

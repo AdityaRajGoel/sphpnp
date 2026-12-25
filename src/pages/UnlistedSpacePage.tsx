@@ -25,7 +25,7 @@ const unlistedFAQs = [
   { q: "What are unlisted shares?", a: "Unlisted shares are equity shares of companies that are not listed on any recognized stock exchange like NSE or BSE. These include pre-IPO companies, startups, and private companies." },
   { q: "Is it legal to buy unlisted shares in India?", a: "Yes, buying and selling unlisted shares is completely legal in India. However, these transactions are not regulated by SEBI or stock exchanges, so investors should exercise caution." },
   { q: "How are unlisted shares transferred?", a: "Unlisted shares are transferred off-market via your Demat account. The process typically takes 2-5 business days after payment confirmation." },
-  { q: "What is the minimum investment amount?", a: "Most unlisted shares can be purchased starting from just 1 share. The investment amount depends on the current price of the stock." },
+  { q: "What is the minimum investment amount?", a: "It depends on the company's lot size, which its page shows where we know it. The amount is the lot size multiplied by the live price." },
   { q: "How do I know the correct price?", a: "Unlisted share prices are not standardized like listed stocks. We provide competitive buy/sell rates based on current market demand. Always contact us for live pricing." },
   { q: "What happens when an unlisted company gets listed (IPO)?", a: "When the company lists on an exchange, your shares are automatically converted to listed shares in your Demat account. You can then trade them on the exchange like any other stock." },
   { q: "Are there any tax implications?", a: "Yes. Gains on unlisted shares held for 24 months or less are short-term and taxed at your income tax slab rate. Held longer, they are long-term and taxed at 12.5% without indexation (for transfers on or after 23 July 2024)." },
@@ -36,34 +36,15 @@ const UnlistedSpacePage = () => {
     <PageTransition>
       <div className="min-h-svh bg-background">
       <SEOHead
-        title="Buy Pre-IPO & Unlisted Shares in India"
-        description="Buy pre-IPO and unlisted shares via Rajat Finance. Secure SEBI-registered framework, instant Demat transfers, verified companies. Invest before the IPO."
+        title="Unlisted Share Price List: Pre-IPO Companies in India"
+        description="Estimated prices, lot sizes and financials for unlisted and pre-IPO companies in India, with a page on each. Information only; call for the live price."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Unlisted Space" },
         ]}
         faqItems={unlistedFAQs.map(f => ({ question: f.q, answer: f.a }))}
-        jsonLd={{
-          "@type": "Product",
-          "name": "Unlisted Space - Pre-IPO Shares",
-          "description": "Pre-IPO and unlisted shares through Rajat Finance's Unlisted Space. A SEBI registered facilitator handling Demat transfers.",
-          "brand": { "@type": "Brand", "name": "Rajat Finance" },
-          "offers": {
-            "@type": "AggregateOffer",
-            "priceCurrency": "INR",
-            "availability": "https://schema.org/InStock",
-            "offerCount": 50,
-            "lowPrice": 100,
-            "highPrice": 50000,
-            "seller": {
-              "@type": "Organization",
-              "name": "Rajat Finance",
-              "telephone": "+919416400314",
-            },
-          },
-          // aggregateRating + review removed: self-authored, and not rendered
-          // on the page - both barred by Google's review-snippet policy.
-        }}
+        // No Product or Offer markup: it said "in stock" and gave a price range nobody quotes,
+        // and prices here are estimates for deals made off the exchange.
       />
       <ScrollProgress />
       <Header />

@@ -1,31 +1,8 @@
 import { realSector } from "@/components/unlisted/unlisted-text";
-/**
- * Freshness rules for the dealer rate comparison on /unlisted-space.
- *
- * Name matching used to live here too, to line our own quotes up against the
- * dealers'. That column has been removed - these are reference rates and our
- * desk quotes on different lot sizes and settlement terms, so a side-by-side
- * row invited a comparison that was not like-for-like. Grouping quotes across
- * dealers now happens on the `match_key` the sync function stores, so the
- * client no longer needs its own copy of that logic.
- */
-
+import { currentEstimate } from "../../supabase/functions/_shared/unlisted-estimate";
 import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
 
-/** How old a collected quote may be before the UI stops treating it as current. */
-export const QUOTE_STALE_AFTER_DAYS = 3;
-
-export function isQuoteStale(fetchedAt: string, now = Date.now()): boolean {
-  const ts = Date.parse(fetchedAt);
-  // An unparseable timestamp is treated as stale. A quote we cannot date is
-  // exactly the thing this module exists to avoid presenting as current.
-  if (!Number.isFinite(ts)) return true;
-  return now - ts > QUOTE_STALE_AFTER_DAYS * 24 * 60 * 60 * 1000;
-}
-
-
-/** Below this a dealer's "price" is a placeholder for "price on request" (one feed lists ₹0.01). */
-const PLACEHOLDER_PRICE_BELOW = 0.1;
+export { isQuoteStale, QUOTE_STALE_AFTER_DAYS } from "../../supabase/functions/_shared/unlisted-estimate";
 
 /** One dealer's published rate, as sync-unlisted-quotes stores it in unlisted_market_quotes. */
 export interface DealerQuote {
@@ -92,11 +69,6 @@ export function unlistedDisplayName(raw: string): string {
     .join(" ");
 }
 
-/** "2026-12-18T02:30:00Z" -> "2026-12-18", the date in India. */
-const istDate = (iso: string) => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(0, 10);
-
-const isRealPrice = (q: DealerQuote) => Number.isFinite(q.price) && q.price >= PLACEHOLDER_PRICE_BELOW;
-
 /**
  * One record per company from the price feeds and our own list, for /unlisted-space/:slug.
  * Both feeds are the firm's own dealing services and are never named on the site. Spellings
@@ -129,11 +101,6 @@ export function groupUnlistedCompanies(
   }
   return [...bySlug]
     .map(([slug, e]) => {
-      // The quote's own date where it carries one, else the day it was collected (IST).
-      const dated = e.all
-        .filter((q) => isRealPrice(q) && !isQuoteStale(q.fetched_at, now))
-        .map((q) => ({ price: q.price, asOf: q.as_of ?? istDate(q.fetched_at) }))
-        .sort((a, b) => b.asOf.localeCompare(a.asOf) || a.price - b.price);
       // Mixed-case spellings read better than a dealer's capitals; the longest keeps "(OLA)"-style detail.
       const dealerName = [...e.names].sort((a, b) => Number(a === a.toUpperCase()) - Number(b === b.toUpperCase()) || b.length - a.length)[0];
       return {
@@ -142,7 +109,7 @@ export function groupUnlistedCompanies(
         sector: realSector(e.own?.sector) ?? realSector(e.all.find((q) => realSector(q.sector))?.sector),
         lotSize: e.all.find((q) => q.lot_size)?.lot_size ?? null,
         // A listed company trades on the exchange: no unlisted price is shown for it.
-        indicative: listed.has(slug) ? null : dated[0] ?? null,
+        indicative: listed.has(slug) ? null : currentEstimate(e.all, now),
         listedSymbol: listed.get(slug) ?? null,
         own: e.own,
       };

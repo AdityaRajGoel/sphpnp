@@ -1,6 +1,7 @@
 import { AutoTerm } from "@/components/ui/term";
 import { formatFounders, formatIndustry, splitLeadIn } from "@/components/unlisted/unlisted-text";
 import { formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
+import { statementRatios, statementTitle } from "@/lib/unlisted-margins";
 import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
 
 /** The profile's paragraphs not already said by `existing`, so the About section never repeats itself. */
@@ -105,24 +106,24 @@ export function CompanyFacts({ profile, isin, hasOfferDocument = false }: { prof
   );
 }
 
-function StatementTable({ id, title, years, rows }: { id: string; title: string; years: string[]; rows: StatementRow[] }) {
+function StatementTable({ id, title, years, rows, percent = false }: { id: string; title: string; years: string[]; rows: StatementRow[]; percent?: boolean }) {
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby={id} className="min-w-0 space-y-3">
       <h2 id={id} className="text-h3">{title}</h2>
-      <p className="text-sm text-muted-foreground">₹ crore, financial years ending March.</p>
+      <p className="text-sm text-muted-foreground">{percent ? "Worked out from the statement above." : "₹ crore, financial years ending March."}</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>
+              <th scope="col" className="px-4 py-2.5 text-left font-medium">{percent ? "%" : "₹ crore"}</th>
               {years.map((y) => <th key={y} scope="col" className="px-4 py-2.5 text-right font-medium">{shortFinancialYear(y)}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.title}>
-                <th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{r.title}</AutoTerm></th>
+                <th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-medium"><AutoTerm>{statementTitle(r.title)}</AutoTerm></th>
                 {years.map((y, i) => <td key={y} className="px-4 py-2.5 text-right tabular-nums">{fmt(r.values[i] ?? null, /\b(?:EPS|per share|DPS)\b/i.test(r.title))}</td>)}
               </tr>
             ))}
@@ -133,12 +134,14 @@ function StatementTable({ id, title, years, rows }: { id: string; title: string;
   );
 }
 
-export function ProfileStatements({ profile }: { profile: Profile }) {
+/** `withRatios`: growth and margins too, for a company whose Financials table does not already show them. */
+export function ProfileStatements({ profile, withRatios = false }: { profile: Profile; withRatios?: boolean }) {
   const s = profile.statements;
   if (!s) return null;
   return (
     <>
       <StatementTable id="pl-h" title="Profit and loss" years={s.years} rows={s.profit_loss} />
+      {withRatios && <StatementTable id="gm-h" title="Growth and margins" years={s.years} rows={statementRatios(s.profit_loss)} percent />}
       <StatementTable id="bs-h" title="Balance sheet" years={s.years} rows={s.balance_sheet} />
     </>
   );
