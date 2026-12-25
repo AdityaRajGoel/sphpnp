@@ -117,12 +117,12 @@ export function stockMetaDescription(
 
 type IndexFacts = { title: string; count: number; close: number | null; changePct: number | null; pe: number | null; tradeDate: string | null };
 
-/** Index page <title>: level, P/E and the count when the close is known; the data's own year otherwise. */
+/** Index page <title>, led by the words people search with ("nifty 500 stocks list"); the data's own year when no close is known. */
 export function indexPageTitle(f: IndexFacts): string {
   const n = f.count || "";
   if (f.close) {
-    return [`${f.title} Today: Level, P/E and All ${n} Stocks`, `${f.title} Today: Level, P/E, All ${n} Stocks`, `${f.title}: Level, P/E, ${n} Stocks`]
-      .find((t) => t.length <= MAX) ?? `${f.title}: ${n} Stocks`;
+    return [`${f.title} Stocks List: All ${n} Companies, Level and P/E`, `${f.title} Stocks List: ${n} Companies, Level, P/E`]
+      .find((t) => t.length <= MAX) ?? `${f.title} Stocks List: ${n} Companies`;
   }
   const year = f.tradeDate?.slice(0, 4);
   return `${f.title} Stocks List${year ? ` ${year}` : ""}${n ? `: ${n} Companies` : ""}`;

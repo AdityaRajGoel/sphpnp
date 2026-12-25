@@ -79,7 +79,7 @@ describe("stockMetaDescription", () => {
 describe("index page meta", () => {
   const f = { title: "Nifty 50", count: 50, close: 25100.4, changePct: 0.2, pe: 22.31, tradeDate: "2026-12-18" };
   it("titles with level, P/E and the count within 60", () => {
-    expect(indexPageTitle(f)).toBe("Nifty 50 Today: Level, P/E and All 50 Stocks");
+    expect(indexPageTitle(f)).toBe("Nifty 50 Stocks List: All 50 Companies, Level and P/E");
     const long = indexPageTitle({ ...f, title: "Nifty Financial Services 25/50" , count: 20 });
     expect(long.length).toBeLessThanOrEqual(TITLE_MAX);
     expect(indexPageTitle({ ...f, title: "Nifty Smallcap 250", count: 250 }).length).toBeLessThanOrEqual(TITLE_MAX);
