@@ -133,7 +133,7 @@ Mainboard and SME issues in one calendar: dates, price bands, subscription and i
 3. **Calendar filters.** Open, upcoming, closed and listed issues, by board and listing date.
 4. **Issue cards.** Price band, lot size, minimum investment and dates.
 
-**Data from:** IPO Watch, InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), Google News RSS.
+**Data from:** InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), Google News RSS.
 
 [Open it live: /ipo →](https://www.sphpnp.com/ipo)
 

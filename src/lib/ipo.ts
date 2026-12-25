@@ -5,6 +5,7 @@ import { forPublication } from "../../supabase/functions/_shared/ipo-publication
 const codePoint = (n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
 
 /** The three sources sync-ipos reconciles. Keep in step with `SourceName` in supabase/functions/_shared/ipo-parse.ts. */
+/** "ipowatch" stopped being read on 25 Dec 2026; rows stored before then still name it. */
 export type IpoSourceName = "ipowatch" | "investorgain" | "chittorgarh";
 
 /** Which source supplied a reconciled field. Absent key = not tracked for that field. */

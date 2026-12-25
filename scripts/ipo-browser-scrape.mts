@@ -11,9 +11,8 @@
 // (parseInvestorGain / parseChittorgarh in ipo-parse.ts) against the rendered
 // HTML - never a re-implementation, never raw HTML shipped over the wire. The
 // parsed rows are POSTed as compact JSON to the sync-ipos edge function, which
-// still fetches and parses IPO Watch itself (that source is server-rendered
-// and always worked from the edge) and is the one place that reconciles all
-// three sources and upserts the catalogue - see the write-path rationale in
+// uses them only where a source's JSON API returned nothing, and is the one
+// place that reconciles both sources and upserts the catalogue - see the write-path rationale in
 // that file's module comment.
 //
 // Politeness, not permission: these are two ordinary content sites, not paid
@@ -94,7 +93,7 @@ async function renderOne(
       } catch {
         // Table never populated - report it, but still return whatever HTML
         // we have so the caller can distinguish "no table" from "no rows" the
-        // same way sync-ipos's own collect() does for IPO Watch.
+        // same way sync-ipos's own collect() does.
         const html = await page.content();
         await page.close();
         return { name: target.name, html, reason: "table did not populate within timeout" };
@@ -168,7 +167,7 @@ async function main(): Promise<void> {
   }
 
   if (investorgainRows.length === 0 && chittorgarhRows.length === 0) {
-    warn("both browser-rendered sources collected 0 rows this run - only IPO Watch (fetched server-side) can keep the catalogue current");
+    warn("both browser-rendered sources collected 0 rows this run - only the JSON APIs (read by sync-ipos) can keep the catalogue current");
   }
 
   console.log(

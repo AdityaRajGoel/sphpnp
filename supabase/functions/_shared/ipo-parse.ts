@@ -1,4 +1,4 @@
-// Parsing for the three independent IPO data sources (IPO Watch, InvestorGain,
+// Parsing for the two independent IPO data sources (InvestorGain and
 // Chittorgarh), split out of sync-ipos/index.ts so it can be tested directly:
 // that file calls Deno.serve() at module scope and so cannot be imported by
 // the Node test runner. Same arrangement as screener-row.ts, ratios.ts and
@@ -9,8 +9,9 @@
 // entry (ipo-reconcile.ts) is a separate, independently tested step: a single
 // wrong column mapping here must never silently corrupt every field the way
 // the previous single-source parser did (name/GMP/price-band/dates/type/status
-// were read from a fixed column order that no longer matched IPO Watch's live
-// table - see the module comment in ipo-reconcile.ts for the full account).
+// were read from a fixed column order that no longer matched the site's live
+// table). A third source, IPO Watch, was dropped on 25 Dec 2026: its page is a
+// grey-market one (SEBI advisory, 16 Dec 2026) and had stopped yielding rows.
 
 export type Board = "mainboard" | "sme";
 export type IpoStatus = "upcoming" | "open" | "closed" | "listed";
@@ -26,7 +27,7 @@ export type CollectedIpo = {
   close_date: string | null;
 };
 
-export type SourceName = "ipowatch" | "investorgain" | "chittorgarh";
+export type SourceName = "investorgain" | "chittorgarh";
 
 const MONTHS = [
   "jan", "feb", "mar", "apr", "may", "jun",
@@ -336,239 +337,20 @@ const rowCells = (row: string): string[] | null => {
 };
 
 // ---------------------------------------------------------------------------
-// IPO Watch
-// ---------------------------------------------------------------------------
-
-/**
- * IPO Watch's live GMP tables (as of 2026-09) have exactly eight columns, in
- * this order:
- *
- *   IPO Name | IPO GMP* | Trend | Price Band | Est. Listing | Date | Status | Last Updated
- *
- * There is no "Type" column - mainboard vs SME is which of the two tables a
- * row sits in ("Mainboard IPO GMP" / "SME IPO GMP" headings), not a cell. The
- * previous parser assumed a nine-field layout ending "...dates, type, status,
- * last updated" and read values[6] as type and values[7] as status. Against
- * the real table that reads the actual Status cell ("Upcoming"/"Open"/
- * "Closed") as the board type - which never contains "sme", so every SME row
- * was silently filed as mainboard - and reads the Last Updated cell (e.g. "9
- * Sept, 18:01") as the status text, which never matches "open"/"closed"/
- * "listed", so every row fell through to the "upcoming" default regardless of
- * its real status. That one off-by-one in the assumed column count is why the
- * tracker showed IPOs that had already opened, closed or listed as
- * perpetually "upcoming", and filed SME issues as mainboard.
- */
-export type IpoWatchGmpRow = {
-  slug: string;
-  name: string;
-  board: Board;
-  status: IpoStatus;
-  price_band_min: number | null;
-  price_band_max: number | null;
-  open_date: string | null;
-  close_date: string | null;
-  gmp: number | null;
-  est_listing_price: number | null;
-};
-
-export type IpoWatchListingRow = {
-  slug: string;
-  name: string;
-  listing_price: number | null;
-};
-
-export type IpoWatchParseResult = {
-  rows: IpoWatchGmpRow[];
-  listings: IpoWatchListingRow[];
-  tablesMatched: number;
-};
-
-/**
- * Since 2026-10 IPO Watch runs one table for both boards, six columns:
- *
- *   Company | GMP* | Trend | Price Band | Est. Gain | Date
- *
- * with the status code and board glued to the name - "TNA Solutions (O) SME",
- * "Jio Platform (U) Mainboard" - and dates with no year ("30-6 Oct"), which
- * parseDateRange leaves null (Chittorgarh carries the dates). Columns are found by
- * header text, not position, so either layout reads correctly.
- */
-const NAME_TAG = /\s*\((CT|[OUCLP])\)\s*(SME|Mainboard)?\s*$/i;
-const STATUS_CODE: Record<string, IpoStatus> = { O: "open", CT: "open", C: "closed", L: "listed" };
-
-/** The text of a Next.js page's flight data: every `self.__next_f.push([1,"..."])` string, joined. */
-function nextFlightText(html: string): string {
-  const parts: string[] = [];
-  for (const match of html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)) {
-    try {
-      parts.push(JSON.parse(`"${match[1]}"`));
-    } catch {
-      // Not a plain string literal; nothing an IPO record could be in.
-    }
-  }
-  return parts.join("");
-}
-
-/** The JSON object that opens at `start`, braces inside strings ignored; null if it never closes. */
-function balancedJsonObject(text: string, start: number): string | null {
-  let depth = 0;
-  let inString = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (inString) {
-      if (ch === "\\") i++;
-      else if (ch === '"') inString = false;
-    } else if (ch === '"') inString = true;
-    else if (ch === "{") depth++;
-    else if (ch === "}" && --depth === 0) return text.slice(start, i + 1);
-  }
-  return null;
-}
-
-type IpoWatchRecord = Record<string, unknown>;
-
-/**
- * IPO Watch's Next.js rebuild (Dec 2026) dropped the GMP column from its table; each
- * IPO is now a JSON object in the flight data: {"id":2464,"slug":"...","name":...,
- * "type":"BSE SME","issueStatus":"Closed","priceBand":"₹77.00","dates":"15 Dec 2026 –
- * 17 Dec 2026","gmp":8,"estPrice":85,"issuePrice":77,...}. The same IPO can appear in
- * several lists on the page; the first copy is kept.
- */
-function ipoWatchRecords(html: string): IpoWatchRecord[] {
-  const flight = nextFlightText(html);
-  const bySlug = new Map<string, IpoWatchRecord>();
-  for (const match of flight.matchAll(/\{"id":\d+,"slug":"/g)) {
-    const text = balancedJsonObject(flight, match.index ?? 0);
-    if (!text) continue;
-    try {
-      const record: unknown = JSON.parse(text);
-      if (!record || typeof record !== "object") continue;
-      const rec = record as IpoWatchRecord;
-      if (typeof rec.slug === "string" && typeof rec.name === "string" && "gmp" in rec && !bySlug.has(rec.slug)) bySlug.set(rec.slug, rec);
-    } catch {
-      // A truncated or non-JSON fragment; the rest of the page still parses.
-    }
-  }
-  return [...bySlug.values()];
-}
-
-const finiteNumber = (value: unknown): number | null =>
-  typeof value === "number" && Number.isFinite(value) ? value : null;
-
-function rowFromIpoWatchRecord(rec: IpoWatchRecord): IpoWatchGmpRow | null {
-  const name = cleanIpoName(String(rec.name));
-  if (name.length < 2) return null;
-  const type = String(rec.type ?? "").toLowerCase();
-  const [min, max] = priceBand(String(rec.priceBand ?? ""));
-  const dates = typeof rec.dates === "string" ? rec.dates
-    : typeof rec.openDate === "string" && typeof rec.closeDate === "string" ? `${rec.openDate} - ${rec.closeDate}` : "";
-  const [openDate, closeDate] = parseDateRange(dates);
-  const issuePrice = finiteNumber(rec.issuePrice);
-  const estPrice = finiteNumber(rec.estPrice);
-  return {
-    slug: slugify(name),
-    name,
-    board: type.includes("sme") || type.includes("emerge") ? "sme" : "mainboard",
-    status: statusFromLabel(String(rec.issueStatus ?? "").toLowerCase()),
-    price_band_min: min,
-    price_band_max: max,
-    open_date: openDate,
-    close_date: closeDate,
-    gmp: finiteNumber(rec.gmp),
-    // Before the price is set ("TBA", issuePrice 0) the estimate is just the GMP itself.
-    est_listing_price: issuePrice !== null && issuePrice > 0 && estPrice !== null && estPrice > 0 ? estPrice : null,
-  };
-}
-
-export function parseIpoWatch(html: string): IpoWatchParseResult {
-  const records = ipoWatchRecords(html);
-  const rows: IpoWatchGmpRow[] = records.map(rowFromIpoWatchRecord).filter((row): row is IpoWatchGmpRow => row !== null);
-  const listings: IpoWatchListingRow[] = [];
-  let tablesMatched = records.length > 0 ? 1 : 0;
-
-  for (const { tableHtml, heading } of tablesWithHeadings(html)) {
-    const allRows = tableRows(tableHtml);
-    if (allRows.length < 2) continue;
-    const headers = (rowCells(allRows[0]) ?? []).map((h) => h.toLowerCase());
-    const header = headers.join(" ");
-    const col = (test: (h: string) => boolean) => headers.findIndex(test);
-
-    const isGmpTable = header.includes("gmp") && header.includes("price band");
-    // Before Dec 2026: "... GMP ... Listing Price ..."; the Next.js rebuild:
-    // "Company | List Date | Issue Price | List Price | List Gain | Returns".
-    const isPerformanceTable = !header.includes("status") &&
-      ((header.includes("gmp") && header.includes("listing price")) || (header.includes("issue price") && headers.includes("list price")));
-    if (!isGmpTable && !isPerformanceTable) continue;
-    tablesMatched++;
-    const listingCol = headers.indexOf("list price"); // -1 for the old layout, which used column 3
-
-    const headingBoard: Board = heading.toLowerCase().includes("sme") ? "sme" : "mainboard";
-    const gmpCol = col((h) => h.includes("gmp"));
-    const priceCol = col((h) => h.includes("price band"));
-    const estCol = col((h) => h.startsWith("est"));
-    const dateCol = col((h) => h.includes("date"));
-    const statusCol = col((h) => h.includes("status"));
-
-    for (const row of allRows.slice(1)) {
-      const values = rowCells(row);
-      if (!values) continue;
-      const rawName = values[0] ?? "";
-      const tag = rawName.match(NAME_TAG);
-      // Untagged, the cell is "Name<br><span>Open</span>" (since 15 Oct 2026): the
-      // name is before the break and the status word after it. (The tagged layout
-      // put the board after its break: "TNA Solutions (O)<br> SME".)
-      const [nameHtml, ...below] = tag ? [] : (row.match(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/i)?.[1] ?? "").split(/<br\s*\/?>/i);
-      const statusWord = stripTags(below.join(" "));
-      const name = cleanIpoName(tag ? rawName.slice(0, tag.index) : stripTags(nameHtml ?? rawName));
-      if (name.length < 2 || name === "-" || name === "--") continue;
-
-      if (isPerformanceTable) {
-        if (values.length < 4) continue;
-        listings.push({ slug: slugify(name), name, listing_price: amount(values[listingCol >= 0 ? listingCol : 3] ?? "") });
-        continue;
-      }
-
-      if (values.length < headers.length) continue;
-      const [min, max] = priceBand(values[priceCol] ?? "");
-      // "₹76 (8.57%)": the price before the bracket; "₹- (0.00%)" is no estimate.
-      const estimated = estCol >= 0 ? amount((values[estCol] ?? "").split("(")[0]) : null;
-      const [openDate, closeDate] = dateCol >= 0 ? parseDateRange(values[dateCol] ?? "") : [null, null];
-      const board: Board = tag?.[2] ? (tag[2].toLowerCase() === "sme" ? "sme" : "mainboard") : headingBoard;
-      const status = tag
-        ? STATUS_CODE[tag[1].toUpperCase()] ?? "upcoming"
-        : statusFromLabel((statusWord || values[statusCol] || "").toLowerCase());
-
-      rows.push({
-        slug: slugify(name), name, board, status,
-        price_band_min: min, price_band_max: max, open_date: openDate, close_date: closeDate,
-        gmp: parseGmp(values[gmpCol] ?? ""), est_listing_price: estimated,
-      });
-    }
-  }
-
-  const seen = new Set<string>();
-  return {
-    rows: rows.filter((row) => row.slug && !seen.has(row.slug) && (seen.add(row.slug), true)),
-    listings,
-    tablesMatched,
-  };
-}
-
-// ---------------------------------------------------------------------------
 // InvestorGain
 // ---------------------------------------------------------------------------
 
 /**
- * InvestorGain's live-GMP table columns (2026-09):
+ * InvestorGain's table columns (2026-12; until SEBI's advisory a GMP column came second):
  *
- *   Name | GMP | Rating | Sub | Price (Rs.) | IPO Size | Lot | Open | Close | BoA Dt | Listing | Updated-On | Anchor
+ *   Name | Rating | Sub | Price (Rs.) | IPO Size | Lot | Open | Close | BoA Dt | Listing | Updated-On | Anchor
  *
- * Only Name, GMP, IPO Size and Lot are read here. Price is a single number
+ * Only Name, IPO Size and Lot are read here, found by their headings. Price is a single number
  * (the upper price-band edge for book-built issues, or the fixed price) with
- * no reliable way to recover the lower edge, so it is left to Chittorgarh /
- * IPO Watch. Open/Close/BoA/Listing are day-and-month only with no year
+ * no reliable way to recover the lower edge, so it is left to
+ * Chittorgarh. Open/Close/BoA/Listing are day-and-month only with no year
  * anywhere in the row - guessing a year for a Dec/Jan-adjacent issue is
- * exactly the mistake parseDateRange already refuses to make for IPO Watch,
+ * exactly the mistake parseDateRange already refuses to make,
  * so those columns are not used for dates either.
  *
  * The Name column itself carries the board and status as a suffix with no
@@ -605,12 +387,6 @@ function splitInvestorGainName(raw: string): { name: string; board: Board; statu
   return { name, board, status };
 }
 
-const parseInvestorGainGmp = (raw: string): number | null => {
-  const match = raw.match(/₹\s*(--|-?\d+(?:\.\d+)?)/);
-  if (!match || match[1] === "--") return null;
-  return Number(match[1]);
-};
-
 export function parseInvestorGain(html: string): { rows: InvestorGainRow[]; tablesMatched: number } {
   const rows: InvestorGainRow[] = [];
   let tablesMatched = 0;
@@ -618,13 +394,15 @@ export function parseInvestorGain(html: string): { rows: InvestorGainRow[]; tabl
   for (const { tableHtml } of tablesWithHeadings(html)) {
     const allRows = tableRows(tableHtml);
     if (allRows.length < 2) continue;
-    const header = stripTags(allRows[0]).toLowerCase();
-    if (!header.includes("gmp") || !header.includes("lot") || !header.includes("open")) continue;
+    const headers = (rowCells(allRows[0]) ?? []).map((h) => h.toLowerCase());
+    const sizeCol = headers.findIndex((h) => h.startsWith("ipo size"));
+    const lotCol = headers.findIndex((h) => h.startsWith("lot"));
+    if (sizeCol < 0 || lotCol < 0 || !headers.some((h) => h.startsWith("open"))) continue;
     tablesMatched++;
 
     for (const row of allRows.slice(1)) {
       const values = rowCells(row);
-      if (!values || values.length < 7) continue;
+      if (!values || values.length <= Math.max(sizeCol, lotCol)) continue;
       if ((values[0] ?? "").toLowerCase() === "name") continue; // repeated header row
 
       const split = splitInvestorGainName(values[0] ?? "");
@@ -632,9 +410,9 @@ export function parseInvestorGain(html: string): { rows: InvestorGainRow[]; tabl
 
       rows.push({
         slug: slugify(split.name), name: split.name, board: split.board, status: split.status,
-        gmp: parseInvestorGainGmp(values[1] ?? ""),
-        issue_size_crore: positiveAmount(values[5] ?? ""),
-        lot_size: positiveAmount(values[6] ?? "") !== null ? Math.round(Number((values[6] ?? "").replace(/,/g, "").match(/\d+/)?.[0] ?? "0")) || null : null,
+        gmp: null,
+        issue_size_crore: positiveAmount(values[sizeCol] ?? ""),
+        lot_size: Math.round(positiveAmount(values[lotCol] ?? "") ?? 0) || null,
       });
     }
   }
@@ -814,9 +592,6 @@ export type ReconciledIpo = CollectedIpo & {
   listing_date: string | null;
   issue_size_crore: number | null;
   lot_size: number | null;
-  est_listing_price: number | null;
-  listing_price: number | null;
-  listing_gain_pct: number | null;
   detail_url: string | null;
   field_sources: Partial<Record<string, SourceName>>;
 };
@@ -865,8 +640,6 @@ export function toCatalogueRow(
     listing_date: reconciled.listing_date,
     issue_size_crore: reconciled.issue_size_crore,
     lot_size: reconciled.lot_size,
-    listing_price: reconciled.listing_price,
-    listing_gain_pct: reconciled.listing_gain_pct,
     detail_url: reconciled.detail_url,
   };
   for (const [column, value] of Object.entries(optional)) {

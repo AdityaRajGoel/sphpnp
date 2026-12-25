@@ -43,7 +43,7 @@ describe("sanitizeInvestorGainRows", () => {
 
   it("drops a row with an unrecognised board or status", () => {
     // Silently defaulting an unknown board to "mainboard" is exactly the
-    // fixed-column-order mistake documented on IpoWatchGmpRow in
+    // fixed-column-order mistake documented at the top of
     // ipo-parse.ts - an SME issue would be misfiled instead of dropped.
     expect(sanitizeInvestorGainRows([{ ...validRow, board: "nse" }])).toEqual([]);
     expect(sanitizeInvestorGainRows([{ ...validRow, status: "delisted" }])).toEqual([]);

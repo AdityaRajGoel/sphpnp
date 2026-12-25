@@ -78,11 +78,10 @@ describe("parseChittorgarh", () => {
 describe("reconcileIpos", () => {
   it("merges differently-named rows for the same issue into one", () => {
     const merged = reconcileIpos({
-      ipowatch: [{
+      investorgain: [{
         slug: "glass-wall-systems", name: "Glass Wall Systems", board: "sme", status: "open",
-        price_band_min: null, price_band_max: null, open_date: null, close_date: null, gmp: 66, est_listing_price: null,
+        gmp: 66, lot_size: null, issue_size_crore: null,
       }],
-      investorgain: [],
       chittorgarh: [{
         slug: "glass-wall-systems-india", name: "Glass Wall Systems (India)", board: "sme",
         price_band_min: 100, price_band_max: 105, open_date: "2026-09-08", close_date: "2026-09-10",
@@ -188,11 +187,10 @@ describe("issues known by an abbreviation", () => {
   // thing the two names share, and ignoring it listed the issue twice.
   it("merges a row named by the abbreviation with the row that spells it out", () => {
     const merged = reconcileIpos({
-      ipowatch: [{
+      investorgain: [{
         slug: "nse", name: "NSE", board: "mainboard", status: "upcoming",
-        price_band_min: null, price_band_max: null, open_date: null, close_date: null, gmp: 222, est_listing_price: null,
+        gmp: 222, lot_size: null, issue_size_crore: null,
       }],
-      investorgain: [],
       chittorgarh: [{
         slug: "national-stock-exchange-of-india-nse", name: "National Stock Exchange of India (NSE )", board: "mainboard",
         price_band_min: null, price_band_max: null, open_date: "2026-09-17", close_date: "2026-09-21",
@@ -218,8 +216,7 @@ describe("issues known by an abbreviation", () => {
 
   it("does not treat a descriptive bracket as an abbreviation", () => {
     const merged = reconcileIpos({
-      ipowatch: [{ slug: "india", name: "India", board: "mainboard", status: "upcoming", price_band_min: null, price_band_max: null, open_date: null, close_date: null, gmp: null, est_listing_price: null }],
-      investorgain: [],
+      investorgain: [{ slug: "india", name: "India", board: "mainboard", status: "upcoming", gmp: null, lot_size: null, issue_size_crore: null }],
       chittorgarh: [{ slug: "glass-wall-systems-india", name: "Glass Wall Systems (India)", board: "sme", price_band_min: null, price_band_max: null, open_date: null, close_date: null, listing_date: null, issue_size_crore: null, detail_url: null }],
     });
     expect(merged).toHaveLength(2);
@@ -365,7 +362,6 @@ describe("adoptStoredIdentity", () => {
 
   it("gives a source row the stored issue's name, so reconcile groups the sources as one issue", () => {
     const reconciled = reconcileIpos({
-      ipowatch: [],
       investorgain: adoptStoredIdentity([gain], survivors),
       chittorgarh: adoptStoredIdentity([chittorgarh], survivors),
     });

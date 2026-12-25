@@ -45,7 +45,7 @@ const isStatus = (value: unknown): value is IpoStatus => STATUSES.includes(value
  * A row missing its identity (slug/name) or carrying a board/status outside
  * the known set is dropped rather than coerced - guessing "mainboard" for an
  * unrecognised board string would misfile an SME issue exactly the way the
- * fixed-column-order bug once did (see ipo-parse.ts's IpoWatchGmpRow comment).
+ * fixed-column-order bug once did (see the note at the top of ipo-parse.ts).
  */
 export function sanitizeInvestorGainRows(input: unknown): InvestorGainRow[] {
   if (!Array.isArray(input)) return [];

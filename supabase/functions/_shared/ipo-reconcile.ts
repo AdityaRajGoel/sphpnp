@@ -20,14 +20,12 @@ import type {
   CollectedIpo,
   InvestorGainRow,
   IpoStatus,
-  IpoWatchGmpRow,
   ReconciledIpo,
   SourceName,
 } from "./ipo-parse.ts";
 import { canonicalIpoKey, ipoAliases } from "./ipo-parse.ts";
 
 export type SourceBundle = {
-  ipowatch: IpoWatchGmpRow[];
   investorgain: InvestorGainRow[];
   chittorgarh: ChittorgarhRow[];
 };
@@ -40,12 +38,9 @@ export type SourceBundle = {
  * - Issue facts (price band, dates, issue size, lot size, listing date) come
  *   from Chittorgarh first. It transcribes the RHP/prospectus, so its figures
  *   are the ones that match the offer document.
- * - InvestorGain sits second for lot size and issue size, which it publishes
- *   in a structured column while IPO Watch does not carry them at all.
- * - IPO Watch is the fallback for the subscription window because it is the
- *   most promptly updated of the three when dates move. InvestorGain's JSON
- *   carries the window and the upper price too and is the last resort for both,
- *   for an issue only it lists - the price also lets a short InvestorGain name
+ * - InvestorGain sits second for issue size and is the only source of lot size.
+ *   Its JSON carries the window and the upper price too and is the fallback for
+ *   both, for an issue only it lists - the price also lets a short InvestorGain name
  *   ("Zetwerk") be matched to the full one (see ipoAliases).
  * - GMP is deliberately handled outside this table (see `pickGmp`): it is an
  *   unofficial estimate that genuinely differs between sites, so taking the
@@ -56,15 +51,13 @@ export type SourceBundle = {
  * untraceable.
  */
 export const FIELD_PRECEDENCE: Record<string, SourceName[]> = {
-  price_band_min: ["chittorgarh", "ipowatch"],
-  price_band_max: ["chittorgarh", "ipowatch", "investorgain"],
-  open_date: ["chittorgarh", "ipowatch", "investorgain"],
-  close_date: ["chittorgarh", "ipowatch", "investorgain"],
+  price_band_min: ["chittorgarh"],
+  price_band_max: ["chittorgarh", "investorgain"],
+  open_date: ["chittorgarh", "investorgain"],
+  close_date: ["chittorgarh", "investorgain"],
   listing_date: ["chittorgarh"],
   issue_size_crore: ["chittorgarh", "investorgain"],
   lot_size: ["investorgain"],
-  est_listing_price: ["ipowatch"],
-  listing_price: ["ipowatch"],
   detail_url: ["chittorgarh"],
 };
 
@@ -156,7 +149,7 @@ const pickSlug = (candidates: Candidate[]): string =>
     .sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
 
 /**
- * One entry per distinct issue across all three sources.
+ * One entry per distinct issue across both sources.
  *
  * Grouped by ipoMatchKey, not by slug: the sites decorate the same name
  * differently, and grouping on the raw slug split nine live issues into a row
@@ -168,7 +161,7 @@ const pickSlug = (candidates: Candidate[]): string =>
 export function reconcileIpos(bundle: SourceBundle): ReconciledWithGmp[] {
   const byKey = new Map<string, Candidate[]>();
   const aliases = ipoAliases(
-    [bundle.chittorgarh, bundle.investorgain, bundle.ipowatch].flatMap((rows) => rows.map((row) => {
+    [bundle.chittorgarh, bundle.investorgain].flatMap((rows) => rows.map((row) => {
       const r = row as unknown as Record<string, unknown>;
       return {
         name: String(r.name ?? ""),
@@ -190,7 +183,6 @@ export function reconcileIpos(bundle: SourceBundle): ReconciledWithGmp[] {
 
   add("chittorgarh", bundle.chittorgarh as unknown as Record<string, unknown>[]);
   add("investorgain", bundle.investorgain as unknown as Record<string, unknown>[]);
-  add("ipowatch", bundle.ipowatch as unknown as Record<string, unknown>[]);
 
   const merged: ReconciledWithGmp[] = [];
   for (const candidates of byKey.values()) {
@@ -225,9 +217,6 @@ export function reconcileIpos(bundle: SourceBundle): ReconciledWithGmp[] {
       listing_date: values.listing_date as string | null,
       issue_size_crore: values.issue_size_crore as number | null,
       lot_size: values.lot_size as number | null,
-      est_listing_price: values.est_listing_price as number | null,
-      listing_price: values.listing_price as number | null,
-      listing_gain_pct: null,
       detail_url: values.detail_url as string | null,
       field_sources,
       gmp: gmp ? gmp.value : null,

@@ -2,15 +2,14 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { reconcileIpos, FIELD_PRECEDENCE } from "../../supabase/functions/_shared/ipo-reconcile";
 import {
-  parseIpoWatch,
   parseInvestorGain,
   parseChittorgarh,
 } from "../../supabase/functions/_shared/ipo-parse";
 
 /*
- * Reconciliation across the three IPO sources.
+ * Reconciliation across the IPO sources.
  *
- * The point of three sources is that no single site's layout change can
+ * The point of several sources is that no single site's layout change can
  * silently corrupt the page - which is exactly what happened with the
  * single-source parser. So the rules under test here are about *disagreement*:
  * who wins per field, what happens when a source is missing entirely, and the
@@ -25,7 +24,6 @@ import {
 const fixture = (name: string) =>
   readFileSync(`src/test/fixtures/ipo/${name}`, "utf-8");
 
-const ipowatch = () => parseIpoWatch(fixture("ipowatch-gmp-tables.html"));
 const investorgain = () => parseInvestorGain(fixture("investorgain-report-table.html"));
 const chittorgarh = () => [
   ...parseChittorgarh(fixture("chittorgarh-mainboard.html"), "mainboard").rows,
@@ -38,7 +36,6 @@ describe("source parsers against real captured markup", () => {
     // open IPOs is not a property of the parser. What matters is that each
     // parser found the table at all - a zero here is the signature of the
     // layout drift that broke the original.
-    expect(ipowatch().rows.length).toBeGreaterThan(0);
     expect(investorgain().rows.length).toBeGreaterThan(0);
     expect(chittorgarh().length).toBeGreaterThan(0);
   });
@@ -52,16 +49,15 @@ describe("reconcileIpos", () => {
     status: "open" as const,
   };
 
-  it("prefers chittorgarh over ipowatch for issue facts", () => {
+  it("prefers chittorgarh over investorgain for issue facts", () => {
     const merged = reconcileIpos({
-      ipowatch: [{ ...base, price_band_min: 90, price_band_max: 95, open_date: null, close_date: null, gmp: 10, est_listing_price: null }],
-      investorgain: [],
+      investorgain: [{ ...base, price_band_max: 95, open_date: null, close_date: null, gmp: null, lot_size: null, issue_size_crore: null }],
       chittorgarh: [{ ...base, price_band_min: 100, price_band_max: 105, open_date: "2026-09-10", close_date: "2026-09-12", listing_date: "2026-09-17", issue_size_crore: 500 , detail_url: null }],
     });
 
     const row = merged.find((r) => r.slug === "acme-industries")!;
-    expect(row.price_band_min).toBe(100);
-    expect(row.field_sources.price_band_min).toBe("chittorgarh");
+    expect(row.price_band_max).toBe(105);
+    expect(row.field_sources.price_band_max).toBe("chittorgarh");
     expect(row.listing_date).toBe("2026-09-17");
   });
 
@@ -70,19 +66,18 @@ describe("reconcileIpos", () => {
     // win would reproduce the exact defect the multi-source design exists to
     // prevent: one site going quiet blanking a field the others still know.
     const merged = reconcileIpos({
-      ipowatch: [{ ...base, price_band_min: 90, price_band_max: 95, open_date: "2026-09-10", close_date: "2026-09-12", gmp: 10, est_listing_price: null }],
-      investorgain: [],
+      investorgain: [{ ...base, price_band_max: 95, open_date: "2026-09-10", close_date: "2026-09-12", gmp: null, lot_size: null, issue_size_crore: null }],
       chittorgarh: [{ ...base, price_band_min: null, price_band_max: null, open_date: null, close_date: null, listing_date: null, issue_size_crore: null , detail_url: null }],
     });
 
     const row = merged.find((r) => r.slug === "acme-industries")!;
-    expect(row.price_band_min).toBe(90);
-    expect(row.field_sources.price_band_min).toBe("ipowatch");
+    expect(row.price_band_max).toBe(95);
+    expect(row.open_date).toBe("2026-09-10");
+    expect(row.field_sources.price_band_max).toBe("investorgain");
   });
 
   it("takes lot size and issue size from investorgain when chittorgarh lacks them", () => {
     const merged = reconcileIpos({
-      ipowatch: [],
       investorgain: [{ ...base, gmp: 12, lot_size: 100, issue_size_crore: 250 }],
       chittorgarh: [],
     });
@@ -94,7 +89,6 @@ describe("reconcileIpos", () => {
 
   it("surfaces an IPO seen by only one source", () => {
     const merged = reconcileIpos({
-      ipowatch: [],
       investorgain: [],
       chittorgarh: [{ ...base, slug: "solo-issue", name: "Solo Issue", price_band_min: 10, price_band_max: 12, open_date: null, close_date: null, listing_date: null, issue_size_crore: null , detail_url: null }],
     });
@@ -103,8 +97,7 @@ describe("reconcileIpos", () => {
 
   it("keeps every field null when no source knows it, rather than inventing one", () => {
     const merged = reconcileIpos({
-      ipowatch: [{ ...base, price_band_min: null, price_band_max: null, open_date: null, close_date: null, gmp: null, est_listing_price: null }],
-      investorgain: [],
+      investorgain: [{ ...base, gmp: null, lot_size: null, issue_size_crore: null }],
       chittorgarh: [],
     });
 
@@ -116,13 +109,12 @@ describe("reconcileIpos", () => {
 
   it("survives a source returning nothing at all", () => {
     // One site being down or restructured must degrade the page, never empty it.
-    const merged = reconcileIpos({ ipowatch: ipowatch().rows, investorgain: [], chittorgarh: [] });
+    const merged = reconcileIpos({ investorgain: investorgain().rows, chittorgarh: [] });
     expect(merged.length).toBeGreaterThan(0);
   });
 
-  it("merges the real captures from all three sources without throwing", () => {
+  it("merges the real captures from both sources without throwing", () => {
     const merged = reconcileIpos({
-      ipowatch: ipowatch().rows,
       investorgain: investorgain().rows,
       chittorgarh: chittorgarh(),
     });

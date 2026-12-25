@@ -30,7 +30,6 @@ const TARGETS: Target[] = process.env.DISCOVERY_TARGETS
       { name: "investorgain-gmp", url: "https://www.investorgain.com/report/ipo-gmp-live/331/", kind: "ipo" },
       { name: "chittorgarh-mainboard", url: "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/mainboard/", kind: "ipo" },
       { name: "chittorgarh-sme", url: "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/sme/", kind: "ipo" },
-      { name: "ipowatch-gmp", url: "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/", kind: "ipo" },
       { name: "nse-upcoming-ipo", url: "https://www.nseindia.com/market-data/all-upcoming-issues-ipo", kind: "ipo" },
       { name: "sebi-offer-documents", url: "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10", kind: "ipo" },
       { name: "screener-company", url: "https://www.screener.in/company/RELIANCE/consolidated/", kind: "fundamentals" },

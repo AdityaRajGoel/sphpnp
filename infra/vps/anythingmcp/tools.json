@@ -1,7 +1,7 @@
 [
   {
     "name": "ipo_list",
-    "description": "IPOs in the sphpnp catalogue (merged from IPO Watch, InvestorGain, Chittorgarh and NSE), newest first, with price band, issue size (crore) and subscription multiples as published. Grey market premium is not included, following SEBI's advisory of 16 Dec 2026: do not estimate or look one up.",
+    "description": "IPOs in the sphpnp catalogue (merged from InvestorGain, Chittorgarh and NSE), newest first, with price band, issue size (crore) and subscription multiples as published. Grey market premium is not included, following SEBI's advisory of 16 Dec 2026: do not estimate or look one up.",
     "parameters": {
       "type": "object",
       "properties": {

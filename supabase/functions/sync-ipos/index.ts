@@ -1,17 +1,17 @@
-// Collects the IPO catalogue from three independent sources and reconciles
+// Collects the IPO catalogue from two independent sources and reconciles
 // them into one entry per issue.
 //
-// It reads three sites rather than one because the single-source version read a
-// fixed column order from IPO Watch, so when that table drifted every field
+// It reads two sites rather than one because the single-source version read a
+// fixed column order from one site, so when that table drifted every field
 // silently took the wrong column and the whole page went wrong at once. With
-// three parsers a layout change shows up as disagreement between sources and as
+// two parsers a layout change shows up as disagreement between sources and as
 // one source reporting zero rows, both of which are recorded, rather than as
 // quietly wrong numbers.
 //
 // Triggered by the VPS cron; not a visitor-facing scraper. It takes dates, price
 // bands, lots and subscription. It stopped storing GMP on 24 Dec 2026, after SEBI's
-// advisory of 16 Dec 2026; the snapshots recorded until then are kept, and shown only
-// for issues that have listed (_shared/ipo-publication.ts).
+// advisory of 16 Dec 2026; the snapshots recorded until then are kept, and never
+// published (_shared/ipo-publication.ts).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -19,7 +19,6 @@ import {
   type ChittorgarhRow,
   parseChittorgarhApi,
   parseInvestorGainApi,
-  parseIpoWatch,
   toCatalogueRow,
 } from "../_shared/ipo-parse.ts";
 import { reconcileIpos } from "../_shared/ipo-reconcile.ts";
@@ -29,11 +28,9 @@ import { sanitizeChittorgarhRows, sanitizeInvestorGainRows } from "../_shared/ip
 import { errorText } from "../_shared/errors.ts";
 
 const SOURCES = {
-  ipowatch: "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/",
   investorgain: "https://www.investorgain.com/report/ipo-gmp-live/331/",
   chittorgarh: "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/",
-  // All three are fetched directly from this runtime. IPO Watch is
-  // server-rendered. InvestorGain and Chittorgarh ship an empty table and fill
+  // Both are fetched directly from this runtime. They ship an empty table and fill
   // it from a JSON API on webnodejs.<site>.com, which answers a plain fetch
   // (found 2026-10-27 with scripts/discover-endpoints.mts) - see the API URLs
   // below and parseInvestorGainApi/parseChittorgarhApi.
@@ -76,15 +73,15 @@ type SourceReport = { source: string; ok: boolean; rows: number; reason?: string
  * outcome rather than an exception.
  *
  * A single site being down, rate-limiting, or restructuring must degrade the
- * catalogue, never empty it - the whole reason for three sources. But a silent
+ * catalogue, never empty it - the whole reason for two sources. But a silent
  * skip would be its own defect, so every failure is recorded with a reason and
  * returned to the caller for logging.
  */
-async function collect<T, E extends Record<string, unknown> = Record<string, never>>(
+async function collect<T>(
   source: string,
   url: string,
-  parse: (html: string) => { rows: T[]; tablesMatched?: number } & E,
-): Promise<{ rows: T[]; report: SourceReport } & Partial<E>> {
+  parse: (text: string) => { rows: T[]; tablesMatched?: number },
+): Promise<{ rows: T[]; report: SourceReport }> {
   try {
     const response = await fetch(url, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/json" },
@@ -93,8 +90,7 @@ async function collect<T, E extends Record<string, unknown> = Record<string, nev
     if (!response.ok) {
       return { rows: [], report: { source, ok: false, rows: 0, reason: `HTTP ${response.status}` } };
     }
-    const parsed = parse(await response.text());
-    const { rows, tablesMatched } = parsed;
+    const { rows, tablesMatched } = parse(await response.text());
     if (rows.length === 0) {
       // Zero rows from a reachable page is the signature of layout drift, and
       // is worth distinguishing from a network failure when reading the logs.
@@ -108,7 +104,7 @@ async function collect<T, E extends Record<string, unknown> = Record<string, nev
         },
       };
     }
-    return { ...parsed, rows, report: { source, ok: true, rows: rows.length } };
+    return { rows, report: { source, ok: true, rows: rows.length } };
   } catch (error) {
     const reason = errorText(error);
     return { rows: [], report: { source, ok: false, rows: 0, reason } };
@@ -163,7 +159,7 @@ Deno.serve(async (req) => {
 
   // A body is only sent by the browser fallback (ipo-browser.sh): rows it
   // rendered and parsed, never raw HTML. A malformed body is ignored rather than
-  // 500ing the request - the APIs and IPO Watch must still get through.
+  // 500ing the request - the APIs must still get through.
   let browserPayload: { investorgain?: unknown; chittorgarh?: unknown } = {};
   const rawBody = await req.text();
   if (rawBody) {
@@ -182,8 +178,7 @@ Deno.serve(async (req) => {
     const boards: Board[] = ["mainboard", "sme"];
     // Fetched in parallel: independent sites, and one slow response should not
     // push the whole run toward the function's time budget.
-    const [watch, gain, ...chittorgarhParts] = await Promise.all([
-      collect("ipowatch", SOURCES.ipowatch, (html) => parseIpoWatch(html)),
+    const [gain, ...chittorgarhParts] = await Promise.all([
       collect("investorgain", investorGainApi(year), (text) => parseInvestorGainApi(JSON.parse(text))),
       ...years.flatMap((y) => boards.map((board) =>
         collect(`chittorgarh ${board} ${y}`, chittorgarhApi(y, board), (text) => parseChittorgarhApi(JSON.parse(text), board)))),
@@ -201,7 +196,6 @@ Deno.serve(async (req) => {
     const sourceReport = (source: string, rows: number, apiReport: string | undefined): SourceReport =>
       rows > 0 ? { source, ok: true, rows } : { source, ok: false, rows: 0, reason: apiReport ?? "0 rows" };
     const reports: SourceReport[] = [
-      watch.report,
       sourceReport("investorgain", investorgainRows.length, gain.report.reason),
       sourceReport("chittorgarh", chittorgarhRows.length,
         chittorgarhApiFailed ? chittorgarhParts.map((p) => `${p.report.source}: ${p.report.reason}`).join("; ") : undefined),
@@ -213,23 +207,9 @@ Deno.serve(async (req) => {
       else console.log(`sync-ipos source ok: ${report.source} (${report.rows} rows)`);
     }
 
-    // IPO Watch publishes listed-issue prices in a second table, returned
-    // separately by the parser. Folding them onto the GMP rows by slug is what
-    // makes FIELD_PRECEDENCE's `listing_price: ["ipowatch"]` reachable; without
-    // this the field would be declared and permanently null.
-    const listingPriceBySlug = new Map(
-      (watch.listings ?? []).map((listing) => [listing.slug, listing.listing_price]),
-    );
-    const ipowatchRows = watch.rows.map((row) => {
-      const listingPrice = listingPriceBySlug.get(row.slug);
-      return listingPrice === undefined || listingPrice === null
-        ? row
-        : { ...row, listing_price: listingPrice };
-    });
-
     // Every source failing is a real outage, not a quiet no-op: fail loudly so
     // the run surfaces it rather than reporting a successful empty run.
-    if (ipowatchRows.length + investorgainRows.length + chittorgarhRows.length === 0) {
+    if (investorgainRows.length + chittorgarhRows.length === 0) {
       return json(
         { error: "No IPO rows collected from any source", sources: reports },
         502,
@@ -258,7 +238,6 @@ Deno.serve(async (req) => {
     for (const failure of mergeFailures) console.error(`sync-ipos merge failed: ${failure}`);
 
     const reconciled = reconcileIpos({
-      ipowatch: adoptStoredIdentity(ipowatchRows, survivors),
       investorgain: adoptStoredIdentity(investorgainRows, survivors),
       chittorgarh: adoptStoredIdentity(chittorgarhRows, survivors),
     });
@@ -285,7 +264,7 @@ Deno.serve(async (req) => {
     const sourceUrl = contributing
       .map((source) => SOURCES[source as keyof typeof SOURCES])
       .filter(Boolean)
-      .join(" | ") || SOURCES.ipowatch;
+      .join(" | ") || SOURCES.chittorgarh;
 
     // Status from the calendar, with the reconciled label only able to move it
     // forward. Reconciling labels alone stored every Chittorgarh-only issue as
