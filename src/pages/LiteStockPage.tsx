@@ -15,6 +15,7 @@ import NotFound from "@/pages/NotFound";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { onTodaysShares } from "../../supabase/functions/_shared/price-adjust";
 import { loadCorporateActions, loadEodHistory, loadSecurity, summarise } from "@/lib/lite-stock";
 import { trailingReturns } from "@/lib/index-performance";
 import { useStockStatements } from "@/hooks/useStockStatements";
@@ -73,7 +74,9 @@ const count = (v: number | null | undefined) => (v === null || v === undefined ?
 export default function LiteStockPage({ symbol }: { symbol: string }) {
   const security = useQuery({ queryKey: ["nse-security", symbol], queryFn: () => loadSecurity(symbol), staleTime: 24 * 60 * 60_000 });
   const history = useQuery({ queryKey: ["eod-history", symbol], queryFn: () => loadEodHistory(symbol), staleTime: 60 * 60_000 });
-  const bars = useMemo(() => history.data ?? [], [history.data]);
+  const actionsQuery = useQuery({ queryKey: ["corporate-actions", symbol], queryFn: () => loadCorporateActions(symbol), staleTime: 60 * 60_000 });
+  const actions = actionsQuery.data ?? NO_ACTIONS;
+  const bars = useMemo(() => onTodaysShares(history.data ?? [], actions), [history.data, actions]);
   const s = useMemo(() => summarise(bars), [bars]);
   const returns = useMemo(() => trailingReturns(bars), [bars]);
   // Financials arrive as the screener.in pass reaches this stock; shown when they exist.
@@ -82,9 +85,8 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
   const showCompany = hasCompanySection(useCompanyProfile(symbol), facts);
-  const actions = useQuery({ queryKey: ["corporate-actions", symbol], queryFn: () => loadCorporateActions(symbol), staleTime: 60 * 60_000 }).data ?? NO_ACTIONS;
 
-  const loading = security.isLoading || history.isLoading || st.loading;
+  const loading = security.isLoading || history.isLoading || actionsQuery.isLoading || st.loading;
   if (!loading && (!security.data || !s)) return <NotFound />;
 
   const sec = security.data;

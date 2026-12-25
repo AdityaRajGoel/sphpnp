@@ -47,6 +47,22 @@ describe("compareQuotes", () => {
     expect(r.fixes[0].ttl_trd_qty).toBe(100);
   });
 
+  it("leaves our row alone when the MCP has only a block deal, as with Divi's on 24 Dec 2026", () => {
+    const divis = { symbol: "DIVISLAB", open: 12870, high: 12987, low: 12787, close: 12929, prev_close: 12887, ttl_trd_qty: 388944 };
+    const block = { symbol: "DIVISLAB", open: 12888, high: 12888, low: 12888, close: 12888, prev_close: 6120.5, volume: 68025, date: "2026-12-24" };
+    const r = compareQuotes({ tradeDate: "2026-12-24", ours: [divis], expected: new Set(["DIVISLAB"]), theirs: [block] });
+    expect(r.fixes).toEqual([]);
+    expect(r.partial).toEqual(["DIVISLAB"]);
+  });
+
+  it("does not undo a previous close adjusted for a bonus", () => {
+    const sbcl = { symbol: "SBCL", open: 388.6, high: 404.5, low: 381.4, close: 385.4, prev_close: 388.47, ttl_trd_qty: 493262 };
+    const theirs = { ...sbcl, prev_close: 1165.4, volume: 493262, date: "2026-12-24" };
+    const check = (quote: object) => compareQuotes({ tradeDate: "2026-12-24", ours: [sbcl], expected: new Set(["SBCL"]), theirs: [quote] });
+    expect(check(theirs).fixes).toEqual([]);
+    expect(check({ ...theirs, close: 386 }).fixes[0]).toMatchObject({ close: 386, prev_close: 388.47 });
+  });
+
   it("refuses to write when more than 5% disagree", () => {
     const r = compareQuotes({ tradeDate: "2026-12-18", ours, expected, theirs: ours.map((x) => q(x.symbol, 120)) });
     expect(r.fixes).toHaveLength(40);

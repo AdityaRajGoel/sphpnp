@@ -75,7 +75,7 @@ export function deriveIpoStatus(ipo: IpoDates, label: IpoStatus, today: string):
 }
 
 // The sources sync Monday to Saturday, so the longest normal gap is ~1.6 days.
-const ORPHAN_AFTER_MS = 3 * 86_400_000;
+export const ORPHAN_AFTER_MS = 3 * 86_400_000;
 
 /**
  * A row no source has reported for days, with no dates to place it: a misspelt

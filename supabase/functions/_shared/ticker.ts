@@ -5,7 +5,7 @@
 //
 // Pure: no fetch, no Deno APIs.
 
-import { deriveIpoStatus, istDate } from "./ipo-status.ts";
+import { deriveIpoStatus, isOrphanIpo, istDate } from "./ipo-status.ts";
 import { ipoMatchKey, type IpoStatus } from "./ipo-parse.ts";
 import type { NewsItem } from "./google-news.ts";
 
@@ -32,6 +32,8 @@ export type TickerIpo = {
   price_band_max: number | null;
   subscription_total: number | null;
   listing_gain_pct: number | null;
+  /** When a source last reported it. */
+  data_as_of?: string;
 };
 export type TickerStock = { symbol: string; price: number; change_pct: number; market_cap: number; updated_at?: string };
 export type TickerAnnouncement = { company: string; subject: string | null; attachment_url: string; published_at: string | null };
@@ -63,12 +65,14 @@ const cleanName = (name: string) => name.replace(/\s+(IPO|Limited|Ltd\.?)\s*$/i,
 /**
  * IPOs worth a line today: open for bids, about to list, opening soon, or
  * listed in the last few days. Status is re-derived from the dates, so an
- * issue that closed overnight never reads "open".
+ * issue that closed overnight never reads "open", and an undated row no source
+ * reports any more is left out: Nityas Gems read "open" for weeks after it listed.
  */
 export function ipoItems(ipos: TickerIpo[], today = istDate()): TickerItem[] {
   const rank: Record<string, number> = { open: 0, closed: 1, upcoming: 2, listed: 3 };
   const lines: { rank: number; date: string; item: TickerItem }[] = [];
   for (const ipo of ipos) {
+    if (ipo.data_as_of && isOrphanIpo({ ...ipo, data_as_of: ipo.data_as_of }, Date.parse(`${today}T23:59:59Z`))) continue;
     const status = deriveIpoStatus(ipo, ipo.status, today);
     const name = cleanName(ipo.name);
     const href = `/ipo/${ipo.slug}`;

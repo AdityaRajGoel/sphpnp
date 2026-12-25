@@ -23,7 +23,8 @@ const headers = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
 async function rest<T>(query: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${REST_URL}/${query}`, { ...init, headers: { ...headers, ...(init.headers ?? {}) } });
   if (!res.ok) throw new Error(`${query.split("?")[0]}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
-  return (res.status === 204 ? null : await res.json()) as T;
+  const body = await res.text(); // a write returns 201 with nothing in it
+  return (body ? JSON.parse(body) : null) as T;
 }
 
 async function allRows<T>(query: string): Promise<T[]> {
@@ -87,6 +88,7 @@ async function main(): Promise<void> {
 
   const r = compareQuotes({ tradeDate, ours, expected, theirs });
   console.log(`${tradeDate}: compared ${r.compared}, MCP on another date ${r.otherDate}, rejected ${r.rejected}, wrong ${r.fixes.length}, missing ${r.fills.length}, failed calls ${failedCalls}`);
+  if (r.partial.length) console.log(`left alone, the MCP had only part of the day: ${r.partial.slice(0, 30).join(" ")}`);
   for (const f of r.fixes.slice(0, 15)) console.log(`wrong ${f.symbol}: ${f.wrong}`);
   if (r.fills.length) console.log(`missing: ${r.fills.slice(0, 30).map((f: { symbol: string }) => f.symbol).join(" ")}`);
   const problem = coverageProblem({ ours: ours.length, compared: r.compared, failedCalls });

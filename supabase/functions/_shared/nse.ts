@@ -341,10 +341,16 @@ export async function fetchCorporateActions(symbol: string): Promise<CorporateAc
   const url =
     `https://www.nseindia.com/api/corporates-corporateActions` +
     `?index=equities&symbol=${encodeURIComponent(symbol)}`;
-  const rows = (await nseGet(url)) as Array<Record<string, string>>;
+  return parseCorporateActions(await nseGet(url), symbol);
+}
+
+/** NSE's corporate-action rows, for one stock or, without `only`, for whichever stock each row names. */
+export function parseCorporateActions(rows: unknown, only?: string): CorporateAction[] {
   if (!Array.isArray(rows)) return [];
 
-  return rows.flatMap((r) => {
+  return (rows as Array<Record<string, string>>).flatMap((r) => {
+    const symbol = only ?? (r.symbol ?? "").trim();
+    if (!symbol) return [];
     const exDate = toIsoDate(r.exDate ?? "");
     const purpose = r.subject ?? r.purpose ?? "";
     if (!exDate || !purpose) return [];

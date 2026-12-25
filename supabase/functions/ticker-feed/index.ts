@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
   const unitOf = new Map(GLOBAL_TICKERS.map((t) => [t.ticker, t.unit]));
   const [ipoRes, stockRes, actionRes, annRes, news, globalRes] = await Promise.all([
     supabase.from("ipos")
-      .select("slug,name,status,open_date,close_date,listing_date,price_band_min,price_band_max,subscription_total,listing_gain_pct")
+      .select("slug,name,status,open_date,close_date,listing_date,price_band_min,price_band_max,subscription_total,listing_gain_pct,data_as_of")
       .or(`status.in.(upcoming,open,closed),listing_date.gte.${addDays(today, -3)}`)
       .limit(200),
     supabase.from("screener_stocks").select("symbol,name,price,change_pct,market_cap,updated_at").limit(1000),

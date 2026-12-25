@@ -14,6 +14,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { errorText } from "../_shared/errors.ts";
 import { parse52Week } from "../_shared/nse-52wk.ts";
+import { adjustedPrevClose, sharesPerOldShare } from "../_shared/price-adjust.ts";
+import type { CorporateAction } from "../_shared/price-analytics.ts";
 import { dealFromCsvCells, type Deal } from "../_shared/market-files.ts";
 
 const BROWSER_HEADERS = {
@@ -271,6 +273,16 @@ async function syncDeals(supabase: ReturnType<typeof createClient>): Promise<Dea
   }
 }
 
+// ── Bonuses and splits taking effect today (fail-soft) ─────────────────────
+// Loaded a few minutes earlier for every NSE stock by sync-nse-disclosures {"dataset":"actions"}.
+async function actionsOn(supabase: ReturnType<typeof createClient>, tradeDate: string): Promise<Map<string, CorporateAction[]>> {
+  const found = new Map<string, CorporateAction[]>();
+  const { data, error } = await supabase.from("fundamentals_corporate_actions").select("symbol,ex_date,description").eq("ex_date", tradeDate);
+  if (error) console.error("corporate actions read", error.message);
+  for (const a of data ?? []) found.set(a.symbol, [...(found.get(a.symbol) ?? []), a]);
+  return found;
+}
+
 // ── 52-week high/low for every security (same archive, fail-soft) ───────────
 // The bhavcopy keeps one day, so it cannot give a year's range; NSE's report
 // does, adjusted for corporate actions. It can lag the bhavcopy by a day, so
@@ -321,14 +333,17 @@ Deno.serve(async (req) => {
     const file = await fetchLatestBhavcopy();
     if (!file) throw new Error("no bhavcopy file found in the last 6 days");
 
-    const rows = parseBhavcopy(file.csv);
-    if (rows.length === 0) throw new Error("bhavcopy parsed to 0 rows");
-    const tradeDate = rows[0].trade_date;
+    const raw = parseBhavcopy(file.csv);
+    if (raw.length === 0) throw new Error("bhavcopy parsed to 0 rows");
+    const tradeDate = raw[0].trade_date;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    const actions = await actionsOn(supabase, tradeDate);
+    const rows = raw.map((r) => ({ ...r, prev_close: adjustedPrevClose(r.prev_close, r.open, actions.get(r.symbol) ?? []) }));
 
     // Upsert in chunks (Supabase caps payload size).
     let upserted = 0;
@@ -349,7 +364,7 @@ Deno.serve(async (req) => {
     const week52 = await sync52Week(supabase, new Date(`${tradeDate}T12:00:00Z`));
 
     return new Response(
-      JSON.stringify({ success: true, trade_date: tradeDate, rows_upserted: upserted, file: file.ddmmyyyy, deals, week52 }),
+      JSON.stringify({ success: true, trade_date: tradeDate, rows_upserted: upserted, file: file.ddmmyyyy, price_actions: [...actions].filter(([, a]) => sharesPerOldShare(a) !== 1).map(([symbol]) => symbol), deals, week52 }),
       { headers: { ...cors, "Content-Type": "application/json" } },
     );
   } catch (e) {

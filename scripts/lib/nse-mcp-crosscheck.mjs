@@ -7,11 +7,23 @@
  * definition change or a bad MCP day, not bad data, and nothing is written.
  */
 
-/** Fields compared, and the tolerance in rupees below which two prices count as equal. */
+/** Prices a quote must carry to be used at all. */
 export const PRICE_FIELDS = ['open', 'high', 'low', 'close', 'prev_close'];
+/**
+ * Fields compared. Not prev_close: ours is put on the new share basis on the day of a bonus
+ * or split, the MCP's is not.
+ */
+const COMPARED = ['open', 'high', 'low', 'close'];
+/** Two prices this close, in rupees, count as equal. */
 export const PRICE_TOLERANCE = 0.011;
 /** Share of compared stocks that may disagree before the run refuses to write anything. */
 export const MAX_FIX_SHARE = 0.05;
+/**
+ * A quote counting less than this share of our volume is not the day's trading. On 24 Dec 2026
+ * the MCP returned Divi's block-deal window (68,025 shares at one price) in place of the day
+ * (388,944), and the correct row was overwritten with it.
+ */
+export const MIN_VOLUME_SHARE = 0.5;
 /** Share of our rows the MCP must confirm before the run counts as a check at all. */
 export const MIN_COVERAGE = 0.5;
 
@@ -46,6 +58,7 @@ export function isSaneQuote(q) {
  * ours: [{ symbol, close, open, high, low, prev_close, ttl_trd_qty }] for `tradeDate`
  * expected: symbols we had on the previous trading day (a stock missing today is filled)
  * theirs: MCP get_bulk_quote quotes [{ symbol, close, open, high, low, prev_close, volume, date }]
+ * `partial` lists the quotes left out for covering only part of the day.
  * Every row written carries the same columns; volume comes from the MCP only when it is a
  * real count, else ours is kept.
  */
@@ -53,6 +66,7 @@ export function compareQuotes({ tradeDate, ours, expected, theirs }) {
   const mine = new Map(ours.map((r) => [r.symbol, r]));
   const fixes = [];
   const fills = [];
+  const partial = [];
   let compared = 0;
   let otherDate = 0;
   let rejected = 0;
@@ -62,17 +76,18 @@ export function compareQuotes({ tradeDate, ours, expected, theirs }) {
     const row = mine.get(q.symbol);
     const volume = Number.isInteger(q.volume) && q.volume >= 0 ? q.volume : (row?.ttl_trd_qty ?? null);
     const fresh = { symbol: q.symbol, series: 'EQ', trade_date: tradeDate, open: q.open, high: q.high, low: q.low, close: q.close, prev_close: q.prev_close, ttl_trd_qty: volume };
+    if (row && Number.isInteger(q.volume) && q.volume < (row.ttl_trd_qty ?? 0) * MIN_VOLUME_SHARE) { partial.push(q.symbol); continue; }
     if (!row) {
       if (expected.has(q.symbol)) fills.push(fresh);
       continue;
     }
     compared++;
-    const wrong = PRICE_FIELDS.filter((f) => differs(row[f], q[f]));
-    if (wrong.length) fixes.push({ ...fresh, wrong: wrong.map((f) => `${f} ${row[f]}->${q[f]}`).join(', ') });
+    const wrong = COMPARED.filter((f) => differs(row[f], q[f]));
+    if (wrong.length) fixes.push({ ...fresh, prev_close: row.prev_close ?? q.prev_close, wrong: wrong.map((f) => `${f} ${row[f]}->${q[f]}`).join(', ') });
   }
   const tooManyFixes = compared > 0 && fixes.length / compared > MAX_FIX_SHARE;
   const tooManyFills = fills.length > Math.max(5, expected.size * MAX_FIX_SHARE);
-  return { compared, otherDate, rejected, fixes, fills, apply: !tooManyFixes && !tooManyFills };
+  return { compared, otherDate, rejected, partial, fixes, fills, apply: !tooManyFixes && !tooManyFills };
 }
 
 /** Too little was compared to trust the run: the MCP was down, a day behind, or failing calls. */

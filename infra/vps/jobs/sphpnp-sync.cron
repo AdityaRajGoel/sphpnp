@@ -30,6 +30,8 @@ J=/opt/sphpnp/jobs/sync.sh
 # Currency derivatives bhavcopy and F&O volatility: both land after the close; the 19:00 market-data pass usually
 # has them, this one catches a late publication (a day's file that is missing is skipped, never an error).
 20 21 * * 1-5   deploy flock -n /tmp/sync-cd-vol.lock bash -c '$J once sync-market-data "{\"dataset\":\"cd_derivatives\"}" 120; $J once sync-market-data "{\"dataset\":\"fo_volatility\"}" 90'
+# Bonuses, splits and dividends for every NSE stock, just before the price file that needs them.
+20 19 * * 1-5   deploy flock -n /tmp/sync-actions.lock $J once sync-nse-disclosures '{"dataset":"actions","days":7}' 120
 30 19 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 30 21 * * 1-5   deploy flock -n /tmp/sync-bhavcopy.lock $J once sync-bhavcopy '{}' 180
 45 18 * * 1-5   deploy flock -n /tmp/sync-market-feed.lock $J once sync-market-feed '{}' 120

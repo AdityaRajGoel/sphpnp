@@ -1,6 +1,7 @@
 // Reads the handful of small tables the site-wide assistant answers from.
 // Every query is optional context: one that fails or is slow drops out.
 
+import { ORPHAN_AFTER_MS } from "./ipo-status.ts";
 import { fetchCompanyRecord, formatCompanyRecord } from "./company-record.ts";
 import { formatAssistantContext, symbolFromRoute, type AssistantData } from "./chat-assist.ts";
 
@@ -20,10 +21,12 @@ async function rows<T>(q: PromiseLike<{ data: T[] | null }>): Promise<T[]> {
 
 export async function fetchAssistantData(sb: Sb, route: string): Promise<AssistantData> {
   const symbol = symbolFromRoute(route);
+  // An undated issue no source has reported for days is not open or upcoming (isOrphanIpo).
+  const reportedSince = new Date(Date.now() - ORPHAN_AFTER_MS).toISOString();
   const [indices, flows, ipos, repo, cpi, stock, companyRecord] = await Promise.all([
     rows<AssistantData["indices"][number]>(sb.from("index_valuation_daily").select("index_name,trade_date,close,change_pct").in("index_name", ["Nifty 50", "Nifty Bank"]).order("trade_date", { ascending: false }).limit(4)),
     rows<AssistantData["flows"][number]>(sb.from("market_flows").select("activity_date,category,buy_cr,sell_cr").in("category", ["fii_cash", "dii_cash"]).order("activity_date", { ascending: false }).limit(4)),
-    rows<AssistantData["ipos"][number]>(sb.from("ipos").select("name,board,status,price_band_min,price_band_max,lot_size,open_date,close_date,listing_date").in("status", ["open", "upcoming"]).order("open_date", { ascending: true, nullsFirst: false }).limit(8)),
+    rows<AssistantData["ipos"][number]>(sb.from("ipos").select("name,board,status,price_band_min,price_band_max,lot_size,open_date,close_date,listing_date").in("status", ["open", "upcoming"]).or(`open_date.not.is.null,data_as_of.gt.${reportedSince}`).order("open_date", { ascending: true, nullsFirst: false }).limit(8)),
     rows<NonNullable<AssistantData["repoRate"]>>(sb.from("rbi_policy_rates").select("repo_rate,effective_date").order("effective_date", { ascending: false }).limit(1)),
     rows<NonNullable<AssistantData["cpi"]>>(sb.from("macro_monthly").select("period,change_pct").eq("series", "CPI (Combined)").order("period", { ascending: false }).limit(1)),
     symbol

@@ -364,7 +364,8 @@ export function parseAdjustmentRatio(action: CorporateAction): number | null {
   // old face value over new. "From" is optional because the second form omits
   // it, but a currency token before the first figure is not: without it the
   // "10" in "Sub-Division 10" style noise would be read as a face value.
-  if (/split|sub-?division/i.test(text)) {
+  // A consolidation is the same line the other way round: "From Re 1 To Rs 10".
+  if (/split|sub-?division|consolidat/i.test(text)) {
     const values = /(?:from\s*)?(?:rs\.?|re\.?|₹)\s*([\d.]+)[^\d]*?to\s*(?:rs\.?|re\.?|₹)?\s*([\d.]+)/i.exec(text);
     if (values) {
       const from = Number(values[1]);

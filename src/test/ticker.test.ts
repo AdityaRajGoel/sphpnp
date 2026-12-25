@@ -18,6 +18,12 @@ const ipo = (over: Partial<TickerIpo>): TickerIpo => ({
 });
 
 describe("ipoItems", () => {
+  it("leaves out an undated issue no source has reported for days", () => {
+    const stale = ipo({ slug: "nityas-gems", name: "Nityas Gems", status: "open", data_as_of: "2026-08-20T07:50:00Z" });
+    expect(ipoItems([stale], TODAY)).toEqual([]);
+    expect(ipoItems([{ ...stale, data_as_of: `${TODAY}T07:50:00Z` }], TODAY)).toHaveLength(1);
+  });
+
   it("announces an open issue with its close date, band and subscription, and no GMP", () => {
     const [item] = ipoItems([ipo({ slug: "rentomojo", name: "Rentomojo IPO", status: "upcoming", open_date: "2026-09-09", close_date: "2026-09-12", price_band_min: 95, price_band_max: 100, subscription_total: 4.712 })], TODAY);
     expect(item).toMatchObject({ kind: "ipo", tag: "IPO OPEN", href: "/ipo/rentomojo", tone: "up" });

@@ -7,7 +7,7 @@
 // calls again until the response says `wrapped`. Protected by SYNC_SECRET.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, fetchNseJsonText, sleep } from "../_shared/nse.ts";
+import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, fetchNseJsonText, parseCorporateActions, sleep } from "../_shared/nse.ts";
 import { parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShareholdingMaster, parseShpPledge } from "../_shared/nse-disclosures.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { allPages } from "../_shared/paging.ts";
@@ -83,6 +83,37 @@ async function syncInsiderWindow(supabase: ReturnType<typeof createClient>, days
   return { filings: filings.length, unread: todo.length - read, read, trades, failed: failures.length, failures: failures.slice(0, 10) };
 }
 
+/**
+ * Dividends, bonuses, splits and rights for the whole market: one call each for the main
+ * board and SME lists. The per-stock walk below covers only the tracked stocks, and a bonus
+ * missing for any other stock reads as a crash on its page (sync-bhavcopy, LiteStockPage).
+ */
+const MAX_ACTION_DAYS = 400;
+const ACTION_DAYS_AHEAD = 30;
+
+async function syncActionsWindow(supabase: ReturnType<typeof createClient>, days: number) {
+  const from = nseDay(new Date(Date.now() - days * 86_400_000));
+  const to = nseDay(new Date(Date.now() + ACTION_DAYS_AHEAD * 86_400_000));
+  const rows = new Map<string, Record<string, unknown>>();
+  const fetchedAt = new Date().toISOString();
+  for (const index of ["equities", "sme"]) {
+    const list = parseCorporateActions(await nseJson(`https://www.nseindia.in/api/corporates-corporateActions?index=${index}&from_date=${from}&to_date=${to}`));
+    for (const a of list) {
+      rows.set(`${a.symbol}|${a.exDate}|${a.actionType}|${a.description}`, {
+        symbol: a.symbol, ex_date: a.exDate, record_date: a.recordDate, action_type: a.actionType,
+        value: a.value, description: a.description, source: "nse", fetched_at: fetchedAt,
+      });
+    }
+    await sleep(NSE_DELAY_MS);
+  }
+  const all = [...rows.values()];
+  for (let i = 0; i < all.length; i += 500) {
+    const { error } = await supabase.from("fundamentals_corporate_actions").upsert(all.slice(i, i + 500), { onConflict: "symbol,ex_date,action_type,description" });
+    if (error) throw new Error(error.message);
+  }
+  return { actions: all.length };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const secret = Deno.env.get("SYNC_SECRET");
@@ -95,6 +126,15 @@ Deno.serve(async (req) => {
     const days = Math.min(Math.max(Math.floor(Number(body.days) || 3), 1), MAX_WINDOW_DAYS);
     try {
       return json({ ok: true, days, ...(await syncInsiderWindow(supabase, days)) });
+    } catch (e) {
+      return json({ ok: false, error: (e as Error).message }, 502);
+    }
+  }
+
+  if (body.dataset === "actions") {
+    const days = Math.min(Math.max(Math.floor(Number(body.days) || 7), 1), MAX_ACTION_DAYS);
+    try {
+      return json({ ok: true, days, ...(await syncActionsWindow(supabase, days)) });
     } catch (e) {
       return json({ ok: false, error: (e as Error).message }, 502);
     }
