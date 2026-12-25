@@ -1,3 +1,4 @@
+import { changeWhen } from "@/lib/price-session";
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
@@ -38,7 +39,7 @@ function TileTooltip({ active, payload }: { active?: boolean; payload?: { payloa
   return (
     <div style={tooltipStyle.contentStyle} className="px-3 py-2">
       <div className="font-semibold">{tile.name}</div>
-      <div className="tabular-nums">{pct(tile.changePct)} today</div>
+      <div className="tabular-nums">{pct(tile.changePct)} {changeWhen(new Date().toISOString())}</div>
       <div className="text-muted-foreground">{tile.count} stocks · {lakhCrore(tile.cap)}</div>
     </div>
   );

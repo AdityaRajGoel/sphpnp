@@ -31,7 +31,7 @@ export default function ExchangeHistory({ symbol }: { symbol: string }) {
         <div>
           <h2 className="text-h3">Price &amp; delivery on the exchange</h2>
           <p className="text-xs text-muted-foreground">
-            NSE bhavcopy to {shortDate(last.date)} · delivery {last.delivery?.toFixed(1) ?? "—"}% today vs {avgDelivery.toFixed(1)}% average
+            NSE bhavcopy to {shortDate(last.date)} · delivery {last.delivery?.toFixed(1) ?? "—"}% that day vs {avgDelivery.toFixed(1)}% average
             {last.bse !== null ? ` · BSE close ₹${last.bse.toLocaleString("en-IN")}` : ""}
           </p>
         </div>

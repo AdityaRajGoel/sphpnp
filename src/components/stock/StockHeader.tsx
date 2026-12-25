@@ -7,6 +7,7 @@ import AnimatedNumber from "@/components/ui/animated-number";
 import { useNextBoardMeeting } from "@/hooks/useNextBoardMeeting";
 import { shortDay } from "@/lib/ist";
 import { AutoTerm } from "@/components/ui/term";
+import { changeWhen, closedSession } from "@/lib/price-session";
 
 type Props = { header: Header; isFno: boolean; actions: ReactNode };
 
@@ -28,6 +29,7 @@ const Figure = ({ label, value }: { label: string; value: string | null }) => (
 export default function StockHeader({ header, isFno, actions }: Props) {
   const change = header.change_pct;
   const nextMeeting = useNextBoardMeeting(header.symbol).data;
+  const session = header.updated_at ? closedSession(header.updated_at) : null;
   return (
     <div className="surface rounded-surface border bg-card p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
@@ -52,7 +54,7 @@ export default function StockHeader({ header, isFno, actions }: Props) {
             </p>
             {change !== null && (
               <p className={`mt-2 font-mono text-sm font-semibold tabular-nums ${change >= 0 ? "text-gain" : "text-destructive"}`}>
-                {change >= 0 ? "+" : "−"}{Math.abs(change).toFixed(2)}% <span className="font-sans font-normal text-muted-foreground">today</span>
+                {change >= 0 ? "+" : "−"}{Math.abs(change).toFixed(2)}% <span className="font-sans font-normal text-muted-foreground">{changeWhen(header.updated_at)}</span>
               </p>
             )}
           </div>
@@ -68,8 +70,10 @@ export default function StockHeader({ header, isFno, actions }: Props) {
       </div>
       {header.updated_at && (
         <p className="mt-3 text-xs text-muted-foreground">
-          Price as of{" "}
-          {new Date(header.updated_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST
+          {session ? `Closing price, ${shortDay(session)} ${session.slice(0, 4)}` : <>
+            Price as of{" "}
+            {new Date(header.updated_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST
+          </>}
         </p>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { changeWhen } from "@/lib/price-session";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { TrendingUp, TrendingDown, Activity, ArrowUpToLine, ArrowDownToLine, LineChart, IndianRupee } from "lucide-react";
@@ -71,6 +72,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
     }
   }, [stocks, tab]);
 
+  const when = changeWhen(new Date().toISOString());
   // The metric shown on the right of each row depends on the active tab.
   const metric = (s: MoverStock) => {
     if (tab === "active") return { text: fmtVol(s.volume), cls: "text-brand-orange", sub: "Volume" };
@@ -84,7 +86,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
       return { text: `+${pct.toFixed(1)}%`, cls: "text-destructive", sub: "above 52W low" };
     }
     const up = s.change_pct >= 0;
-    return { text: `${up ? "+" : ""}${s.change_pct.toFixed(2)}%`, cls: up ? "text-gain" : "text-destructive", sub: "today" };
+    return { text: `${up ? "+" : ""}${s.change_pct.toFixed(2)}%`, cls: up ? "text-gain" : "text-destructive", sub: when };
   };
 
   return (
