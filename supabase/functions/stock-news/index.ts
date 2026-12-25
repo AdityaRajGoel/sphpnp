@@ -8,7 +8,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readJsonObject } from "../_shared/request-body.ts";
-import { parseStockNewsRss, stockNewsQuery, type NewsItem } from "../_shared/google-news.ts";
+import { parseStockNewsRss, stockName, stockNewsQuery, type NewsItem } from "../_shared/google-news.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -40,12 +40,17 @@ Deno.serve(async (req) => {
   const name = stock?.name ?? (await supabase.from("nse_securities").select("name").eq("symbol", symbol).maybeSingle()).data?.name;
   if (!name) return json({ error: "Unknown symbol" }, 404);
 
+  // "Arvind" also begins "Arvind SmartSpaces": those companies' stories are left out.
+  const { data: longer, error: siblingErr } = await supabase.from("nse_securities").select("name")
+    .ilike("name", `${stockName(name).replace(/[\\%_]/g, "\\$&")} %`).neq("symbol", symbol).limit(50);
+  if (siblingErr) console.error("sibling names", siblingErr.message);
+
   let items: NewsItem[];
   try {
     const url = `https://news.google.com/rss/search?q=${encodeURIComponent(stockNewsQuery(name))}&hl=en-IN&gl=IN&ceid=IN:en`;
     const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml" }, signal: AbortSignal.timeout(12_000) });
     if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
-    items = parseStockNewsRss(await res.text(), name, symbol);
+    items = parseStockNewsRss(await res.text(), name, symbol, (longer ?? []).map((r) => r.name));
   } catch (error) {
     // Serve what we had rather than nothing; the page shows its age.
     if (cached) return json({ symbol, items: cached.items, fetched_at: cached.fetched_at, cached: true, stale: true });

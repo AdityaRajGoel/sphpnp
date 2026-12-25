@@ -82,6 +82,13 @@ describe("parseStockNewsRss", () => {
     </channel></rss>`;
     expect(parseStockNewsRss(xml, "ITC Ltd", "ITC").map((i) => i.url)).toEqual(["https://news.google.com/a"]);
   });
+
+  it("leaves out stories about a listed company whose name begins with this one's", () => {
+    const story = (title: string, url: string) =>
+      `<item><title>${title} - Mint</title><link>https://news.google.com/${url}</link><pubDate>Wed, 23 Dec 2026 06:00:00 GMT</pubDate><source url="https://livemint.com">Mint</source></item>`;
+    const xml = story("ITC Hotels acquires Zuri stake for Rs 205 cr", "hotels") + story("ITC trims its holding in ITC Hotels", "both") + story("ITC Q2 results: profit up 4%", "own");
+    expect(parseStockNewsRss(xml, "ITC Ltd", "ITC", ["ITC Hotels Limited"]).map((i) => i.url)).toEqual(["https://news.google.com/both", "https://news.google.com/own"]);
+  });
 });
 
 describe("isQuotePage", () => {

@@ -86,7 +86,7 @@ export function parseGoogleNewsRss(xml: string, companyName: string, limit = 8):
 }
 
 /** A listed company's name as headlines write it: no legal suffix, no parenthetical. */
-const stockName = (name: string) => plainName(name).replace(/\s+(limited|ltd\.?)$/i, "").trim();
+export const stockName = (name: string) => plainName(name).replace(/\s+(limited|ltd\.?)$/i, "").trim();
 
 /** The search for a listed stock: its name as a phrase, about its shares or results, from the last fortnight. */
 export function stockNewsQuery(name: string): string {
@@ -120,16 +120,19 @@ export const isQuotePage = (title: string): boolean => QUOTE_PAGE.some((pattern)
  * Stories about one listed stock, newest first, with duplicates of the same
  * headline dropped. A headline must name the company in full or carry its
  * ticker as a word: the first word alone is not enough for a stock - "Tata"
- * or "Bajaj" heads a dozen listed companies.
+ * or "Bajaj" heads a dozen listed companies. `siblings` are the listed companies whose
+ * names begin with this one's: "Arvind SmartSpaces adds a project" is not Arvind's news.
  */
-export function parseStockNewsRss(xml: string, companyName: string, symbol: string, limit = 10): NewsItem[] {
+export function parseStockNewsRss(xml: string, companyName: string, symbol: string, siblings: readonly string[] = [], limit = 10): NewsItem[] {
   const name = stockName(companyName).toLowerCase();
   if (!name) return [];
   const matchers = [wholeWord(name), wholeWord(symbol)];
+  const longer = siblings.map((s) => stockName(s).toLowerCase()).filter((s) => s.startsWith(`${name} `));
+  const ownWords = (title: string) => longer.reduce((text, sibling) => text.replaceAll(sibling, " "), title);
   const seen = new Set<string>();
   const items = rssItems(xml).filter((i) => {
     const title = i.title.toLowerCase();
-    if (!matchers.some((m) => m.test(title)) || isQuotePage(i.title)) return false;
+    if (!matchers.some((m) => m.test(ownWords(title))) || isQuotePage(i.title)) return false;
     const key = title.replace(/[^a-z0-9]+/g, " ").trim();
     if (seen.has(key)) return false;
     seen.add(key);

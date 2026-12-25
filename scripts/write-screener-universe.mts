@@ -15,14 +15,24 @@ const FILE = "screener-universe.json";
 // PostgREST caps a read at 1,000 rows without saying so, so each part is read a
 // page at a time, ordered by symbol so the pages cannot overlap.
 const PAGE = 1000;
+// The end-of-day view is worked out on each read. On a busy minute it can pass the public
+// role's 3-second limit, which comes back as a 500; the next try is normally fast.
+const TRIES = 3;
+const RETRY_WAIT_MS = 5_000;
+
+async function getPage(url: string): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    const res = await fetch(url, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(30_000) });
+    if (res.status < 500 || attempt === TRIES) return res;
+    await res.body?.cancel();
+    await new Promise((done) => setTimeout(done, RETRY_WAIT_MS));
+  }
+}
 
 async function read({ table, select }: { table: string; select: string }, filter = ""): Promise<Record<string, unknown>[]> {
   const out: Record<string, unknown>[] = [];
   for (let offset = 0; ; offset += PAGE) {
-    const res = await fetch(`${API}/rest/v1/${table}?select=${encodeURIComponent(select)}${filter}&order=symbol&offset=${offset}&limit=${PAGE}`, {
-      headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
-      signal: AbortSignal.timeout(30_000),
-    });
+    const res = await getPage(`${API}/rest/v1/${table}?select=${encodeURIComponent(select)}${filter}&order=symbol&offset=${offset}&limit=${PAGE}`);
     if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
     const rows = (await res.json()) as Record<string, unknown>[];
     out.push(...rows);
