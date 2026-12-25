@@ -46,10 +46,13 @@ Disallow: /hero-540.mp4
 Disallow: /hero-540.webm
 Disallow: /api/
 
-# SEO crawlers we use, slowed rather than blocked (AhrefsBot made 41,649 requests in
-# two weeks). Same rules as above, plus a delay; Google and Bing ignore Crawl-delay.
+# Crawlers worth keeping, slowed rather than blocked (AhrefsBot made 41,649 requests in
+# two weeks; ShapBot, which feeds an AI search index, 1.07 million on 25 Dec 2026). Same
+# rules as above, plus a delay; Google and Bing ignore Crawl-delay. nginx holds ShapBot
+# to the same pace.
 User-agent: AhrefsBot
 User-agent: SemrushBot
+User-agent: ShapBot
 Crawl-delay: 5
 Allow: /
 Disallow: /hero-360.mp4

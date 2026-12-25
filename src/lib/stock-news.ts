@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isCrawler } from "@/lib/crawler";
 
 export type StockNewsItem = { title: string; source: string; url: string; published_at: string };
 export type StockNews = { items: StockNewsItem[]; fetched_at: string | null };
@@ -8,12 +9,9 @@ export const NEWS_FRESH_MS = 2 * 60 * 60 * 1000;
 
 const table = () => supabase.from("stock_news" as never) as ReturnType<typeof supabase.from>;
 
-/** Search and AI crawlers run the page's scripts: one opened 6,400 stock pages in two hours (25 Dec 2026). */
-const CRAWLER = /bot\/|crawl|spider|indexer/i;
-
 /** Whether this visitor may trigger a fresh news search. Headless browsers and crawlers read the stored headlines only. */
 export const mayFetchNews = (agent: Pick<Navigator, "userAgent" | "webdriver"> | undefined = typeof navigator === "undefined" ? undefined : navigator): boolean =>
-  !agent || (agent.webdriver !== true && !CRAWLER.test(agent.userAgent));
+  !agent || (agent.webdriver !== true && !isCrawler(agent.userAgent));
 
 /** Whether a cached copy needs refreshing: absent, or older than two hours. */
 export const isStale = (fetchedAt: string | null, now = Date.now()) =>

@@ -70,8 +70,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,ico,png,svg,jpg,jpeg,webp}'],
         // The precache is downloaded in full on a first visit. The certificate
         // scans (6.5 MB of PNG), the illustrations (served AVIF-first and cached
-        // by the browser anyway) and the share images are never needed offline.
-        globIgnores: ['**/cert*.png', 'illustrations/**', 'og-*.jpg', 'videos/**'],
+        // by the browser anyway), the share images and the IndexNow script are never needed offline.
+        globIgnores: ['**/cert*.png', 'illustrations/**', 'og-*.jpg', 'og/**', 'submitToIndexNow.js', 'videos/**'],
         maximumFileSizeToCacheInBytes: 5000000, // 5MB limit
         navigateFallback: null,
         cleanupOutdatedCaches: true,

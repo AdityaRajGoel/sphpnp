@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+import { describe, it, expect } from "vitest";
+import { isCrawler } from "@/lib/crawler";
+
+const read = (path: string) => readFileSync(path, "utf8");
+const SHAPBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0";
+
+describe("isCrawler", () => {
+  it("knows the crawlers that open pages in a full browser", () => {
+    expect(isCrawler(SHAPBOT)).toBe(true);
+    expect(isCrawler("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 (Windows NT 10.0) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1)")).toBe(true);
+  });
+
+  it("leaves readers alone, whatever phone or browser they use", () => {
+    expect(isCrawler("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36")).toBe(false);
+    expect(isCrawler("Mozilla/5.0 (Linux; Android 14; CUBOT X70) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36")).toBe(false);
+    expect(isCrawler(undefined)).toBe(false);
+  });
+});
+
+describe("the slow lane for ShapBot", () => {
+  it("asks for a delay in robots.txt, in a group with the same rules as everyone else", () => {
+    const group = read("public/robots.txt").split(/\n\s*\n/).find((g) => /^User-agent: ShapBot$/m.test(g)) ?? "";
+    expect(group).toMatch(/^Crawl-delay: 5$/m);
+    expect(group).toMatch(/^Disallow: \/api\/$/m);
+    expect(group).not.toMatch(/^Disallow: \/$/m);
+  });
+
+  it("limits its pages in nginx, never the files a page needs or another visitor", () => {
+    const source = /"~(\^[^"]+ShapBot)"/.exec(read("infra/vps/nginx/rate-limits.conf"))?.[1] ?? "(?!)";
+    const limited = (uri: string, agent = SHAPBOT) => new RegExp(source).test(`${uri} ${agent}`);
+    expect(["/", "/stock/RELIANCE", "/stock/M&M", "/screener?sector=IT&v=1.5"].map((u) => limited(u))).toEqual([true, true, true, true]);
+    expect(["/assets/index-Chj1Yo2D.js", "/robots.txt", "/sitemap.xml", "/og/ipo-2026-11.jpg"].some((u) => limited(u))).toBe(false);
+    expect(limited("/stock/RELIANCE", "Mozilla/5.0 (Macintosh) Chrome/150.0.0.0 Safari/537.36")).toBe(false);
+  });
+
+  it("keeps share images out of the offline cache every first visit downloads", () => {
+    expect(read("vite.config.ts")).toMatch(/globIgnores: \[[^\]]*'og\/\*\*'/);
+  });
+});
