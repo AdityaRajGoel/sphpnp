@@ -32,7 +32,7 @@ const ServicesPage = () => {
         jsonLd={{
           "@type": "ItemList",
           "name": "Financial Services by Rajat Finance",
-          "description": "Complete range of SEBI-registered financial services offered by Rajat Finance from its Panipat, Haryana branch, open since 1997.",
+          "description": "Financial services offered by Rajat Finance, an Authorised Person of a SEBI-registered stockbroker, from its office in Panipat, Haryana, open since 1997.",
           "numberOfItems": 8,
           "itemListElement": [
             {

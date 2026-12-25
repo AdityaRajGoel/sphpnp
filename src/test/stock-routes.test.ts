@@ -30,6 +30,15 @@ describe("fetchStockRoutes", () => {
     await expect(fetchStockRoutes()).resolves.toEqual(["/stock/RELIANCE"]);
   });
 
+  it("keeps a traded stock with no market value yet, and drops one with no price either", async () => {
+    respondWith([
+      { symbol: "BHARATCOAL", market_cap: 0, price: 28.5 },
+      { symbol: "BAGMANE", market_cap: 0, price: 0 },
+      { symbol: "TCS", market_cap: 1000, price: 3000 },
+    ]);
+    await expect(fetchStockRoutes()).resolves.toEqual(["/stock/BHARATCOAL", "/stock/TCS"]);
+  });
+
   // Fails closed. Returning [] would ship a sitemap and a dist/ with every
   // stock page missing, and nothing in the build output would say so.
   it("throws on an empty universe rather than returning no routes", async () => {

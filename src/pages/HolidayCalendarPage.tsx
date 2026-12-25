@@ -7,6 +7,8 @@ import Header from "@/components/Header";
 import PageHeader from "@/components/PageHeader";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import FAQ from "@/components/FAQ";
+import { holidayFaqs } from "@/lib/market-day";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -50,6 +52,7 @@ const HolidayCalendarPage = () => {
   const holidays = HOLIDAYS.filter((h) => h.date.startsWith(String(year)));
   const nextHoliday = holidays.find((h) => h.date >= today);
   const daysUntilNext = nextHoliday ? daysFrom(today, nextHoliday.date) : null;
+  const faqs = holidayFaqs(new Date(), year);
   const pastCount = holidays.filter((h) => h.date < today).length;
   const expiries = useMemo(() => expiryCalendar(today, 45), [today]);
   const nextMonthly = expiries.find((e) => e.exchange === "NSE" && e.kind === "monthly");
@@ -71,6 +74,8 @@ const HolidayCalendarPage = () => {
         title={`NSE Holidays ${year}: Stock Market Holiday List & F&O Expiry`}
         description={`NSE, BSE and MCX trading holidays for ${year}, Nifty and Sensex F&O expiry dates with holiday shifts, market timings and upcoming results.`}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Calendar" }]}
+        faqItems={faqs.map((f) => ({ question: f.q, answer: f.a }))}
+        // A plain list, not Event markup: Google's events are things people attend, and a closed market is not one.
         jsonLd={{
           "@type": "ItemList",
           name: `NSE BSE MCX Trading Holidays ${year}`,
@@ -78,16 +83,7 @@ const HolidayCalendarPage = () => {
           itemListElement: holidays.map((h, idx) => ({
             "@type": "ListItem",
             position: idx + 1,
-            item: {
-              "@type": "Event",
-              name: h.name,
-              startDate: h.date,
-              endDate: h.date,
-              description: `${h.name} - market holiday for ${h.exchanges.join(", ")}`,
-              eventStatus: "https://schema.org/EventScheduled",
-              location: { "@type": "Place", name: "India", address: { "@type": "PostalAddress", addressCountry: "IN" } },
-              organizer: { "@type": "Organization", name: "NSE/BSE", url: "https://www.nseindia.com/" },
-            },
+            name: `${h.name}, ${dayMonth(h.date)} ${year} (${h.exchanges.join(", ")})`,
           })),
         }}
       />
@@ -99,9 +95,11 @@ const HolidayCalendarPage = () => {
         <PageHeader
           className="mb-8"
           eyebrow={<><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Market calendar</>}
-          title={`Market Calendar ${year}`}
+          title={`Stock market holidays ${year}`}
           description="Trading holidays, every F&O expiry with its holiday shift, session timings and the next three weeks of company results and board meetings, in one place."
         />
+
+        <p className="mb-6 rounded-xl border bg-card px-4 py-3 text-sm sm:text-base"><strong className="font-semibold">Is the stock market open today?</strong> {faqs[0].a}</p>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           <StatCard icon={daysUntilNext === 0 ? PartyPopper : Clock} label="Next holiday" value={daysUntilNext === null ? "—" : daysUntilNext === 0 ? "Today" : `${daysUntilNext} days`} note={nextHoliday ? `${nextHoliday.name}, ${dayMonth(nextHoliday.date)}` : "None left this year"} />
@@ -109,6 +107,36 @@ const HolidayCalendarPage = () => {
           <StatCard icon={CalendarClock} label="Sessions left in the year" value={String(sessionsLeftInYear)} note="NSE trading days after today" />
           <StatCard icon={Landmark} label="Holidays" value={`${holidays.length - pastCount} of ${holidays.length}`} note={`still to come · ${pastCount} past`} />
         </div>
+
+        <section aria-labelledby="holidays-heading" className="mb-10">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <h2 id="holidays-heading" className="text-h3 font-heading font-bold">NSE, BSE and MCX holidays {year}</h2>
+            {(["NSE", "BSE", "MCX"] as Exchange[]).map((ex) => <Badge key={ex} className={EXCHANGE_BADGE[ex]}>{ex}</Badge>)}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {holidays.map((h) => {
+              const isPast = h.date < today;
+              const isToday = h.date === today;
+              const d = new Date(`${h.date}T00:00:00Z`);
+              return (
+                <motion.div key={h.date} {...revealItem()} className="min-w-0">
+                  {/* Past holidays are flat and grey, not faded: opacity-45 put their text at 2-2.8:1. */}
+                  <Card className={`flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40 ${isPast ? "bg-muted/40 shadow-none" : ""} ${isToday ? "ring-1 ring-secondary bg-secondary/5" : ""}`}>
+                    <div className="w-12 shrink-0 rounded-lg bg-muted/60 py-1 text-center">
+                      <div className="text-xs font-semibold uppercase text-muted-foreground">{MONTHS[d.getUTCMonth()]}</div>
+                      <div className="text-lg font-bold leading-none tabular-nums">{d.getUTCDate()}</div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className={`font-medium truncate ${isPast ? "text-muted-foreground" : ""}`}>{h.name}{isToday && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">TODAY</span>}</div>
+                      <div className="text-xs text-muted-foreground">{dayName(h.date)}{isPast ? " · past" : !isToday && ` · in ${daysFrom(today, h.date)} days`}</div>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1">{h.exchanges.map((ex) => <Badge key={ex} className={`px-1.5 text-xs ${EXCHANGE_BADGE[ex]}`}>{ex}</Badge>)}</div>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        </section>
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] mb-10">
           <section aria-labelledby="expiry-heading" className="min-w-0">
@@ -186,35 +214,8 @@ const HolidayCalendarPage = () => {
           </div>
         </div>
 
-        <section aria-labelledby="holidays-heading">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h2 id="holidays-heading" className="text-h3 font-heading font-bold">Trading holidays</h2>
-            {(["NSE", "BSE", "MCX"] as Exchange[]).map((ex) => <Badge key={ex} className={EXCHANGE_BADGE[ex]}>{ex}</Badge>)}
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {holidays.map((h) => {
-              const isPast = h.date < today;
-              const isToday = h.date === today;
-              const d = new Date(`${h.date}T00:00:00Z`);
-              return (
-                <motion.div key={h.date} {...revealItem()} className="min-w-0">
-                  {/* Past holidays are flat and grey, not faded: opacity-45 put their text at 2-2.8:1. */}
-                  <Card className={`flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40 ${isPast ? "bg-muted/40 shadow-none" : ""} ${isToday ? "ring-1 ring-secondary bg-secondary/5" : ""}`}>
-                    <div className="w-12 shrink-0 rounded-lg bg-muted/60 py-1 text-center">
-                      <div className="text-xs font-semibold uppercase text-muted-foreground">{MONTHS[d.getUTCMonth()]}</div>
-                      <div className="text-lg font-bold leading-none tabular-nums">{d.getUTCDate()}</div>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className={`font-medium truncate ${isPast ? "text-muted-foreground" : ""}`}>{h.name}{isToday && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">TODAY</span>}</div>
-                      <div className="text-xs text-muted-foreground">{dayName(h.date)}{isPast ? " · past" : !isToday && ` · in ${daysFrom(today, h.date)} days`}</div>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap justify-end gap-1">{h.exchanges.map((ex) => <Badge key={ex} className={`px-1.5 text-xs ${EXCHANGE_BADGE[ex]}`}>{ex}</Badge>)}</div>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        </section>
+        <FAQ embedded title="Common questions" items={faqs} />
+
 
         <Card className="mt-8 p-4 bg-muted/50 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" aria-hidden="true" />

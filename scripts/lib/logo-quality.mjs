@@ -246,6 +246,7 @@ const GENERIC_ICONS = [
   { hash: "f0e8696da4b6d2f0", rgb: [100, 99, 98], what: "WordPress default icon, grey" },
   { hash: "f0e8696da4b692f0", rgb: [43, 136, 173], what: "WordPress default icon, blue" },
   { hash: "9878ecc088e8c0ec", rgb: [13, 13, 13], what: "Apple's logo (a default touch icon)" },
+  { hash: "e8f0d4be9a8acce8", rgb: [226, 33, 45], what: "a white rooster on red (a web host's default; three companies wore it)" },
 ];
 /** Mean colour (of non-white pixels) within this distance counts as the same icon. */
 const MAX_COLOUR_DISTANCE = 90;

@@ -603,7 +603,7 @@ Unlisted shares are equity in companies that haven't (yet) listed on the NSE or 
 
 Unlike listed stocks, there is no exchange order book. The process is an **off-market transfer**:
 
-1. **Choose a dealer** - a broker or platform that holds or sources the shares. Work only with SEBI-registered intermediaries like [Rajat Finance's Unlisted Space](/unlisted-space).
+1. **Choose a dealer** - a broker or platform that holds or sources the shares. Check who you are dealing with before you pay. [Unlisted Space](/unlisted-space) lists the companies Rajat Finance deals in.
 2. **Get a quote** - price per share and minimum lot are negotiated, not fixed. Quotes vary between dealers, so compare.
 3. **Pay and transfer** - you pay the dealer; the shares are transferred to your Demat account using the company's **ISIN** via an off-market DIS (delivery instruction slip) transaction, typically within 24-48 hours.
 4. **Verify** - the holding appears in your Demat statement like any listed share.

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { trackCustomEvent } from "@/hooks/usePageTracking";
 import { supabase } from "@/integrations/supabase/client";
 import { RippleButton } from "@/components/ui/ripple-button";
 import { FieldMessage, fieldStateClass } from "@/components/ui/form-field";
@@ -108,6 +109,7 @@ const ContactForm = () => {
       }
 
       setSubmitted(true);
+      trackCustomEvent("lead_form");
       toast({ title: "Message sent", description: "We'll get back to you shortly." });
       if (data?.whatsappUrl) {
         window.open(data.whatsappUrl, "_blank");

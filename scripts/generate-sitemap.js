@@ -5,7 +5,7 @@ import { fetchStockRoutes, fetchLiteStockRoutes } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
-import { fetchMarketListRoutes, MARKET_MOVER_ROUTES } from './lib/market-list-routes.mjs';
+import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes } from './lib/market-list-routes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const today = new Date().toISOString().split('T')[0];
@@ -87,6 +87,7 @@ const urls = [
   // Learning Center articles (original content)
   ...learnArticleSlugs.map(slug => ({ loc: `/learn/${slug}`, changefreq: 'monthly', priority: '0.7', lastmod: learnUpdated.get(slug) ?? null })),
   { loc: '/52-week-tracker',     changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  ...screenRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.6', lastmod: today })),
   ...MARKET_MOVER_ROUTES.map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   { loc: '/market-pulse',        changefreq: 'daily',   priority: '0.9',  lastmod: today },
   { loc: '/commodities',         changefreq: 'daily',   priority: '0.8',  lastmod: today },

@@ -55,7 +55,14 @@ describe("stockPageTitle", () => {
     const title = stockPageTitle("Housing Development Finance Corporation", "HDFC");
     expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
     expect(title).toContain("(HDFC)");
-    expect(title).toMatch(/…|\.\.\./);
+    expect(title).toBe("Housing Development Finance Corporation (HDFC) share price");
+  });
+
+  it("drops the brand first, then cuts the name at a word", () => {
+    expect(stockPageTitle("Tata Motors Passenger Vehicles Limited", "TMPV")).toBe("Tata Motors Passenger Vehicles (TMPV) share price");
+    const long = stockPageTitle("The Great Eastern Shipping Company of India and Overseas Limited", "GESHIP");
+    expect(long.length).toBeLessThanOrEqual(TITLE_MAX);
+    expect(long).toBe("The Great Eastern Shipping Company… (GESHIP) share price");
   });
 
   it("falls back to the symbol alone when the name is unknown", () => {

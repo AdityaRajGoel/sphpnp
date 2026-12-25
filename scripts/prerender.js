@@ -5,8 +5,9 @@ import express from 'express';
 import { fetchStockRoutes, fetchLiteStockRoutes, assertStockPageCaptured } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
 import { fetchDealPartyRoutes } from './lib/deal-party-routes.mjs';
+import { writeRenamedStockPages } from './lib/renamed-stocks.mjs';
 import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
-import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES } from './lib/market-list-routes.mjs';
+import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
@@ -58,6 +59,7 @@ const routes = [
   '/bulk-block-deals',
   '/surveillance',
   '/screens',
+  ...screenRoutes(),
   '/economy',
   '/economy/rates',
   '/economy/calendar',
@@ -224,7 +226,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Panels below the page's own data (results, red flags, peers, news) load
@@ -390,6 +392,8 @@ async function prerender() {
       // skipped: the capture writes those after this and wins anyway.
       const liteWritten = await writeLiteStockPages(RAW_SHELL, DIST_DIR, new Set(liteRoutes.map((r) => decodeURIComponent(r.slice('/stock/'.length)))));
       console.log(`Wrote ${liteWritten} static lighter stock pages.`);
+      const forwarded = await writeRenamedStockPages(DIST_DIR, [...stockRoutes, ...(await fetchLiteStockRoutes())]);
+      console.log(`Wrote ${forwarded} forwarding pages for renamed stocks.`);
 
       // Serial capture ran out Vercel's 45-minute build limit once the universe
       // reached 246 stocks and 105 IPOs (~397 routes at ~7s each: killed at

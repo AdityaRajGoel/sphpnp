@@ -25,6 +25,14 @@ export const MARKET_MOVER_ROUTES = [
     .map((slug) => `/markets/${slug}`),
 ];
 
+/** One page per screen in src/lib/screens.ts, read as text; a test holds them together. Until 26 Dec 2026
+ *  only /screens itself was built, so every screen answered a direct visit with a 404. */
+export function screenRoutes(source = fs.readFileSync(path.resolve(__dirname, '../../src/lib/screens.ts'), 'utf-8')) {
+  const ids = [...source.matchAll(/^\s+id: "([a-z0-9-]+)", title: /gm)].map((m) => m[1]);
+  if (ids.length === 0) throw new Error('No screens found in src/lib/screens.ts');
+  return ids.map((id) => `/screens/${id}`);
+}
+
 /** /indices, one page per index, and one per sector in the tracked universe ("General" is no sector). */
 export async function fetchMarketListRoutes() {
   const { url, key } = readSupabaseConfig();

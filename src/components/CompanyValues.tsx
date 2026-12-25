@@ -8,7 +8,7 @@ const values = [
   { icon: Target, title: "Disciplined Investing", desc: "We believe in research-backed, long-term wealth creation - not speculation.", color: "bg-secondary/10 text-secondary" },
   { icon: Lightbulb, title: "Financial Literacy", desc: "We educate our clients to make informed decisions, not just dependent ones.", color: "bg-brand-gold/10 text-brand-gold" },
   { icon: Handshake, title: "Personal Relationships", desc: "Face-to-face guidance from advisors who know you and your family.", color: "bg-brand-orange/10 text-brand-orange" },
-  { icon: Scale, title: "Regulatory Compliance", desc: "Fully SEBI-registered and compliant with all exchange regulations.", color: "bg-primary/10 text-primary" },
+  { icon: Scale, title: "Regulatory Compliance", desc: "An Authorised Person of a SEBI-registered stockbroker, working to SEBI and exchange rules.", color: "bg-primary/10 text-primary" },
 ];
 
 const CompanyValues = () => {

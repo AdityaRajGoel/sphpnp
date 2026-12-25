@@ -17,7 +17,9 @@ export type ScreenRow = { symbol: string; name: string | null; metric: number | 
 export type ScreenResult = { rows: ScreenRow[]; asOf: string | null };
 export type ScreenGroup = "Ownership" | "Price and volume" | "Disclosures" | "Derivatives and surveillance";
 export type ScreenDef = {
-  id: string; title: string; group: ScreenGroup;
+  id: string; title: string;
+  /** In the words people search with, where the heading differs. */
+  seoTitle?: string; group: ScreenGroup;
   /** The exact rule, in words. */
   rule: string;
   source: string;
@@ -277,7 +279,7 @@ export const SCREENS: ScreenDef[] = [
     load: async () => { const s = await latestFoSnapshots(); return { rows: oiChanges(s), asOf: s[0]?.trade_date ?? null }; },
   },
   {
-    id: "asm-high-stages", title: "ASM stage III and IV", group: "Derivatives and surveillance", metricLabel: "Stage", source: "NSE ASM list",
+    id: "asm-high-stages", title: "ASM stage III and IV", seoTitle: "ASM Stage 3 and 4 Stocks: NSE Long-Term ASM List", group: "Derivatives and surveillance", metricLabel: "Stage", source: "NSE ASM list",
     rule: "Stocks on NSE's long-term Additional Surveillance Measure list at stage III or IV, the stages with the strictest trading conditions.",
     related: { to: "/surveillance", label: "ASM and GSM list" },
     load: async () => { const r = await fetchSurveillance(); return { rows: asmHighStages(r), asOf: r.find((x) => x.asOf)?.asOf ?? null }; },

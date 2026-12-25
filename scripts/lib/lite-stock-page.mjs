@@ -22,12 +22,14 @@ export const escapeHtml = (s) =>
 /** Name, ticker, "share price", then the brand only while it still fits; the name gives way last. */
 export function liteStockTitle(name, symbol) {
   if (!name) return `${symbol} share price | ${BRAND}`;
-  for (const tail of [` (${symbol}) share price | ${BRAND}`, ` (${symbol}) share price`]) {
-    if (name.length + tail.length <= TITLE_MAX) return `${name}${tail}`;
-  }
   const tail = ` (${symbol}) share price`;
-  const room = Math.max(1, TITLE_MAX - tail.length - 1);
-  return `${name.slice(0, room).trimEnd()}…${tail}`;
+  const short = name.replace(/\s+(?:limited|ltd\.?)$/i, '');
+  for (const title of [`${name}${tail} | ${BRAND}`, `${name}${tail}`, `${short}${tail}`]) {
+    if (title.length <= TITLE_MAX) return title;
+  }
+  // Cut at a word: "Caliber Mining and Logis…" reads as broken.
+  const cut = short.slice(0, Math.max(1, TITLE_MAX - tail.length - 1));
+  return `${(/\s/.test(cut) ? cut.replace(/[\s,&-]+\S*$/, '').replace(/(?:[\s,&-]+(?:of|and|the|for|in))+$/i, '') : cut).trimEnd()}…${tail}`;
 }
 
 const rupees = (v) => `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

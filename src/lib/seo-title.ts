@@ -6,20 +6,28 @@ const SITE_NAME = SITE.name;
  *
  * Search results and answer engines clip a title past ~60 characters, and the
  * old template (`${name} (${SYMBOL})`) reached
- * 74 for Reliance alone. The symbol and the brand are what a reader scans for,
- * so the company name is what gives way when something has to.
+ * 74 for Reliance alone. The symbol and the name are what a reader scans for, so the
+ * brand gives way first and the end of a long name second.
  */
 const MAX = 60;
 const BRAND = SITE_NAME;
+
+/** "Housing Development Finance Corporation" in 30 characters -> "Housing Development Finance…". */
+const cutAtWord = (text: string, room: number): string => {
+  const cut = text.slice(0, Math.max(1, room - 1));
+  return `${(/\s/.test(cut) ? cut.replace(/[\s,&-]+\S*$/, "").replace(/(?:[\s,&-]+(?:of|and|the|for|in))+$/i, "") : cut).trimEnd()}…`;
+};
 
 export function stockPageTitle(name: string | null | undefined, symbol: string): string {
   const ticker = symbol.toUpperCase();
   if (!name) return `${ticker} share price and financials | ${BRAND}`;
 
-  const suffix = ` (${ticker}) share price | ${BRAND}`;
-  const room = MAX - suffix.length;
-  const trimmed = name.length <= room ? name : `${name.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
-  return `${trimmed}${suffix}`;
+  const tail = ` (${ticker}) share price`;
+  const short = name.replace(/\s+(?:limited|ltd\.?)$/i, "");
+  // The brand goes first, then the end of the name, cut at a word: "Tata Motors Passenger Ve…"
+  // read as broken, and Google prints the site's name above the title anyway.
+  const whole = [`${short}${tail} | ${BRAND}`, `${short}${tail}`].find((t) => t.length <= MAX);
+  return whole ?? `${cutAtWord(short, MAX - tail.length)}${tail}`;
 }
 
 const SITE_SUFFIX = TITLE_SUFFIX;

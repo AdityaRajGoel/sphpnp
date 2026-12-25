@@ -154,6 +154,7 @@ describe("assessLogo", () => {
     expect(isGenericIcon("f0e88ed496b2f871")).toBe(true); // one bit off still matches
     expect(isGenericIcon("0101010101010101")).toBe(true); // an empty square frame
     expect(isGenericIcon("e08c969696968ee0")).toBe(true); // Bootstrap's "B" icon
+    expect(isGenericIcon("e8f0d4be9a8acce8", [226, 33, 45])).toBe(true); // a web host's rooster
     expect(isGenericIcon("123456789abcdef0")).toBe(false);
     // With a colour, the colour must match too: a white "A" on navy is not Angular's red shield.
     expect(isGenericIcon("f0e88ed496b2f872", [71, 65, 101])).toBe(false);

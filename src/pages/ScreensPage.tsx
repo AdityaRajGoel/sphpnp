@@ -18,9 +18,10 @@ const STALE_MS = 10 * 60_000;
 const PREVIEW_ROWS = 5;
 const countLabel = (n: number) => (n >= MAX_ROWS ? `${MAX_ROWS}+` : n.toLocaleString("en-IN"));
 
-function useScreen(def: ScreenDef) {
+/** The gallery runs twelve lists at once, so its captured page leaves them out; a screen's own page is captured with its rows. */
+function useScreen(def: ScreenDef, capture = false) {
   const qc = useQueryClient();
-  return useQuery({ queryKey: ["screen", def.id], queryFn: () => def.load(qc), staleTime: STALE_MS, enabled: !isPrerender() });
+  return useQuery({ queryKey: ["screen", def.id], queryFn: () => def.load(qc), staleTime: STALE_MS, enabled: capture || !isPrerender() });
 }
 
 const stockLink = (r: ScreenRow, className: string) => (r.symbol ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className={className}>{r.symbol}</Link> : <span className={className}>{r.name}</span>);
@@ -82,7 +83,7 @@ const CSV_COLUMNS = (def: ScreenDef): CsvColumn<ScreenRow>[] => [
 ];
 
 function Detail({ def }: { def: ScreenDef }) {
-  const q = useScreen(def);
+  const q = useScreen(def, true);
   const [search, setSearch] = useState("");
   const rows = useMemo(() => {
     const t = search.trim().toLowerCase();
@@ -91,11 +92,11 @@ function Detail({ def }: { def: ScreenDef }) {
   return (
     <DataPageShell
       path={`/screens/${def.id}`} crumb={def.title}
-      seoTitle={`${def.title}: NSE Stock Screen`} seoDescription={`${def.title}. ${def.rule}`}
+      seoTitle={def.seoTitle ?? `${def.title}: NSE Stock Screen`} seoDescription={`${def.title}. ${def.rule}`}
       title={def.title} description={def.rule}
       actions={<DownloadCsv rows={rows} columns={CSV_COLUMNS(def)} filename={`screen-${def.id}`} />}
     >
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div data-list-state={q.isSuccess ? "ready" : "loading"} className="mb-4 flex flex-wrap items-center gap-3">
         <Input value={search} onChange={(e) => setSearch(e.target.value.slice(0, 30))} placeholder="Search symbol or company" aria-label="Search symbol or company" className="h-11 w-60 md:h-9" />
         <p className="text-xs text-muted-foreground">{q.data?.asOf ? `Data as of ${shortDate(q.data.asOf)} · ` : ""}{rows.length.toLocaleString("en-IN")} shown{(q.data?.rows.length ?? 0) >= MAX_ROWS ? ` (list capped at ${MAX_ROWS})` : ""} · Source: {def.source}</p>
         {def.related && <Link to={def.related.to} className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-secondary underline-offset-2 hover:underline">{def.related.label}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}

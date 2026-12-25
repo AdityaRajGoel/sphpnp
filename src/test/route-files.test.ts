@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SCREENS } from "@/lib/screens";
 import { PARTY_INDEX_ROUTE } from "../../scripts/lib/deal-party-routes.mjs";
-import { MARKET_MOVER_ROUTES } from "../../scripts/lib/market-list-routes.mjs";
+import { MARKET_MOVER_ROUTES, screenRoutes } from "../../scripts/lib/market-list-routes.mjs";
 
 /*
  * nginx answers 404 for any path with no prerendered file and no location of its
@@ -23,5 +24,23 @@ describe("routes and the files behind them", () => {
     ]);
     expect(routes.length).toBeGreaterThan(60);
     expect(routes.filter((route) => !served.has(route))).toEqual([]);
+  });
+
+  it("gives every screen its own file", () => {
+    expect(screenRoutes()).toEqual(SCREENS.map((screen) => `/screens/${screen.id}`));
+  });
+
+  // A new kind of page ("/screens/:id") has to be added to the prerender script and the
+  // sitemap by hand; this fails until someone says where its files come from.
+  it("knows where the files for every kind of page come from", () => {
+    const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/-]*\/):[a-z]+"/g);
+    const built: Record<string, string> = {
+      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
+      "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/screens/": "screenRoutes",
+      "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
+    };
+    expect([...new Set(kinds)].sort()).toEqual(Object.keys(built).sort());
+    const prerender = read("scripts/prerender.js");
+    for (const source of Object.values(built)) expect(prerender).toContain(source);
   });
 });

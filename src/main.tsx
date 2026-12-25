@@ -20,6 +20,7 @@ import { installClientErrorReporting } from "@/lib/client-errors";
 import { installChunkReload } from "@/lib/chunk-reload";
 import { installDomMutationGuard } from "@/lib/dom-mutation-guard";
 import { installAnalyticsConsent } from "@/lib/analytics-consent";
+import { installLeadTracking } from "@/lib/lead-events";
 import { isPrerender, rememberPrerenderedHeight, shouldSwapToLive, SWAP_MAX_MS } from "@/lib/prerender";
 import { loadHindi } from "@/i18n/hindi";
 import { LANG_STORAGE_KEY } from "@/i18n/config";
@@ -38,6 +39,7 @@ installClientErrorReporting();
 installChunkReload();
 installDomMutationGuard();
 installAnalyticsConsent();
+installLeadTracking();
 
 // Register Service Worker for PWA
 // A new release no longer reloads open tabs mid-read: it is applied on the

@@ -46,3 +46,18 @@ describe("CompanyLogo and the logo index", () => {
     expect(container.textContent).toContain("AI");
   });
 });
+
+describe("a listed company that has only its unlisted logo", () => {
+  const render2 = (keys: string[]) => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(keys), { status: 200 }))));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={client}><CompanyLogo name="Acme" symbol="ACME" fallbackSymbol="unlisted-acme" /></QueryClientProvider>);
+  };
+
+  it("keeps the unlisted one until the stock's own exists", async () => {
+    const before = render2(["unlisted-acme"]);
+    await waitFor(() => expect(before.container.querySelector("img")?.getAttribute("src")).toBe("/logos/unlisted-acme.webp"));
+    const after = render2(["ACME", "unlisted-acme"]);
+    await waitFor(() => expect(after.container.querySelector("img")?.getAttribute("src")).toBe("/logos/ACME.webp"));
+  });
+});

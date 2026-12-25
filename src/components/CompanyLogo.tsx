@@ -65,6 +65,8 @@ interface CompanyLogoProps {
   name: string;
   /** NSE symbol: the logo is looked up at /logos/<symbol>.webp. Without one, initials only. */
   symbol?: string | null;
+  /** Used when the index has no logo for `symbol`: a company that listed keeps its unlisted-<slug> logo. */
+  fallbackSymbol?: string;
   size?: LogoSize;
   className?: string;
 }
@@ -75,9 +77,10 @@ interface CompanyLogoProps {
  * a broken image or a layout shift, and a missing logo (404) just leaves the
  * initials. Decorative: the name is always written next to it.
  */
-export function CompanyLogo({ name, symbol, size = "md", className }: CompanyLogoProps) {
+export function CompanyLogo({ name, symbol: ownSymbol, fallbackSymbol, size = "md", className }: CompanyLogoProps) {
   const [state, setState] = useState<"loading" | "loaded" | "missing">("loading");
   const { data: index, isError } = useQuery({ queryKey: ["logo-index"], queryFn: fetchLogoIndex, staleTime: 6 * 60 * 60_000, retry: false, select: toSet });
+  const symbol = index && ownSymbol && !index.has(ownSymbol) ? fallbackSymbol ?? ownSymbol : ownSymbol ?? fallbackSymbol;
   // Ask for the file only when the index lists it; without an index (it failed), try anyway -
   // except in a prerender, whose local server has no /logos: a guessed <img> baked into the
   // static page would 404 for every visitor (94 of them on /unlisted-space, Dec 2026).

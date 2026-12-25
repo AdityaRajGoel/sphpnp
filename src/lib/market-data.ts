@@ -351,7 +351,7 @@ export const SURVEILLANCE_LABEL: Record<SurveillanceFlag["flag"], string> = {
   fo_ban: "F&O ban", asm_long: "Long-term ASM", asm_short: "Short-term ASM", gsm: "GSM",
 };
 
-export const istToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+export const istToday = (now: Date = new Date()): string => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 
 export const shortDate = (iso: string | null) =>
   iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "—";

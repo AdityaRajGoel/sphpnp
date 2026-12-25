@@ -18,7 +18,7 @@ const CareersPage = () => {
     <PageTransition>
       <SEOHead 
         title="Stock Broker Jobs in Panipat | Careers at Rajat Finance"
-        description="Join our SEBI-registered stock broking firm in Panipat. We're hiring Relationship Managers and Equity Dealers. Build your career in financial services."
+        description="Jobs at Rajat Finance, an Authorised Person of a SEBI-registered stockbroker, in Panipat. We're hiring Relationship Managers and Equity Dealers."
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Careers" },

@@ -30,7 +30,7 @@ export function readSupabaseConfig() {
 export async function fetchStockRoutes({ minMarketCap = 0 } = {}) {
   const { url, key } = readSupabaseConfig();
   const res = await fetch(
-    `${url}/rest/v1/screener_stocks?select=symbol,market_cap&order=symbol`,
+    `${url}/rest/v1/screener_stocks?select=symbol,market_cap,price&order=symbol`,
     { headers: { apikey: key, Authorization: `Bearer ${key}` } },
   );
   if (!res.ok) {
@@ -48,7 +48,9 @@ export async function fetchStockRoutes({ minMarketCap = 0 } = {}) {
       if (!r || !r.symbol) return false;
       if (r.market_cap !== undefined && r.market_cap !== null) {
         const mc = Number(r.market_cap);
-        if (mc <= 0) return false;
+        // No market value yet is not "no company": Bharat Coking Coal and CMPDI traded daily
+        // for months with 0 here and so had no page. Only a stock with no price either is left out.
+        if (mc <= 0 && !(Number(r.price) > 0)) return false;
         if (minMarketCap > 0 && mc < minMarketCap) return false;
       }
       return true;
