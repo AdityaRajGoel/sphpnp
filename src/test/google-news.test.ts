@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseGoogleNewsRss, ipoNewsQuery, parseStockNewsRss, stockNewsQuery } from "../../supabase/functions/_shared/google-news";
+import { isQuotePage, parseGoogleNewsRss, ipoNewsQuery, parseStockNewsRss, stockNewsQuery } from "../../supabase/functions/_shared/google-news";
 
 /*
  * Per-IPO news from Google News' RSS search, captured 2026-09-11 for
@@ -82,6 +82,34 @@ describe("parseStockNewsRss", () => {
     </channel></rss>`;
     expect(parseStockNewsRss(xml, "ITC Ltd", "ITC").map((i) => i.url)).toEqual(["https://news.google.com/a"]);
   });
+});
+
+describe("isQuotePage", () => {
+  // Titles as stored on 25 Dec 2026.
+  it.each([
+    "A J PACKAGING LIMITED Share Price",
+    "Shreyas Fabtech Ltd. Share Price Today - Shreyas Fabtech Ltd. Stock Price Live NSE/BSE",
+    "A J Packaging Ltd Share Price Today,, AJPACK Share Price NSE, BSE",
+    "Ultratech Cement Share Price - Live NSE: ULTRACEMCO Stock Price & Chart",
+    "LTIMindtree Ltd Share/Stock Price Live Today | The HinduBusinessLine",
+    "National Fertilizers Limited (NFL.NS) Stock Price, News, Quote & History",
+    "Aster DM Quality Care Ltd – Share Price, Fundamentals & Ratios",
+    "Upl Stock Price Forecast. Should You Buy UPL.NS?",
+    "SML Mahindra Limited Stock Price Today | SMLMAH/INR Live Chart & News",
+    "Total common shares outstanding of Shreyas Fabtech Limited – NSE:SFABTECH",
+    "A J Packaging Limited (AJPACK) Company Information",
+    "Shreyas FabTech Ltd (NSE:SFABTECH) Stock PDF (Updated: 2026/12/23)",
+    "Sobha Q2 Results 2026 - Find Sobha Q2 Earnings Result | SOBHA Q2 results",
+  ])("drops the data page %s", (title) => expect(isQuotePage(title)).toBe(true));
+
+  it.each([
+    "Nykaa 82 East Acquisition: 55% Stake, Share Price",
+    "PVR INOX Share Price Today: Beyond the Box Office Recovery, Q2 Results, Valuation and Key Risks",
+    "Adani Power Stock Price Rises as Company Awards ₹199.20 Crore Order for Seven Upcoming Power Projects",
+    "Thermax soars 11% in subdued market; what's driving stock price?",
+    "ICICI Bank Q3 Results Date: When will the board meet? Check key details on dividend, earnings, share price history",
+    "Krishna Defence (NSE:KRISHNADEF) Issues Postal Ballot Notice and Launches Remote E-Voting",
+  ])("keeps the story %s", (title) => expect(isQuotePage(title)).toBe(false));
 });
 
 describe("stockNewsQuery", () => {

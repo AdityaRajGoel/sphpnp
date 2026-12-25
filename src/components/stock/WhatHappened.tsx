@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useStockMarketData } from "@/hooks/useStockMarketData";
 import { shortDate, shareCount, type CalendarEvent, type Deal } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
-import { loadStockNews, safeHref } from "@/lib/stock-news";
+import { loadStockNews, mayFetchNews, safeHref } from "@/lib/stock-news";
 import { webHref, type BseAnnouncement, type InsiderTrade } from "@/lib/stock-disclosures";
 import {
   cleanBars, eventsByMove, eventTime, findMoves, SESSIONS_WINDOW,
@@ -90,7 +90,7 @@ function Body({ symbol, disclosures }: { symbol: string; disclosures: Disclosure
   const from = useMemo(() => new Date(Date.now() - CALENDAR_LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10), []);
   const calendar = useQuery({ queryKey: ["stock-calendar-past", symbol, from], queryFn: () => pastCalendar(symbol, from, new Date().toISOString().slice(0, 10)), staleTime: 30 * 60_000 });
   // Same key as the news section, so the cached headlines are shared.
-  const allowFetch = !(typeof navigator !== "undefined" && navigator.webdriver === true);
+  const allowFetch = mayFetchNews();
   const news = useQuery({ queryKey: ["stock-news", symbol, allowFetch], queryFn: () => loadStockNews(symbol, allowFetch), staleTime: 30 * 60_000 });
 
   const view = useMemo(() => {

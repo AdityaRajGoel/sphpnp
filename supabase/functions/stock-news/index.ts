@@ -3,8 +3,8 @@
 // missing or stale; the result is cached for two hours so a busy page costs
 // Google one request per stock per two hours at most.
 //
-// Only symbols in screener_stocks are served - the search is built from the
-// stored company name, never from caller input.
+// Only symbols in screener_stocks or nse_securities are served - the search is
+// built from the stored company name, never from caller input.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readJsonObject } from "../_shared/request-body.ts";
@@ -36,14 +36,16 @@ Deno.serve(async (req) => {
 
   const { data: stock, error: stockErr } = await supabase.from("screener_stocks").select("name").eq("symbol", symbol).maybeSingle();
   if (stockErr) return json({ error: `stock read: ${stockErr.message}` }, 500);
-  if (!stock?.name) return json({ error: "Unknown symbol" }, 404);
+  // The screener holds about 760 stocks; every other NSE stock has a page too, and its name here.
+  const name = stock?.name ?? (await supabase.from("nse_securities").select("name").eq("symbol", symbol).maybeSingle()).data?.name;
+  if (!name) return json({ error: "Unknown symbol" }, 404);
 
   let items: NewsItem[];
   try {
-    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(stockNewsQuery(stock.name))}&hl=en-IN&gl=IN&ceid=IN:en`;
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(stockNewsQuery(name))}&hl=en-IN&gl=IN&ceid=IN:en`;
     const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml" }, signal: AbortSignal.timeout(12_000) });
     if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
-    items = parseStockNewsRss(await res.text(), stock.name, symbol);
+    items = parseStockNewsRss(await res.text(), name, symbol);
   } catch (error) {
     // Serve what we had rather than nothing; the page shows its age.
     if (cached) return json({ symbol, items: cached.items, fetched_at: cached.fetched_at, cached: true, stale: true });

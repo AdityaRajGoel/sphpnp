@@ -20,7 +20,7 @@ import {
   newsItems, resultItems, type TimelineItem, type TimelineKind,
 } from "@/lib/news-filings";
 import { isPrerender } from "@/lib/prerender";
-import { loadStockNews } from "@/lib/stock-news";
+import { loadStockNews, mayFetchNews } from "@/lib/stock-news";
 
 const STALE_MS = 10 * 60_000;
 const PAGE = 30;
@@ -61,8 +61,7 @@ function Row({ item }: { item: TimelineItem }) {
 /** Everything the company, the exchanges and the press published about this stock, newest first, each linking to its original. */
 export default function NewsFilingsTimeline({ symbol, name }: { symbol: string; name: string }) {
   const live = !isPrerender();
-  // A headless browser reads the cached headlines only, as StockNews does.
-  const allowFetch = live && !(typeof navigator !== "undefined" && navigator.webdriver === true);
+  const allowFetch = live && mayFetchNews();
   const group = useId();
   const [filter, setFilter] = useState("all");
   const [routine, setRoutine] = useState(false);

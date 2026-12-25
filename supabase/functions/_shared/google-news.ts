@@ -96,6 +96,26 @@ const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\
 const wholeWord = (value: string) => new RegExp(`(^|[^a-z0-9])${escapeRegExp(value.toLowerCase())}([^a-z0-9]|$)`);
 
 /**
+ * Titles of standing quote and data pages, which Google News lists beside the news:
+ * "Infosys Ltd. Stock Price Live NSE/BSE", "Market Cap – NSE:AJPACK". On 25 Dec 2026
+ * they were one in eight of the stored headlines, and nearly all of a small stock's.
+ */
+const QUOTE_PAGE = [
+  /^[^:,]*\b(share|stock) price$/i,
+  /\b(share|stock) price\b\W*\blive\b/i,
+  /\bshare price today\b.*\b(nse|bse)\b/i,
+  /\b(share|stock) price, (stock price|news|fundamentals)\b/i,
+  /\bstock price (prediction|forecast)\b/i,
+  /[–-]\s*[A-Z]{3,6}:[A-Z0-9&_.-]+$/,
+  /\/INR\b/,
+  /\blive price quote\b/i,
+  /\bcompany information$/i,
+  /\bstock pdf\b/i,
+  /\bresults \d{4} - find\b/i,
+];
+export const isQuotePage = (title: string): boolean => QUOTE_PAGE.some((pattern) => pattern.test(title.trim()));
+
+/**
  * Stories about one listed stock, newest first, with duplicates of the same
  * headline dropped. A headline must name the company in full or carry its
  * ticker as a word: the first word alone is not enough for a stock - "Tata"
@@ -108,7 +128,7 @@ export function parseStockNewsRss(xml: string, companyName: string, symbol: stri
   const seen = new Set<string>();
   const items = rssItems(xml).filter((i) => {
     const title = i.title.toLowerCase();
-    if (!matchers.some((m) => m.test(title))) return false;
+    if (!matchers.some((m) => m.test(title)) || isQuotePage(i.title)) return false;
     const key = title.replace(/[^a-z0-9]+/g, " ").trim();
     if (seen.has(key)) return false;
     seen.add(key);
