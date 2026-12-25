@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { expiryCalendar, isTradingDay, previousTradingDay, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
+import { HOLIDAYS, HOLIDAYS_THROUGH, expiryCalendar, holidayYear, isTradingDay, previousTradingDay, tradingDaysBetween, type Holiday } from "@/lib/market-holidays";
 import { classifyRegime, rateOfChange, ratioSeries, simpleAverage } from "@/lib/macro-regime";
 
 describe("trading days", () => {
@@ -9,6 +10,38 @@ describe("trading days", () => {
     expect(isTradingDay("2026-09-14", "MCX")).toBe(true);
     expect(previousTradingDay("2026-09-14")).toBe("2026-09-11");
     expect(tradingDaysBetween("2026-09-11", "2026-09-18")).toBe(4);
+  });
+});
+
+describe("the 2027 list", () => {
+  it("shuts NSE on its ten notified days, and MCX only where both sessions are shut", () => {
+    const y2027 = HOLIDAYS.filter((h) => h.date.startsWith("2027"));
+    expect(y2027.filter((h) => h.exchanges.includes("NSE")).map((h) => h.date)).toEqual([
+      "2027-01-26", "2027-03-10", "2027-03-22", "2027-03-26", "2027-04-14",
+      "2027-04-15", "2027-04-19", "2027-05-17", "2027-06-16", "2027-10-29",
+    ]);
+    expect(y2027.filter((h) => h.exchanges.includes("MCX")).map((h) => h.date)).toEqual(["2027-01-26", "2027-03-26", "2027-10-29"]);
+    expect(isTradingDay("2027-01-01")).toBe(true); // New Year's Day trades
+  });
+
+  it("is in date order, on weekdays only", () => {
+    expect(HOLIDAYS.map((h) => h.date)).toEqual(HOLIDAYS.map((h) => h.date).sort());
+    for (const h of HOLIDAYS) expect([0, 6], h.date).not.toContain(new Date(`${h.date}T00:00:00Z`).getUTCDay());
+  });
+
+  it("moves the January monthly expiry, which falls on Republic Day, to the 25th", () => {
+    const monthly = expiryCalendar("2027-01-01", 30).find((e) => e.exchange === "NSE" && e.kind === "monthly")!;
+    expect(monthly).toMatchObject({ scheduled: "2027-01-26", date: "2027-01-25", shifted: true });
+  });
+
+  it("shows next year's list once this year's last holiday is past", () => {
+    expect(holidayYear("2026-12-25")).toBe(2026);
+    expect(holidayYear("2026-12-26")).toBe(2027);
+    expect(holidayYear("2027-11-01")).toBe(2027);
+  });
+
+  it("is watched by the freshness report up to the same last day", () => {
+    expect(readFileSync("infra/vps/jobs/freshness.sh", "utf-8")).toContain(`select date '${HOLIDAYS_THROUGH}'|-8`);
   });
 });
 

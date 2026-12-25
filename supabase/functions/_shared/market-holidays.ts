@@ -1,8 +1,11 @@
 /**
  * Exchange trading holidays and the F&O expiry calendar derived from them.
  *
- * The holiday list is the exchanges' published 2026 list. Expiry rules follow
- * SEBI's 2025 change (effective 1 September 2025): NSE index and stock
+ * The holiday list is the exchanges' published lists: 2026, and 2027 from NSE circulars
+ * CMTR/78111 and FAOP/78112 (22 Dec 2026) and COM/78146 (23 Dec 2026). MCX is named only where
+ * both commodity sessions are shut; on the other days its evening session still trades. Next
+ * year's circulars come out in late December: the freshness report alerts from the 24th until
+ * they are added here. Expiry rules follow SEBI's 2025 change (effective 1 September 2025): NSE index and stock
  * derivatives expire on Tuesday - weekly only on Nifty 50, monthly on the last
  * Tuesday - and BSE's on Thursday - weekly only on Sensex, monthly on the last
  * Thursday. An expiry that lands on a holiday moves to the previous trading day.
@@ -11,9 +14,8 @@
 export type Exchange = "NSE" | "BSE" | "MCX";
 export type Holiday = { date: string; name: string; exchanges: Exchange[] };
 
-export const HOLIDAY_YEAR = 2026;
-
 export const HOLIDAYS: Holiday[] = [
+  { date: "2026-01-15", name: "Maharashtra Municipal Elections", exchanges: ["NSE", "BSE"] },
   { date: "2026-01-26", name: "Republic Day", exchanges: ["NSE", "BSE", "MCX"] },
   { date: "2026-03-03", name: "Holi", exchanges: ["NSE", "BSE", "MCX"] },
   { date: "2026-03-26", name: "Shri Ram Navami", exchanges: ["NSE", "BSE"] },
@@ -29,7 +31,26 @@ export const HOLIDAYS: Holiday[] = [
   { date: "2026-11-10", name: "Diwali Balipratipada", exchanges: ["NSE", "BSE"] },
   { date: "2026-11-24", name: "Guru Nanak Jayanti", exchanges: ["NSE", "BSE"] },
   { date: "2026-12-25", name: "Christmas", exchanges: ["NSE", "BSE", "MCX"] },
+  { date: "2027-01-26", name: "Republic Day", exchanges: ["NSE", "BSE", "MCX"] },
+  { date: "2027-03-10", name: "Id-Ul-Fitr", exchanges: ["NSE", "BSE"] },
+  { date: "2027-03-22", name: "Holi", exchanges: ["NSE", "BSE"] },
+  { date: "2027-03-26", name: "Good Friday", exchanges: ["NSE", "BSE", "MCX"] },
+  { date: "2027-04-14", name: "Dr. Ambedkar Jayanti", exchanges: ["NSE", "BSE"] },
+  { date: "2027-04-15", name: "Shri Ram Navami", exchanges: ["NSE", "BSE"] },
+  { date: "2027-04-19", name: "Shri Mahavir Jayanti", exchanges: ["NSE", "BSE"] },
+  { date: "2027-05-17", name: "Bakri Id", exchanges: ["NSE", "BSE"] },
+  { date: "2027-06-16", name: "Muharram", exchanges: ["NSE", "BSE"] },
+  // Closed but for the evening's Muhurat session, whose timings NSE has still to announce.
+  { date: "2027-10-29", name: "Diwali Laxmi Pujan", exchanges: ["NSE", "BSE", "MCX"] },
 ];
+
+/** The last day the list above covers: past it, a holiday would read as a trading day. */
+export const HOLIDAYS_THROUGH = `${HOLIDAYS[HOLIDAYS.length - 1].date.slice(0, 4)}-12-31`;
+
+/** The year whose list is worth showing: this one, or the next once this year's holidays are over. */
+export function holidayYear(today: string, holidays: Holiday[] = HOLIDAYS): number {
+  return Number((holidays.find((h) => h.date >= today)?.date ?? today).slice(0, 4));
+}
 
 const DAY = 86_400_000;
 /** ISO date (YYYY-MM-DD) as a UTC midnight timestamp; all arithmetic here is on whole days. */
@@ -129,8 +150,8 @@ const istInstant = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+
 
 /**
  * NSE's cash session as of `now`: open 09:15-15:30 IST on a trading day. Reads
- * HOLIDAYS, so it is only as good as that list - ponytail: one year at a time,
- * add next year's list before 1 January.
+ * HOLIDAYS, so it is only as good as that list: a test fails from 25 December
+ * until next year's is added.
  */
 export function nseMarketStatus(now: Date = new Date(), holidays: Holiday[] = HOLIDAYS): MarketStatusNow {
   const ist = new Date(now.getTime() + IST_MS);

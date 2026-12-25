@@ -16,7 +16,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { revealItem } from "@/lib/motion";
-import { HOLIDAYS, HOLIDAY_YEAR, SESSIONS, expiryCalendar, tradingDaysBetween, type Exchange } from "@/lib/market-holidays";
+import { HOLIDAYS, SESSIONS, holidayYear, expiryCalendar, tradingDaysBetween, type Exchange } from "@/lib/market-holidays";
 import { istToday, trackedSymbols, upcomingEvents } from "@/lib/market-data";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -46,12 +46,14 @@ function StatCard({ icon: Icon, label, value, note }: { icon: typeof Clock; labe
 
 const HolidayCalendarPage = () => {
   const today = istToday();
-  const nextHoliday = HOLIDAYS.find((h) => h.date >= today);
+  const year = holidayYear(today);
+  const holidays = HOLIDAYS.filter((h) => h.date.startsWith(String(year)));
+  const nextHoliday = holidays.find((h) => h.date >= today);
   const daysUntilNext = nextHoliday ? daysFrom(today, nextHoliday.date) : null;
-  const pastCount = HOLIDAYS.filter((h) => h.date < today).length;
+  const pastCount = holidays.filter((h) => h.date < today).length;
   const expiries = useMemo(() => expiryCalendar(today, 45), [today]);
   const nextMonthly = expiries.find((e) => e.exchange === "NSE" && e.kind === "monthly");
-  const sessionsLeftInYear = tradingDaysBetween(today, `${HOLIDAY_YEAR}-12-31`);
+  const sessionsLeftInYear = tradingDaysBetween(today, `${today.slice(0, 4)}-12-31`);
 
   const events = useQuery({ queryKey: ["corporate-calendar", today], queryFn: () => upcomingEvents(today, 21), staleTime: 60 * 60_000 });
   const tracked = useQuery({ queryKey: ["tracked-symbols"], queryFn: trackedSymbols, staleTime: 60 * 60_000 });
@@ -66,14 +68,14 @@ const HolidayCalendarPage = () => {
     <PageTransition>
     <div className="min-h-svh bg-background">
       <SEOHead
-        title={`NSE Holidays ${HOLIDAY_YEAR}: Stock Market Holiday List & F&O Expiry`}
-        description={`NSE, BSE and MCX trading holidays for ${HOLIDAY_YEAR}, Nifty and Sensex F&O expiry dates with holiday shifts, market timings and upcoming results.`}
+        title={`NSE Holidays ${year}: Stock Market Holiday List & F&O Expiry`}
+        description={`NSE, BSE and MCX trading holidays for ${year}, Nifty and Sensex F&O expiry dates with holiday shifts, market timings and upcoming results.`}
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Market Calendar" }]}
         jsonLd={{
           "@type": "ItemList",
-          name: `NSE BSE MCX Trading Holidays ${HOLIDAY_YEAR}`,
-          numberOfItems: HOLIDAYS.length,
-          itemListElement: HOLIDAYS.map((h, idx) => ({
+          name: `NSE BSE MCX Trading Holidays ${year}`,
+          numberOfItems: holidays.length,
+          itemListElement: holidays.map((h, idx) => ({
             "@type": "ListItem",
             position: idx + 1,
             item: {
@@ -97,7 +99,7 @@ const HolidayCalendarPage = () => {
         <PageHeader
           className="mb-8"
           eyebrow={<><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Market calendar</>}
-          title={`Market Calendar ${HOLIDAY_YEAR}`}
+          title={`Market Calendar ${year}`}
           description="Trading holidays, every F&O expiry with its holiday shift, session timings and the next three weeks of company results and board meetings, in one place."
         />
 
@@ -105,7 +107,7 @@ const HolidayCalendarPage = () => {
           <StatCard icon={daysUntilNext === 0 ? PartyPopper : Clock} label="Next holiday" value={daysUntilNext === null ? "—" : daysUntilNext === 0 ? "Today" : `${daysUntilNext} days`} note={nextHoliday ? `${nextHoliday.name}, ${dayMonth(nextHoliday.date)}` : "None left this year"} />
           <StatCard icon={Timer} label="Next NSE monthly expiry" value={nextMonthly ? dayMonth(nextMonthly.date) : "—"} note={nextMonthly ? `${tradingDaysBetween(today, nextMonthly.date)} sessions away${nextMonthly.shifted ? " · moved for a holiday" : ""}` : ""} />
           <StatCard icon={CalendarClock} label="Sessions left in the year" value={String(sessionsLeftInYear)} note="NSE trading days after today" />
-          <StatCard icon={Landmark} label="Holidays" value={`${HOLIDAYS.length - pastCount} of ${HOLIDAYS.length}`} note={`still to come · ${pastCount} past`} />
+          <StatCard icon={Landmark} label="Holidays" value={`${holidays.length - pastCount} of ${holidays.length}`} note={`still to come · ${pastCount} past`} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] mb-10">
@@ -190,7 +192,7 @@ const HolidayCalendarPage = () => {
             {(["NSE", "BSE", "MCX"] as Exchange[]).map((ex) => <Badge key={ex} className={EXCHANGE_BADGE[ex]}>{ex}</Badge>)}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {HOLIDAYS.map((h) => {
+            {holidays.map((h) => {
               const isPast = h.date < today;
               const isToday = h.date === today;
               const d = new Date(`${h.date}T00:00:00Z`);

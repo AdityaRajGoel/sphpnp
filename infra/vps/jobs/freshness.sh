@@ -23,6 +23,8 @@ mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 # FBIL's public (unauthenticated) feed releases each day's rates seven days late, at the same
 # hour (11 Dec's 17:30 T-bill rates appeared 18 Dec 17:30, measured 18 Dec 2026): 7 days old
 # is current there, so the two FBIL rows allow 10 (the delay plus a weekend and a holiday).
+# The holiday list row is the last day the site's list covers (a test keeps it equal to
+# HOLIDAYS_THROUGH in _shared/market-holidays.ts); "-8" alerts eight days before it runs out.
 CHECKS=$(cat <<'EOF'
 Equity EOD bars (NSE/BSE)|select max(trade_date) from eq_eod|4
 Currency derivatives (NSE)|select max(trade_date) from cd_futures_daily|4
@@ -108,6 +110,7 @@ Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3
 Unlisted company news|select max(updated_at) from unlisted_company_news|3
 Unlisted company registers (weekly)|select max(fetched_at) from unlisted_registers|10
 Company filing facts - sync|select max(fetched_at) from stock_filing_facts|4
+Exchange holiday list - last day covered|select date '2027-12-31'|-8
 Company filing facts - votes|select max(period_end) from stock_filing_facts where kind = 'votes'|30
 EOF
 )

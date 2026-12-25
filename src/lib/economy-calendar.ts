@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { allPages } from "../../supabase/functions/_shared/paging";
-import { expiryCalendar } from "../../supabase/functions/_shared/market-holidays";
+import { expiryCalendar, HOLIDAYS_THROUGH } from "../../supabase/functions/_shared/market-holidays";
 import { dedupeEvents } from "@/lib/results-calendar";
 import type { CalendarEvent } from "@/lib/market-data";
 
@@ -73,7 +73,7 @@ export function buildCalendar(from: string, to: string, resultsByDay: Map<string
     for (const date of [`${m}-15`, lastDayOf(m)]) events.push({ date, category: "nsdl", title: "FPI fortnight ends", note: "NSDL's sector-wise fortnightly report follows within days" });
   }
   for (const e of expiryCalendar(from, 400).filter((x) => x.kind === "monthly")) {
-    events.push({ date: e.date, category: "expiry", title: `${e.exchange} monthly F&O expiry`, note: e.shifted ? `Moved from ${e.scheduled} for a holiday` : e.date >= "2027-01-01" ? `${e.contracts}. Earlier if an exchange holiday falls on this day: the 2027 holiday list is not loaded yet` : e.contracts, href: "/fno" });
+    events.push({ date: e.date, category: "expiry", title: `${e.exchange} monthly F&O expiry`, note: e.shifted ? `Moved from ${e.scheduled} for a holiday` : e.date > HOLIDAYS_THROUGH ? `${e.contracts}. Earlier if an exchange holiday falls on this day: that year's holiday list is not out yet` : e.contracts, href: "/fno" });
   }
   for (const [date, n] of resultsByDay) events.push({ date, category: "results", title: `${n.toLocaleString("en-IN")} ${n === 1 ? "company" : "companies"} with results board meetings`, href: `/results-calendar?day=${date}` });
   return events.filter((e) => e.date >= from && e.date <= to).sort((a, b) => a.date.localeCompare(b.date) || a.category.localeCompare(b.category));

@@ -12,8 +12,9 @@ describe("economy calendar", () => {
   it("keeps only RBI decisions inside the window", () => {
     expect(on("rbi")).toEqual(["2027-02-05"]);
   });
-  it("derives NSE monthly expiry as the last Tuesday", () => {
-    expect(cal.filter((e) => e.category === "expiry" && e.title.startsWith("NSE")).map((e) => e.date)).toEqual(["2026-12-29", "2027-01-26", "2027-02-23", "2027-03-30"]);
+  it("derives NSE monthly expiry as the last Tuesday, a day earlier where that is a holiday", () => {
+    expect(cal.filter((e) => e.category === "expiry" && e.title.startsWith("NSE")).map((e) => e.date)).toEqual(["2026-12-29", "2027-01-25", "2027-02-23", "2027-03-30"]);
+    expect(cal.find((e) => e.date === "2027-01-25" && e.title.startsWith("NSE"))?.note).toBe("Moved from 2027-01-26 for a holiday"); // Republic Day
   });
   it("derives fortnight ends incl. a short February", () => {
     expect(on("nsdl")).toContain("2027-02-28");
