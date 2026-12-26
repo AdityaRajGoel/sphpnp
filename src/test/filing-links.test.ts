@@ -97,3 +97,22 @@ describe("withoutRelatives", () => {
     expect(filed.relationship).not.toMatch(/Jane|John/);
   });
 });
+
+describe("family members who are not called a relative", () => {
+  const hidden = { party: "A relative of a director or executive", relationship: null };
+  it("hides grandchildren, uncles and close family members", () => {
+    expect(withoutRelatives("Asha Example", "Granddaughter of Chairman & Managing Director")).toEqual(hidden);
+    expect(withoutRelatives("Ravi Example", "Grandson of A. Example")).toEqual(hidden);
+    expect(withoutRelatives("Mr. R Example", "UNCLE OF MANAGING DIRECTOR")).toEqual(hidden);
+    expect(withoutRelatives("Mrs. S Example", "Close Members of the family of KMP")).toEqual(hidden);
+    expect(withoutRelatives("Divya Example", "Company Secretary of Subsidiary, and relative of KMP of Listed Entity")).toEqual(hidden);
+    expect(withoutRelatives("Mr. N Example (as family trustee of Example Trust)", "Relatives of Key Management personnel")).toEqual(hidden);
+  });
+  it("still names companies, trusts and firms", () => {
+    const kept = (party: string, relationship: string) => expect(withoutRelatives(party, relationship).party).toBe(party);
+    kept("Example Realtors Pvt. Ltd", "Entities controlled by KMP and their close family members");
+    kept("Example Family Trust", "Promoter Group");
+    kept("Rainbow Children's Foundation", "Enterprises where key managerial personnel along with their relatives exercise significant influence");
+    kept("Laxmi Stone", "Enterprises over which KMP and/or Relatives of KMP are able to exercise significant Influence");
+  });
+});
