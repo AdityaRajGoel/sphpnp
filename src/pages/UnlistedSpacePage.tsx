@@ -15,7 +15,7 @@ import ScrollySteps, { ScrollyStep } from "@/components/ScrollySteps";
 import { revealItemX, revealSection } from "@/lib/motion";
 
 const unlistedSteps: ScrollyStep[] = [
-  { icon: Search, title: "Browse Verified Companies", desc: "Explore 50+ verified unlisted & pre-IPO companies - NSE, Tata Capital, SBI Mutual Fund and more, with indicative prices.", num: "01", accent: "pulse" },
+  { icon: Search, title: "Browse Verified Companies", desc: "Explore 95 verified unlisted & pre-IPO companies - NSE, Tata Capital, SBI Mutual Fund and more, with indicative prices.", num: "01", accent: "pulse" },
   { icon: BadgeCheck, title: "Get a Confirmed Quote", desc: "Tell us the company and quantity - our desk confirms the live price and minimum lot within hours.", num: "02", accent: "check" },
   { icon: Vault, title: "Pay & Receive in Your Demat", desc: "Complete payment and the shares are transferred to your CDSL/NSDL Demat account within 24-48 hours.", num: "03", accent: "sparkle" },
   { icon: TrendingUp, title: "Hold Till IPO or Exit", desc: "Track your holdings and benefit at listing - or sell back through our desk whenever you choose.", num: "04", accent: "chart" },

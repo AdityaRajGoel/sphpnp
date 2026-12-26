@@ -11,6 +11,12 @@
 /** A sentence that advertises the directory rather than describing the company. */
 const PROMO = /\b(download(?:ing)?|install(?:ing)?|android app|ios app|our app|play store|app store|click here|sign ?up|register (?:now|with us|today)|contact us|call us|whatsapp|whats app|live prices?|historical prices?|other unlisted shares|unlisted share price|best (?:price|rates?)|buy (?:now|today)|sell (?:now|today)|invest now|current market price|\(?CMP\)?|market capitali[sz]ation of (?:around|about|approximately))\b/i;
 
+/**
+ * Claims our own records contradict. A directory says NCDEX "is owned by the Ministry of Finance,
+ * Government of India"; its shareholders are NSE, LIC, NABARD, IFFCO and banks (Dec 2026).
+ */
+const UNTRUE = /\bowned by the Ministry of Finance\b/i;
+
 /** Sentences split on ., ! or ? followed by a space; abbreviations may split early, which only costs a merge. */
 // Not after an abbreviation that never ends a sentence: "Rs. 850", "Pvt. Ltd.", "No. 1", "Mr. Rao".
 const SENTENCES = /(?<=[.!?])(?<!\b(?:Rs|No|Nos|Mr|Mrs|Ms|Dr|St|Co|Pvt|vs|approx|Sr|Jr)\.)\s+/;
@@ -24,7 +30,7 @@ const FAQ_START = /(?:^|\s)(?:Ques\.|Ques:|Q\.\s|Q:\s|FAQs?\b|Frequently asked q
 export function dropPromoSentences(text: string): string {
   const faq = text.search(FAQ_START);
   const body = faq >= 0 ? text.slice(0, faq) : text;
-  return body.split(SENTENCES).filter((s) => !PROMO.test(s)).join(" ").replace(/\s+/g, " ").trim();
+  return body.split(SENTENCES).filter((s) => !PROMO.test(s) && !UNTRUE.test(s)).join(" ").replace(/\s+/g, " ").trim();
 }
 
 /** At most `max` characters, ending at the last full sentence; failing that, at a word boundary with an ellipsis. */

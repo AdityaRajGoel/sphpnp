@@ -7,7 +7,7 @@ import { EASE_OUT, revealSection } from "@/lib/motion";
 
 const benefits = [
   { icon: TrendingUp, title: "Early Access", desc: "Buy shares in companies before they list on a stock exchange. Prices can fall as well as rise.", stat: "Pre-IPO", statLabel: "Before listing" },
-  { icon: ShieldCheck, title: "100% Verified", desc: "We deal only in thoroughly vetted and verified unlisted companies.", stat: "50+", statLabel: "Companies Listed" },
+  { icon: ShieldCheck, title: "100% Verified", desc: "We deal only in thoroughly vetted and verified unlisted companies.", stat: "95", statLabel: "Companies Listed" },
   { icon: Handshake, title: "Expert Guidance", desc: "Our team helps you choose the right unlisted shares based on your goals.", stat: "35+", statLabel: "Years Experience" },
 ];
 

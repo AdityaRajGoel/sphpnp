@@ -60,7 +60,7 @@ export type Constituent = { index_name: string; symbol: string; company: string 
 export type Pledge = { shp_date: string; promoter_pct: number | null; pledged_pct_of_promoter: number | null; pledged_pct_of_total: number | null; broadcast_at: string | null };
 export type Week52 = { adj_high: number | null; high_date: string | null; adj_low: number | null; low_date: string | null; as_of: string | null };
 export type EodPoint = { trade_date: string; exchange: "NSE" | "BSE"; close: number | null; volume: number | null; deliv_pct: number | null; high: number | null; low: number | null };
-export type NseIpo = { symbol: string; company: string; status: string; issue_start: string | null; issue_end: string | null; price_band_min: number | null; price_band_max: number | null; issue_size_shares: number | null; shares_bid: number | null; subscription_times: number | null; issue_price: number | null; listing_date: string | null; fetched_at: string };
+export type NseIpo = { symbol: string; company: string; status: string; issue_start: string | null; issue_end: string | null; price_band_min: number | null; price_band_max: number | null; issue_size_shares: number | null; shares_bid: number | null; subscription_times: number | null; issue_price: number | null; listing_date: string | null; fetched_at: string; ipo_slug: string | null };
 
 // ---------------------------------------------------------------------------
 // Market-wide loaders
@@ -237,7 +237,7 @@ export async function loadStockMarketData(symbol: string, today: string): Promis
     indices: indices.map((i) => i.index_name).sort(indexOrder),
     lotSize: lots[0]?.lot_size ?? null,
     week52: w52[0] ?? null,
-    events,
+    events: dedupeCalendarEvents(events),
     deals,
     eod: eod.reverse(),
   };
@@ -245,6 +245,12 @@ export async function loadStockMarketData(symbol: string, today: string): Promis
 
 export async function nseIpoFor(slug: string): Promise<NseIpo | null> {
   const [row] = await rows<NseIpo>(table("nse_ipos").select("*").eq("ipo_slug", slug).limit(1));
+  return row ?? null;
+}
+
+/** The IPO a listed stock came from, when we have a page on it. */
+export async function nseIpoForSymbol(symbol: string): Promise<NseIpo | null> {
+  const [row] = await rows<NseIpo>(table("nse_ipos").select("*").eq("symbol", symbol.toUpperCase()).not("ipo_slug", "is", null).limit(1));
   return row ?? null;
 }
 

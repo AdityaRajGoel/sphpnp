@@ -14,7 +14,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   alignPeriods,
-  cagrOverPeriods,
   oneReportingBasis,
   piotroskiScore,
   qualityMetrics,
@@ -24,6 +23,7 @@ import {
   type CashflowPeriod,
   type IncomePeriod,
 } from "../_shared/fundamental-scores.ts";
+import { fiscalYearCagr, PROFIT_ROW, REVENUE_ROW, type AnnualGrid } from "../_shared/fiscal-growth.ts";
 import { SyncObservation } from "../_shared/observation.ts";
 import { upsertWithRetry } from "../_shared/db-retry.ts";
 
@@ -152,6 +152,17 @@ Deno.serve(async (req) => {
   const batch = symbols.slice(start, start + BATCH_SIZE);
   const wrapped = start + batch.length >= symbols.length;
 
+  // A failed read stops the run: writing without it would blank every growth figure.
+  const { data: annual, error: annualError } = await supabase
+    .from("stock_statements").select("symbol, periods, rows").eq("statement", "yoy_results").in("symbol", batch);
+  if (annualError) {
+    return new Response(JSON.stringify({ error: `annual results: ${annualError.message}` }), {
+      status: 500,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
+  const annualBySymbol = new Map(((annual ?? []) as (AnnualGrid & { symbol: string })[]).map((row) => [row.symbol, row]));
+
   const summary = {
     symbols: batch.length,
     /** Rows written, whether or not a Piotroski score was among them. */
@@ -266,11 +277,9 @@ Deno.serve(async (req) => {
         piotroski_period_end: piotroski?.period_end ?? null,
         piotroski_compared_with: piotroski?.compared_with ?? null,
         ...metrics,
-        // Compounded over the ACTUAL span between the oldest and newest aligned
-        // period. These periods are quarterly, so counting them as years turned
-        // eight quarters into a "seven-year" CAGR.
-        revenue_cagr_3y: cagrOverPeriods(periods, (income) => income.revenue),
-        profit_cagr_3y: cagrOverPeriods(periods, (income) => income.profit_after_tax),
+        // Fiscal years three apart, never the quarters above: see _shared/fiscal-growth.ts.
+        revenue_cagr_3y: fiscalYearCagr(annualBySymbol.get(symbol), REVENUE_ROW),
+        profit_cagr_3y: fiscalYearCagr(annualBySymbol.get(symbol), PROFIT_ROW),
         // The column default fires only on insert; without this an upsert leaves
         // the first run's time in place and freshness reads the scores as stale.
         computed_at: new Date().toISOString(),

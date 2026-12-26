@@ -55,6 +55,10 @@ const LiteStockChart = lazy(() => import("@/components/stock/LiteStockChart"));
 const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
+const MainBusinesses = lazy(() => import("@/components/stock/MainBusinesses"));
+const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
+const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
+const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
@@ -165,10 +169,11 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <div className="mt-5 border-t pt-4">
                   <div className="flex justify-between text-xs text-muted-foreground"><span><Term id="week-52">52-week</Term> low {rupees(s.low52)}</span><span>52-week high {rupees(s.high52)}</span></div>
                   <div className="mt-2"><RangeBar low={s.low52} high={s.high52} value={s.last.close} label="52-week range" thick /></div>
+                  <div className="mt-1.5 flex justify-between text-xs tabular-nums text-muted-foreground"><span>{shortDate(s.low52On)}</span><span>{shortDate(s.high52On)}</span></div>
                 </div>
               </Card>
               <Card className="p-5">
-                <h3 className="text-sm font-semibold">Trading pattern, 20 sessions</h3>
+                <h2 className="font-sans text-sm font-semibold tracking-normal">Trading pattern, 20 sessions</h2>
                 <dl className="mt-3 space-y-2.5 text-sm">
                   <div className="flex justify-between"><dt className="text-muted-foreground">Average delivery</dt><dd className="font-semibold tabular-nums">{s.avgDelivery20 !== null ? `${s.avgDelivery20.toFixed(1)}%` : "—"}</dd></div>
                   <div className="flex justify-between"><dt className="text-muted-foreground">Average volume</dt><dd className="font-semibold tabular-nums">{count(s.avgVolume20)}</dd></div>
@@ -200,6 +205,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             </div>
 
             {showCompany && <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
+              {facts && <Suspense fallback={null}><MainBusinesses filing={facts.sustainability} /></Suspense>}
               <CompanyProfileCard symbol={symbol} hasBoardCard={Boolean(facts?.governance)} />
               {facts && (
                 <Suspense fallback={null}>
@@ -238,6 +244,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                     fallback={fallbackStats(st.profile.screener?.top_ratios, st.profile.google_finance, googleRoe(st.statements), s.last.close)}
                   />
                 )}
+                <Suspense fallback={null}><LongTermGrowth growth={st.profile?.screener?.growth} asOf={st.profile?.screener_fetched_at} /></Suspense>
                 <Suspense fallback={<Skeleton className="h-[420px] w-full" />}>
                   <StockCharts statements={st.statements} shareholding={st.profile?.shareholding ?? []} roeHistory={st.profile?.roe_history} actions={actions} source="company filings" />
                 </Suspense>
@@ -278,8 +285,11 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               <StockDeals symbol={symbol} />
               {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
               <LegalWatch symbol={symbol} />
+              <Suspense fallback={null}><MoneyRaisedReports symbol={symbol} /></Suspense>
               <SebiActionsList symbol={symbol} />
             </MobileSection>
+
+            <Suspense fallback={null}><IpoOrigin symbol={symbol} /></Suspense>
 
             <section aria-labelledby="listing" className="grid gap-4 md:grid-cols-2">
               <Card className="p-5">
@@ -297,7 +307,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <p className="mt-2 text-sm text-muted-foreground">Buy and sell {name} on NSE from one Demat account, with an office in Panipat to call.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link to="/open-account" className="inline-flex min-h-[44px] items-center rounded-lg bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90">Open a Demat account</Link>
-                  <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold hover:text-secondary bg-card">Research 750 stocks</Link>
+                  <Link to="/screener" className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold hover:text-secondary bg-card">Open the stock screener</Link>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">{hasStatements ? "Financials come from the company's own filings." : "Financials appear here once we have read this company's filings."} Scores and AI reports cover the 750 stocks in the screener.</p>
               </Card>

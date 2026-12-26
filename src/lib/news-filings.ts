@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { categoriseAnnouncement, type AnnouncementCategory } from "@/lib/announcement-category";
 import { webHref } from "@/lib/stock-disclosures";
+import { dedupeCalendarEvents } from "@/lib/calendar-events";
 import type { CalendarEvent } from "@/lib/market-data";
 import type { StockNewsItem } from "@/lib/stock-news";
 
@@ -48,8 +49,8 @@ export const loadAnnouncements = (symbol: string) =>
 export const loadResultFilings = (companyName: string) =>
   rows<ResultFilingRow>(table("nse_result_filings").select("xbrl_url,company,period,period_ended,is_consolidated,is_audited,published_at").ilike("company", companyName.replace(/[%_\\]/g, (c) => `\\${c}`)).gte("published_at", since()).order("published_at", { ascending: false }).limit(60));
 
-export const loadCalendar = (symbol: string) =>
-  rows<CalendarEvent>(table("corporate_calendar").select("event_key,symbol,company,event_date,purpose,detail,source").eq("symbol", symbol).gte("event_date", since().slice(0, 10)).order("event_date", { ascending: false }).limit(60));
+export const loadCalendar = async (symbol: string) =>
+  dedupeCalendarEvents(await rows<CalendarEvent>(table("corporate_calendar").select("event_key,symbol,company,event_date,purpose,detail,source").eq("symbol", symbol).gte("event_date", since().slice(0, 10)).order("event_date", { ascending: false }).limit(60)));
 
 const pdfOrFiling = (url: string): TimelineLink["label"] => (/\.pdf(\?|$)/i.test(url) ? "PDF" : "Filing");
 

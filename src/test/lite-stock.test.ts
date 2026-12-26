@@ -9,6 +9,7 @@ describe("summarise", () => {
     expect(s.changePct).toBeCloseTo(-8.333, 2);
     expect(s.high52).toBe(122);
     expect(s.low52).toBe(98);
+    expect([s.low52On, s.high52On]).toEqual(["2026-09-01", "2026-09-02"]);
     expect(s.volumeVsAvg).toBeCloseTo(3);
     expect(s.avgDelivery20).toBeCloseTo(50);
   });

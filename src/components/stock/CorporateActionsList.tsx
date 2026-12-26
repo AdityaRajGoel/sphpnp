@@ -39,7 +39,7 @@ export default function CorporateActionsList({ actions }: { actions: CorporateAc
                     <Badge variant="outline" className="capitalize">{a.action_type}</Badge>
                     {value.kind === "value" ? (
                       <span className="font-semibold tabular-nums">{value.text}</span>
-                    ) : (
+                    ) : a.action_type === "dividend" && ( // Only a dividend has an amount: a bonus or split is told by its ratio below.
                       <span className="text-muted-foreground text-xs">
                         Not available
                         <span className="sr-only"> — {value.reason}</span>

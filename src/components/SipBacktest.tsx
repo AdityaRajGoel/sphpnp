@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { fixed2 } from "@/lib/format-market";
+import { shortDate } from "@/lib/market-data";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { History } from "lucide-react";
@@ -99,7 +100,7 @@ export default function SipBacktest() {
             </div>
             <div className="mt-4"><GrowthChart points={result.instalments} /></div>
             <p className="mt-1 text-xs text-muted-foreground">
-              <span className="font-semibold text-secondary">Solid:</span> value · <span className="font-semibold">Dashed:</span> invested · {result.instalments.length} instalments from {result.instalments[0].date} to {result.valueDate}
+              <span className="font-semibold text-secondary">Solid:</span> value · <span className="font-semibold">Dashed:</span> invested · {result.instalments.length} instalments from {shortDate(result.instalments[0].date)} to {shortDate(result.valueDate)}
             </p>
           </Card>
 
@@ -148,7 +149,7 @@ export default function SipBacktest() {
                     <td className="px-4 py-2 font-medium">{f.scheme_name}</td>
                     <td className="px-3 py-2 text-right tabular-nums">₹{fixed2(f.nav)}</td>
                     <td className={`px-3 py-2 text-right tabular-nums ${day === null ? "text-muted-foreground" : day >= 0 ? "text-gain" : "text-destructive"}`}>{pct(day, 2)}</td>
-                    <td className="px-4 py-2 text-right text-xs text-muted-foreground">{f.nav_date}</td>
+                    <td className="px-4 py-2 text-right text-xs text-muted-foreground">{shortDate(f.nav_date)}</td>
                   </tr>
                 );
               })}

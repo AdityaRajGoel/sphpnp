@@ -1,4 +1,4 @@
-type EventLike = { symbol: string | null; company: string; event_date: string; purpose: string };
+type EventLike = { symbol: string | null; company: string; event_date: string; purpose: string; detail?: string | null };
 
 const lettersOnly = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 /** "Financial Results" and "Results" are the same filing from two sources. */
@@ -10,7 +10,8 @@ const companyKey = (company: string) => lettersOnly(company.replace(/\b(limited|
  * feed. Keep one row per day, purpose and company, preferring the row that carries a symbol.
  */
 export function dedupeCalendarEvents<T extends EventLike>(events: T[]): T[] {
-  const ordered = [...events].sort((a, b) => Number(b.symbol !== null) - Number(a.symbol !== null));
+  // The row that says most is kept: NSE often gives the agenda where BSE gives only the purpose.
+  const ordered = [...events].sort((a, b) => Number(b.symbol !== null) - Number(a.symbol !== null) || Number(Boolean(b.detail)) - Number(Boolean(a.detail)));
   const seen = new Set<string>();
   const companiesByDayPurpose = new Map<string, string[]>();
   const kept = new Set<T>();

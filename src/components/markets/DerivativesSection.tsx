@@ -145,8 +145,8 @@ function ChainView({ chains, snapshots, symbol, onSymbol }: ChainProps) {
           <div><dt className="text-xs text-muted-foreground"><AutoTerm>Expiry</AutoTerm></dt><dd className="font-semibold">{shortDate(chain.expiry)}</dd></div>
           <div><dt className="text-xs text-muted-foreground"><Term id="max-pain">Max pain</Term></dt><dd className="font-semibold tabular-nums">{chain.max_pain?.toLocaleString("en-IN") ?? "—"}</dd></div>
           <div><dt className="text-xs text-muted-foreground"><AutoTerm>Put-call ratio</AutoTerm></dt><dd className="font-semibold tabular-nums">{chain.pcr?.toFixed(2) ?? "—"}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Resistance (call OI)</dt><dd className="font-semibold tabular-nums text-destructive">{chain.call_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Support (put OI)</dt><dd className="font-semibold tabular-nums text-secondary">{chain.put_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Strike with most calls open</dt><dd className="font-semibold tabular-nums">{chain.call_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Strike with most puts open</dt><dd className="font-semibold tabular-nums">{chain.put_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
           {chain.fut_close != null && (
             <>
               <div><dt className="text-xs text-muted-foreground">Near-month future</dt><dd className="font-semibold tabular-nums">{chain.fut_close.toLocaleString("en-IN")} <span className="text-xs font-normal text-muted-foreground">{basis !== null ? `(${basis >= 0 ? "+" : ""}${basis.toFixed(1)} basis)` : ""}</span></dd></div>
@@ -154,11 +154,11 @@ function ChainView({ chains, snapshots, symbol, onSymbol }: ChainProps) {
             </>
           )}
         </dl>
-        <p className="text-xs text-muted-foreground">A <Term id="pcr">PCR</Term> above 1 means more puts are open than calls - often read as support below the market.</p>
+        <p className="text-xs text-muted-foreground">A <Term id="pcr">PCR</Term> above 1 means more puts are open than calls.</p>
       </Card>
       <Card className="min-w-0 p-4 lg:col-span-2">
         <h3 className="font-semibold">{chain.symbol} open interest by strike</h3>
-        <p className="text-xs text-muted-foreground mb-3">Calls (resistance) and puts (support) open at each strike, in {unit}, {shortDate(chain.trade_date)} close</p>
+        <p className="text-xs text-muted-foreground mb-3">Calls and puts open at each strike, in {unit}, {shortDate(chain.trade_date)} close</p>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={0}>
             <CartesianGrid stroke={CHART.grid} vertical={false} />
@@ -189,7 +189,7 @@ export default function DerivativesSection() {
   };
   return (
     <section id="derivatives" aria-labelledby="derivatives-heading" className="scroll-mt-28 space-y-4">
-      <SectionHeading id="derivatives-heading" title="F&O positioning" subtitle="How institutions, prop desks and retail are positioned, and where option writers see support and resistance." />
+      <SectionHeading id="derivatives-heading" title="F&O positioning" subtitle="How institutions, prop desks and retail are positioned, and which strikes hold the most open options." />
       {oi.isLoading ? <Skeleton className="h-64 w-full" /> : (oi.data ?? []).length === 0 ? <EmptyState text="Participant positions are collected after each close." /> : <Positioning rows={oi.data!} />}
       {chains.isLoading ? <Skeleton className="h-64 w-full" /> : <ChainView chains={chains.data ?? []} snapshots={snapshots.data ?? []} symbol={symbol} onSymbol={setSymbol} />}
       {snapshots.isLoading ? <Skeleton className="h-64 w-full" /> : (snapshots.data ?? []).length > 0 && (

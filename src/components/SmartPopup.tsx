@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useLocation, Link } from 'react-router-dom';
 import { BRANCH_EMAILS, PRIMARY_EMAIL } from "@/lib/contact";
 
-const MARKET_PAGE = /^\/(market-pulse|screener|fno|ipo|ipo-pipeline|indices|sectors|52-week-tracker|compare|watchlist|portfolio|stock)(\/|$)/;
+const MARKET_PAGE = /^\/(market-pulse|screener|fno|ipo|ipo-pipeline|indices|sectors|52-week-tracker|compare|watchlist|portfolio|stock|bulk-block-deals|holidays|mutual-funds|etfs)(\/|$)/;
 
 const SmartPopup = () => {
   const { timeOnPage, scrollDepth } = useEngagement();

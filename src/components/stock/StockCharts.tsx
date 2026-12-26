@@ -167,8 +167,8 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
   const stats = [
     { label: "Revenue 3Y CAGR", value: cagr(annual, "revenue", 3), growth: true },
     { label: "Profit 3Y CAGR", value: cagr(annual, "profit", 3), growth: true },
-    { label: `Revenue YoY${latestQ ? ` (${latestQ.period})` : ""}`, value: yoy("revenue"), growth: true },
-    { label: `Profit YoY${latestQ ? ` (${latestQ.period})` : ""}`, value: yoy("profit"), growth: true },
+    { label: `Revenue YoY${latestQ ? ` (${latestQ.period.replace(" (S)", ", standalone")})` : ""}`, value: yoy("revenue"), growth: true },
+    { label: `Profit YoY${latestQ ? ` (${latestQ.period.replace(" (S)", ", standalone")})` : ""}`, value: yoy("profit"), growth: true },
     { label: "Operating margin", value: latestQ?.margin ?? null, growth: false },
     { label: "Net margin", value: latestQ?.netMargin ?? null, growth: false },
   ].filter((s) => s.value !== null);

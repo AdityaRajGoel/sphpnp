@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { revealSection } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
+import { dedupeCalendarEvents } from "@/lib/calendar-events";
 import { useStockMarketData } from "@/hooks/useStockMarketData";
 import { shortDate, shareCount, type CalendarEvent, type Deal } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
@@ -26,7 +27,7 @@ const pastCalendar = async (symbol: string, from: string, to: string): Promise<C
   const { data, error } = await (supabase.from("corporate_calendar" as never) as ReturnType<typeof supabase.from>)
     .select("event_key,symbol,company,event_date,purpose,detail,source").eq("symbol", symbol).gte("event_date", from).lte("event_date", to).limit(100);
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as CalendarEvent[];
+  return dedupeCalendarEvents((data ?? []) as unknown as CalendarEvent[]);
 };
 
 const dealTitle = (d: Deal) => {

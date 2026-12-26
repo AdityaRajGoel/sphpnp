@@ -16,6 +16,7 @@ import type { StockForAnalysis } from "@/components/AIAnalysisModal";
 import PageTransition from "@/components/PageTransition";
 import PageHeader from "@/components/PageHeader";
 import { EASE_OUT } from "@/lib/motion";
+import { marketCapFormatter } from "@/lib/format-market";
 import AdvancedChartDialog from "@/components/charts/AdvancedChartDialog";
 import type { ApiChartPoint } from "@/lib/chart-data";
 import CompareResearchTable from "@/components/compare/CompareResearchTable";
@@ -62,7 +63,7 @@ function StatBar({ value, max, color }: { value: number | null; max: number; col
 function RangeBar({ price, low, high }: { price: number | null; low: number | null; high: number | null }) {
   if (price == null || low == null || high == null || high === low) return <span>-</span>;
   const pct = Math.min(100, Math.max(0, ((price - low) / (high - low)) * 100));
-  const fmtK = (n: number) => n >= 100000 ? `${(n / 100000).toFixed(0)}L` : `${(n / 1000).toFixed(0)}K`;
+  const rupees = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: n < 100 ? 2 : 0 });
   return (
     <div className="flex flex-col gap-1 text-xs items-center">
       <div className="relative w-24 h-1.5 bg-muted rounded-full">
@@ -71,8 +72,8 @@ function RangeBar({ price, low, high }: { price: number | null; low: number | nu
           transition={{ duration: 0.8, ease: EASE_OUT }} style={{ marginLeft: "-6px" }} />
       </div>
       <div className="flex gap-3 text-muted-foreground">
-        <span>L:₹{fmtK(low)}</span>
-        <span>H:₹{fmtK(high)}</span>
+        <span>Low ₹{rupees(low)}</span>
+        <span>High ₹{rupees(high)}</span>
       </div>
     </div>
   );
@@ -137,10 +138,14 @@ const StockComparisonPage = () => {
     if (matched.length > 0) setSelected(matched);
   }, [allStocks]);
 
+  // Stored in crore; 0 is the ingest's "unknown".
+  const formatCap = marketCapFormatter(selected.map((s) => s.market_cap || null));
+  const marketCap = (n: number | null) => formatCap(n || null);
+
   const handleShare = () => {
     if (selected.length === 0) return;
     const text = selected.map(s =>
-      `${s.symbol}: ₹${s.price?.toLocaleString("en-IN")} | P/E: ${s.pe?.toFixed(1) ?? "-"} | MCap: ₹${s.market_cap != null ? (s.market_cap / 100000).toFixed(0) + "L Cr" : "-"}`
+      `${s.symbol}: ₹${s.price?.toLocaleString("en-IN")} | P/E: ${s.pe?.toFixed(1) ?? "-"} | Market cap: ${marketCap(s.market_cap)}`
     ).join("\n");
     const full = `Stock Comparison - Rajat Finance:\n${text}`;
     if (navigator.share) navigator.share({ title: "Stock Comparison", text: full });
@@ -148,12 +153,6 @@ const StockComparisonPage = () => {
   };
 
   const fmt = (n: number | null) => n != null ? `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : "-";
-  const fmtCr = (n: number | null) => {
-    if (n == null) return "-";
-    if (n >= 10000000) return `₹${(n / 10000000).toFixed(0)} Cr`;
-    if (n >= 100000) return `₹${(n / 100000).toFixed(0)} L`;
-    return fmt(n);
-  };
   const fmtVol = (n: number | null) => {
     if (n == null) return "-";
     if (n >= 10000000) return `${(n / 10000000).toFixed(1)} Cr`;
@@ -178,16 +177,13 @@ const StockComparisonPage = () => {
     },
     {
       label: "Market Cap", key: "market_cap", barkey: "market_cap",
-      format: s => <div className="text-center"><div className="tabular-nums">{fmtCr(s.market_cap)}</div>
+      format: s => <div className="text-center"><div className="tabular-nums">{marketCap(s.market_cap)}</div>
         <StatBar value={s.market_cap} max={Math.max(...selected.map(x => x.market_cap ?? 0))} color={STAT_BAR_COLORS[selected.indexOf(s)] ?? "bg-primary"} /></div>
     },
     {
       label: "P/E Ratio", key: "pe",
       format: s => <div className="text-center">
         <div className="tabular-nums">{s.pe != null && s.pe > 0 ? s.pe.toFixed(2) : "-"}</div>
-        {s.pe != null && s.pe > 0 && <div className={`text-xs mt-0.5 font-semibold ${s.pe < 20 ? "text-gain" : s.pe > 50 ? "text-destructive" : "text-muted-foreground"}`}>
-          {s.pe < 20 ? "Low" : s.pe > 50 ? "Premium" : "Fair"}
-        </div>}
       </div>
     },
     {
@@ -336,7 +332,7 @@ const StockComparisonPage = () => {
                   low_52: selected[0].low_52, day_high: selected[0].day_high, day_low: selected[0].day_low,
                   volume: selected[0].volume, market_cap: selected[0].market_cap, sector: selected[0].sector,
                 } : null)}>
-                <Bot className="w-3.5 h-3.5" />AI Analyze Top Pick
+                <Bot className="w-3.5 h-3.5" />AI analysis of {selected[0].symbol}
               </Button>
             </motion.div>
           )}

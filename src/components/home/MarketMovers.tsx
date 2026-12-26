@@ -207,7 +207,7 @@ export default function MarketMovers() {
                           {fnoSet?.has(r.symbol) && <Tag>F&amp;O</Tag>}
                         </span>
                       </span>
-                      <span className="block max-w-[16rem] truncate text-[0.8125rem] text-muted-foreground">{r.name}</span>
+                      <span className="block max-w-[9rem] truncate text-[0.8125rem] sm:max-w-[16rem] text-muted-foreground">{r.name}</span>
                     </th>
                     <td className={`${showValue ? "hidden sm:table-cell" : ""} px-3 text-right`}>{num(r.price)}</td>
                     <td className={`px-3 text-right ${r.change_pct > 0 ? "text-gain" : r.change_pct < 0 ? "text-destructive" : ""}`}>{pct(r.change_pct)}</td>

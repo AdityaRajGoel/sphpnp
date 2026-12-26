@@ -71,7 +71,12 @@ const OPTIONAL_QUOTE_FIELDS: ReadonlyArray<{
   { column: "prev_close", field: "regularMarketPreviousClose" },
 ];
 
-export function buildStockRow(stock: StockMeta, q: YahooQuoteLike): Record<string, unknown> {
+/**
+ * `consolidatedPe` is the P/E on the company's consolidated earnings (stock_lite_metrics), the one
+ * every other page shows. Yahoo's stays on old earnings per share after a split or bonus - Bosch
+ * read 3.1 against 62 (Dec 2026) - so it is used only where the other is missing.
+ */
+export function buildStockRow(stock: StockMeta, q: YahooQuoteLike, consolidatedPe: number | null = null): Record<string, unknown> {
   const row: Record<string, unknown> = {
     symbol: stock.symbol,
     name: stock.name,
@@ -86,7 +91,8 @@ export function buildStockRow(stock: StockMeta, q: YahooQuoteLike): Record<strin
 
   // trailingPE falls back to forwardPE - the only field with two candidate
   // sources - so it cannot live in the table above.
-  const pe = usableNumber(q.trailingPE, { allowNegative: true })
+  const pe = usableNumber(consolidatedPe)
+    ?? usableNumber(q.trailingPE, { allowNegative: true })
     ?? usableNumber(q.forwardPE, { allowNegative: true });
   if (pe !== null) row.pe = pe;
 

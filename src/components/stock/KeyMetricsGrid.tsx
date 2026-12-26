@@ -12,6 +12,8 @@ type Props = {
   price: number | null;
   /** screener.in's then Google Finance's figures, used only where IndianAPI reported nothing (see fallbackStats). */
   fallback?: FallbackStats;
+  /** The P/E already shown at the top of the page, so the page never carries two. */
+  quotedPe?: number | null;
 };
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -25,8 +27,8 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionD
  * reported". ROE and ROCE come from the stored statements, so they survive a
  * missing metrics block.
  */
-export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages, price, fallback }: Props) {
-  const cards = keyMetricCards(keyMetrics, roe, ratios, fallback).filter((card) => card.value !== ABSENT);
+export default function KeyMetricsGrid({ keyMetrics, roe, ratios, movingAverages, price, fallback, quotedPe = null }: Props) {
+  const cards = keyMetricCards(keyMetrics, roe, ratios, fallback, quotedPe).filter((card) => card.value !== ABSENT);
   const averages = movingAverages.filter((m) => m.nse !== null);
   if (cards.length === 0 && averages.length === 0) return null;
 

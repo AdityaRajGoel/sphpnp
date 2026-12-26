@@ -474,7 +474,7 @@ const FnODashboardPage = () => {
                   <div className="grid md:grid-cols-2 gap-4">
                     <Card className="p-4">
                       <h3 className="text-sm font-semibold mb-3 text-foreground flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-destructive" /> Call OI by Strike (resistance)
+                        <BarChart3 className="w-4 h-4 text-destructive" /> Call OI by strike
                       </h3>
                       <div className="space-y-1.5">
                         {chain.filter((_, i) => i % 2 === 0).map((row, idx) => (
@@ -501,7 +501,7 @@ const FnODashboardPage = () => {
                     </Card>
                     <Card className="p-4">
                       <h3 className="text-sm font-semibold mb-3 text-foreground flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-secondary" /> Put OI by Strike (support)
+                        <BarChart3 className="w-4 h-4 text-secondary" /> Put OI by strike
                       </h3>
                       <div className="space-y-1.5">
                         {chain.filter((_, i) => i % 2 === 0).map((row, idx) => (

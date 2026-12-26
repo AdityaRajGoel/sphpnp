@@ -41,6 +41,8 @@ const MATERIAL_FILING = new RegExp([
 const ROUTINE_FILING = /merger|amalgamation|arrangement|demerger/i;
 
 const cr = (rupees: number) => `₹${(rupees / 1e7).toFixed(rupees >= 1e9 ? 0 : 1)} Cr`;
+/** "2026-03-31" as "31 Mar 2026". */
+const longDay = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const isoDaysAgo = (now: number, days: number) => new Date(now - days * DAYS).toISOString().slice(0, 10);
 
 export function redFlags(i: RedFlagInputs, now = Date.now()): RedFlag[] {
@@ -73,7 +75,7 @@ export function redFlags(i: RedFlagInputs, now = Date.now()): RedFlag[] {
   if (held.length >= 2) {
     const drop = held.at(-1)!.promoter_pct! - held[0].promoter_pct!;
     if (drop >= HOLDING_DROP_PTS) {
-      flags.push({ id: "holding-drop", title: "Promoter holding change", detail: `${held[0].promoter_pct!.toFixed(2)}%, ${drop.toFixed(2)} pts lower than on ${held.at(-1)!.quarter_end}`, date: held[0].quarter_end });
+      flags.push({ id: "holding-drop", title: "Promoter holding change", detail: `${held[0].promoter_pct!.toFixed(2)}%, ${drop.toFixed(2)} pts lower than on ${longDay(held.at(-1)!.quarter_end)}`, date: held[0].quarter_end });
     }
   }
 

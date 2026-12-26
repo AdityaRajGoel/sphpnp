@@ -26,6 +26,8 @@ describe("exchange disclosures", () => {
 
   it("lists a promoter holding two points or more lower", () => {
     expect(ids({ holdings: [{ quarter_end: "2026-06-30", promoter_pct: 48 }, { quarter_end: "2025-06-30", promoter_pct: 50.5 }] })).toEqual(["holding-drop"]);
+    expect(redFlags({ ...none, holdings: [{ quarter_end: "2026-06-30", promoter_pct: 48 }, { quarter_end: "2025-03-31", promoter_pct: 50.5 }] }, NOW)[0].detail)
+      .toBe("48.00%, 2.50 pts lower than on 31 Mar 2025");
   });
 
   it("orders by date, newest first, and ignores routine and old filings", () => {

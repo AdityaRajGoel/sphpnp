@@ -442,7 +442,19 @@ async function loadIndexUniverse(sb: ReturnType<typeof createClient>): Promise<U
   return NSE_SYMBOLS;
 }
 
-async function processBatch(stocks: UniverseStock[], crumb: string, cookie: string, batchSize = 15, delayMs = 400) {
+/** P/E on consolidated earnings at the last close, by symbol. Empty on a failed read: Yahoo's then stands. */
+async function loadConsolidatedPe(sb: ReturnType<typeof createClient>): Promise<Map<string, number>> {
+  try {
+    const rows = await allPages<{ symbol: string; pe: number | null }>((from, to) =>
+      sb.from("stock_lite_metrics").select("symbol,pe").gt("pe", 0).order("symbol").range(from, to));
+    return new Map(rows.map((r) => [r.symbol, Number(r.pe)]));
+  } catch (e) {
+    console.error("consolidated P/E read failed:", (e as Error).message);
+    return new Map();
+  }
+}
+
+async function processBatch(stocks: UniverseStock[], crumb: string, cookie: string, peBySymbol: Map<string, number>, batchSize = 15, delayMs = 400) {
   const results: any[] = [];
   for (let i = 0; i < stocks.length; i += batchSize) {
     const batch = stocks.slice(i, i + batchSize);
@@ -452,7 +464,7 @@ async function processBatch(stocks: UniverseStock[], crumb: string, cookie: stri
     for (const stock of batch) {
       const q = quoteMap.get(stock.yahoo);
       if (q && isStaleQuote(q, Date.now())) console.warn(`[stale-quote] ${stock.symbol}: last traded over a week ago; not written`);
-      else if (q) results.push(buildStockRow(stock, q));
+      else if (q) results.push(buildStockRow(stock, q, peBySymbol.get(stock.symbol) ?? null));
     }
 
     if (i + batchSize < stocks.length) {
@@ -527,7 +539,7 @@ async function refreshFromYahoo(sb: ReturnType<typeof createClient>): Promise<vo
   const { crumb, cookie } = await getYahooCrumb();
   // 20 a call: Yahoo's v7 quote takes a list, and at 5 a call ~505 stocks
   // took ~80s of the function's 150s.
-  const stockData = await processBatch(universe, crumb, cookie, 20, 400);
+  const stockData = await processBatch(universe, crumb, cookie, await loadConsolidatedPe(sb), 20, 400);
   console.log(`Got data for ${stockData.length} stocks`);
 
   if (stockData.length > 0) {

@@ -64,7 +64,7 @@ export default function StockHeader({ header, isFno, actions }: Props) {
         {/* market_cap arrives in crore; 0 is the ingest's "unknown" sentinel, hence the truthy guard. */}
         <dl className="flex gap-x-8">
           <Figure label="Market cap (company size)" value={header.market_cap ? formatCrore(header.market_cap) : null} />
-          <Figure label="P/E (price ÷ earnings)" value={header.pe !== null ? header.pe.toFixed(2) : null} />
+          <Figure label="P/E (price ÷ earnings)" value={header.pe === null ? null : header.pe > 0 ? header.pe.toFixed(2) : "Loss-making"} />
         </dl>
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
       </div>

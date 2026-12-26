@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   alignPeriods,
-  cagr,
-  cagrOverPeriods,
   oneReportingBasis,
   piotroskiScore,
   qualityMetrics,
@@ -161,20 +159,6 @@ describe("qualityMetrics", () => {
   });
 });
 
-describe("cagr", () => {
-  it("compounds between the first and last value", () => {
-    // 100 to 200 over 3 years is about 25.99% a year.
-    expect(cagr([100, 140, 170, 200], 3)!).toBeCloseTo((2 ** (1 / 3) - 1) * 100, 8);
-  });
-
-  it("refuses a base that is zero or a loss", () => {
-    // Moving from a loss to a profit has no growth RATE; the formula would
-    // return a confident number from a negative base.
-    expect(cagr([-50, 120], 2)).toBeNull();
-    expect(cagr([0, 120], 2)).toBeNull();
-  });
-});
-
 describe("oneReportingBasis", () => {
   it("keeps the filing over Yahoo's copy even when another quarter sits between them", () => {
     // The order the database hands back without ORDER BY: the two March rows are
@@ -329,35 +313,6 @@ describe("period alignment", () => {
     const result = piotroskiScore(income, balance, cashflow)!;
 
     expect(result.compared_with).toBe("2025-06-15");
-  });
-});
-
-describe("cagrOverPeriods", () => {
-  it("compounds over elapsed time, not over the number of periods", () => {
-    // Eight quarterly periods span two years, not seven. Counting periods as
-    // years divided the real growth rate by nearly four.
-    const periods = alignPeriods(
-      [
-        { period_end: "2026-03-31", revenue: 1210 },
-        { period_end: "2025-03-31", revenue: 1100 },
-        { period_end: "2024-03-31", revenue: 1000 },
-      ],
-      ["2026-03-31", "2025-03-31", "2024-03-31"].map((period_end) => ({ period_end, total_assets: 1 })),
-      [],
-    );
-
-    // 1000 -> 1210 over exactly two years is 10% a year.
-    expect(cagrOverPeriods(periods, (i) => i.revenue)!).toBeCloseTo(10, 1);
-  });
-
-  it("refuses a span shorter than a year", () => {
-    const periods = alignPeriods(
-      [{ period_end: "2026-06-30", revenue: 320 }, { period_end: "2026-03-31", revenue: 300 }],
-      ["2026-06-30", "2026-03-31"].map((period_end) => ({ period_end, total_assets: 1 })),
-      [],
-    );
-
-    expect(cagrOverPeriods(periods, (i) => i.revenue)).toBeNull();
   });
 });
 

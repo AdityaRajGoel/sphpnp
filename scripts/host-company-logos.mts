@@ -226,7 +226,7 @@ const [profiles, securities, screener, ipos, unlisted] = await Promise.all([
   restAll<{ symbol: string; website_url: string | null }>("company_profiles", "select=symbol,website_url&website_url=not.is.null&order=symbol"),
   restAll<{ symbol: string; name: string; isin: string | null }>("nse_securities", "select=symbol,name,isin&order=symbol"),
   restAll<{ symbol: string }>("screener_stocks", "select=symbol&order=symbol"),
-  restAll<{ slug: string; name: string; status: string; details: { sections?: { title: string; lines?: string[] }[] } | null }>("ipos", "select=slug,name,status,details&details=not.is.null&order=open_date.desc.nullslast"),
+  restAll<{ slug: string; name: string; status: string; details: { sections?: { title: string; lines?: string[] }[] } | null }>("ipos", "select=slug,name,status,details&order=open_date.desc.nullslast"),
   restAll<{ name_key: string; isin: string | null; profile: { facts?: { website?: string | null } } | null }>("unlisted_profiles", "select=name_key,isin,profile&fetched_at=not.is.null"),
 ]);
 const quoteNames = await restAll<{ company_name: string }>("unlisted_market_quotes", "select=company_name");

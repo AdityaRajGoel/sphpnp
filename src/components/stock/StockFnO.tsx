@@ -37,8 +37,8 @@ export default function StockFnO({ symbol }: { symbol: string }) {
     { label: "OI change", value: signedPct(oiMove), className: tone(oiMove) },
     { label: "Put-call ratio", value: c.pcr?.toFixed(2) ?? "—" },
     { label: "Max pain", value: price(c.max_pain) },
-    { label: "Resistance (call OI)", value: price(c.call_wall), className: "text-destructive" },
-    { label: "Support (put OI)", value: price(c.put_wall), className: "text-secondary" },
+    { label: "Strike with most calls open", value: price(c.call_wall) },
+    { label: "Strike with most puts open", value: price(c.put_wall) },
     { label: "Lot size", value: c.lot_size?.toLocaleString("en-IN") ?? "—" },
   ];
 
@@ -62,7 +62,7 @@ export default function StockFnO({ symbol }: { symbol: string }) {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">Open interest by strike</h3>
-          <p className="text-xs text-muted-foreground mb-2">Calls open above (resistance) and puts below (support), in shares</p>
+          <p className="text-xs text-muted-foreground mb-2">Calls and puts open at each strike, in shares</p>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={strikes} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={0}>
               <CartesianGrid stroke={CHART.grid} vertical={false} />

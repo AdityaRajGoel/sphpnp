@@ -108,7 +108,8 @@ export default function EtfsPage() {
                   {rows.slice(0, shown).map((e) => (
                     <tr key={e.symbol}>
                       <th scope="row" className="sticky left-0 z-[1] bg-card px-3 text-left font-normal">
-                        <Link to={`/stock/${encodeURIComponent(e.symbol)}`} className="font-semibold hover:text-secondary hover:underline underline-offset-2">{e.symbol}</Link>
+                        {/* No link: /stock/ covers companies, and a fund's address there answers "No page". */}
+                        <span className="font-semibold">{e.symbol}</span>
                       </th>
                       <td className="max-w-[18rem] truncate px-3 text-muted-foreground" title={e.underlying ?? undefined}>{e.underlying ?? "—"}</td>
                       <td className="px-3 text-right">{e.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

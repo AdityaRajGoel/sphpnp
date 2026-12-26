@@ -52,6 +52,10 @@ import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
 const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
+const MainBusinesses = lazy(() => import("@/components/stock/MainBusinesses"));
+const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
+const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
+const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
@@ -331,7 +335,9 @@ export default function StockPage() {
             )}
             {s.header && showCompany && (
               <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
+                {facts && <Suspense fallback={null}><MainBusinesses filing={facts.sustainability} /></Suspense>}
                 <CompanyProfileCard symbol={s.header.symbol} hasBoardCard={Boolean(facts?.governance)} />
+                <Suspense fallback={null}><IpoOrigin symbol={s.header.symbol} /></Suspense>
                 {facts && (
                   <Suspense fallback={null}>
                     <BoardGovernance filing={facts.governance} seats={facts.seats} />
@@ -360,9 +366,11 @@ export default function StockPage() {
                     ratios={st.statements.ratios?.rows ?? []}
                     movingAverages={st.profile.moving_averages.length > 0 ? st.profile.moving_averages : analyticsAverages(analytics?.price)}
                     price={s.header?.price ?? null}
+                    quotedPe={s.header?.pe ?? null}
                     fallback={fallbackStats(st.profile.screener?.top_ratios, st.profile.google_finance, googleRoe(st.statements), s.header?.price ?? null)}
                   />
                 )}
+                <Suspense fallback={null}><LongTermGrowth growth={st.profile?.screener?.growth} asOf={st.profile?.screener_fetched_at} /></Suspense>
                 <Suspense fallback={<Skeleton className="h-[420px] w-full" />}>
                   <StockCharts
                     statements={st.statements}
@@ -437,6 +445,7 @@ export default function StockPage() {
             {s.header && interactive && <StockDeals symbol={s.header.symbol} />}
             {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
             {s.header && interactive && <LegalWatch symbol={s.header.symbol} />}
+            {s.header && <Suspense fallback={null}><MoneyRaisedReports symbol={s.header.symbol} /></Suspense>}
             {s.header && <SebiActionsList symbol={s.header.symbol} />}
             {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
             </MobileSection>

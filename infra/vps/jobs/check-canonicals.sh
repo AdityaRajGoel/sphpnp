@@ -10,7 +10,11 @@ DIST=${1:?usage: check-canonicals.sh <dist>}
 SITE=https://www.sphpnp.com
 
 # Symbols such as M&M are URL-encoded in the canonical (M%26M); compare decoded.
-decode() { python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).replace("&amp;", "&"))' "$1"; }
+# Only those need Python: starting it for each of 4,000 pages made this check take minutes.
+decode() {
+  case "$1" in *%*|*'&'*) ;; *) printf '%s\n' "$1"; return ;; esac
+  python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]).replace("&amp;", "&"))' "$1"
+}
 
 wrong=0
 while IFS= read -r -d '' f; do

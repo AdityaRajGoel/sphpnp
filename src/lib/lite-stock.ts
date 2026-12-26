@@ -37,14 +37,18 @@ export function summarise(bars: EodBar[]) {
   if (!last) return null;
   const prev = last.prev_close ?? bars.at(-2)?.close ?? null;
   const highs = bars.map((b) => b.high ?? b.close), lows = bars.map((b) => b.low ?? b.close);
+  const high52 = Math.max(...highs), low52 = Math.min(...lows);
   const recent = bars.slice(-21, -1);
   const avgVolume = avg(recent.map((b) => b.volume ?? 0).filter((v) => v > 0));
   return {
     last,
     change: prev ? last.close - prev : null,
     changePct: prev ? ((last.close - prev) / prev) * 100 : null,
-    high52: Math.max(...highs),
-    low52: Math.min(...lows),
+    high52,
+    low52,
+    // The latest day it touched each end of the range.
+    high52On: bars[highs.lastIndexOf(high52)].trade_date,
+    low52On: bars[lows.lastIndexOf(low52)].trade_date,
     avgDelivery20: avg(bars.slice(-20).map((b) => b.deliv_pct).filter((v): v is number => v !== null)),
     avgVolume20: avgVolume,
     volumeVsAvg: avgVolume && last.volume ? last.volume / avgVolume : null,

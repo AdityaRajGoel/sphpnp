@@ -57,7 +57,6 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
                   <div className="text-xs text-muted-foreground mb-1">Valuation vs {sector.name ?? "sector"}</div>
                   <div className="flex justify-between"><span>P/E</span><span className="tabular-nums font-semibold">{pe !== null ? pe.toFixed(1) : "—"} <span className="text-muted-foreground font-normal">vs {sector.pe.toFixed(1)}</span></span></div>
                   {sector.pb !== null && <div className="flex justify-between"><span>Sector P/B</span><span className="tabular-nums">{sector.pb.toFixed(2)}</span></div>}
-                  {tickertape.beta !== null && <div className="flex justify-between"><span>Beta</span><span className="tabular-nums">{tickertape.beta.toFixed(2)}</span></div>}
                 </div>
               )}
             </Card>

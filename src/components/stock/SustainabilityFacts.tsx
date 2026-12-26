@@ -35,7 +35,7 @@ function Group({ title, items }: { title: string; items: Item[] }) {
 /** People, reach and footprint, from the yearly sustainability report. */
 export default function SustainabilityFacts({ filing }: { filing: Filed<Sustainability> | null }) {
   if (!filing) return null;
-  const { current, previous, people, reach, products, boundary } = filing.data;
+  const { current, previous, people, reach, boundary } = filing.data;
   const year = `FY${filing.period_end.slice(2, 4)}`;
   /** A yearly figure with last year's under it. */
   const yearly = (label: string, field: keyof SustainabilityYear, unit = ""): Item | null =>
@@ -85,16 +85,6 @@ export default function SustainabilityFacts({ filing }: { filing: Filed<Sustaina
         description={<>What the company reported about its workforce, markets and environment for {year}.</>} />
       <Card className="space-y-5 p-4 sm:p-5">
         {groups.map((g) => <Group key={g.title} {...g} />)}
-        {products.length > 1 && (
-          <div className="border-t border-border pt-4">
-            <h3 className="text-sm font-semibold">Main products and services</h3>
-            <ul className="mt-2 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-              {products.map((p) => (
-                <li key={p.name} className="flex justify-between gap-3"><span className="min-w-0 break-words">{p.name}</span>{p.pct !== null && <span className="shrink-0 tabular-nums text-muted-foreground">{whole(p.pct)}% of turnover</span>}</li>
-              ))}
-            </ul>
-          </div>
-        )}
       </Card>
       <FilingSource filing={filing}>{boundary && /standalone/i.test(boundary) ? "Covers the parent company only, not its subsidiaries." : null}</FilingSource>
     </motion.section>
