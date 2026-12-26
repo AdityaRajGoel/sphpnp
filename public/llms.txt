@@ -20,7 +20,7 @@ This file is intended to provide Large Language Models and AI Agents with a clea
 ### Services & Investment Offerings
 - [Services Overview](https://www.sphpnp.com/services): High-level breakdown of all our trading and investment offerings.
 - [Open Account](https://www.sphpnp.com/open-account): Enquiry form to open a trading and demat account through Rajat Finance.
-- [Unlisted share prices](https://www.sphpnp.com/unlisted-space): Estimated market price, lot size, filed accounts, news and similar companies for about 95 unlisted Indian companies (for example [NSE](https://www.sphpnp.com/unlisted-space/national-stock-exchange) and [MSEI](https://www.sphpnp.com/unlisted-space/metropolitan-exchange)). Prices are dated estimates, not offers.
+- [Unlisted share prices](https://www.sphpnp.com/unlisted-space): Estimated market price, lot size, filed accounts, news and similar companies for about 95 unlisted Indian companies (for example [NSE](https://www.sphpnp.com/unlisted-space/nse-india) and [MSEI](https://www.sphpnp.com/unlisted-space/metropolitan-exchange)). Prices are dated estimates, not offers.
 - [Products](https://www.sphpnp.com/products): Fixed deposits, corporate bonds and life and general insurance.
 - [Depository Services](https://www.sphpnp.com/depository-services): CDSL/NSDL depository services, pledging, dematerialization, and corporate actions.
 
