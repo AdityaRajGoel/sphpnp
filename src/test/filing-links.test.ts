@@ -105,6 +105,9 @@ describe("family members who are not called a relative", () => {
     expect(withoutRelatives("Ravi Example", "Grandson of A. Example")).toEqual(hidden);
     expect(withoutRelatives("Mr. R Example", "UNCLE OF MANAGING DIRECTOR")).toEqual(hidden);
     expect(withoutRelatives("Mrs. S Example", "Close Members of the family of KMP")).toEqual(hidden);
+    for (const filed of ["Close Member of KMP", "Close members of Key Managerial Personnel", "Reletive of KMP", "Relativeof KMP", "Spouce of Director", "Daugther of Mr. A Example"]) {
+      expect(withoutRelatives("Asha Example", filed)).toEqual(hidden);
+    }
     expect(withoutRelatives("Divya Example", "Company Secretary of Subsidiary, and relative of KMP of Listed Entity")).toEqual(hidden);
     expect(withoutRelatives("Mr. N Example (as family trustee of Example Trust)", "Relatives of Key Management personnel")).toEqual(hidden);
   });
@@ -112,6 +115,9 @@ describe("family members who are not called a relative", () => {
     const kept = (party: string, relationship: string) => expect(withoutRelatives(party, relationship).party).toBe(party);
     kept("Example Realtors Pvt. Ltd", "Entities controlled by KMP and their close family members");
     kept("Example Family Trust", "Promoter Group");
+    kept("Asha Example", "Member of Promoter Group");
+    kept("Example Italia S.R.L.", "KMP, Close member of KMP and Enterprises over which KMP have significant influence");
+    kept("Example Employees Group Gratuity Scheme", "KMP, Close member of KMP and Enterprises over which KMP/ their close member having significant influence");
     kept("Rainbow Children's Foundation", "Enterprises where key managerial personnel along with their relatives exercise significant influence");
     kept("Laxmi Stone", "Enterprises over which KMP and/or Relatives of KMP are able to exercise significant Influence");
   });
