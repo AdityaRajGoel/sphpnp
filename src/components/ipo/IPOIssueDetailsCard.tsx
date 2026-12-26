@@ -23,7 +23,7 @@ const percent = (value: number | null) => (value === null ? null : `${value}%`);
  * read straight off `ipo` — nothing here is inferred or invented, and every
  * absence renders as an explicit word rather than a blank or a zero.
  */
-export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
+export default function IPOIssueDetailsCard({ ipo, documentChanges }: { ipo: Ipo; documentChanges?: React.ReactNode }) {
   // The issue page's documents; the two URL columns stand in for rows read
   // before documents were collected.
   const documents = (ipo.documents && ipo.documents.length > 0
@@ -34,6 +34,8 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
     ]).filter((doc) => isWebUrl(doc.url) && !isCollectionSource(doc.url));
   const min = formatMinInvestment(ipo);
   const { fresh, ofs } = issueSplit(ipo);
+  // Once listed, a missing date was never published; it is not still to come.
+  const dateOf = (value: string | null) => (value === null && ipo.status === "listed" ? "Not published" : formatDate(value));
   // Facts from the issue's own page. Each renders only when the page gave it,
   // so a row appears the moment sync-ipo-details has read the page.
   const pageFacts: [string, string | null][] = [
@@ -67,8 +69,8 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
           <Detail label={<Term id="ipo-lot">Lot size</Term>} value={formatLotSize(ipo.lot_size)} />
           <Detail label="Opens" value={formatDate(ipo.open_date)} />
           <Detail label="Closes" value={formatDate(ipo.close_date)} />
-          <Detail label="Allotment" value={formatDate(ipo.allotment_date)} />
-          <Detail label="Listing" value={formatDate(ipo.listing_date)} />
+          <Detail label="Allotment" value={dateOf(ipo.allotment_date)} />
+          <Detail label="Listing" value={dateOf(ipo.listing_date)} />
           <Detail label="Listing price" value={ipo.listing_price !== null ? formatRupees(ipo.listing_price) : ipo.listing_day_close != null ? "Not published" : "Awaited"} />
           <Detail label="Listing gain" value={formatListingGain(ipo.listing_gain_pct) ?? (ipo.listing_day_close != null ? "Not published" : "Awaited")} />
           <Detail label="Registrar" value={formatRegistrar(ipo.registrar)} />
@@ -86,6 +88,7 @@ export default function IPOIssueDetailsCard({ ipo }: { ipo: Ipo }) {
           ) : (
             <p className="text-sm text-muted-foreground">Not disclosed by our sources yet.</p>
           )}
+          {documentChanges}
         </div>
       </CardContent>
     </Card>

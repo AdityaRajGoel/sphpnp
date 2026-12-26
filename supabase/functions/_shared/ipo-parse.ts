@@ -202,7 +202,7 @@ export function ipoAbbreviationKey(name: string): string | null {
   return /^[A-Z][A-Z0-9&]{1,9}$/.test(inner) ? ipoMatchKey(inner) || null : null;
 }
 
-export type AliasEntry = { name: string; open_date?: string | null; price_band_max?: number | null; lot_size?: number | null };
+export type AliasEntry = { name: string; open_date?: string | null; close_date?: string | null; price_band_max?: number | null; lot_size?: number | null };
 
 /**
  * Short key -> full-name key, for the two ways one source names an issue
@@ -214,8 +214,8 @@ export type AliasEntry = { name: string; open_date?: string | null; price_band_m
  *   Solutions"). A prefix alone is not an identity - "Tata Capital" and "Tata
  *   Capital Housing Finance" are different issuers - so the shorter name must
  *   be the prefix of exactly one other name, at the same known upper price
- *   band, with open dates that do not disagree; a one-word name also needs the
- *   same known lot size.
+ *   band (or, with no price yet, the same opening and closing dates), with open
+ *   dates that do not disagree; a one-word name also needs the same known lot size.
  */
 export function ipoAliases(entries: (string | AliasEntry)[]): Map<string, string> {
   const aliases = new Map<string, string>();
@@ -226,8 +226,9 @@ export function ipoAliases(entries: (string | AliasEntry)[]): Map<string, string
     if (abbreviation && full && abbreviation !== full) aliases.set(abbreviation, full);
   }
 
+  const priced = (r: AliasEntry) => typeof r.price_band_max === "number" && r.price_band_max > 0;
   const known = rows
-    .filter((r) => typeof r.price_band_max === "number" && r.price_band_max > 0)
+    .filter((r) => priced(r) || (r.open_date && r.close_date))
     .map((r) => ({ ...r, words: ipoMatchWords(r.name) }))
     .filter((r) => r.words.length > 0);
   for (const short of known) {
@@ -239,13 +240,15 @@ export function ipoAliases(entries: (string | AliasEntry)[]): Map<string, string
     // merge, 19 Oct 2026). A one-word row with dates but no lot still stays apart.
     const oneWord = short.words.length < 2;
     const bareStub = oneWord && !short.lot_size && !short.open_date;
-    if (oneWord && !short.lot_size && !bareStub) continue;
+    if (oneWord && ((!short.lot_size && !bareStub) || !priced(short))) continue;
     const longer = new Set(
       known
         .filter((long) =>
           long.words.length > short.words.length &&
-          short.words.every((w, i) => long.words[i] === w) &&
-          long.price_band_max === short.price_band_max &&
+          // The short name's last word lost its plural; inside the longer name it kept it ("Nityas Gems & Jewellery").
+          short.words.every((w, i) => long.words[i] === w || (i === short.words.length - 1 && long.words[i] === `${w}s`)) &&
+          (priced(short) ? long.price_band_max === short.price_band_max
+            : long.open_date === short.open_date && long.close_date === short.close_date) &&
           (!oneWord || (bareStub ? Boolean(long.open_date) : long.lot_size === short.lot_size)) &&
           (!short.open_date || !long.open_date || short.open_date === long.open_date))
         .map((long) => long.words.join("")),
@@ -280,14 +283,17 @@ function ipoMatchWords(name: string): string[] {
     .trim()
     // Trailing "India", "Co." and "Company" are how different sources write the
     // same issuer: "Asset Reconstruction Co.(India)" is "Asset Reconstruction".
-    .replace(/(?:\s+(?:india|co|company))+$/, "");
+    .replace(/(?:\s+(?:india|co|company))+$/, "")
+    // "NDR InvIT Trust InvIT": the list site adds the instrument to a name that has it.
+    .replace(/(\binvit\b.*\btrust)\s+invit$/, "$1");
   if (!words) return [];
   const list = words.split(" ");
   // A plural on the last word is the same issuer: the sources renamed "Jio
   // Platform" to "Jio Platforms" mid-cycle and it became two rows (5 Oct 2026).
   // Not "-ss" words (Glass, Express) and not words of three letters or fewer.
   const last = list.length - 1;
-  if (list[last].length > 3 && list[last].endsWith("s") && !list[last].endsWith("ss")) list[last] = list[last].slice(0, -1);
+  if (list[last].endsWith("sses")) list[last] = list[last].slice(0, -2);
+  else if (list[last].length > 3 && list[last].endsWith("s") && !list[last].endsWith("ss")) list[last] = list[last].slice(0, -1);
   return list;
 }
 

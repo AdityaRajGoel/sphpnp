@@ -1,7 +1,7 @@
 import type { Ipo } from "@/lib/ipo";
 
 /** Link captions and widget leftovers the source page printed around a section's facts. */
-const JUNK_LINE = /^(reload|total applications:.*|\*\s*market maker portion.*|check ipo [^.…]{3,60}(?:here)?\W*|view more\W*|ipo .{3,40} (?:details|list)\W*)$/i;
+const JUNK_LINE = /^(reload(?: subscription)?|.{0,120}\bfull data available on \S+|total applications:.*|\*\s*market maker portion.*|check ipo [^.…]{3,60}(?:here)?\W*|view more\W*|ipo .{3,40} (?:details|list)\W*)$/i;
 /** The heading the source puts above its own news feed; nothing from there on is about the issue. */
 const NEWS_HEADING = /^\W*(?:[^\w\s]\s*)?.*\bnews updates$/i;
 

@@ -14,6 +14,13 @@ describe("cleanSectionLines", () => {
     ];
     expect(cleanSectionLines(lines)).toEqual(["The Core4 Engineers IPO is subscribed 5.44 times."]);
   });
+  it("drops the pointer to another site's subscription data and its reload button", () => {
+    expect(cleanSectionLines([
+      "The EAAA India Alternatives IPO subscription status. Full data available on IPOMatrix.com.",
+      "Reload Subscription",
+      "The Core4 Engineers IPO is subscribed 5.44 times.",
+    ])).toEqual(["The Core4 Engineers IPO is subscribed 5.44 times."]);
+  });
   it("drops dangling link captions but keeps prose", () => {
     expect(cleanSectionLines(["Check IPO Performance…", "Check IPO Peer Comparison here.", "View More &raquo;", "Real sentence."])).toEqual(["Real sentence."]);
   });

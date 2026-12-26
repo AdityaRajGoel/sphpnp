@@ -75,6 +75,20 @@ export async function searchPipeline(word: string): Promise<PipelineCompany[]> {
   return (data ?? []) as unknown as PipelineCompany[];
 }
 
+/** One IPO's filings with SEBI, or null when it never filed there (SME issues file with the exchange). */
+export async function pipelineForIpo(slug: string): Promise<PipelineCompany | null> {
+  const { data, error } = await pipelineTable().select(PIPELINE_FIELDS).eq("ipo_slug", slug).limit(1);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as unknown as PipelineCompany[])[0] ?? null;
+}
+
+/** Addenda and corrigenda on SEBI's site, newest first. */
+export function documentChanges(company: Pick<PipelineCompany, "filings"> | null): PipelineFiling[] {
+  return (company?.filings ?? [])
+    .filter((f) => (f.kind === "addendum" || f.kind === "corrigendum") && isSebiUrl(f.url))
+    .sort((a, b) => b.filed_on.localeCompare(a.filed_on));
+}
+
 export async function getPipeline(): Promise<PipelineCompany[]> {
   const { data, error } = await pipelineTable()
     .select(PIPELINE_FIELDS)

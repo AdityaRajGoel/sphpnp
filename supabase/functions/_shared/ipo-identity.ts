@@ -62,9 +62,14 @@ const compatible = (a: { open_date: string | number | null }, b: { open_date: st
   a.open_date === null || b.open_date === null ||
   Math.abs(Date.parse(`${a.open_date}T00:00:00Z`) - Date.parse(`${b.open_date}T00:00:00Z`)) <= RESCHEDULE_DAYS * DAY_MS;
 
-const aliasEntry = (row: { name: string; open_date?: string | number | null; price_band_max?: string | number | null; lot_size?: string | number | null }) => ({
+/** The issue's number on the source's own page, which no renaming changes: ".../ipo/lohia-ipo/2574/" is "2574". */
+const issueNumber = (row: { detail_url?: string | number | null }): string | null =>
+  typeof row.detail_url === "string" ? /\/(\d+)\/?$/.exec(row.detail_url)?.[1] ?? null : null;
+
+const aliasEntry = (row: { name: string; open_date?: string | number | null; close_date?: string | number | null; price_band_max?: string | number | null; lot_size?: string | number | null }) => ({
   name: row.name,
   open_date: typeof row.open_date === "string" ? row.open_date : null,
+  close_date: typeof row.close_date === "string" ? row.close_date : null,
   price_band_max: row.price_band_max === null || row.price_band_max === undefined ? null : Number(row.price_band_max),
   lot_size: row.lot_size === null || row.lot_size === undefined ? null : Number(row.lot_size),
 });
@@ -72,8 +77,13 @@ const aliasEntry = (row: { name: string; open_date?: string | number | null; pri
 const groupByKey = (rows: StoredIpo[]): StoredIpo[][] => {
   const groups = new Map<string, StoredIpo[]>();
   const aliases = ipoAliases(rows.map(aliasEntry));
+  // Rows on the same source issue are one group under the first one's name.
+  const keyOfIssue = new Map<string, string>();
   for (const row of rows) {
-    const key = canonicalIpoKey(row.name, aliases) || row.slug;
+    const issue = issueNumber(row);
+    const named = canonicalIpoKey(row.name, aliases) || row.slug;
+    const key = (issue && keyOfIssue.get(issue)) || named;
+    if (issue) keyOfIssue.set(issue, key);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return [...groups.values()];
@@ -122,9 +132,12 @@ export function planIpoMerges(rows: StoredIpo[]): { merges: IpoMerge[]; survivor
  * one is the same issue, otherwise its own.
  */
 export function resolveSlug(
-  incoming: { slug: string; name: string; open_date: string | null; price_band_max?: number | null; lot_size?: number | null },
+  incoming: { slug: string; name: string; open_date: string | null; close_date?: string | null; price_band_max?: number | null; lot_size?: number | null; detail_url?: string | null },
   survivors: StoredIpo[],
 ): string {
+  const issue = issueNumber(incoming);
+  const sameIssue = issue ? survivors.find((row) => issueNumber(row) === issue) : undefined;
+  if (sameIssue) return sameIssue.slug;
   const aliases = ipoAliases([aliasEntry(incoming), ...survivors.map(aliasEntry)]);
   const key = canonicalIpoKey(incoming.name, aliases) || incoming.slug;
   const match = survivors.find((row) => (canonicalIpoKey(row.name, aliases) || row.slug) === key && compatible(row, incoming));

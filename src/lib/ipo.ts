@@ -169,7 +169,8 @@ export const IDENTIFIER_LABEL = /phone|mobile|\btel\b|contact|fax|pin ?code|zip|
 export function tidySectionCell(raw: string, label?: string): string {
   const cell = spaceAbbreviations(decodeEntities(raw))
     .trim()
-    .replace(/^[-–]$/, "—")
+    // "null": a blank the source's own page printed as text.
+    .replace(/^(?:[-–]|null)$/, "—")
     .replace(/\s+T$/, " (tentative)")
     .replace(/^NET Worth\b/, "Net worth")
     // Rows stored before the parser joined them: "₹ 10" and "71.47 x" read as "₹10" and "71.47x".

@@ -13,6 +13,8 @@ import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import FAQ from "@/components/FAQ";
 import { ipoDataset, ipoFaqItems, ipoMetaDescription, ipoPageTitle } from "@/lib/ipo-structured-data";
 import IPOIssueDetailsCard from "@/components/ipo/IPOIssueDetailsCard";
+import IpoDocumentChanges from "@/components/ipo/IpoDocumentChanges";
+import { IpoMoneyReports } from "@/components/stock/MoneyRaisedReports";
 import IPOAllotmentCard from "@/components/ipo/IPOAllotmentCard";
 import NseExchangeCard from "@/components/ipo/NseExchangeCard";
 import GmpNotice, { GmpAdvisoryDialog } from "@/components/ipo/GmpNotice";
@@ -91,7 +93,8 @@ export default function IpoDetailPage() {
         <NseExchangeCard ipo={ipo} />
         <IPOBreakdownCard ipo={ipo} today={istToday()} />
         <IPOAllotmentCard ipo={ipo} />
-        <IPOIssueDetailsCard ipo={ipo} />
+        <IPOIssueDetailsCard ipo={ipo} documentChanges={<IpoDocumentChanges slug={ipo.slug} />} />
+        {ipo.status === "listed" && <IpoMoneyReports slug={ipo.slug} />}
         <IPOResearchCard ipo={ipo} />
         {subscriptions.length > 0 && (
           <Card><CardContent className="p-4 md:p-6">

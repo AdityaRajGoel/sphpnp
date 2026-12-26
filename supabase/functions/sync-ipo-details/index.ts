@@ -21,22 +21,14 @@ import { listingFigures, peerListings } from "../_shared/ipo-listing-day.ts";
 import type { DetailSection } from "../_shared/ipo-detail.ts";
 import { publishableSections } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
+import { isBackfill, isDetailDue, readBeforeListing } from "../_shared/ipo-detail-due.ts";
+import { subscriptionTotal } from "../_shared/ipo-subscription-total.ts";
+import { widerBand } from "../_shared/ipo-price-band.ts";
 
 /** Pages per run. Each direct fetch is ~1s plus pacing; an Apify fallback ~10s. */
 const BATCH_SIZE = Number(Deno.env.get("IPO_DETAILS_BATCH_SIZE") ?? "20");
 /** Apify fallbacks per run - bounded by the run's time budget and the account's credit. */
 const APIFY_MAX_PER_RUN = Number(Deno.env.get("IPO_DETAILS_APIFY_MAX") ?? "4");
-/** A live issue's page changes (anchor book, dates); refresh it this often. */
-const LIVE_REFRESH_HOURS = 12;
-/**
- * An issue taking bids is re-read on every run (the workflow runs three times
- * a trading day) - its subscription multiple moves by the hour.
- */
-const OPEN_REFRESH_HOURS = 3;
-/** Listed issues stay in scope this long for their final details. */
-const LISTED_WINDOW_DAYS = 30;
-/** A page read on or before its listing day is read once more after it, for the listing-day table. */
-const LISTING_REREAD_DAYS = 120;
 /** How far back listing figures are worked out: a year of listings, and the pages naming them. */
 const LISTING_FIGURES_DAYS = 400;
 const RUN_BUDGET_MS = 110_000;
@@ -60,7 +52,7 @@ type Row = {
   id: string; slug: string; name: string; status: "upcoming" | "open" | "closed" | "listed";
   detail_url: string | null; open_date: string | null; close_date: string | null; listing_date: string | null;
   registrar: string | null; allotment_date: string | null;
-  lot_size: number | null; price_band_max: number | null;
+  lot_size: number | null; price_band_min: number | null; price_band_max: number | null;
   details_fetched_at: string | null; details_attempted_at: string | null;
   subscription_as_of: string | null;
   news_fetched_at: string | null;
@@ -128,11 +120,11 @@ async function fetchNews(name: string): Promise<NewsItem[] | null> {
 }
 
 /** Subscription columns; empty until bidding opens, and never written as zeros. */
-function subscriptionUpdate(sub: IpoSubscription | null): Record<string, unknown> {
+function subscriptionUpdate(sub: IpoSubscription | null, sections: DetailSection[]): Record<string, unknown> {
   if (!sub) return {};
   const update: Record<string, unknown> = { subscription_categories: sub.categories };
   const set = (column: string, value: number | string | null) => { if (value !== null) update[column] = value; };
-  set("subscription_total", sub.total);
+  set("subscription_total", subscriptionTotal(sections, sub.categories) ?? sub.total);
   set("subscription_qib", sub.qib);
   set("subscription_nii", sub.nii);
   set("subscription_retail", sub.retail);
@@ -182,6 +174,8 @@ function updateFor(row: Row, detail: IpoDetail, source: string, now: string): Re
   if (row.price_band_max === null) {
     set("price_band_min", f.price_band_min);
     set("price_band_max", f.price_band_max);
+  } else {
+    set("price_band_min", widerBand(row, f).price_band_min);
   }
   if (!row.open_date) set("open_date", f.open_date);
   if (!row.close_date) set("close_date", f.close_date);
@@ -201,36 +195,15 @@ Deno.serve(async (req) => {
   const apifyToken = Deno.env.get("APIFY_API_KEY") ?? null;
 
   const { data, error } = await supabase.from("ipos").select(
-    "id,slug,name,status,detail_url,open_date,close_date,listing_date,registrar,allotment_date,lot_size,price_band_max,details_fetched_at,details_attempted_at,subscription_as_of,news_fetched_at",
+    "id,slug,name,status,detail_url,open_date,close_date,listing_date,registrar,allotment_date,lot_size,price_band_min,price_band_max,details_fetched_at,details_attempted_at,subscription_as_of,news_fetched_at",
   ).not("detail_url", "is", null);
   if (error) return json({ error: error.message }, 500);
 
   const today = istDate();
-  const listedCutoff = new Date(Date.now() - LISTED_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const rereadCutoff = new Date(Date.now() - LISTING_REREAD_DAYS * 86_400_000).toISOString().slice(0, 10);
-  // Read on or before listing day, so without the listing-day table: due once more from the next day.
-  const readBeforeListing = (row: Row) =>
-    Boolean(row.listing_date && row.details_fetched_at && row.listing_date < today && row.listing_date >= rereadCutoff &&
-      istDate(new Date(row.details_fetched_at)) <= row.listing_date);
-  const liveCutoff = force ? Infinity : Date.now() - LIVE_REFRESH_HOURS * 3_600_000;
-  const openCutoff = force ? Infinity : Date.now() - OPEN_REFRESH_HOURS * 3_600_000;
-
-  // Due: live issues whose page is older than LIVE_REFRESH_HOURS, and issues
-  // listed within LISTED_WINDOW_DAYS that have never been read. Stalest first.
+  // Due: live issues whose page has aged, recent listings still missing something,
+  // and older listings never read at all (see isDetailDue). Stalest first.
   const due = ((data ?? []) as Row[])
-    .filter((row) => row.detail_url && CHITTORGARH_ISSUE_URL.test(row.detail_url))
-    .filter((row) => {
-      const status = deriveIpoStatus(row, row.status, today);
-      const attempted = row.details_attempted_at ? Date.parse(row.details_attempted_at) : 0;
-      if (status === "listed") {
-        const listedOn = row.listing_date ?? row.close_date;
-        // Read until the page, its final subscription and its news are stored.
-        const incomplete = !row.details_fetched_at || !row.subscription_as_of || !row.news_fetched_at;
-        if (readBeforeListing(row)) return attempted < liveCutoff;
-        return incomplete && attempted < liveCutoff && (!listedOn || listedOn >= listedCutoff);
-      }
-      return attempted < (status === "open" ? openCutoff : liveCutoff);
-    })
+    .filter((row) => row.detail_url && CHITTORGARH_ISSUE_URL.test(row.detail_url) && isDetailDue(row, force))
     // Live issues before listed ones - a visitor deciding whether to apply needs
     // the minimum investment now; a listing's page is history. Then stalest first.
     // Under force every issue is due, so live-first would re-read the same live
@@ -274,7 +247,7 @@ Deno.serve(async (req) => {
     }
     const update = {
       ...updateFor(row, detail, source, new Date().toISOString()),
-      ...subscriptionUpdate(subscription),
+      ...subscriptionUpdate(subscription, detail.sections),
       ...docUpdate,
       // Kept as the last good list when a fetch fails, rather than emptied.
       ...(news ? { news, news_fetched_at: new Date().toISOString() } : {}),
@@ -303,9 +276,9 @@ Deno.serve(async (req) => {
   // Only what the direct fetch could not read goes to Apify, and only so many.
   for (const [index, row] of failedDirect.entries()) {
     const directReason = (row as Row & { details_error?: string }).details_error ?? "direct fetch failed";
-    // A re-read for the listing-day table is not worth a paid fetch: the stored page stays, and peers tables fill in.
-    if (readBeforeListing(row)) {
-      await recordFailure(row, `${directReason}; listing re-read, no Apify`);
+    // Neither a re-read for the listing-day table nor an old listing's first read is worth a paid fetch.
+    if (readBeforeListing(row) || isBackfill(row)) {
+      await recordFailure(row, `${directReason}; listed issue, no Apify`);
       continue;
     }
     if (!apifyToken || index >= APIFY_MAX_PER_RUN || Date.now() - started > RUN_BUDGET_MS) {

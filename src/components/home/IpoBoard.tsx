@@ -32,7 +32,9 @@ export default function IpoBoard() {
   const { data, isLoading } = useQuery({ queryKey: ["home-ipo-board"], queryFn: () => getIpos(), staleTime: 5 * 60_000 });
   const rows = useMemo(
     () =>
-      [...(data ?? [])]
+      // An issue without dates is a filing, not one of this week's IPOs.
+      (data ?? [])
+        .filter((ipo) => ipo.open_date !== null)
         .sort((a, b) => ORDER[a.status] - ORDER[b.status] || (b.open_date ?? "").localeCompare(a.open_date ?? ""))
         .slice(0, 9),
     [data],

@@ -58,6 +58,7 @@ const formatDateRange = (ipo: IpoRow) => {
 import { forListing } from "../_shared/ipo-payload.ts";
 import { forPublication } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
+import { widerBand } from "../_shared/ipo-price-band.ts";
 
 const client = () => createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -100,12 +101,21 @@ Deno.serve(async (req) => {
       }
     }
 
+    // NSE's lower price for issues the catalogue has only the top of. Without it the band stays as stored.
+    const nseBands = new Map<string, { price_band_min: number | null; price_band_max: number | null }>();
+    let bandQuery = supabase.from("nse_ipos").select("ipo_slug,price_band_min,price_band_max").not("ipo_slug", "is", null).order("ipo_slug").limit(1000);
+    if (body.slug) bandQuery = bandQuery.eq("ipo_slug", body.slug);
+    const { data: bands, error: bandError } = await bandQuery;
+    if (bandError) console.error("NSE price bands skipped:", bandError.message);
+    for (const b of bands ?? []) nseBands.set(b.ipo_slug as string, b);
+
     // Re-derived on every read, not just at sync time: sync-ipos runs three times
     // a day on weekdays, so a stored status can be up to a weekend old. The
     // stored value only ever moves the answer forward (see ipo-status.ts).
     const today = istDate();
     const single = Boolean(body.slug);
-    const payload = ipos.map((ipo) => {
+    const payload = ipos.map((stored) => {
+      const ipo = { ...stored, ...widerBand(stored, nseBands.get(stored.slug)) };
       const perf = performance.get(ipo.slug) ?? null;
       // BSE-only listings have no NSE bars: the figures read from the issue pages stand in.
       const page = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
