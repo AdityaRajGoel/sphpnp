@@ -150,19 +150,37 @@ export function inDollars(points: DailyPoint[], unitsPerDollar: DailyPoint[]): D
   return out;
 }
 
+/**
+ * A bar's calendar date where it traded. Sydney and Wellington open while it is
+ * still yesterday in UTC, so reading the date in UTC put their closes a day early.
+ */
+function dateReader(timeZone: string | undefined): (seconds: number) => string {
+  try {
+    const format = new Intl.DateTimeFormat("sv-SE", { timeZone: timeZone ?? "UTC", year: "numeric", month: "2-digit", day: "2-digit" });
+    return (seconds) => format.format(seconds * 1000);
+  } catch {
+    return (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10);
+  }
+}
+
 /** The dated closes in a Yahoo chart response, oldest first. */
 export function chartPoints(raw: unknown): { points: DailyPoint[]; currency: string | null } {
   const result = (raw as { chart?: { result?: unknown[] } })?.chart?.result?.[0] as
-    | { meta?: { currency?: string }; timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[]; volume?: (number | null)[] }[] } }
+    | { meta?: { currency?: string; exchangeTimezoneName?: string }; timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[]; volume?: (number | null)[] }[] } }
     | undefined;
   const quote = result?.indicators?.quote?.[0];
+  const dateOf = dateReader(result?.meta?.exchangeTimezoneName);
   const points = (result?.timestamp ?? []).flatMap((t, i) => {
     const close = quote?.close?.[i];
     return typeof close === "number"
-      ? [{ date: new Date(t * 1000).toISOString().slice(0, 10), close, volume: quote?.volume?.[i] ?? null }]
+      ? [{ date: dateOf(t), close, volume: quote?.volume?.[i] ?? null }]
       : [];
   });
-  return { points, currency: result?.meta?.currency ?? null };
+  // The latest session can come twice, as its daily bar and as the last trade
+  // (Sydney, 24 Dec 2026), which made every one-day change there 0.00%.
+  const byDate = new Map<string, DailyPoint>();
+  for (const p of points) byDate.set(p.date, { ...p, volume: p.volume || byDate.get(p.date)?.volume || p.volume });
+  return { points: [...byDate.values()], currency: result?.meta?.currency ?? null };
 }
 
 /** One Yahoo chart response → a board row, or null when there are not two usable closes. */
