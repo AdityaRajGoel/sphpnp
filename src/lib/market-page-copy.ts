@@ -24,6 +24,12 @@ const LIVE: Faq = {
 };
 
 const ASSET_FAQ: Record<string, Faq[]> = {
+  crypto: [
+    { q: "Is crypto legal in India?", a: "Buying and holding it is not banned, but no law regulates it as an investment and it is not legal tender. Exchanges have to register with the Financial Intelligence Unit under the anti-money-laundering rules. If something goes wrong there may be no regulator to turn to." },
+    { q: "How is crypto taxed in India?", a: "Gains are taxed at 30% plus surcharge and cess, whatever your income slab. Only the purchase cost can be deducted, a loss cannot be set off against any other income or carried forward, and 1% tax is deducted at source on transfers above a yearly limit." },
+    { q: "What is a stablecoin?", a: "A coin meant to stay worth one US dollar, backed by reserves its issuer holds. It is only as safe as those reserves: some have lost their peg, and one large stablecoin collapsed completely in 2022." },
+    { q: "Can I buy crypto through Rajat Finance?", a: "No. We do not offer crypto trading. The prices are here for information, beside the other markets on this site." },
+  ],
   currencies: [
     { q: "Why does my bank's rate differ from the one here?", a: "These are rates between banks in the currency market. Banks, cards and money changers add their own margin and charges, so the rate you are given will be different." },
     { q: "What does it mean when the dollar rises against the rupee?", a: "One dollar costs more rupees than before: the rupee has weakened. Imports such as crude oil then cost more in rupees, and exporters earn more rupees for the same dollars." },
@@ -63,6 +69,7 @@ export const marketFaq = (market: Market, year: number): Faq[] => [
 const DESCRIPTION_MAX = 175;
 
 export function marketDescription(market: Market): string {
+  if (market.slug === "crypto") return "Bitcoin, Ethereum, Solana and other coin prices in rupees or dollars, ten-year returns, the Fear and Greed index, and how India taxes crypto.";
   if (market.slug === "currencies") return "Live rates for the dollar, euro, pound, dirham and more against the rupee, a converter for 40 currencies, and charts of up to ten years.";
   if (market.slug === "commodities") return "Crude oil, natural gas, gold, silver, copper, wheat and sugar prices on world exchanges, in dollars or rupees, with charts of up to ten years.";
   if (market.slug === "bonds") return "US Treasury yields from one month to thirty years, the yield curve against a month and a year ago, and charts of up to ten years.";

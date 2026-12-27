@@ -60,6 +60,9 @@ verify_jwt = false
 [functions.sync-macro]
 verify_jwt = false
 
+[functions.sync-world]
+verify_jwt = false
+
 # IPO catalogue and GMP snapshots are written by the scheduled Action. It uses
 # the same SYNC_SECRET guard as the other service-role writer functions.
 [functions.sync-ipos]

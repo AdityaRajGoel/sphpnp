@@ -4,13 +4,16 @@
  * switcher and fetch-market, so the function never quotes a symbol the
  * site does not show.
  *
- * Every symbol answered from the VPS on 27 Dec 2026. The Dubai, Abu Dhabi and
+ * The indices, funds, rates and commodities all answered from the VPS on 27 Dec 2026. The Dubai, Abu Dhabi and
  * Saudi indices come with the latest day only, so those pages also carry a
  * country fund that has a history to chart.
  *
  * Trading hours are the regular session in the exchange's own time, checked
  * 27 Dec 2026; extended sessions (New York, Seoul) are left out.
  */
+
+import { COMPANIES, type Sector } from "./market-companies.ts";
+import { itemSlug } from "./item-slug.ts";
 
 /**
  * What a row's figure is: a price in money unless said otherwise.
@@ -20,7 +23,16 @@
  *   rate   an exchange rate
  */
 export type ItemKind = "price" | "index" | "gauge" | "yield" | "rate";
-export type MarketItem = { symbol: string; name: string; kind?: ItemKind; currency?: string; /** What the price buys: "barrel". */ unit?: string };
+export type MarketItem = {
+  symbol: string;
+  name: string;
+  kind?: ItemKind;
+  currency?: string;
+  /** What the price buys: "barrel". */
+  unit?: string;
+  /** Companies only: the line of business that picks their peers. */
+  sector?: Sector;
+};
 export type MarketGroup = { id: string; title: string; note?: string; items: MarketItem[] };
 type Sessions = [string, string][];
 export type TradingHours = {
@@ -42,7 +54,7 @@ export const MARKET_REGIONS: { id: MarketRegion; label: string }[] = [
   { id: "europe", label: "Europe" },
   { id: "americas", label: "Americas" },
   { id: "mea", label: "Middle East & Africa" },
-  { id: "assets", label: "Currencies, commodities, bonds" },
+  { id: "assets", label: "Crypto, currencies, commodities" },
 ];
 export type Market = {
   slug: string;
@@ -62,6 +74,8 @@ export type Market = {
   /** World Bank country code; Taiwan is not in its data. */
   worldBank?: string;
   hours?: TradingHours;
+  /** Trades every day of the week, so a week is seven closes and a year 365. */
+  everyDay?: true;
   groups: MarketGroup[];
 };
 
@@ -69,11 +83,14 @@ const items = (rows: [string, string][], kind?: ItemKind): MarketItem[] => rows.
 const perUnit = (rows: [string, string, string][]): MarketItem[] => rows.map(([symbol, name, unit]) => ({ symbol, name, unit }));
 /** Funds sit among the indices but are priced in money. */
 const FUND = /\bETF\b/;
+/** Yahoo gives these three the latest day and no history, which is a row in a table and not enough for a page. */
+const LATEST_ONLY = new Set(["DFMGI.AE", "FADGI.FGI", "^TASI.SR"]);
 const indices = (rows: MarketItem[]): MarketGroup => ({
   id: "indices", title: "Indices", items: rows.map((r) => (r.kind || FUND.test(r.name) ? r : { ...r, kind: "index" })),
 });
-const companies = (rows: [string, string][]): MarketGroup => ({
-  id: "companies", title: "Major companies", note: "A selection of large listed companies, not a ranking.", items: items(rows),
+const companies = (market: string): MarketGroup => ({
+  id: "companies", title: "Major companies", note: "A selection of large listed companies, not a ranking.",
+  items: COMPANIES[market].map(([symbol, name, sector]) => ({ symbol, name, sector })),
 });
 const WEEKDAYS = [1, 2, 3, 4, 5];
 
@@ -88,7 +105,7 @@ export const MARKETS: Market[] = [
       indices([...items([["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq Composite"], ["^NDX", "Nasdaq 100"], ["^DJI", "Dow Jones"], ["^RUT", "Russell 2000"]]), { symbol: "^VIX", name: "CBOE VIX", kind: "gauge" }]),
       { id: "futures", title: "Index futures", note: "Futures trade almost round the clock on weekdays, so they move while Wall Street is shut.", items: items([["ES=F", "S&P 500 futures"], ["NQ=F", "Nasdaq 100 futures"], ["YM=F", "Dow Jones futures"]], "index") },
       { id: "sectors", title: "S&P 500 sectors", note: "Each sector is shown through the SPDR fund that tracks it.", items: items([["XLK", "Technology"], ["XLF", "Financials"], ["XLV", "Health care"], ["XLY", "Consumer discretionary"], ["XLP", "Consumer staples"], ["XLE", "Energy"], ["XLI", "Industrials"], ["XLB", "Materials"], ["XLU", "Utilities"], ["XLRE", "Real estate"], ["XLC", "Communication services"]]) },
-      companies([["AAPL", "Apple"], ["MSFT", "Microsoft"], ["NVDA", "NVIDIA"], ["GOOGL", "Alphabet (Google)"], ["AMZN", "Amazon"], ["META", "Meta Platforms"], ["AVGO", "Broadcom"], ["TSLA", "Tesla"], ["BRK-B", "Berkshire Hathaway B"], ["JPM", "JPMorgan Chase"], ["LLY", "Eli Lilly"], ["WMT", "Walmart"]]),
+      companies("us"),
     ],
   },
   {
@@ -99,7 +116,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The London Stock Exchange", city: "London", timeZone: "Europe/London", days: WEEKDAYS, sessions: [["08:00", "16:30"]] },
     groups: [
       indices(items([["^FTSE", "FTSE 100"], ["^FTMC", "FTSE 250"]])),
-      companies([["AZN.L", "AstraZeneca"], ["HSBA.L", "HSBC"], ["SHEL.L", "Shell"], ["ULVR.L", "Unilever"], ["RIO.L", "Rio Tinto"], ["RR.L", "Rolls-Royce"], ["BP.L", "BP"], ["GSK.L", "GSK"], ["REL.L", "RELX"], ["BARC.L", "Barclays"]]),
+      companies("uk"),
     ],
   },
   {
@@ -110,7 +127,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Dubai Financial Market", city: "Dubai", timeZone: "Asia/Dubai", days: WEEKDAYS, sessions: [["10:00", "15:00"]] },
     groups: [
       { ...indices(items([["DFMGI.AE", "DFM General Index (Dubai)"], ["FADGI.FGI", "FTSE ADX General (Abu Dhabi)"], ["UAE", "iShares MSCI UAE ETF"]])), note: "The two exchange indices come with the latest day only. The fund is listed in New York and tracks UAE shares in dollars." },
-      companies([["EMIRATESNBD.AE", "Emirates NBD"], ["EMAAR.AE", "Emaar Properties"], ["DEWA.AE", "DEWA"], ["DIB.AE", "Dubai Islamic Bank"]]),
+      companies("uae"),
     ],
   },
   {
@@ -121,7 +138,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Saudi Exchange (Tadawul)", city: "Riyadh", timeZone: "Asia/Riyadh", days: [0, 1, 2, 3, 4], sessions: [["10:00", "15:00"]] },
     groups: [
       { ...indices(items([["^TASI.SR", "Tadawul All Share (TASI)"], ["KSA", "iShares MSCI Saudi Arabia ETF"]])), note: "The exchange index comes with the latest day only. The fund is listed in New York and tracks Saudi shares in dollars." },
-      companies([["2222.SR", "Saudi Aramco"], ["1120.SR", "Al Rajhi Bank"], ["1180.SR", "Saudi National Bank"], ["7010.SR", "stc (Saudi Telecom)"], ["2010.SR", "SABIC"], ["1211.SR", "Ma'aden"], ["2082.SR", "ACWA Power"]]),
+      companies("saudi-arabia"),
     ],
   },
   {
@@ -132,7 +149,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Singapore Exchange (SGX)", city: "Singapore", timeZone: "Asia/Singapore", days: WEEKDAYS, sessions: [["09:00", "12:00"], ["13:00", "17:00"]] },
     groups: [
       indices(items([["^STI", "Straits Times Index"]])),
-      companies([["D05.SI", "DBS"], ["O39.SI", "OCBC Bank"], ["U11.SI", "UOB"], ["Z74.SI", "Singtel"], ["S68.SI", "Singapore Exchange"], ["C6L.SI", "Singapore Airlines"], ["BN4.SI", "Keppel"], ["F34.SI", "Wilmar International"]]),
+      companies("singapore"),
     ],
   },
   {
@@ -143,7 +160,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Tokyo Stock Exchange", city: "Tokyo", timeZone: "Asia/Tokyo", days: WEEKDAYS, sessions: [["09:00", "11:30"], ["12:30", "15:30"]] },
     groups: [
       { ...indices(items([["^N225", "Nikkei 225"], ["1306.T", "TOPIX ETF (Nomura)"], ["NIY=F", "Nikkei futures (CME, yen)"]])), note: "TOPIX is shown through the Nomura fund that tracks it." },
-      companies([["7203.T", "Toyota Motor"], ["8306.T", "Mitsubishi UFJ Financial"], ["6758.T", "Sony Group"], ["9984.T", "SoftBank Group"], ["9983.T", "Fast Retailing (Uniqlo)"], ["8035.T", "Tokyo Electron"], ["6861.T", "Keyence"], ["7974.T", "Nintendo"]]),
+      companies("japan"),
     ],
   },
   {
@@ -154,7 +171,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Hong Kong Exchange (HKEX)", city: "Hong Kong", timeZone: "Asia/Hong_Kong", days: WEEKDAYS, sessions: [["09:30", "12:00"], ["13:00", "16:00"]] },
     groups: [
       indices(items([["^HSI", "Hang Seng"], ["^HSCE", "Hang Seng China Enterprises"]])),
-      companies([["0700.HK", "Tencent"], ["9988.HK", "Alibaba"], ["0939.HK", "China Construction Bank"], ["0005.HK", "HSBC"], ["1299.HK", "AIA"], ["1810.HK", "Xiaomi"], ["3690.HK", "Meituan"], ["0388.HK", "HKEX"]]),
+      companies("hong-kong"),
     ],
   },
   {
@@ -165,7 +182,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Shanghai and Shenzhen exchanges", city: "Shanghai", timeZone: "Asia/Shanghai", days: WEEKDAYS, sessions: [["09:30", "11:30"], ["13:00", "15:00"]] },
     groups: [
       indices(items([["000001.SS", "SSE Composite"], ["399001.SZ", "Shenzhen Component"]])),
-      companies([["600519.SS", "Kweichow Moutai"], ["601398.SS", "ICBC"], ["601288.SS", "Agricultural Bank of China"], ["601857.SS", "PetroChina"], ["300750.SZ", "CATL"], ["002594.SZ", "BYD"], ["600036.SS", "China Merchants Bank"]]),
+      companies("china"),
     ],
   },
   {
@@ -176,7 +193,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Korea Exchange", city: "Seoul", timeZone: "Asia/Seoul", days: WEEKDAYS, sessions: [["09:00", "15:30"]] },
     groups: [
       indices(items([["^KS11", "KOSPI"], ["^KQ11", "KOSDAQ"]])),
-      companies([["005930.KS", "Samsung Electronics"], ["000660.KS", "SK hynix"], ["373220.KS", "LG Energy Solution"], ["207940.KS", "Samsung Biologics"], ["005380.KS", "Hyundai Motor"], ["035420.KS", "NAVER"]]),
+      companies("south-korea"),
     ],
   },
   {
@@ -187,7 +204,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Taiwan Stock Exchange", city: "Taipei", timeZone: "Asia/Taipei", days: WEEKDAYS, sessions: [["09:00", "13:30"]] },
     groups: [
       indices(items([["^TWII", "TAIEX"]])),
-      companies([["2330.TW", "TSMC"], ["2317.TW", "Hon Hai (Foxconn)"], ["2454.TW", "MediaTek"], ["2308.TW", "Delta Electronics"], ["2412.TW", "Chunghwa Telecom"], ["2881.TW", "Fubon Financial"]]),
+      companies("taiwan"),
     ],
   },
   {
@@ -198,7 +215,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Australian Securities Exchange (ASX)", city: "Sydney", timeZone: "Australia/Sydney", days: WEEKDAYS, sessions: [["10:00", "16:00"]] },
     groups: [
       indices(items([["^AXJO", "S&P/ASX 200"], ["^AORD", "All Ordinaries"]])),
-      companies([["CBA.AX", "Commonwealth Bank"], ["BHP.AX", "BHP"], ["CSL.AX", "CSL"], ["NAB.AX", "National Australia Bank"], ["WBC.AX", "Westpac"], ["ANZ.AX", "ANZ"], ["MQG.AX", "Macquarie"], ["WES.AX", "Wesfarmers"]]),
+      companies("australia"),
     ],
   },
   {
@@ -209,7 +226,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Toronto Stock Exchange", city: "Toronto", timeZone: "America/Toronto", days: WEEKDAYS, sessions: [["09:30", "16:00"]] },
     groups: [
       indices(items([["^GSPTSE", "S&P/TSX Composite"]])),
-      companies([["RY.TO", "Royal Bank of Canada"], ["TD.TO", "Toronto-Dominion Bank"], ["SHOP.TO", "Shopify"], ["ENB.TO", "Enbridge"], ["BN.TO", "Brookfield"], ["BMO.TO", "Bank of Montreal"], ["CNR.TO", "Canadian National Railway"], ["CNQ.TO", "Canadian Natural Resources"]]),
+      companies("canada"),
     ],
   },
   {
@@ -220,7 +237,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Xetra", city: "Frankfurt", timeZone: "Europe/Berlin", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^GDAXI", "DAX"], ["^MDAXI", "MDAX"], ["^TECDAX", "TecDAX"], ["^SDAXI", "SDAX"]])),
-      companies([["SAP.DE", "SAP"], ["SIE.DE", "Siemens"], ["ALV.DE", "Allianz"], ["DTE.DE", "Deutsche Telekom"], ["IFX.DE", "Infineon"], ["MBG.DE", "Mercedes-Benz"], ["BMW.DE", "BMW"], ["BAS.DE", "BASF"]]),
+      companies("germany"),
     ],
   },
   {
@@ -231,7 +248,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Euronext Paris", city: "Paris", timeZone: "Europe/Paris", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^FCHI", "CAC 40"]])),
-      companies([["MC.PA", "LVMH"], ["OR.PA", "L'Oréal"], ["RMS.PA", "Hermès"], ["TTE.PA", "TotalEnergies"], ["SAN.PA", "Sanofi"], ["AIR.PA", "Airbus"], ["SU.PA", "Schneider Electric"], ["BNP.PA", "BNP Paribas"]]),
+      companies("france"),
     ],
   },
   {
@@ -245,7 +262,7 @@ export const MARKETS: Market[] = [
         { symbol: "^STOXX50E", name: "Euro Stoxx 50", currency: "EUR" },
         ...items([["^STOXX", "Stoxx Europe 600"], ["^N100", "Euronext 100"], ["^GDAXI", "DAX (Germany)"], ["^FCHI", "CAC 40 (France)"], ["^FTSE", "FTSE 100 (UK)"], ["FTSEMIB.MI", "FTSE MIB (Italy)"], ["^IBEX", "IBEX 35 (Spain)"], ["^SSMI", "SMI (Switzerland)"], ["^AEX", "AEX (Netherlands)"]]),
       ]),
-      companies([["ASML.AS", "ASML (Netherlands)"], ["SAP.DE", "SAP (Germany)"], ["MC.PA", "LVMH (France)"], ["NOVO-B.CO", "Novo Nordisk (Denmark)"], ["NESN.SW", "Nestlé (Switzerland)"], ["NOVN.SW", "Novartis (Switzerland)"], ["ITX.MC", "Inditex (Spain)"], ["ENEL.MI", "Enel (Italy)"], ["ABI.BR", "AB InBev (Belgium)"]]),
+      companies("europe"),
     ],
   },
   {
@@ -256,7 +273,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The SIX Swiss Exchange", city: "Zurich", timeZone: "Europe/Zurich", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^SSMI", "Swiss Market Index (SMI)"], ["^SSHI", "Swiss Performance Index (SPI)"]])),
-      companies([["NESN.SW", "Nestlé"], ["NOVN.SW", "Novartis"], ["RO.SW", "Roche"], ["UBSG.SW", "UBS"], ["ZURN.SW", "Zurich Insurance"], ["ABBN.SW", "ABB"], ["CFR.SW", "Richemont"], ["LONN.SW", "Lonza"]]),
+      companies("switzerland"),
     ],
   },
   {
@@ -267,7 +284,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Borsa Italiana", city: "Milan", timeZone: "Europe/Rome", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["FTSEMIB.MI", "FTSE MIB"]])),
-      companies([["UCG.MI", "UniCredit"], ["ISP.MI", "Intesa Sanpaolo"], ["ENEL.MI", "Enel"], ["ENI.MI", "Eni"], ["RACE.MI", "Ferrari"], ["G.MI", "Generali"], ["LDO.MI", "Leonardo"], ["STLAM.MI", "Stellantis"]]),
+      companies("italy"),
     ],
   },
   {
@@ -278,7 +295,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Madrid Stock Exchange (BME)", city: "Madrid", timeZone: "Europe/Madrid", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^IBEX", "IBEX 35"]])),
-      companies([["ITX.MC", "Inditex (Zara)"], ["SAN.MC", "Banco Santander"], ["IBE.MC", "Iberdrola"], ["BBVA.MC", "BBVA"], ["CABK.MC", "CaixaBank"], ["FER.MC", "Ferrovial"], ["AMS.MC", "Amadeus"], ["TEF.MC", "Telefónica"]]),
+      companies("spain"),
     ],
   },
   {
@@ -289,7 +306,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Euronext Amsterdam", city: "Amsterdam", timeZone: "Europe/Amsterdam", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^AEX", "AEX"], ["^AMX", "AMX (mid caps)"]])),
-      companies([["ASML.AS", "ASML"], ["INGA.AS", "ING"], ["PRX.AS", "Prosus"], ["ADYEN.AS", "Adyen"], ["AD.AS", "Ahold Delhaize"], ["HEIA.AS", "Heineken"], ["PHIA.AS", "Philips"], ["WKL.AS", "Wolters Kluwer"]]),
+      companies("netherlands"),
     ],
   },
   {
@@ -300,7 +317,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Nasdaq Stockholm", city: "Stockholm", timeZone: "Europe/Stockholm", days: WEEKDAYS, sessions: [["09:00", "17:30"]] },
     groups: [
       indices(items([["^OMX", "OMX Stockholm 30"], ["^OMXSPI", "OMX Stockholm All-Share"]])),
-      companies([["INVE-B.ST", "Investor AB"], ["ATCO-A.ST", "Atlas Copco"], ["VOLV-B.ST", "Volvo"], ["ASSA-B.ST", "Assa Abloy"], ["SAND.ST", "Sandvik"], ["SEB-A.ST", "SEB"], ["ERIC-B.ST", "Ericsson"], ["HM-B.ST", "H&M"]]),
+      companies("sweden"),
     ],
   },
   {
@@ -311,7 +328,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Nasdaq Copenhagen", city: "Copenhagen", timeZone: "Europe/Copenhagen", days: WEEKDAYS, sessions: [["09:00", "17:00"]] },
     groups: [
       indices(items([["^OMXC25", "OMX Copenhagen 25"]])),
-      companies([["NOVO-B.CO", "Novo Nordisk"], ["DSV.CO", "DSV"], ["MAERSK-B.CO", "Maersk"], ["DANSKE.CO", "Danske Bank"], ["VWS.CO", "Vestas"], ["CARL-B.CO", "Carlsberg"]]),
+      companies("denmark"),
     ],
   },
   {
@@ -322,7 +339,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Oslo Børs", city: "Oslo", timeZone: "Europe/Oslo", days: WEEKDAYS, sessions: [["09:00", "16:30"]] },
     groups: [
       { ...indices(items([["OSEBX.OL", "Oslo Børs Benchmark (OSEBX)"], ["OBX.OL", "OBX"]])), note: "Both indices count dividends as reinvested." },
-      companies([["EQNR.OL", "Equinor"], ["DNB.OL", "DNB Bank"], ["NHY.OL", "Norsk Hydro"], ["TEL.OL", "Telenor"], ["MOWI.OL", "Mowi"]]),
+      companies("norway"),
     ],
   },
   {
@@ -333,7 +350,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Borsa Istanbul", city: "Istanbul", timeZone: "Europe/Istanbul", days: WEEKDAYS, sessions: [["10:00", "18:00"]] },
     groups: [
       indices(items([["XU100.IS", "BIST 100"]])),
-      companies([["THYAO.IS", "Turkish Airlines"], ["GARAN.IS", "Garanti BBVA"], ["KCHOL.IS", "Koç Holding"], ["ASELS.IS", "Aselsan"], ["TUPRS.IS", "Tüpraş"], ["AKBNK.IS", "Akbank"], ["BIMAS.IS", "BİM"]]),
+      companies("turkey"),
     ],
   },
   {
@@ -344,7 +361,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "B3", city: "São Paulo", timeZone: "America/Sao_Paulo", days: WEEKDAYS, sessions: [["10:00", "18:00"]], usSummer: [["10:00", "17:00"]] },
     groups: [
       indices(items([["^BVSP", "Ibovespa"]])),
-      companies([["PETR4.SA", "Petrobras"], ["VALE3.SA", "Vale"], ["ITUB4.SA", "Itaú Unibanco"], ["BBAS3.SA", "Banco do Brasil"], ["BBDC4.SA", "Bradesco"], ["WEGE3.SA", "WEG"], ["ABEV3.SA", "Ambev"], ["B3SA3.SA", "B3"]]),
+      companies("brazil"),
     ],
   },
   {
@@ -355,7 +372,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Mexican Stock Exchange (BMV)", city: "Mexico City", timeZone: "America/Mexico_City", days: WEEKDAYS, sessions: [["08:30", "15:00"]], usSummer: [["07:30", "14:00"]] },
     groups: [
       indices(items([["^MXX", "S&P/BMV IPC"]])),
-      companies([["WALMEX.MX", "Walmart de México"], ["AMXB.MX", "América Móvil"], ["GMEXICOB.MX", "Grupo México"], ["GFNORTEO.MX", "Banorte"], ["FEMSAUBD.MX", "FEMSA"], ["CEMEXCPO.MX", "Cemex"]]),
+      companies("mexico"),
     ],
   },
   {
@@ -366,7 +383,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Indonesia Stock Exchange (IDX)", city: "Jakarta", timeZone: "Asia/Jakarta", days: WEEKDAYS, sessions: [["09:00", "12:00"], ["13:30", "16:00"]], friday: [["09:00", "11:30"], ["14:00", "16:00"]] },
     groups: [
       indices(items([["^JKSE", "IDX Composite"]])),
-      companies([["BBCA.JK", "Bank Central Asia"], ["BBRI.JK", "Bank Rakyat Indonesia"], ["BMRI.JK", "Bank Mandiri"], ["TLKM.JK", "Telkom Indonesia"], ["ASII.JK", "Astra International"], ["BYAN.JK", "Bayan Resources"]]),
+      companies("indonesia"),
     ],
   },
   {
@@ -377,7 +394,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "Bursa Malaysia", city: "Kuala Lumpur", timeZone: "Asia/Kuala_Lumpur", days: WEEKDAYS, sessions: [["09:00", "12:30"], ["14:30", "17:00"]] },
     groups: [
       indices(items([["^KLSE", "FTSE Bursa Malaysia KLCI"]])),
-      companies([["1155.KL", "Maybank"], ["1295.KL", "Public Bank"], ["1023.KL", "CIMB"], ["5347.KL", "Tenaga Nasional"], ["5819.KL", "Hong Leong Bank"], ["5183.KL", "Petronas Chemicals"]]),
+      companies("malaysia"),
     ],
   },
   {
@@ -388,7 +405,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Stock Exchange of Thailand (SET)", city: "Bangkok", timeZone: "Asia/Bangkok", days: WEEKDAYS, sessions: [["10:00", "12:30"], ["14:00", "16:30"]] },
     groups: [
       { ...indices(items([["^SET.BK", "SET Index"], ["THD", "iShares MSCI Thailand ETF"]])), note: "The exchange index comes with the latest day only. The fund is listed in New York and tracks Thai shares in dollars." },
-      companies([["DELTA.BK", "Delta Electronics Thailand"], ["PTT.BK", "PTT"], ["ADVANC.BK", "Advanced Info Service"], ["AOT.BK", "Airports of Thailand"], ["SCB.BK", "SCB X"], ["CPALL.BK", "CP All"]]),
+      companies("thailand"),
     ],
   },
   {
@@ -399,7 +416,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The New Zealand Exchange (NZX)", city: "Wellington", timeZone: "Pacific/Auckland", days: WEEKDAYS, sessions: [["10:00", "16:45"]] },
     groups: [
       { ...indices(items([["^NZ50", "S&P/NZX 50"]])), note: "The index counts dividends as reinvested." },
-      companies([["FPH.NZ", "Fisher & Paykel Healthcare"], ["AIA.NZ", "Auckland Airport"], ["MEL.NZ", "Meridian Energy"], ["IFT.NZ", "Infratil"], ["SPK.NZ", "Spark"]]),
+      companies("new-zealand"),
     ],
   },
   {
@@ -410,7 +427,7 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Tel Aviv Stock Exchange", city: "Tel Aviv", timeZone: "Asia/Jerusalem", days: WEEKDAYS, sessions: [["10:00", "17:25"]], friday: [["10:00", "14:00"]] },
     groups: [
       indices(items([["TA35.TA", "TA-35"], ["^TA125.TA", "TA-125"]])),
-      companies([["TEVA.TA", "Teva Pharmaceutical"], ["LUMI.TA", "Bank Leumi"], ["POLI.TA", "Bank Hapoalim"], ["ESLT.TA", "Elbit Systems"], ["NICE.TA", "NICE"], ["ICL.TA", "ICL Group"]]),
+      companies("israel"),
     ],
   },
   {
@@ -421,7 +438,17 @@ export const MARKETS: Market[] = [
     hours: { exchange: "The Johannesburg Stock Exchange (JSE)", city: "Johannesburg", timeZone: "Africa/Johannesburg", days: WEEKDAYS, sessions: [["09:00", "17:00"]] },
     groups: [
       indices(items([["^J203.JO", "JSE All Share"]])),
-      companies([["NPN.JO", "Naspers"], ["CPI.JO", "Capitec"], ["FSR.JO", "FirstRand"], ["SBK.JO", "Standard Bank"], ["AGL.JO", "Anglo American"], ["MTN.JO", "MTN"], ["SOL.JO", "Sasol"]]),
+      companies("south-africa"),
+    ],
+  },
+  {
+    slug: "crypto", name: "crypto", label: "Crypto", type: "asset", region: "assets", everyDay: true,
+    heading: "Crypto prices today",
+    seoTitle: "Crypto Prices Today in INR: Bitcoin, Ethereum, Solana",
+    lead: "Bitcoin, Ethereum and other widely traded coins in rupees or dollars, how they have moved, and how India taxes them.",
+    groups: [
+      { id: "coins", title: "Coins", note: "A selection of widely traded coins, not a ranking.", items: items([["BTC-USD", "Bitcoin"], ["ETH-USD", "Ethereum"], ["BNB-USD", "BNB"], ["SOL-USD", "Solana"], ["XRP-USD", "XRP"], ["DOGE-USD", "Dogecoin"], ["ADA-USD", "Cardano"], ["TRX-USD", "TRON"], ["AVAX-USD", "Avalanche"], ["LINK-USD", "Chainlink"], ["DOT-USD", "Polkadot"], ["LTC-USD", "Litecoin"], ["BCH-USD", "Bitcoin Cash"], ["XLM-USD", "Stellar"], ["HBAR-USD", "Hedera"], ["SHIB-USD", "Shiba Inu"]]) },
+      { id: "stablecoins", title: "Stablecoins", note: "Meant to hold at one US dollar. A price away from it means the peg is under strain.", items: items([["USDT-USD", "Tether"], ["USDC-USD", "USD Coin"]]) },
     ],
   },
   {
@@ -466,6 +493,26 @@ const BY_SYMBOL = new Map(MARKETS.flatMap(marketItems).map((i) => [i.symbol, i])
 /** The listed instrument for a symbol, or null: the chart endpoint serves nothing else. */
 export const catalogItem = (symbol: unknown): MarketItem | null => (typeof symbol === "string" ? BY_SYMBOL.get(symbol) ?? null : null);
 
+/**
+ * Where an instrument has its own page: the first market that lists it, so the
+ * DAX and SAP belong to Germany and only what no country lists (the Euro Stoxx
+ * 50) to Europe. One address per instrument however many pages show it.
+ */
+export type Instrument = { item: MarketItem; market: Market; slug: string };
+const HOME_ORDER = [...MARKETS.filter((m) => m.slug !== "europe"), ...MARKETS.filter((m) => m.slug === "europe")];
+const HOMES = new Map<string, Instrument>();
+for (const market of HOME_ORDER) {
+  for (const item of marketItems(market)) if (!HOMES.has(item.symbol) && !LATEST_ONLY.has(item.symbol)) HOMES.set(item.symbol, { item, market, slug: itemSlug(item.name) });
+}
+const BY_PATH = new Map([...HOMES.values()].map((i) => [`${i.market.slug}/${i.slug}`, i]));
+export const INSTRUMENTS: Instrument[] = [...HOMES.values()];
+export const instrumentOf = (symbol: string): Instrument | null => HOMES.get(symbol) ?? null;
+export const instrumentAt = (market: string | undefined, slug: string | undefined): Instrument | null => BY_PATH.get(`${market}/${slug}`) ?? null;
+export const instrumentPath = (symbol: string): string | null => {
+  const home = HOMES.get(symbol);
+  return home ? `/global-markets/${home.market.slug}/${home.slug}` : null;
+};
+
 /** The page for a world-board country code ("US"), or null when it has none. */
 export const marketForCountry = (country: string | undefined): Market | null =>
   (country && MARKETS.find((m) => m.boardCountry === country)) || null;
@@ -479,4 +526,7 @@ export const COUNTRY_INDICATORS: { code: string; name: string }[] = [
   { code: "NY.GDP.PCAP.CD", name: "GDP per capita (current US$)" },
   { code: "FP.CPI.TOTL.ZG", name: "Inflation, consumer prices (annual %)" },
   { code: "SL.UEM.TOTL.ZS", name: "Unemployment, total (% of total labor force) (modeled ILO estimate)" },
+  { code: "SP.POP.TOTL", name: "Population, total" },
+  { code: "NE.EXP.GNFS.ZS", name: "Exports of goods and services (% of GDP)" },
+  { code: "BN.CAB.XOKA.GD.ZS", name: "Current account balance (% of GDP)" },
 ];

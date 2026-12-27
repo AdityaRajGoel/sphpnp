@@ -103,6 +103,11 @@ NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
 Mutual fund NAVs|select max(updated_at) from mf_schemes|3
 NPS NAVs (NPS Trust)|select max(nav_date) from nps_navs|5
 World Bank macro|select max(fetched_at) from macro_indicators|3
+Foreign markets - prices|select max(stats_at) from world_instruments|3
+Foreign markets - company accounts|select max(company_at) from world_instruments where company is not null|5
+Foreign markets - 95% of instruments current|select percentile_disc(0.05) within group (order by (stats->>'as_of')::date) from world_instruments where stats is not null|12
+Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
+Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3

@@ -124,7 +124,7 @@ export function summariseSeries(item: BoardItem, points: DailyPoint[], currency:
 }
 
 /** Yahoo quotes some markets in minor units; a return converts at the major currency's rate. */
-const MAJOR_UNIT: Record<string, string> = { GBp: "GBP", GBX: "GBP", ZAc: "ZAR", ZAC: "ZAR", ILA: "ILS" };
+export const MAJOR_UNIT: Record<string, string> = { GBp: "GBP", GBX: "GBP", ZAc: "ZAR", ZAC: "ZAR", ILA: "ILS", USX: "USD", USc: "USD" };
 
 /** Yahoo's units-per-dollar rate for a quote currency ("JPY=X"), or null for dollars / unknown. */
 export function fxSymbol(currency: string | null): string | null {

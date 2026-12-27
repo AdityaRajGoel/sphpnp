@@ -39,6 +39,12 @@ J=/opt/sphpnp/jobs/sync.sh
 50 22 * * 1-5   deploy flock -n /tmp/sync-price-analytics.lock $J loop sync-price-analytics 12
 45 6  * * 2-6   deploy flock -n /tmp/sync-global-markets.lock $J once sync-global-markets '{}' 150
 20 10 * * *     deploy flock -n /tmp/sync-macro.lock $J once sync-macro '{}' 60
+# Foreign markets (/global-markets/<market>/<item>), before the 04:30 rebuild: company accounts until every
+# one is under three days old (24 a call), then long-run prices for all ~530 instruments. Public reports
+# (CFTC, EIA, OECD, Fear & Greed) after they have published for the day.
+20 1  * * *     deploy flock -n /tmp/sync-world.lock $J loop sync-world 20
+40 3  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"prices"}' 170
+50 9  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"reports"}' 170
 0  10 * * 1-5   deploy flock -n /tmp/mospi.lock /opt/sphpnp/jobs/mospi.sh
 0  1  * * 2-6   deploy flock -n /tmp/sync-market-backfill.lock $J market-backfill
 

@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { CHART } from "@/components/markets/chart-kit";
 import { shortDate } from "@/lib/market-data";
-import { changeText, changeTone, rowFigure, rowRange, rowReturns, type LiveRates, type MarketRow, type ReturnKey } from "@/lib/market-pages";
+import { changeText, changeTone, instrumentPath, rowFigure, rowRange, rowReturns, type LiveRates, type MarketRow, type ReturnKey } from "@/lib/market-pages";
 
 const COLUMNS: { key: ReturnKey; label: string; title: string }[] = [
   { key: "day", label: "1D", title: "Change over the last session" },
@@ -87,10 +88,11 @@ export default function MarketTable({ caption, rows, shown, rates, asOf }: Props
           {ordered.map((r) => {
             const figure = rowFigure(r, shown, rates);
             const returns = rowReturns(r, shown);
+            const path = instrumentPath(r.symbol);
             return (
               <tr key={r.symbol} className="border-t hover:bg-muted/30">
                 <td className="px-4 py-2">
-                  <span className="font-semibold">{r.name}</span>
+                  {path ? <Link to={path} className="font-semibold underline-offset-4 hover:text-secondary hover:underline">{r.name}</Link> : <span className="font-semibold">{r.name}</span>}
                   {r.as_of !== asOf && <span className="ml-2 whitespace-nowrap text-xs font-normal text-muted-foreground">{shortDate(r.as_of)}</span>}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">

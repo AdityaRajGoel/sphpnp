@@ -7,6 +7,7 @@ import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
 import { fetchDealPartyRoutes } from './lib/deal-party-routes.mjs';
 import { writeRenamedStockPages } from './lib/renamed-stocks.mjs';
 import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
+import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
@@ -71,6 +72,7 @@ const routes = [
   '/markets/volatility',
   '/markets/delivery',
   '/global-markets',
+  '/global-markets/compare',
   ...worldMarketRoutes(),
   '/mutual-funds',
   '/nps',
@@ -232,8 +234,13 @@ async function captureOnce(browser, port, route) {
     }
     // Foreign prices come from a source that can be down. The page then says so and the
     // live app tries again, so unlike the lists above it is not a reason to fail the build.
-    if (route.startsWith('/global-markets/')) {
+    if (/^\/global-markets\/[^/]+$/.test(route)) {
       await page.waitForSelector('[data-list-state="ready"], [data-list-state="failed"]', { timeout: 25000 }).catch(() => {});
+    }
+    // An index's or company's own page reads our database, which the route itself came from:
+    // here a page without its figures is a failed capture, to be tried again.
+    if (/^\/global-markets\/[^/]+\/[^/]+$/.test(route)) {
+      await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 });
     }
     // Panels below the page's own data (results, red flags, peers, news) load
     // on their own queries. Wait until none is in flight so each is captured
@@ -381,6 +388,8 @@ async function prerender() {
       console.log(`Derived ${partyRoutes.length} bulk and block deal investor routes (index plus top parties).`);
       const unlistedRoutes = await fetchUnlistedRoutes();
       console.log(`Derived ${unlistedRoutes.length} unlisted company routes.`);
+      const instrumentRoutes = await fetchInstrumentRoutes();
+      console.log(`Derived ${instrumentRoutes.length} foreign index, company, commodity, currency and crypto routes.`);
 
       // New IPOs arrive several times a day, but pages are only prerendered on
       // deploy. vercel.json rewrites any /ipo/:slug without a file to this shell,
@@ -409,7 +418,7 @@ async function prerender() {
       // so a page that is not ready fails the build rather than shipping.
       // PRERENDER_ONLY=/,/screener captures just those routes, for checking a change locally.
       const only = process.env.PRERENDER_ONLY?.split(',').map((r) => r.trim()).filter(Boolean);
-      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...unlistedRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
+      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...unlistedRoutes, ...instrumentRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
       const total = queue.length;
       let next = 0;
       let done = 0;

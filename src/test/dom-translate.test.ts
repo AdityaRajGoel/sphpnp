@@ -40,6 +40,13 @@ describe("translateText", () => {
     expect(t.translate("Open the door")).toBeNull();
   });
 
+  it("takes the most exact pattern, whatever order the dictionary has them in", () => {
+    const t = new DomTranslator(document.body, { "What is {0}": "{0} क्या है", "What is the {0} price today?": "आज {0} का भाव क्या है?", "Market rate at {0}": "{0} की बाज़ार दर" });
+    expect(t.translate("What is the gold price today?")).toBe("आज gold का भाव क्या है?");
+    expect(t.translate("What is EBITDA")).toBe("EBITDA क्या है");
+    expect(t.translate("Market rate at 25 Dec 2026, 1:49 pm")).toBe("25 दिसंबर 2026, 1:49 pm की बाज़ार दर");
+  });
+
   it("returns null for text it does not know, data and blanks", () => {
     expect(translateText("RELIANCE", DICT)).toBeNull();
     expect(translateText("₹2,941.50", DICT)).toBeNull();

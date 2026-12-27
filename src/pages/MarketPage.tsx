@@ -15,9 +15,14 @@ import LiveIndicator from "@/components/ui/live-indicator";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import CountryEconomy from "@/components/world/CountryEconomy";
+import CryptoMood from "@/components/world/CryptoMood";
+import CryptoRules, { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
 import CurrencySelect from "@/components/world/CurrencySelect";
+import FundsAbroad from "@/components/world/FundsAbroad";
+import { CountryRates, WorldYields } from "@/components/world/InterestRates";
 import MarketChart from "@/components/world/MarketChart";
+import MarketDepth from "@/components/world/MarketDepth";
 import MarketHours, { MarketStatusLine } from "@/components/world/MarketHours";
 import MarketSwitcher from "@/components/world/MarketSwitcher";
 import MarketTable from "@/components/world/MarketTable";
@@ -26,6 +31,7 @@ import { useLiveRates } from "@/hooks/use-live-rates";
 import { symbolsDidNotAnswer } from "@/lib/format-market";
 import { marketDescription, marketFaq } from "@/lib/market-page-copy";
 import { LOCAL, changeText, convert, getMarketBoard, isPrice, marketBySlug, marketItems, money, type Market, type MarketBoard } from "@/lib/market-pages";
+import { getInstrument } from "@/lib/world-instruments";
 import NotFound from "@/pages/NotFound";
 
 const REFRESH_MS = 5 * 60_000;
@@ -76,6 +82,41 @@ function PriceTables({ market, board }: { market: Market; board: MarketBoard }) 
   );
 }
 
+/** "Of 20 companies, 12 rose and 7 fell in the last session." Counts, so a market can be read before its table is. */
+function Breadth({ market, board }: { market: Market; board: MarketBoard }) {
+  const listed = new Set(marketItems(market).filter((i) => i.sector).map((i) => i.symbol));
+  const rows = board.rows.filter((r) => listed.has(r.symbol) && r.day !== null);
+  if (rows.length < 5) return null;
+  const count = (test: (r: MarketBoard["rows"][number]) => boolean) => rows.filter(test).length;
+  const yearly = rows.filter((r) => r.year !== null);
+  return (
+    <p className="mt-6 text-sm text-muted-foreground">
+      Of the {rows.length} companies below, <strong className="font-semibold text-foreground">{count((r) => r.day! > 0)} rose</strong> and <strong className="font-semibold text-foreground">{count((r) => r.day! < 0)} fell</strong> in their last session
+      {yearly.length > 0 && <>; {yearly.filter((r) => r.year! > 0).length} of {yearly.length} are higher than a year ago</>}.
+    </p>
+  );
+}
+
+/** The crypto page's own sections: the market's mood, and how India treats it. */
+function CryptoSections() {
+  const { data } = useQuery({ queryKey: ["world-instrument", "BTC-USD"], queryFn: () => getInstrument("BTC-USD"), staleTime: 60 * 60_000, retry: 1 });
+  const mood = data?.extra?.mood;
+  return (
+    <>
+      {mood && (
+        <section aria-labelledby="mood" className="mt-12 scroll-mt-28">
+          <SectionHeading id="mood" title="Fear and greed" subtitle="The mood of the crypto market, from 0 (extreme fear) to 100 (extreme greed)." />
+          <div className="mt-4"><CryptoMood mood={mood} /></div>
+        </section>
+      )}
+      <section aria-labelledby="rules" className="mt-12 scroll-mt-28">
+        <SectionHeading id="rules" title="Tax and rules in India" />
+        <div className="mt-4"><CryptoRules /></div>
+      </section>
+    </>
+  );
+}
+
 /** What one unit of the market's currency costs in rupees now, and how that has moved in a year. */
 function RupeeStat({ code, year }: { code: string; year: number | null }) {
   const rate = convert(1, code, "INR", useLiveRates().data?.rates);
@@ -119,6 +160,7 @@ export default function MarketPage() {
         </PageHeader>
 
         <MarketSwitcher key={`switch-${market.slug}`} current={market.slug} />
+        {market.slug === "crypto" && <div className="mt-4"><CryptoNotice /></div>}
 
         {market.slug === "currencies" && (
           <section aria-labelledby="converter" className="mt-8 scroll-mt-28">
@@ -132,7 +174,10 @@ export default function MarketPage() {
         ) : !board.data ? (
           <Card className="mt-8 p-8 text-center text-sm text-muted-foreground">Prices for this market could not be loaded. Please try again in a few minutes.</Card>
         ) : (
-          <PriceTables key={`tables-${market.slug}`} market={market} board={board.data} />
+          <>
+            <Breadth market={market} board={board.data} />
+            <PriceTables key={`tables-${market.slug}`} market={market} board={board.data} />
+          </>
         )}
 
         {board.data?.curve && (
@@ -144,10 +189,12 @@ export default function MarketPage() {
 
         {board.data && (
           <section aria-labelledby="chart" className="mt-12 scroll-mt-28">
-            <SectionHeading id="chart" title="Price history" subtitle="Up to ten years for anything listed above." />
+            <SectionHeading id="chart" title={market.slug === "bonds" ? "Yield history" : "Price history"} subtitle="Up to ten years for anything listed above." />
             <div className="mt-4"><MarketChart key={market.slug} rows={board.data.rows} /></div>
           </section>
         )}
+
+        <MarketDepth key={`depth-${market.slug}`} market={market} />
 
         {market.hours && (
           <div className="mt-12 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
@@ -164,11 +211,16 @@ export default function MarketPage() {
           </div>
         )}
 
+        <CountryRates market={market} />
         <CountryEconomy market={market} />
+        <FundsAbroad market={market} />
+        {market.slug === "bonds" && <WorldYields />}
+        {market.slug === "crypto" && <CryptoSections />}
 
         <p className="mt-10 text-xs text-muted-foreground">
           Prices and rates from Yahoo Finance{market.slug === "bonds" ? "; the yield curve from the US Department of the Treasury" : ""}. Market data, not investment advice. See also{" "}
-          <Link to="/global-markets" className="underline underline-offset-4 hover:text-secondary">all world markets</Link> and{" "}
+          <Link to="/global-markets" className="underline underline-offset-4 hover:text-secondary">all world markets</Link>,{" "}
+          <Link to="/global-markets/compare" className="underline underline-offset-4 hover:text-secondary">markets compared</Link> and{" "}
           <Link to="/global-markets#invest-abroad" className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
         </p>
       </main>

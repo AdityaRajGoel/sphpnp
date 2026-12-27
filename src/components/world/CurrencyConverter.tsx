@@ -43,7 +43,7 @@ export default function CurrencyConverter({ from: startFrom = "USD", to: startTo
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto_minmax(0,1.4fr)] sm:items-end">
         <label htmlFor={`${id}-amount`} className="block text-sm">
           <span className="text-muted-foreground">Amount</span>
-          <Input id={`${id}-amount`} inputMode="decimal" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} aria-invalid={text !== "" && amount === null} aria-describedby={`${id}-result`} className="mt-1 h-11 tabular-nums md:h-9" />
+          <Input id={`${id}-amount`} inputMode="decimal" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} aria-invalid={text !== "" && amount === null} aria-describedby={`${id}-result`} className="mt-1 h-11 rounded-md tabular-nums md:h-9" />
         </label>
         <CurrencySelect id={`${id}-from`} label="From" value={from} onChange={setFrom} className="sm:flex-col sm:items-stretch sm:gap-1" />
         <Button type="button" variant="outline" size="icon" aria-label="Swap the currencies" className="h-11 w-11 justify-self-center max-sm:rotate-90 md:h-9 md:w-9" onClick={() => { setFrom(to); setTo(from); }}>

@@ -2,16 +2,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { INDIA_SLUG } from "@/lib/market-region";
 import type { LiveRates } from "../../supabase/functions/_shared/currency-list";
 import type { MarketBoard, MarketRow, Returns } from "../../supabase/functions/_shared/market-board";
+import { MAJOR_UNIT } from "../../supabase/functions/_shared/world-markets";
 import { COUNTRY_INDICATORS, MARKETS, marketBySlug, type Market, type MarketRegion } from "../../supabase/functions/_shared/market-catalog";
 
-export { MARKETS, MARKET_REGIONS, marketBySlug, marketForCountry, marketItems } from "../../supabase/functions/_shared/market-catalog";
+export { INSTRUMENTS, MARKETS, MARKET_REGIONS, instrumentAt, instrumentOf, instrumentPath, marketBySlug, marketForCountry, marketItems } from "../../supabase/functions/_shared/market-catalog";
 export { CURRENCIES } from "../../supabase/functions/_shared/currency-list";
 export type { LiveRates, Market, MarketBoard, MarketRegion, MarketRow, Returns };
+export type { Instrument, MarketItem } from "../../supabase/functions/_shared/market-catalog";
 export type { CurvePoint, TreasuryCurve } from "../../supabase/functions/_shared/market-board";
 
 /** The world board's own entry on the switcher. */
 export const WORLD_SLUG = "world";
 export const WORLD_HREF = "/global-markets";
+/** The page that sets every market side by side. */
+export const COMPARE_SLUG = "compare";
 const INDIA_HREF = "/market-pulse";
 export const marketHref = (slug: string): string =>
   slug === WORLD_SLUG ? WORLD_HREF : slug === INDIA_SLUG ? INDIA_HREF : `${WORLD_HREF}/${slug}`;
@@ -61,12 +65,9 @@ export async function countryFigures(code: string): Promise<CountryFigure[]> {
 // Money
 // ---------------------------------------------------------------------------
 
-/** Quotes in a hundredth of a currency: London pence, Johannesburg and US cents, Tel Aviv agorot. */
-const MINOR_UNITS: Record<string, string> = { GBp: "GBP", GBX: "GBP", ZAc: "ZAR", ZAC: "ZAR", ILA: "ILS", USX: "USD", USc: "USD" };
-
-/** A quoted price in whole currency: 13,916 pence is £139.16. */
+/** A quoted price in whole currency: 13,916 pence is £139.16. London, Johannesburg, Tel Aviv and some US futures quote in hundredths. */
 export function wholeUnits(value: number, currency: string): { value: number; currency: string } {
-  const major = MINOR_UNITS[currency];
+  const major = MAJOR_UNIT[currency];
   return major ? { value: value / 100, currency: major } : { value, currency };
 }
 

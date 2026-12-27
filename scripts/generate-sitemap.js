@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { fetchStockRoutes, fetchLiteStockRoutes } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
+import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
 import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 
@@ -54,6 +55,8 @@ const listRoutes = await fetchMarketListRoutes();
 const partyRoutes = await fetchDealPartyRoutes();
 // One page per unlisted company (dealer feed plus our own list).
 const unlistedRoutes = await fetchUnlistedRoutes();
+// One page per foreign index, company, commodity, currency, bond and coin with stored figures.
+const instrumentRoutes = await fetchInstrumentRoutes();
 
 // Google uses <lastmod> only while it stays accurate, and ignores priority and
 // changefreq. So only pages whose content really changes daily (market data,
@@ -79,6 +82,7 @@ const urls = [
   ...listRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: route === '/indices' ? '0.8' : '0.75', lastmod: today })),
   // Per-symbol stock pages (the screener's children)
   ...partyRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: route === PARTY_INDEX_ROUTE ? '0.7' : '0.5', lastmod: today })),
+  ...instrumentRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
   ...unlistedRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.6', lastmod: today })),
   ...stockRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.6', lastmod: today })),
   ...liteRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.4', lastmod: today })),
@@ -106,6 +110,7 @@ const urls = [
   { loc: '/markets/volatility',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/delivery',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/global-markets/compare', changefreq: 'daily', priority: '0.7', lastmod: today },
   ...worldMarketRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/nps',                 changefreq: 'daily',   priority: '0.7',  lastmod: today },

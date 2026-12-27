@@ -4,13 +4,17 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import { countryFigures, latestFigure, type CountryFigure, type Market } from "@/lib/market-pages";
 
 const usdLarge = (v: number) => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : `$${(v / 1e9).toFixed(0)} billion`);
-const percent = (v: number) => `${v.toFixed(1)}%`;
+const percent = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
+const people = (v: number) => (v >= 1e9 ? `${(v / 1e9).toFixed(2)} billion` : `${(v / 1e6).toFixed(1)} million`);
 const FIGURES: { code: string; label: string; format: (v: number) => string }[] = [
   { code: "NY.GDP.MKTP.CD", label: "Size of the economy (GDP)", format: usdLarge },
   { code: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", format: percent },
   { code: "NY.GDP.PCAP.CD", label: "GDP per person", format: (v) => `$${Math.round(v).toLocaleString("en-US")}` },
   { code: "FP.CPI.TOTL.ZG", label: "Inflation", format: percent },
   { code: "SL.UEM.TOTL.ZS", label: "Unemployment", format: percent },
+  { code: "SP.POP.TOTL", label: "Population", format: people },
+  { code: "NE.EXP.GNFS.ZS", label: "Exports, as a share of GDP", format: percent },
+  { code: "BN.CAB.XOKA.GD.ZS", label: "Current account, as a share of GDP", format: percent },
 ];
 
 const cell = (figure: CountryFigure | null, format: (v: number) => string) =>

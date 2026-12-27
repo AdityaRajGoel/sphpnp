@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
-import { MARKET_REGIONS, WORLD_HREF, WORLD_SLUG, marketHref, marketNames, regionMarkets, regionOf, type MarketRegion } from "@/lib/market-pages";
+import { COMPARE_SLUG, MARKET_REGIONS, WORLD_HREF, WORLD_SLUG, marketHref, marketNames, regionMarkets, regionOf, type MarketRegion } from "@/lib/market-pages";
 import { deviceTimeZone, marketSlugForZone, regionAnswered, rememberRegionAnswer } from "@/lib/market-region";
 import { isPrerender } from "@/lib/prerender";
 
@@ -80,6 +80,7 @@ export default function MarketSwitcher({ current, className = "" }: { current: s
         {MARKET_REGIONS.map((r) => (
           <ul key={r.id} hidden={region !== r.id} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&[hidden]]:hidden">
             <li><Link to={WORLD_HREF} aria-current={current === WORLD_SLUG ? "page" : undefined} className={chip(current === WORLD_SLUG)}>World</Link></li>
+            <li><Link to={marketHref(COMPARE_SLUG)} aria-current={current === COMPARE_SLUG ? "page" : undefined} className={chip(current === COMPARE_SLUG)}>Compare all</Link></li>
             {regionMarkets(r.id).map((m) => (
               <li key={m.slug}><Link to={m.href} aria-current={current === m.slug ? "page" : undefined} className={chip(current === m.slug)}>{m.label}</Link></li>
             ))}

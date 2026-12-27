@@ -38,9 +38,9 @@ describe("routes and the files behind them", () => {
   // A new kind of page ("/screens/:id") has to be added to the prerender script and the
   // sitemap by hand; this fails until someone says where its files come from.
   it("knows where the files for every kind of page come from", () => {
-    const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/-]*\/):[a-z]+"/g);
+    const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/:-]*\/):[a-z]+"/g);
     const built: Record<string, string> = {
-      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
+      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
       "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/screens/": "screenRoutes",
       "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
     };

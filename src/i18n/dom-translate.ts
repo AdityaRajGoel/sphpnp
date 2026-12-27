@@ -28,6 +28,10 @@ function hindiDate(day: string | undefined, month: string, year: string | undefi
   return [day, MONTHS[month.toLowerCase()], year].filter(Boolean).join(" ");
 }
 
+/** Hindi month names in a text that has no translation of its own: "25 Dec 2026, 1:49 pm". */
+const withHindiDates = (text: string): string =>
+  text.replace(TOKEN, (whole, day?: string, month?: string, year?: string) => (month && (day || year) ? hindiDate(day, month, year) : whole));
+
 /** The Hindi for one piece of text (exact phrase, or a phrase with numbers or dates), or null. */
 export function translateText(text: string, dict: Dictionary): string | null {
   const core = text.replace(/\s+/g, " ").trim();
@@ -53,7 +57,7 @@ export function translateText(text: string, dict: Dictionary): string | null {
   return lead + hindi.replace(PLACEHOLDER, (m, i) => values[Number(i)] ?? m) + trail;
 }
 
-type Pattern = { regex: RegExp; hindi: string };
+type Pattern = { regex: RegExp; hindi: string; /** Letters outside the placeholders. */ literal: number };
 
 /** Template keys indexed by their first or last literal word: "Open {0} stock page" under F:Open. */
 function buildPatternIndex(dict: Dictionary): Map<string, Pattern[]> {
@@ -72,9 +76,11 @@ function buildPatternIndex(dict: Dictionary): Map<string, Pattern[]> {
     let body = source[0];
     order.forEach((n, i) => { body += `(?<p${n}_${i}>.+?)` + source[i + 1]; });
     const bucket = index.get(key) ?? [];
-    bucket.push({ regex: new RegExp(`^${body}$`), hindi });
+    bucket.push({ regex: new RegExp(`^${body}$`), hindi, literal: en.replace(PLACEHOLDER, "").length });
     index.set(key, bucket);
   }
+  // The most exact wording first: "What is the {0} price today?" before "What is {0}".
+  index.forEach((bucket) => bucket.sort((a, b) => b.literal - a.literal));
   return index;
 }
 
@@ -101,7 +107,7 @@ export function translatePattern(text: string, dict: Dictionary): string | null 
     const values: Record<string, string> = {};
     for (const [name, value] of Object.entries(m.groups)) {
       const n = name.slice(1, name.indexOf("_"));
-      values[n] = translateText(value, dict) ?? value;
+      values[n] = translateText(value, dict) ?? withHindiDates(value);
     }
     const lead = text.match(/^\s*/)?.[0] ?? "";
     const trail = text.slice(lead.length).match(/\s*$/)?.[0] ?? "";

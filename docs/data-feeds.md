@@ -165,3 +165,19 @@ Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only pl
 | `unlisted_company_news`, kind `filing` | NSE debt-segment announcements (`{"dataset":"filings"}`), BSE through `scripts/host-unlisted-filings.mts` | Only companies with listed bonds file there: seven of ours | 19:05 IST daily |
 
 Left out on purpose: ICRA (its terms forbid collecting from the site), Zauba Corp and Tofler (their terms or robots file refuse it), and the Ministry's own search page (refuses servers).
+
+## Foreign markets, commodities, currencies and crypto (27 Dec 2026)
+
+Everything is stored in `world_instruments`, one row per page under `/global-markets/<market>/<item>`, so readers, crawlers and the site build never cause a call to Yahoo. The list of markets and items is `_shared/market-catalog.ts`. The live price on a page still comes from `fetch-market`, which the server keeps for a few minutes.
+
+| Step of `sync-world` | Source | Notes | Schedule |
+|---|---|---|---|
+| `{}` (companies) | Yahoo Finance fundamentals and dividend events | Yearly and interim accounts, valuation, dividends, splits. 24 companies a call, each at most every three days. If nobody answers, the batch stays due and the loop stops | 01:20 IST daily |
+| `{"step":"prices"}` | Yahoo Finance daily and monthly closes | Returns over one month to ten years, calendar years, risk, and the same in rupees. Rows of items no longer in the catalog are deleted | 03:40 IST daily, before the rebuild |
+| `{"step":"reports"}` | CFTC Commitments of Traders, EIA weekly gas storage (both US government, public domain); alternative.me Fear & Greed (credit beside the data); OECD ten-year and overnight rates (CC BY 4.0, credited) into `macro_monthly`, source `oecd` | Each source on its own, so one being down does not cost the others | 09:50 IST daily |
+
+Order matters on a new database: `prices`, then companies (their valuation needs a stored price), then `reports`. The sitemap and prerender scripts stop if the table is empty.
+
+Traps. The OECD server answers 500 to Deno's default `Accept-Language: *`. EIA's JSON starts with a byte-order mark. A country can stop reporting to the OECD without notice (Indonesia, December 2024): `currentRate` leaves out anything six months behind the newest. London, Johannesburg and Tel Aviv quote in hundredths (`MAJOR_UNIT`).
+
+Left out: SEC EDGAR (it requires a contact address in the User-Agent), World Bank commodity prices (licence of the `CM.MKT` series not confirmed).

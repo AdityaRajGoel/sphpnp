@@ -21,4 +21,15 @@ describe("useStackTable", () => {
     expect(row.cells[1].dataset.label).toBe("NAV (₹)");
     result.current(null);
   });
+
+  it("follows a heading that is translated in place", async () => {
+    const table = document.createElement("table");
+    table.innerHTML = "<thead><tr><th>Company</th><th>Market value</th></tr></thead><tbody><tr><td>Apple</td><td>₹1</td></tr></tbody>";
+    const { result } = renderHook(() => useStackTable());
+    result.current(table);
+    table.tHead!.rows[0].cells[1].firstChild!.nodeValue = "बाज़ार मूल्य";
+    await new Promise((r) => setTimeout(r, 0));
+    expect(table.tBodies[0].rows[0].cells[1].dataset.label).toBe("बाज़ार मूल्य");
+    result.current(null);
+  });
 });

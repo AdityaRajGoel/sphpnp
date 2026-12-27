@@ -8,7 +8,7 @@
 // served, so this cannot be used as an open quote proxy. Answers are kept in
 // memory; nothing is stored.
 import { catalogItem, marketBySlug, marketItems, type Market } from "../_shared/market-catalog.ts";
-import { liveRates, marketRow, quotedAt, rupeeRate, treasuryCurve, type FxSeries, type MarketBoard, type TreasuryCurve } from "../_shared/market-board.ts";
+import { EVERY_DAY_SESSIONS, liveRates, marketRow, quotedAt, rupeeRate, treasuryCurve, type FxSeries, type MarketBoard, type TreasuryCurve } from "../_shared/market-board.ts";
 import { CURRENCIES } from "../_shared/currency-list.ts";
 import { chartPoints, fxSymbol } from "../_shared/world-markets.ts";
 import { fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
@@ -25,8 +25,8 @@ const CHART_CACHE_MS = 60 * MINUTE;
 const RATES_CACHE_MS = MINUTE;
 /** A refresh that comes back mostly empty does not replace a fuller answer this recent. */
 const KEEP_FULLER_MS = 24 * 60 * MINUTE;
-/** Answers held at once; the oldest goes first. Every market plus the charts people open. */
-const MAX_KEPT = 150;
+/** Answers held at once; the oldest goes first. Every market plus the charts people open, a few kB each. */
+const MAX_KEPT = 300;
 
 /** Chart ranges a page offers, and the bar size for each. */
 const CHART_INTERVALS: Record<string, string> = { "1y": "1d", "5y": "1wk", "10y": "1mo" };
@@ -59,8 +59,8 @@ async function buildMarket(market: Market): Promise<MarketBoard> {
   ]);
 
   // Rupee returns need USD/INR and the dollar rate of every currency quoted on
-  // the page. Currency, commodity and bond pages have no rupee view.
-  const withRupees = market.type === "country";
+  // the page. Currency and bond pages have no rupee view.
+  const withRupees = market.type === "country" || marketItems(market).some((i) => (i.kind ?? "price") === "price");
   const currencyOf = new Map(items.map((i) => [i.symbol, i.currency ?? chartPoints(charts.get(i.symbol)).currency]));
   const quotedIn = [market.currency ?? null, ...currencyOf.values()].map(fxSymbol).filter((s): s is string => s !== null);
   const fxCharts = withRupees ? await fetchCharts([USD_INR, ...quotedIn], "1y") : new Map<string, unknown>();
@@ -74,7 +74,8 @@ async function buildMarket(market: Market): Promise<MarketBoard> {
     return unitsPerDollar.length > 0 ? { unitsPerDollar, usdInr } : null;
   };
 
-  const rows = items.map((item) => marketRow(item, charts.get(item.symbol), fxFor(currencyOf.get(item.symbol) ?? null)));
+  const sessions = market.everyDay ? EVERY_DAY_SESSIONS : undefined;
+  const rows = items.map((item) => marketRow(item, charts.get(item.symbol), fxFor(currencyOf.get(item.symbol) ?? null), Date.now(), sessions));
   const home = market.currency ? fxFor(market.currency) : null;
   // Company quotes only: a country fund in New York or a futures contract trades on the exchange's holidays.
   const companies = market.groups.find((g) => g.id === "companies")?.items ?? [];

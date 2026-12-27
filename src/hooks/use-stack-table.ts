@@ -4,8 +4,9 @@ import { useCallback, useRef } from "react";
  * Ref callback for a table that reads as cards on phones (the `stack-table`
  * class in index.css): copies each column heading onto its cells as
  * data-label, which the phone styles print above the value. Re-runs when the
- * table's rows change (sorting, filtering, paging); it writes attributes only,
- * and watches child lists only, so it never triggers itself.
+ * table's rows change (sorting, filtering, paging) and when a heading's words
+ * do (the Hindi switch rewrites them in place); it writes attributes only and
+ * watches none, so it never triggers itself.
  */
 export function useStackTable() {
   const observer = useRef<MutationObserver | null>(null);
@@ -32,5 +33,6 @@ export function useStackTable() {
     label();
     observer.current = new MutationObserver(label);
     observer.current.observe(table, { childList: true, subtree: true });
+    if (table.tHead) observer.current.observe(table.tHead, { childList: true, characterData: true, subtree: true });
   }, []);
 }

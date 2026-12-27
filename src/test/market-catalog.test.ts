@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CURRENCIES } from "../../supabase/functions/_shared/currency-list";
-import { catalogItem, marketBySlug, marketForCountry, marketItems, MARKETS, MARKET_REGIONS, WORLD_BANK_COUNTRIES } from "../../supabase/functions/_shared/market-catalog";
+import { catalogItem, instrumentAt, instrumentOf, instrumentPath, INSTRUMENTS, marketBySlug, marketForCountry, marketItems, MARKETS, MARKET_REGIONS, WORLD_BANK_COUNTRIES } from "../../supabase/functions/_shared/market-catalog";
+import { itemSlug } from "../../supabase/functions/_shared/item-slug";
 import { WORLD_INDICES } from "../../supabase/functions/_shared/world-markets";
 import { marketDescription, marketFaq } from "@/lib/market-page-copy";
 import { INDIA_SLUG, marketSlugForZone } from "@/lib/market-region";
@@ -94,5 +95,30 @@ describe("the reader's region", () => {
       const slug = marketSlugForZone(zone);
       if (slug) expect(pages.has(slug), `${zone} ${slug}`).toBe(true);
     }
+  });
+});
+
+describe("instrument pages", () => {
+  it("gives every instrument one address of its own", () => {
+    const paths = INSTRUMENTS.map((i) => instrumentPath(i.item.symbol));
+    expect(new Set(paths).size).toBe(INSTRUMENTS.length);
+    for (const path of paths) expect(path).toMatch(/^\/global-markets\/[a-z-]+\/[a-z0-9]+(-[a-z0-9]+)*$/);
+    // "compare" is a page of its own beside the markets.
+    expect(marketBySlug("compare")).toBeNull();
+  });
+  it("keeps a company under its own country, not under Europe", () => {
+    expect(instrumentPath("SAP.DE")).toBe("/global-markets/germany/sap");
+    expect(instrumentPath("ABI.BR")).toBe("/global-markets/europe/ab-inbev-belgium");
+    expect(instrumentAt("germany", "sap")?.item.symbol).toBe("SAP.DE");
+    expect(instrumentAt("europe", "sap-germany")).toBeNull();
+    expect(instrumentAt("germany", undefined)).toBeNull();
+    expect(instrumentOf("GME")).toBeNull();
+    expect(instrumentPath("GME")).toBeNull();
+  });
+  it("writes names as plain addresses", () => {
+    expect(["S&P 500", "Hermès", "L'Oréal", "Ørsted", "Şişecam", "Yapı Kredi", "McDonald's", "H&M"].map(itemSlug)).toEqual(["sp-500", "hermes", "loreal", "orsted", "sisecam", "yapi-kredi", "mcdonalds", "hm"]);
+  });
+  it("gives every company a line of business", () => {
+    for (const m of MARKETS) for (const i of m.groups.find((g) => g.id === "companies")?.items ?? []) expect(i.sector, i.symbol).toBeTruthy();
   });
 });

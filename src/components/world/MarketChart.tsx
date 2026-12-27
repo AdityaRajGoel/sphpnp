@@ -15,6 +15,9 @@ const RANGES: { key: ChartRange; label: string; words: string }[] = [
 ];
 const yearLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 
+/** Coins and futures have no dividends to leave out. */
+const PAYS_NOTHING = /(-USD|=F)$/;
+
 /** One instrument's closes over one, five or ten years, in its own currency. */
 export default function MarketChart({ rows }: { rows: MarketRow[] }) {
   const choices = rows.filter((r) => r.history);
@@ -37,16 +40,19 @@ export default function MarketChart({ rows }: { rows: MarketRow[] }) {
   const last = data[data.length - 1];
   const change = !first || !last ? null : pick.kind === "yield" ? last.close - first.close : (last.close / first.close - 1) * 100;
   const words = RANGES.find((r) => r.key === range)!.words;
+  const paysDividends = (pick.kind === "price" || pick.kind === "index") && !PAYS_NOTHING.test(pick.symbol);
 
   return (
     <Card className="min-w-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Chart</span>
-          <select value={pick.symbol} onChange={(e) => setSymbol(e.target.value)} className="h-11 min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium md:h-9">
-            {choices.map((r) => <option key={r.symbol} value={r.symbol}>{r.name}</option>)}
-          </select>
-        </label>
+        {choices.length > 1 ? (
+          <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Chart</span>
+            <select value={pick.symbol} onChange={(e) => setSymbol(e.target.value)} className="h-11 min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium md:h-9">
+              {choices.map((r) => <option key={r.symbol} value={r.symbol}>{r.name}</option>)}
+            </select>
+          </label>
+        ) : <span className="text-sm font-medium">{pick.name}</span>}
         <div role="group" aria-label="Chart range" className={segmentTrack}>
           {RANGES.map((r) => (
             <button key={r.key} type="button" aria-pressed={range === r.key} className={segmentItem(range === r.key)} onClick={() => setRange(r.key)}>{r.label}</button>
@@ -74,7 +80,7 @@ export default function MarketChart({ rows }: { rows: MarketRow[] }) {
           </ResponsiveContainer>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{range === "1y" ? "Daily" : range === "5y" ? "Weekly" : "Monthly"} closes in the local currency, before dividends unless the name says otherwise.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{range === "1y" ? "Daily" : range === "5y" ? "Weekly" : "Monthly"} closes{paysDividends ? " in the local currency, before dividends unless the name says otherwise" : ""}.</p>
     </Card>
   );
 }

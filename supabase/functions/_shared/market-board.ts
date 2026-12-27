@@ -5,7 +5,7 @@
  */
 import { CURRENCIES, type LiveRate } from "./currency-list.ts";
 import type { ItemKind, MarketItem } from "./market-catalog.ts";
-import { chartPoints, fxSymbol, inDollars, summariseSeries, type DailyPoint } from "./world-markets.ts";
+import { chartPoints, fxSymbol, inDollars, type DailyPoint } from "./world-markets.ts";
 
 export type Returns = { day: number | null; week: number | null; month: number | null; quarter: number | null; year: number | null };
 export type MarketRow = Returns & {
@@ -46,7 +46,10 @@ const MAX_QUOTE_AGE_DAYS = 14;
 /** Fewer sessions than this is not a 52-week range. */
 const MIN_RANGE_SESSIONS = 200;
 /** Sessions back for week, month and quarter, as on the world board. */
-const SESSIONS = { day: 1, week: 5, month: 21, quarter: 62 } as const;
+export type Sessions = { day: number; week: number; month: number; quarter: number };
+const SESSIONS: Sessions = { day: 1, week: 5, month: 21, quarter: 62 };
+/** Crypto trades every day, so its closes back are calendar days. */
+export const EVERY_DAY_SESSIONS: Sessions = { day: 1, week: 7, month: 30, quarter: 91 };
 
 const shiftDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const usable = (points: DailyPoint[]) => points.filter((p) => Number.isFinite(p.close) && p.close > 0);
@@ -62,12 +65,13 @@ function yearBase(points: DailyPoint[]): number | null {
 }
 
 /** Percentage returns of a price series, oldest first. */
-export function priceReturns(points: DailyPoint[]): Returns {
+export function priceReturns(points: DailyPoint[], sessions: Sessions = SESSIONS): Returns {
   const series = usable(points);
-  const row = summariseSeries({ symbol: "", name: "", group: "world" }, series, null);
-  if (!row) return NO_RETURNS;
-  const base = yearBase(series);
-  return { day: row.day, week: row.week, month: row.month, quarter: row.quarter, year: base ? (row.last / base - 1) * 100 : null };
+  const closes = series.map((p) => p.close);
+  const last = closes[closes.length - 1];
+  const since = (base: number | null | undefined) => (base ? (last / base - 1) * 100 : null);
+  const back = (n: number) => since(closes[closes.length - 1 - n]);
+  return closes.length < 2 ? NO_RETURNS : { day: back(sessions.day), week: back(sessions.week), month: back(sessions.month), quarter: back(sessions.quarter), year: since(yearBase(series)) };
 }
 
 /** Changes of a yield in percentage points: "up 2%" would be wrong for a move from 5.0% to 5.1%. */
@@ -107,7 +111,7 @@ export type FxSeries = { unitsPerDollar: DailyPoint[] | null; usdInr: DailyPoint
  * single bar (the Gulf indices) the day's change comes from the close before
  * it, which Yahoo sends as chartPreviousClose, and the longer periods stay null.
  */
-export function marketRow(item: MarketItem, raw: unknown, fx: FxSeries | null, now: number = Date.now()): MarketRow | null {
+export function marketRow(item: MarketItem, raw: unknown, fx: FxSeries | null, now: number = Date.now(), sessions: Sessions = SESSIONS): MarketRow | null {
   const { points: all, currency } = chartPoints(raw);
   const points = usable(all);
   const last = points[points.length - 1];
@@ -118,7 +122,7 @@ export function marketRow(item: MarketItem, raw: unknown, fx: FxSeries | null, n
   const history = points.length > 1;
   const previous = chartMeta(raw).chartPreviousClose;
   const single: Returns = { ...NO_RETURNS, day: !history && typeof previous === "number" && previous > 0 ? (last.close / previous - 1) * 100 : null };
-  const returns = !history ? single : isYield ? yieldChanges(points) : priceReturns(points);
+  const returns = !history ? single : isYield ? yieldChanges(points) : priceReturns(points, sessions);
 
   const closes = points.map((p) => p.close);
   const fullYear = closes.length >= MIN_RANGE_SESSIONS;
@@ -136,7 +140,7 @@ export function marketRow(item: MarketItem, raw: unknown, fx: FxSeries | null, n
     low52: fullYear ? Math.min(...closes) : null,
     spark: history ? closes.slice(-22) : [],
     history,
-    inr: rupees.length > 1 ? priceReturns(rupees) : null,
+    inr: rupees.length > 1 ? priceReturns(rupees, sessions) : null,
   };
 }
 
