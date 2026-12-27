@@ -149,13 +149,33 @@ function figuresIn(row: TableCell[], columns: Column[]): Map<Measure, string> | 
 const figure = (text: string): number | null | undefined =>
   /^not\b/i.test(text) ? null : cellValue(text.replace(/^(?:₹|Rs\.?|INR|[*#^@$])\s*/i, "").replace(/\s+(?=[(*^#@$&])/g, ""));
 
+const OWN_UNIT = /^(?:₹|Rs\.?|INR)?\s*(\d[\d,]*(?:\.\d+)?)\s*(million|mn|lakhs?|lacs?|crores?)\b[\s*#^]*(?:\(\w{1,3}\))*$/i;
+const NOT_WORKED_OUT = /ascertain|quantif|determin/i;
+const FOREIGN = /US\$|\bUSD\b|[€£]/i;
+/** An amount in rupees: null where the company has not worked it out or gives part of it in another currency, undefined for anything else that is not one. */
+function amountIn(text: string, unit: number | null): number | null | undefined {
+  const own = OWN_UNIT.exec(text);
+  if (own) return rupees(Number(own[1].replace(/,/g, "")), unitOf(own[2]));
+  if (NOT_WORKED_OUT.test(text.replace(/\s/g, "")) || FOREIGN.test(text)) return null;
+  const value = figure(text);
+  return value === undefined ? undefined : rupees(value, unit);
+}
+
+/** Disciplinary action is asked about promoters only, so some leave that cell empty for the others. Any other blank is a figure not read. */
+const mayBeBlank = (key: Measure, party: Group["party"]): boolean => key === "disciplinary" && party !== "promoters" && party !== "leaders";
+
 function rowFrom(group: Group, columns: Column[], unit: number | null): ProspectusCases | null {
-  const values = new Map(columns.map((c) => [c.key, figure(group.cells.get(c.key) ?? "")]));
+  const read = ({ key }: Column): number | null | undefined => {
+    const text = group.cells.get(key);
+    if (text === undefined) return mayBeBlank(key, group.party) ? null : undefined;
+    return key === "amount" ? amountIn(text, unit) : figure(text);
+  };
+  const values = new Map(columns.map((c) => [c.key, read(c)]));
   if ([...values.values()].some((v) => v === undefined) || !group.party || group.party === "other") return null;
   const of = (key: Measure): number | null => values.get(key) ?? null;
   return {
     party: group.party, side: group.side, criminal: of("criminal"), tax: add(of("tax"), of("indirect")), regulatory: of("regulatory"),
-    disciplinary: of("disciplinary"), civil: add(of("civil"), of("other")), amount: rupees(of("amount"), unit),
+    disciplinary: of("disciplinary"), civil: add(of("civil"), of("other")), amount: of("amount"),
   };
 }
 

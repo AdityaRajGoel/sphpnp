@@ -97,6 +97,29 @@ describe("the table of legal cases", () => {
   });
 });
 
+describe("cells the format lets a company leave open", () => {
+  const withRow = (label: string, ...cells: (string | null)[]) => [{ page: 40, rows: CASES.map((r): TableCell[] => (r[0][2] === label ? caseRow(label, ...cells) : r)) }];
+  const directors = (...cells: (string | null)[]) => parseTables(withRow("Against our Directors", ...cells)).cases.find((c) => c.party === "directors" && c.side === "against");
+
+  it("takes no figure for disciplinary action, which is only asked about promoters, but no other blank", () => {
+    expect(directors("Nil", "4", "Nil", null, "Nil", "0.01")).toMatchObject({ tax: 4, disciplinary: null, civil: 0 });
+    expect(directors("Nil", null, "Nil", "Nil", "Nil", "0.01")).toBeUndefined();
+    const promoters = CASES.map((r) => r.map(([l, t, text]): TableCell => [l, t, text.replace("Directors (other than", "Promoters").replace("Promoters)", "Promoters").replace("our Directors", "our Promoters")]));
+    expect(parseTables([{ page: 40, rows: promoters.map((r) => (r[0][2] === "Against our Promoters" ? r.filter((c) => c[0] !== EDGES[4]) : r)) }]).cases).toEqual([]);
+  });
+  it("reads an amount with a unit of its own, and none where it is not worked out or in two currencies", () => {
+    const amount = (text: string) => directors("Nil", "4", "Nil", "Nil", "Nil", text)?.amount;
+    expect(amount("₹108,477\nmillion")).toBe(108_477_000_000);
+    expect(amount("₹ 2.5 crores*")).toBe(25_000_000);
+    expect(amount("Unascertaina\nble")).toBeNull();
+    expect(amount("Not quantifiable")).toBeNull();
+    expect(amount("₹440,631\nmillion\nUS$ 4.13\nbillion(2)")).toBeNull();
+  });
+  it("still gives nothing for an amount that is not one", () => {
+    expect(directors("Nil", "4", "Nil", "Nil", "Nil", "1,2 see note")).toBeUndefined();
+  });
+});
+
 const row = (over: Partial<ProspectusCases>): ProspectusCases => ({ party: "company", side: "against", criminal: 0, tax: 1, regulatory: 0, disciplinary: null, civil: 0, amount: null, ...over });
 
 describe("agreedBoard", () => {
