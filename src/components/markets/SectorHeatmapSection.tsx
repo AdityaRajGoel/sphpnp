@@ -1,4 +1,4 @@
-import { changeWhen } from "@/lib/price-session";
+import { newestSession } from "@/lib/price-session";
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
@@ -33,13 +33,13 @@ function Tile({ x = 0, y = 0, width = 0, height = 0, depth, name, changePct = 0 
   );
 }
 
-function TileTooltip({ active, payload }: { active?: boolean; payload?: { payload: SectorTile }[] }) {
+function TileTooltip({ active, payload, when }: { active?: boolean; payload?: { payload: SectorTile }[]; when: string }) {
   const tile = payload?.[0]?.payload;
   if (!active || !tile?.name) return null;
   return (
     <div style={tooltipStyle.contentStyle} className="px-3 py-2">
       <div className="font-semibold">{tile.name}</div>
-      <div className="tabular-nums">{pct(tile.changePct)} {changeWhen(new Date().toISOString())}</div>
+      <div className="tabular-nums">{pct(tile.changePct)} {when}</div>
       <div className="text-muted-foreground">{tile.count} stocks · {lakhCrore(tile.cap)}</div>
     </div>
   );
@@ -49,7 +49,8 @@ function TileTooltip({ active, payload }: { active?: boolean; payload?: { payloa
 export default function SectorHeatmapSection() {
   const navigate = useNavigate();
   const { stocks, loading } = useScreenerStocks();
-  const tiles = useMemo(() => sectorTiles(stocks), [stocks]);
+  const { rows, when } = useMemo(() => newestSession(stocks), [stocks]);
+  const tiles = useMemo(() => sectorTiles(rows), [rows]);
 
   return (
     <section aria-labelledby="sector-heatmap" className="scroll-mt-24">
@@ -80,12 +81,12 @@ export default function SectorHeatmapSection() {
                     if (slug) navigate(`/sectors/${slug}`);
                   }}
                 >
-                  <Tooltip content={<TileTooltip />} />
+                  <Tooltip content={<TileTooltip when={when} />} />
                 </Treemap>
               </ResponsiveContainer>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-              <span>Change today:</span>
+              <span>Change {when}:</span>
               {[-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5].map((v) => (
                 <span key={v} className="inline-flex items-center gap-1.5">
                   <span className="h-3 w-5 rounded-sm bg-card" style={{ background: fill(v) }} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { changeWhen } from "@/lib/price-session";
+import { newestSession } from "@/lib/price-session";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { TrendingUp, TrendingDown, Activity, ArrowUpToLine, ArrowDownToLine, LineChart, IndianRupee } from "lucide-react";
@@ -12,6 +12,7 @@ export type MoverStock = {
   volume: number;
   high_52: number;
   low_52: number;
+  updated_at: string;
 };
 
 type TabId = "gainers" | "losers" | "active" | "turnover" | "high" | "low";
@@ -43,8 +44,10 @@ interface MarketMoversProps {
 const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
   const [tab, setTab] = useState<TabId>("gainers");
 
+  const session = useMemo(() => newestSession(stocks), [stocks]);
+  const { when } = session;
   const rows = useMemo(() => {
-    const withPrice = stocks.filter((s) => s.price > 0);
+    const withPrice = session.rows.filter((s) => s.price > 0);
     switch (tab) {
       case "gainers":
         return [...withPrice].sort((a, b) => b.change_pct - a.change_pct).slice(0, TOP_N);
@@ -70,9 +73,8 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
       default:
         return [];
     }
-  }, [stocks, tab]);
+  }, [session, tab]);
 
-  const when = changeWhen(new Date().toISOString());
   // The metric shown on the right of each row depends on the active tab.
   const metric = (s: MoverStock) => {
     if (tab === "active") return { text: fmtVol(s.volume), cls: "text-brand-orange", sub: "Volume" };

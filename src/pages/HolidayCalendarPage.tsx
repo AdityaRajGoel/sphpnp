@@ -24,6 +24,7 @@ import { istToday, trackedSymbols, upcomingEvents } from "@/lib/market-data";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayName = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
 const dayMonth = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const counted = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 const daysFrom = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 const EXCHANGE_BADGE: Record<Exchange, string> = {
@@ -102,8 +103,8 @@ const HolidayCalendarPage = () => {
         <p className="mb-6 rounded-xl border bg-card px-4 py-3 text-sm sm:text-base"><strong className="font-semibold">Is the stock market open today?</strong> {faqs[0].a}</p>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-          <StatCard icon={daysUntilNext === 0 ? PartyPopper : Clock} label="Next holiday" value={daysUntilNext === null ? "—" : daysUntilNext === 0 ? "Today" : `${daysUntilNext} days`} note={nextHoliday ? `${nextHoliday.name}, ${dayMonth(nextHoliday.date)}` : "None left this year"} />
-          <StatCard icon={Timer} label="Next NSE monthly expiry" value={nextMonthly ? dayMonth(nextMonthly.date) : "—"} note={nextMonthly ? `${tradingDaysBetween(today, nextMonthly.date)} sessions away${nextMonthly.shifted ? " · moved for a holiday" : ""}` : ""} />
+          <StatCard icon={daysUntilNext === 0 ? PartyPopper : Clock} label="Next holiday" value={daysUntilNext === null ? "—" : daysUntilNext === 0 ? "Today" : counted(daysUntilNext, "day")} note={nextHoliday ? `${nextHoliday.name}, ${dayMonth(nextHoliday.date)}` : "None left this year"} />
+          <StatCard icon={Timer} label="Next NSE monthly expiry" value={nextMonthly ? dayMonth(nextMonthly.date) : "—"} note={nextMonthly ? `${nextMonthly.date === today ? "Today" : `${counted(tradingDaysBetween(today, nextMonthly.date), "session")} away`}${nextMonthly.shifted ? " · moved for a holiday" : ""}` : ""} />
           <StatCard icon={CalendarClock} label="Sessions left in the year" value={String(sessionsLeftInYear)} note="NSE trading days after today" />
           <StatCard icon={Landmark} label="Holidays" value={`${holidays.length - pastCount} of ${holidays.length}`} note={`still to come · ${pastCount} past`} />
         </div>
@@ -128,7 +129,7 @@ const HolidayCalendarPage = () => {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className={`font-medium truncate ${isPast ? "text-muted-foreground" : ""}`}>{h.name}{isToday && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-xs font-bold text-secondary-foreground">TODAY</span>}</div>
-                      <div className="text-xs text-muted-foreground">{dayName(h.date)}{isPast ? " · past" : !isToday && ` · in ${daysFrom(today, h.date)} days`}</div>
+                      <div className="text-xs text-muted-foreground">{dayName(h.date)}{isPast ? " · past" : !isToday && ` · in ${counted(daysFrom(today, h.date), "day")}`}</div>
                     </div>
                     <div className="flex shrink-0 flex-wrap justify-end gap-1">{h.exchanges.map((ex) => <Badge key={ex} className={`px-1.5 text-xs ${EXCHANGE_BADGE[ex]}`}>{ex}</Badge>)}</div>
                   </Card>

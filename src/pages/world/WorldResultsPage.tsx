@@ -58,7 +58,7 @@ export default function WorldResultsPage() {
       market={market}
       crumb="Results"
       state={next.isLoading ? "loading" : stateOf(found)}
-      stats={found.data && <HeaderStat label={`${dayMonth(from)} to ${dayMonth(to)}`} value={`${found.data.length} companies`} />}
+      stats={found.data && <HeaderStat label={`${dayMonth(from)} to ${dayMonth(to)}`} value={`${found.data.length} ${found.data.length === 1 ? "company" : "companies"}`} />}
       faq={[
         { q: "Are these dates certain?", a: "Not all of them. A date marked expected is worked out from when the company reported in earlier years, and moves once the company announces its own. Dates without the mark come from the company." },
         { q: "Which day is a date in?", a: "The date where the company is based. A US company that reports after its market closes does so early the next morning in India." },
