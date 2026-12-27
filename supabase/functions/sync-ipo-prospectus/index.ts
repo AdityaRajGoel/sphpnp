@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200) =>
 const MAX_READINGS = 50;
 
 type Client = ReturnType<typeof createClient>;
-type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; tried_url: string };
+type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; money: ProspectusReading["money"]; tried_url: string };
 
 async function due(sb: Client): Promise<Response> {
   const [ipos, facts] = await Promise.all([
@@ -32,7 +32,7 @@ async function store(sb: Client, input: unknown[]): Promise<Response> {
   const slugs = readings.map((r) => r.slug);
   const [known, held] = await Promise.all([
     sb.from("ipos").select("slug").in("slug", slugs),
-    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,tried_url").in("ipo_slug", slugs),
+    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,money,tried_url").in("ipo_slug", slugs),
   ]);
   const failed = known.error ?? held.error;
   if (failed) { console.error("sync-ipo-prospectus read failed:", failed); return json({ error: "could not read stored facts" }, 500); }
@@ -47,7 +47,7 @@ async function store(sb: Client, input: unknown[]): Promise<Response> {
     const { error } = poorer
       ? await sb.from("ipo_company_facts").update({ tried_url: r.document.url }).eq("ipo_slug", r.slug)
       : await sb.from("ipo_company_facts").upsert({
-        ipo_slug: r.slug, cin: r.cin, auditors: r.auditors, directors: r.directors, cases: r.cases,
+        ipo_slug: r.slug, cin: r.cin, auditors: r.auditors, directors: r.directors, cases: r.cases, money: r.money,
         document_kind: r.document.kind, document_url: r.document.url, document_date: r.document.date, tried_url: r.document.url, read_at: now,
       });
     if (error) { console.error(`sync-ipo-prospectus write failed for ${r.slug}:`, error); return json({ error: "could not store the facts", stored }, 500); }

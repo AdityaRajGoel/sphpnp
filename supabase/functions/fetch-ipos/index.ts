@@ -76,7 +76,7 @@ async function exchangeRecords(supabase: ReturnType<typeof client>, slug?: strin
 
 /** Read from the prospectus by sync-ipo-prospectus. The page is complete without it, so a failure is logged and left out. */
 async function companyFactsFor(supabase: ReturnType<typeof client>, slug: string): Promise<Record<string, unknown> | null> {
-  const { data, error } = await supabase.from("ipo_company_facts").select("cin,auditors,directors,cases,document_kind,document_url,document_date").eq("ipo_slug", slug).maybeSingle();
+  const { data, error } = await supabase.from("ipo_company_facts").select("cin,auditors,directors,cases,money,document_kind,document_url,document_date").eq("ipo_slug", slug).maybeSingle();
   if (error) console.error("company facts skipped:", error.message);
   return data;
 }

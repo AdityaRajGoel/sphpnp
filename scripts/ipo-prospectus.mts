@@ -1,5 +1,5 @@
 // Reads the prospectus of each IPO for what it says about the company: registration number,
-// auditors, board and the count of legal cases. Posts the figures, never the document, to
+// auditors, board, the count of legal cases, and what the money is for. Posts the figures, never the document, to
 // sync-ipo-prospectus. Runs on a GitHub machine (.github/workflows/ipo-prospectus.yml), which
 // has a PDF reader; the server has none.
 //
@@ -14,15 +14,17 @@
 //   --minutes  stop starting new ones after this long (default 40)
 //   --again    also read documents that were read before
 //   --dry    read the IPO list from IPO_LIST (a file) and write the figures to a file; posts nothing
-// Env: SYNC_URL, SUPABASE_ANON_KEY, MARKET_SYNC_SECRET. Needs pdftotext,
+// Env: SYNC_URL, SUPABASE_ANON_KEY, MARKET_SYNC_SECRET; KEEP_PDF and KEEP_TEXT name folders that keep
+// what was read, so a changed reader can be tried again without another download. Needs pdftotext,
 // unzip and python3 with PyMuPDF (PYTHON names the interpreter); without PyMuPDF only the text is read.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseProspectus, type ProspectusFacts } from "../supabase/functions/_shared/prospectus.ts";
 import { agreedBoard, agreedCases, type PageTable, parseTables } from "../supabase/functions/_shared/prospectus-cells.ts";
+import { parseMoney } from "../supabase/functions/_shared/prospectus-money.ts";
 import { documentFor, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
@@ -31,6 +33,7 @@ const LIMIT = Number(option("--limit") ?? 12);
 const dry = option("--dry");
 const again = process.argv.includes("--again");
 const keepText = process.env.KEEP_TEXT;
+const keepPdf = process.env.KEEP_PDF;
 const FETCH_TIMEOUT_MS = 90_000;
 const DELAY_MS = 2_000;
 const MAX_BYTES = 80e6;
@@ -111,7 +114,7 @@ function textOf(pdf: string, folder: string): string {
   return readFileSync(text, "utf8");
 }
 
-/** The board and case tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
+/** The board, case and money tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
 function tablesOf(pdf: string, folder: string): PageTable[] {
   const out = join(folder, "tables.json");
   try {
@@ -131,7 +134,7 @@ function together(laidOut: string, tables: PageTable[]): ProspectusFacts {
   if (cells.cases.length && text.cases.length && !cases.length) console.log("  the two readings of the case table differ: left out");
   const directors = agreedBoard(cells.directors, text.directors, laidOut);
   if ((cells.directors.length || text.directors.length) && !directors.length) console.log("  the names on the board are not sure: left out");
-  return { ...text, directors, cases };
+  return { ...text, directors, cases, money: parseMoney(tables) };
 }
 
 async function read(slug: string, document: ProspectusDocument) {
@@ -139,7 +142,9 @@ async function read(slug: string, document: ProspectusDocument) {
   try {
     const kept = keepText ? join(keepText, `${slug}.txt`) : null;
     if (kept && existsSync(kept)) return { slug, document, ...parseProspectus(readFileSync(kept, "utf8")) };
-    const pdf = await pdfOf(document.url, folder);
+    const held = keepPdf ? join(keepPdf, `${slug}.pdf`) : null;
+    const pdf = held && existsSync(held) ? held : await pdfOf(document.url, folder);
+    if (held && pdf !== held) copyFileSync(pdf, held);
     const text = textOf(pdf, folder);
     if (kept) writeFileSync(kept, text);
     return { slug, document, ...together(text, tablesOf(pdf, folder)) };

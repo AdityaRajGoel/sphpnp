@@ -1,4 +1,5 @@
 import type { ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
+import type { ProspectusMoney } from "../../supabase/functions/_shared/prospectus-money";
 import type { ProspectusKind } from "../../supabase/functions/_shared/prospectus-documents";
 import { supabase } from "@/integrations/supabase/client";
 import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
@@ -94,6 +95,8 @@ export type IpoCompanyFacts = {
   auditors: string[];
   directors: { name: string; designation: string }[];
   cases: ProspectusCases[];
+  /** Missing until the server's functions send it. */
+  money?: ProspectusMoney;
   document_kind: ProspectusKind;
   document_url: string;
   document_date: string | null;

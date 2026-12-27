@@ -26,6 +26,7 @@ import IpoCompanyCard from "@/components/ipo/IpoCompanyCard";
 import IpoLegalCard from "@/components/ipo/IpoLegalCard";
 import IpoSummaryCard from "@/components/ipo/IpoSummaryCard";
 import { withoutCompanySections } from "@/lib/ipo-company";
+import { withProspectusMoney } from "@/lib/ipo-money";
 import IPOPageSections from "@/components/ipo/IPOPageSections";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -120,7 +121,7 @@ export default function IpoDetailPage() {
           </CardContent></Card>
         )}
         <IpoInContext ipo={ipo} />
-        <IPOPageSections sections={withoutCompanySections(ipo.details?.sections ?? [])} fetchedAt={ipo.details_fetched_at} />
+        <IPOPageSections sections={withProspectusMoney(withoutCompanySections(ipo.details?.sections ?? []), ipo.company_facts)} fetchedAt={ipo.details_fetched_at} />
         <Card><CardContent className="p-4 md:p-6">
           <SectionTitle icon={Newspaper} title={`${ipo.name} IPO in the news`} subtitle="Recent coverage in the financial press. Headlines are the publishers' own; verify details with the RHP." />
           {news.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No coverage found yet.</p> : (

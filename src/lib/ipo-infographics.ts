@@ -212,7 +212,7 @@ function objectsChart(rows: string[][]): SectionInfographic | null {
   }
 
   if (bars.length < 2) return null;
-  const unit = clean(header[amountColumn]).replace(/^est\.?\s*amt\.?\s*/i, "").replace(/[()]/g, "").trim();
+  const unit = clean(header[amountColumn]).replace(/^(?:est\.?\s*)?(?:amt|amount)\.?\s*/i, "").replace(/[()]/g, "").trim();
   return {
     kind: "magnitude",
     caption: `What the proceeds are earmarked for${unit ? ` (${unit})` : ""}.`,

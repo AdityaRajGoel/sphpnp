@@ -10,7 +10,8 @@ import { add, type CaseParty, cellValue, checked, partyOf, type ProspectusCases,
 
 /** Left edge, right edge, text. */
 export type TableCell = [number, number, string];
-export interface PageTable { page: number; rows: TableCell[][] }
+/** `kind` marks the tables found for prospectus-money.ts; `above` is the text just over them, which can hold their unit. */
+export interface PageTable { page: number; rows: TableCell[][]; kind?: "money"; above?: string }
 
 /** A cell that holds a director number and nothing else: an address can carry an eight-digit telephone number. */
 const DIN = /^\W*(?:DIN\W*)?\d{8}\W*$/i;
@@ -271,9 +272,13 @@ const firstOf = <T>(tables: PageTable[], read: (at: number) => T[] | null): T[] 
 };
 
 export interface TableFacts { directors: ProspectusDirector[]; cases: ProspectusCases[] }
-export const parseTables = (tables: PageTable[]): TableFacts => ({
-  directors: firstOf(tables, (i) => boardAt(tables, i)), cases: firstOf(tables, (i) => { const grid = casesAt(tables, i); return grid.length ? grid : namedCasesAt(tables, i); }),
-});
+export const parseTables = (found: PageTable[]): TableFacts => {
+  const tables = found.filter((t) => !t.kind);
+  return {
+    directors: firstOf(tables, (i) => boardAt(tables, i)),
+    cases: firstOf(tables, (i) => { const grid = casesAt(tables, i); return grid.length ? grid : namedCasesAt(tables, i); }),
+  };
+};
 
 const COUNTS = ["criminal", "tax", "regulatory", "disciplinary", "civil"] as const;
 /** Cases "by" a party with no row for those against it: the table was cut short. */

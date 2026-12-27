@@ -125,6 +125,16 @@ describe("cleanReading", () => {
     expect(cleanReading({ ...reading, document: { ...reading.document, url: "http://www.bseindia.com/a.pdf" } })).toBeNull();
     expect(cleanReading({ ...reading, slug: "../x" })).toBeNull();
     expect(cleanReading(null)).toBeNull();
+  });
+  it("takes a money table whole or not at all", () => {
+    const uses = [{ label: "Working capital", amount: 1_100_000_000 }, { label: "General corporate purposes", amount: 212_500_000.4 }];
+    const money = (over: unknown) => cleanReading({ ...reading, money: over })?.money;
+    expect(money({ uses, expenses: [] })).toEqual({ uses: [uses[0], { ...uses[1], amount: 212_500_000 }], expenses: [] });
+    expect(money({ uses: [...uses, { label: "<b>x</b>", amount: 5 }] })).toEqual({ uses: [], expenses: [] });
+    expect(money({ uses: [...uses, { label: "A plant", amount: 9e15 }] })).toEqual({ uses: [], expenses: [] });
+    expect(money(undefined)).toEqual({ uses: [], expenses: [] });
+  });
+  it("refuses names that carry markup or numbers", () => {
     expect(cleanReading({ ...reading, cin: "abc", directors: [{ name: "<b>Asha</b>", designation: "Director" }, { name: "Asha 01234567", designation: "Director" }] })).toMatchObject({ cin: null, directors: [] });
   });
 });

@@ -1,9 +1,11 @@
 /**
  * What an IPO prospectus says about the company itself, read from `pdftotext -layout` output:
- * its registration number, auditor, board, and the count of legal cases it discloses.
+ * its registration number, auditor, board, and the count of legal cases it discloses. What the
+ * money is for comes from the ruled tables alone (prospectus-money.ts).
  */
 import { parseBoard, type ProspectusDirector } from "./prospectus-board.ts";
 import { type CaseParty, parseCases, type ProspectusCases } from "./prospectus-cases.ts";
+import type { MoneyLine, ProspectusMoney } from "./prospectus-money.ts";
 import { isExchangeDocument, type ProspectusDocument, type ProspectusKind } from "./prospectus-documents.ts";
 
 export interface ProspectusFacts {
@@ -11,6 +13,7 @@ export interface ProspectusFacts {
   auditors: string[];
   directors: ProspectusDirector[];
   cases: ProspectusCases[];
+  money: ProspectusMoney;
 }
 
 /** The cover pages. The tables wanted all come later, and the contents list in between names them. */
@@ -58,7 +61,7 @@ function statutoryAuditors(lines: string[]): string[] {
 
 export function parseProspectus(text: string): ProspectusFacts {
   const lines = text.split(/\r?\n/);
-  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES) };
+  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES), money: { uses: [], expenses: [] } };
 }
 
 export interface ProspectusReading extends ProspectusFacts { slug: string; document: ProspectusDocument }
@@ -67,6 +70,9 @@ const KINDS: ProspectusKind[] = ["prospectus", "rhp", "drhp"];
 const PARTIES: CaseParty[] = ["company", "subsidiaries", "promoters", "directors", "leaders"];
 const CIN = /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/;
 const MAX_ROWS = 20;
+const MAX_LABEL = 400;
+/** ₹10 lakh crore: more than any issue, so a larger amount is a wrong unit. */
+const MAX_AMOUNT = 1e13;
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" ? value as Record<string, unknown> : {});
 const rows = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.slice(0, MAX_ROWS).map(record) : []);
@@ -74,6 +80,13 @@ const rows = (value: unknown): Record<string, unknown>[] => (Array.isArray(value
 const text = (value: unknown, max: number): string | null =>
   typeof value === "string" && value.trim() !== "" && value.length <= max && !/\d{5}|[<>]/.test(value) ? squash(value) : null;
 const figure = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null);
+
+const moneyLines = (value: unknown): MoneyLine[] => rows(value).flatMap((line) => {
+  const label = text(line.label, MAX_LABEL), amount = figure(line.amount);
+  return label && amount && amount <= MAX_AMOUNT ? [{ label, amount: Math.round(amount) }] : [];
+});
+/** All of a list or none of it: a line refused here would leave the rest short of its total. */
+const wholeList = (value: unknown): MoneyLine[] => { const lines = moneyLines(value); return Array.isArray(value) && lines.length === value.length ? lines : []; };
 
 /** A posted reading, field by field; null when it names no known kind of document. */
 export function cleanReading(value: unknown): ProspectusReading | null {
@@ -97,9 +110,10 @@ export function cleanReading(value: unknown): ProspectusReading | null {
       const side = c.side === "against" || c.side === "by" ? c.side : null;
       return party && side ? [{ party, side, criminal: figure(c.criminal), tax: figure(c.tax), regulatory: figure(c.regulatory), disciplinary: figure(c.disciplinary), civil: figure(c.civil), amount: figure(c.amount) }] : [];
     }),
+    money: { uses: wholeList(record(input.money).uses), expenses: wholeList(record(input.money).expenses) },
   };
 }
 
-/** How many of the four things a reading found: a later document replaces an earlier one that found no more. */
+/** How many of these things a reading found: a later document replaces an earlier one that found no more. */
 export const completeness = (facts: ProspectusFacts): number =>
-  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0].filter(Boolean).length;
+  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0, facts.money.uses.length > 0, facts.money.expenses.length > 0].filter(Boolean).length;

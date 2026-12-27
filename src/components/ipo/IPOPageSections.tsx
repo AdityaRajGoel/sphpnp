@@ -8,6 +8,7 @@ import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 import IPOSectionViewToggle, { SECTION_VIEW_KEY, type SectionView } from "@/components/ipo/IPOSectionViewToggle";
 import { AutoTerm } from "@/components/ui/term";
 import { cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable, isPriceJourneyTable, joinKeyValueTables, unifyRupeeColumns } from "@/lib/ipo-sections";
+import { CUT_SHORT_NOTE, withCutNote } from "@/lib/ipo-money";
 import { layoutSections } from "@/lib/ipo-section-layout";
 
 /** "IPO Open Fri, Sep 18, 2026" -> ["IPO Open", "Fri, Sep 18, 2026"]: the timetable's one-line steps. */
@@ -188,11 +189,14 @@ function SectionLines({ lines, full }: { lines: string[]; full: boolean }) {
   );
 }
 
+/** A table that lost its last rows has no chart: the bars would pass for the whole. */
+const chartOf = (section: IpoPageSection) => (section.lines.includes(CUT_SHORT_NOTE) ? null : deriveSectionInfographic(section));
+
 function SectionCard({ section, view, full }: { section: IpoPageSection; view: SectionView; full: boolean }) {
   // A chart for the handful of sections that have an honest one; the rest (registrar, lead
   // managers, contact details) are unchanged. It sits ABOVE the table rather than replacing
   // any of it - the table is still the record, and the figures being drawn are its own.
-  const chart = deriveSectionInfographic(section);
+  const chart = chartOf(section);
   const title = decodeEntities(section.title);
   // "...towards the following objects:" introduces the table, so it goes above it.
   const intro = section.tables.length > 0 ? section.lines.filter((line) => line.endsWith(":")) : [];
@@ -226,7 +230,7 @@ function SectionCard({ section, view, full }: { section: IpoPageSection; view: S
 export default function IPOPageSections({ sections, fetchedAt }: { sections: IpoPageSection[]; fetchedAt: string | null }) {
   const [view, setView] = useSectionView();
   // Brokers' Subscribe/Avoid counts are never shown (research only); fetch-ipos drops them too.
-  const shown = sections.filter((section) => !/recommendation/i.test(section.title)).map(displaySection).filter((section) => section.tables.length > 0 || section.lines.length > 0);
+  const shown = sections.filter((section) => !/recommendation/i.test(section.title)).map((section) => displaySection(withCutNote(section))).filter((section) => section.tables.length > 0 || section.lines.length > 0);
   if (shown.length === 0) return null;
   return (
     <section aria-labelledby="issue-page-heading">
@@ -244,7 +248,7 @@ export default function IPOPageSections({ sections, fetchedAt }: { sections: Ipo
         <IPOSectionViewToggle value={view} onChange={setView} />
       </div>
       <div className="mt-4 space-y-4">
-        {layoutSections(shown, (section) => deriveSectionInfographic(section) !== null).map((row) => (row.length === 1
+        {layoutSections(shown, (section) => chartOf(section) !== null).map((row) => (row.length === 1
           ? <SectionCard key={row[0].title} section={row[0]} view={view} full />
           : (
             <div key={row[0].title} className="grid gap-4 lg:grid-cols-2">
