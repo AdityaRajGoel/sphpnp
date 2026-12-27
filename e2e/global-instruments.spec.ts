@@ -23,7 +23,7 @@ const stats = (row: ReturnType<typeof price>) => ({
 });
 const year = (end: string, revenue: number) => ({
   end, revenue, gross: revenue * 0.4, operating: revenue * 0.3, net: revenue * 0.25, assets: revenue, equity: revenue / 2, debt: revenue / 4,
-  cash: null, current_assets: null, current_liabilities: null, operating_cash: revenue * 0.3, capex: null, free_cash: null,
+  cash: null, current_assets: null, current_liabilities: null, operating_cash: revenue * 0.3, capex: null, free_cash: null, shares: null,
 });
 const facts = (cap: number) => ({ cap_usd: cap, cap_inr: cap * 90, pe: 30, pb: 15, eps: 8.98, year_end: "2025-12-31", margin: 25, roe: 50, debt_equity: 0.5, revenue_growth: 10, dividend_yield: 0.5, as_of: "2026-12-24" });
 const stored = (symbol: string, name: string, over: object = {}) => ({ symbol, name, stats: stats(price(symbol, name, 100)), returns: returns(20), inr: returns(27), years: [[2025, 10, 14], [2026, 20, 27]], growth: null, risk, company: null, facts: null, extra: null, ...over });

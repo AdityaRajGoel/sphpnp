@@ -113,6 +113,12 @@ describe("comparable facts", () => {
     const later = { ...company, quarterly: [{ ...company.quarterly[0], equity: 125 }] };
     expect(companyFacts(later, null, perUsd).pb).toBe(8);
   });
+  it("falls back on the shares in issue when the quote has no market value, unless the company reports in another currency", () => {
+    const silent = { ...company, valuation: { ...VALUE, currency: "USD", market_cap: null }, annual: company.annual.map((y) => ({ ...y, shares: 50 })) };
+    const quote = { price: 4, currency: "USD", as_of: "2026-12-24" };
+    expect(companyFacts(silent, quote, perUsd)).toMatchObject({ cap_usd: 200, pb: 1.67 });
+    expect(companyFacts({ ...silent, valuation: { ...VALUE, market_cap: null } }, quote, perUsd).cap_usd).toBeNull();
+  });
   it("leaves the market value and its ratios out when the currency's rate is unknown", () => {
     const facts = companyFacts({ ...company, valuation: { ...VALUE, currency: "XYZ", pe: null } }, null, perUsd);
     expect([facts.cap_usd, facts.cap_inr, facts.pb, facts.pe]).toEqual([null, null, null, null]);

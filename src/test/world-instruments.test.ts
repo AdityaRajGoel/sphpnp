@@ -7,7 +7,7 @@ import { COMPARE_SYMBOLS, comparedReturns, comparedRows, comparedYears } from "@
 import { NIFTY, alignGrowth, bigDollars, bigRupees, currentRate, dividendsByYear, nearestPeers, plain, scaleFor, signed, signedTone, statementSections, type LongReturns, type LongRow, type Statement } from "@/lib/world-instruments";
 import { instrumentRoutes } from "../../scripts/lib/instrument-routes.mjs";
 
-const EMPTY: Statement = { end: "2025-12-31", revenue: null, gross: null, operating: null, net: null, assets: null, equity: null, debt: null, cash: null, current_assets: null, current_liabilities: null, operating_cash: null, capex: null, free_cash: null };
+const EMPTY: Statement = { end: "2025-12-31", revenue: null, gross: null, operating: null, net: null, shares: null, assets: null, equity: null, debt: null, cash: null, current_assets: null, current_liabilities: null, operating_cash: null, capex: null, free_cash: null };
 const year = (end: string, over: Partial<Statement>): Statement => ({ ...EMPTY, end, ...over });
 const returns = (y1: number | null, y5: number | null = null): LongReturns => ({ m1: null, m3: null, m6: null, y1, y3: null, y5, y10: null });
 const longRow = (symbol: string, over: Partial<LongRow> = {}): LongRow => ({ symbol, name: symbol, returns: returns(5), inr: returns(9), years: [[2025, 1, 2]], risk: null, facts: null, ...over });

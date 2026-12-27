@@ -16,6 +16,7 @@ const FIELDS = {
   TotalAssets: "assets", StockholdersEquity: "equity", TotalDebt: "debt", CashAndCashEquivalents: "cash",
   CurrentAssets: "current_assets", CurrentLiabilities: "current_liabilities",
   OperatingCashFlow: "operating_cash", CapitalExpenditure: "capex", FreeCashFlow: "free_cash",
+  OrdinarySharesNumber: "shares",
 } as const;
 type Field = (typeof FIELDS)[keyof typeof FIELDS];
 export type Statement = { end: string } & Record<Field, number | null>;
@@ -205,15 +206,20 @@ export function companyFacts(company: Company, quote: { price: number; currency:
     return typeof amount === "number" && rate ? amount / rate : null;
   };
   const worth = company.valuation;
-  const capUsd = dollars(worth?.market_cap, worth?.currency);
-  const equity = [...company.quarterly].reverse().find((q) => q.equity !== null)?.equity ?? latest?.equity;
+  const newest = (field: "equity" | "shares") => [...company.quarterly].reverse().find((q) => q[field] !== null)?.[field] ?? latest?.[field] ?? null;
+  const price = quote ? (MAJOR_UNIT[quote.currency] ? quote.price / 100 : quote.price) : null;
+  // The quote list never gives the server a market value for a few companies (ANZ, Kweichow Moutai). A company that
+  // reports in another currency may trade as receipts for several shares or part of one, so it gets no stand-in.
+  const shares = worth?.currency && worth.currency === company.currency ? newest("shares") : null;
+  const cap = worth?.market_cap ?? (shares !== null && price !== null ? shares * price : null);
+  const capUsd = dollars(cap, worth?.currency);
+  const equity = newest("equity");
   // The accounts are often in another currency than the shares, so both sides go through dollars.
   const against = (amount: number | null | undefined) => sane(ratio(capUsd, dollars(amount, company.currency), 1));
   const own = against(company.net_12m);
   const quotedPe = worth?.pe ?? null;
   const mixedUp = own !== null && quotedPe !== null && (quotedPe > own * UNITS_APART || quotedPe < own / UNITS_APART);
   const inr = perUsd.get("INR");
-  const price = quote ? (MAJOR_UNIT[quote.currency] ? quote.price / 100 : quote.price) : null;
   return {
     cap_usd: capUsd && Math.round(capUsd),
     cap_inr: capUsd && inr ? Math.round(capUsd * inr) : null,
