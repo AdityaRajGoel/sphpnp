@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import SectionHeader from "@/components/ui/section-header";
 import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { useScreenerStocks } from "@/hooks/useScreenerStocks";
+import { newestSession } from "@/lib/price-session";
 import { EASE_OUT } from "@/lib/motion";
 import { isPrerender } from "@/lib/prerender";
 import { sectorTiles, type SectorTile } from "@/lib/sector-heatmap";
@@ -46,11 +47,12 @@ export function SectorStrip({ tiles }: { tiles: SectorTile[] }) {
 /** A self-contained "Sectors today" card for pages outside Market Pulse. */
 export function SectorPerformance() {
   const { stocks, loading } = useScreenerStocks();
-  const tiles = useMemo(() => sectorTiles(stocks), [stocks]);
+  const { rows, when } = useMemo(() => newestSession(stocks), [stocks]);
+  const tiles = useMemo(() => sectorTiles(rows), [rows]);
   if (!loading && tiles.length === 0) return null;
   return (
     <section aria-labelledby="sector-perf" className="mt-10">
-      <SectionHeader compact as="h2" id="sector-perf" eyebrow="Sectors" title="Sectors today" description="Each bar is a sector's change today, weighted by market value. Best first." className="mb-4" />
+      <SectionHeader compact as="h2" id="sector-perf" eyebrow="Sectors" title={`Sectors ${when}`} description="Each bar is a sector's change over the session, weighted by market value. Best first." className="mb-4" />
       <Card className="p-4 sm:p-5">{loading ? <Skeleton className="h-40 w-full" /> : <SectorStrip tiles={tiles} />}</Card>
     </section>
   );

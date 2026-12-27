@@ -56,7 +56,7 @@ export default function SectorHeatmapSection() {
     <section aria-labelledby="sector-heatmap" className="scroll-mt-24">
       <SectionHeading
         id="sector-heatmap"
-        title="Sectors today"
+        title={`Sectors ${when}`}
         subtitle="Each tile is a sector of the tracked stocks: its size is market value, its colour the day's change weighted by market value."
       />
       <Card className="mt-4 p-3 sm:p-4">
@@ -86,7 +86,7 @@ export default function SectorHeatmapSection() {
               </ResponsiveContainer>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-              <span>Change {when}:</span>
+              <span>{`Change ${when}:`}</span>
               {[-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5].map((v) => (
                 <span key={v} className="inline-flex items-center gap-1.5">
                   <span className="h-3 w-5 rounded-sm bg-card" style={{ background: fill(v) }} aria-hidden="true" />
