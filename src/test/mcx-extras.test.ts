@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mcxMsDate, parseMcxCalendar, parseMcxIndices, parseMcxOptions, parseMcxSpot } from "../../supabase/functions/_shared/mcx-extras";
+import { mcxMsDate, parseMcxCalendar, parseMcxIndices, parseMcxOptions, parseMcxSpot, parseMcxTraders } from "../../supabase/functions/_shared/mcx-extras";
 
 // Trimmed rows of MCX's own responses on 10-11 Dec 2026 (samples in the MCX probe notes).
 const optionRow = { Date: "12/10/2026", Symbol: "COPPER       ", ExpiryDate: "23DEC2026", Open: 1.53, High: 1.65, Low: 1.13, Close: 1.18, PreviousClose: 1.91, Volume: 901, Value: 30440.52, OpenInterest: 731, InstrumentName: "OPTFUT", StrikePrice: 1350, OptionType: "CE" };
@@ -65,5 +65,22 @@ describe("mcxMsDate", () => {
     expect(mcxMsDate("/Date(1801420200000)/")).toBe("2027-02-01");
     expect(mcxMsDate("/Date(-62135596800000)/")).toBeNull();
     expect(mcxMsDate("2027-02-01")).toBeNull();
+  });
+});
+
+describe("parseMcxTraders", () => {
+  const item = (over: Record<string, unknown> = {}) => ({ Commodity: "GOLD", PercentageOfPropTradeToTTV: 62.93, PercentageOfClientTradeToTTV: 37.07, PercentageOfAlgoHFTTradeToTTV: 64.91, TotalTradeValueInCrores: 100392.24, TradingDateRaw: "2026-12-24T00:00:00", ...over });
+  const page = (...items: unknown[]) => ({ IsSuccess: true, Data: { ProCLIDetailsItems: items } });
+
+  it("reads each commodity's split from every page of a day", () => {
+    expect(parseMcxTraders([page(item()), page(item({ Commodity: " crudeoil ", PercentageOfPropTradeToTTV: 50.59, PercentageOfClientTradeToTTV: 49.41 }))])).toEqual([
+      { trade_date: "2026-12-24", symbol: "GOLD", value_crore: 100392.24, own_pct: 62.93, client_pct: 37.07, algo_pct: 64.91 },
+      { trade_date: "2026-12-24", symbol: "CRUDEOIL", value_crore: 100392.24, own_pct: 50.59, client_pct: 49.41, algo_pct: 64.91 },
+    ]);
+  });
+  it("drops commodities nobody traded and shares that do not add up to the whole", () => {
+    expect(parseMcxTraders([page(item({ TotalTradeValueInCrores: 0 }), item({ PercentageOfClientTradeToTTV: 12 }), item({ PercentageOfAlgoHFTTradeToTTV: 140 }), item({ TradingDateRaw: null }))])).toEqual([]);
+    expect(parseMcxTraders([null, { Data: null }, "x"])).toEqual([]);
+    expect(parseMcxTraders(undefined)).toEqual([]);
   });
 });

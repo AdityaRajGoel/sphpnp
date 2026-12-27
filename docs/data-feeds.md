@@ -52,7 +52,7 @@ with a plain fetch. Findings that matter, each re-checked from the VPS:
 | AMFI | `/api/latest-nav-category?mfid=all` | yes | category list only; NAVs still come from NAVAll.txt |
 
 No JSON behind: SEBI offer documents, BSE (home, announcements, quote, public issues),
-NSDL FPI, Moneycontrol IPO, MCX market watch (it needs full Chromium, see `host-mcx.mts`).
+NSDL FPI, Moneycontrol IPO, MCX market watch (it needs a browser, see `host-mcx.mts`).
 NSE pages refuse a headless browser outright (HTTP/2 protocol error); the NSE APIs the
 syncs already call are unaffected. Nifty Indices timed out.
 
@@ -90,8 +90,10 @@ stopped on 24 Dec 2026; the rows in `ipo_gmp_snapshots` are kept, private.
 ## IPO prospectuses (27 Dec 2026)
 
 `ipo_company_facts` holds one row per IPO: the company's registration number (CIN), statutory auditors,
-board and the count of legal cases, each as printed in its prospectus. The IPO page shows them under
-"About the company" and "Legal cases disclosed", with a link to the document.
+board, the count of legal cases, what the money raised is for and what the issue costs, each as printed in
+its prospectus. The IPO page shows them under "About the company", "Legal cases disclosed" and in "Full issue
+details", where the money tables replace the issue page's own: that source cuts them off after two rows for
+about 200 issues, and a table still cut short says so and has no chart.
 
 - **Documents:** the exchanges' own copies, from NSE's list
   (`www.nseindia.in/api/corporates/offerdocs?index=equities|sme`, needs the page's cookie) or the BSE link
@@ -106,9 +108,26 @@ board and the count of legal cases, each as printed in its prospectus. The IPO p
   lost people, the longer stands), a board with a name that one reading found and that stands nowhere else in
   the document, and a board with no one running the company or no independent director
   (that is the second page of a longer table). A blank on the page is preferred to a wrong number.
+- **Money:** read from the ruled tables alone (`_shared/prospectus-money.ts`), and kept only when the rows add
+  up to the total printed under them. Drafts mostly print `[●]` for the last amount, so they give nothing
+  until the red herring or final prospectus is out.
 - **Privacy:** the same tables print directors' home addresses, director numbers and dates of birth. Only the
   name and designation leave the reader, and `cleanReading` in the function refuses digits in a name.
 - `sync-ipo-prospectus` stores a later document only when it reads at least as completely as the one before.
+
+## Pages that need a browser (28 Dec 2026)
+
+`host-mcx.mts` and `ipo-browser-scrape.mts` read their pages with Blood Browser
+(github.com/context-dot-dev/blood-browser, MIT), which does each in 3 to 6 seconds with a fraction of
+Chromium's memory. `infra/vps/jobs/blood-image.sh` builds its image from a pinned release and checksum, and
+`scripts/lib/blood-browser.mts` runs it with no rights, no files and no write access. It is young software, so
+Chromium stays as the fallback: it starts when the image is missing, a call fails, or an answer lacks what the
+job is for. MCX's history backfill and the site's own prerender stay on Chromium (Blood Browser missed about a
+third of the words on a stock page).
+
+What it does not change: an address that is refused stays refused. From the VPS, FADA and CDSL answer "you have
+been blocked", and AMFI, BSE SME and RBI's DBIE never connect, in any browser. From a GitHub machine AMFI,
+FADA and RBI answer but NSE does not.
 
 ## NSE filings and ETFs (11 Dec 2026)
 
@@ -141,7 +160,7 @@ Shown on `/economy`, `/economy/rates` and `/regulatory-updates`. All fetched by 
 
 ## MCX (probed 11 Dec 2026)
 
-All via `scripts/host-mcx.mts` (full Chromium, then `fetch()` inside a loaded mcxindia.com page), posted to `sync-mcx`, parsed in `_shared/mcx-extras.ts`. Since Dec 2026 `GetDateWiseBhavCopy` 404s without `X-Requested-With: XMLHttpRequest`; the old backfill needed that fix.
+All via `scripts/host-mcx.mts` (a browser, then `fetch()` inside a loaded mcxindia.com page), posted to `sync-mcx`, parsed in `_shared/mcx-extras.ts`. Since Dec 2026 `GetDateWiseBhavCopy` 404s without `X-Requested-With: XMLHttpRequest`; the old backfill needed that fix.
 
 | Dataset | Endpoint | Table | Job |
 |---|---|---|---|
@@ -151,6 +170,7 @@ All via `scripts/host-mcx.mts` (full Chromium, then `fetch()` inside a loaded mc
 | Spot | `/GetSpotMarketPrice?culture=en` (30 rows; `change` read as percent) | `mcx_spot_daily` | with the live run |
 | iCOMDEX (12 indices) | `/market-data/mcx-icomdex-indices/GetMCXIComdexIndexDetailsFilter?instrument_Identifier=0` | `mcx_index_daily` | with the live run |
 | Expiry / tender calendar | `/market-data/contractavailablefortrading/StaggeredProductDetailsCurrent?InstrumentName=FUTCOM&...` | `mcx_contract_calendar` | eod |
+| Who trades (own account, clients, algorithms; share of traded value per commodity) | `/market-data/pro-cli-details/GetProCLI?currentPage=N&selectdate=YYYY-MM-DD` (15 a page, 32 commodities) | `mcx_traders_daily` | eod |
 
 Not published as data: lot size, tick size and margin % (no endpoint; MCX shows lot size only on product pages, margins are SPAN files). MCX's own PCR endpoint (`GetExpirywisePutCallRatio`) returns only the top 5, so PCR is computed from stored open interest. The option chain page makes no request of its own; the chain is built from stored bhavcopy rows. Option and futures-OI history start when the nightly job first runs; `MCX_BACKFILL_FROM=... MCX_BACKFILL_KINDS=FUTCOM,OPTFUT` fills back.
 
@@ -205,7 +225,18 @@ Order matters on a new database: `stocks`, `prices`, then companies (their valua
 
 Traps. The OECD server answers 500 to Deno's default `Accept-Language: *`. EIA's JSON starts with a byte-order mark. A country can stop reporting to the OECD without notice (Indonesia, December 2024): `currentRate` leaves out anything six months behind the newest. London, Johannesburg and Tel Aviv quote in hundredths (`MAJOR_UNIT`). The value of an insider's dealing is in dollars for US companies and in no stated currency elsewhere, so only US pages show it.
 
-Left out: SEC EDGAR (it requires a contact address in the User-Agent), World Bank commodity prices (licence of the `CM.MKT` series not confirmed).
+Left out: World Bank commodity prices (licence of the `CM.MKT` series not confirmed).
+
+### US companies at the SEC (28 Dec 2026)
+
+`sync-sec` fills `sec_companies`, one row per US company, for "The long record" and "Reports to the regulator" on its page. The SEC's data is public domain. It asks automated readers to give a contact address and to stay under ten requests a second: `SEC_USER_AGENT` in `functions.env` holds "Name address" (never in this repository), and the function makes about five. Without it the function answers 503.
+
+| Step | Source | Notes | Schedule |
+|---|---|---|---|
+| `{}` (filings) | `data.sec.gov/submissions/CIK….json` | The newest 30 reports and announcements and ten yearly reports. 160 companies a call, each at most once in six days | 01:10 IST daily |
+| `{"step":"accounts"}` | `data.sec.gov/api/xbrl/frames/…` | One concept for one year for every company in one answer: about 340 requests for revenue, profit, operating cash, research, dividends and buybacks since 2008. No figure per share: old filings are never restated for a split | Sundays 00:40 IST |
+
+A long series is checked against the four years held from Yahoo and left out when most of the shared years differ by over 5%. On 28 Dec 2026, 814 of 1,000 companies had a record of three years or more; most of the others are foreign companies that file under other accounting rules. Traps, all handled in `_shared/sec-accounts.ts`: revenue moved to another concept in 2018; "Revenues" alone in an old filing can be one small line of the sales; some companies also file the twelve months to each quarter; a new holding company starts a new number (`EARLIER`: ExxonMobil, Alphabet, Disney, Medtronic, Bunge).
 
 ## Before the results (27 Dec 2026)
 

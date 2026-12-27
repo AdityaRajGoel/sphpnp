@@ -1,6 +1,6 @@
 /**
- * MCX commodity options, spot prices, iCOMDEX indices and the futures expiry calendar
- * (mcx_options_daily, mcx_spot_daily, mcx_index_daily, mcx_contract_calendar; see
+ * MCX commodity options, spot prices, iCOMDEX indices, the futures expiry calendar and who trades
+ * (mcx_options_daily, mcx_spot_daily, mcx_index_daily, mcx_contract_calendar, mcx_traders_daily; see
  * supabase/functions/_shared/mcx-extras.ts), for the MCX sections on /commodities.
  */
 import { supabase } from "@/integrations/supabase/client";
@@ -143,3 +143,19 @@ export async function mcxNextExpiries(today: string): Promise<McxExpiry[]> {
 
 /** Whole calendar days from `from` to `to` (both YYYY-MM-DD). */
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+// --- who trades --------------------------------------------------------------
+
+export type McxTraderRow = { trade_date: string; symbol: string; value_crore: number; own_pct: number; client_pct: number; algo_pct: number };
+
+/** The latest day's split of each commodity's trading, largest first. */
+export async function mcxTraders(): Promise<McxTraderRow[]> {
+  const { data, error } = await table("mcx_traders_daily").select("trade_date,symbol,value_crore,own_pct,client_pct,algo_pct")
+    .order("trade_date", { ascending: false }).order("value_crore", { ascending: false }).limit(60);
+  if (error) throw new Error(error.message);
+  const rows = records(data).map((r) => ({
+    trade_date: String(r.trade_date), symbol: String(r.symbol), value_crore: Number(r.value_crore),
+    own_pct: Number(r.own_pct), client_pct: Number(r.client_pct), algo_pct: Number(r.algo_pct),
+  }));
+  return rows.filter((r) => r.trade_date === rows[0].trade_date);
+}

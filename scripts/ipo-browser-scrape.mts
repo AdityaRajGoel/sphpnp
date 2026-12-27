@@ -5,8 +5,9 @@
 // raw table reads literally "No data available", and Chittorgarh's report URLs
 // redirect to a list page with no table at all).
 //
-// This script is the GitHub Actions producer for that gap: launch one headless
-// Chromium, visit each page in turn, wait for its table to actually populate,
+// This script is the producer for that gap: visit each page in turn, in Blood
+// Browser where BLOOD_IMAGE names it (the VPS) and in one headless Chromium
+// where it does not or where a page came back without its rows, wait for its table to actually populate,
 // then run the EXACT SAME parsers this repo already tests
 // (parseInvestorGain / parseChittorgarh in ipo-parse.ts) against the rendered
 // HTML - never a re-implementation, never raw HTML shipped over the wire. The
@@ -20,7 +21,8 @@
 // sent with a real (if descriptive) User-Agent rather than run at whatever
 // concurrency GitHub Actions would otherwise allow.
 
-import { chromium } from "@playwright/test";
+import { type Browser, chromium } from "@playwright/test";
+import { hasBlood, htmlThroughBlood } from "./lib/blood-browser.mts";
 import {
   parseChittorgarh,
   parseInvestorGain,
@@ -81,7 +83,7 @@ function fail(message: string): void {
 
 /** Renders one page, retrying navigation once on a transient failure. */
 async function renderOne(
-  browser: Awaited<ReturnType<typeof chromium.launch>>,
+  browser: Browser,
   target: RenderTarget,
 ): Promise<RenderOutcome> {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -89,7 +91,7 @@ async function renderOne(
     try {
       await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT_MS });
       try {
-        await page.waitForSelector("table tr td", { timeout: TABLE_WAIT_MS });
+        await page.waitForSelector(ROWS, { timeout: TABLE_WAIT_MS });
       } catch {
         // Table never populated - report it, but still return whatever HTML
         // we have so the caller can distinguish "no table" from "no rows" the
@@ -116,6 +118,23 @@ async function renderOne(
   return { name: target.name, html: null, reason: "unreachable" };
 }
 
+const ROWS = "table tr td";
+const rowsIn = (target: RenderTarget, html: string): number =>
+  (target.board ? parseChittorgarh(html, target.board) : parseInvestorGain(html)).rows.length;
+
+/** The page through Blood Browser, or null when that is not there or found no rows. */
+function renderThroughBlood(target: RenderTarget): RenderOutcome | null {
+  if (!hasBlood()) return null;
+  try {
+    const html = htmlThroughBlood(target.url, ROWS, USER_AGENT);
+    if (rowsIn(target, html) > 0) return { name: target.name, html };
+    console.log(`${target.name}: Blood Browser found no rows, using Chromium`);
+  } catch (error) {
+    console.log(`${target.name}: ${error instanceof Error ? error.message : String(error)}, using Chromium`);
+  }
+  return null;
+}
+
 async function main(): Promise<void> {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   const syncSecret = process.env.MARKET_SYNC_SECRET;
@@ -125,16 +144,17 @@ async function main(): Promise<void> {
     return;
   }
 
-  const browser = await chromium.launch();
+  let browser: Browser | null = null;
   const outcomes: RenderOutcome[] = [];
   try {
     for (let i = 0; i < TARGETS.length; i++) {
       if (i > 0) await sleep(DELAY_BETWEEN_PAGES_MS);
-      const outcome = await renderOne(browser, TARGETS[i]);
-      outcomes.push(outcome);
+      const quick = renderThroughBlood(TARGETS[i]);
+      if (!quick) browser ??= await chromium.launch();
+      outcomes.push(quick ?? await renderOne(browser as Browser, TARGETS[i]));
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 
   let investorgainRows: InvestorGainRow[] = [];

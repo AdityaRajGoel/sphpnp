@@ -6,6 +6,7 @@
  *   spot      /GetSpotMarketPrice, the exchange's polled spot per commodity
  *   indices   MCX iCOMDEX family, /market-data/mcx-icomdex-indices
  *   calendar  /market-data/contractavailablefortrading, FUTCOM expiry and tender dates
+ *   traders   /market-data/pro-cli-details, who the day's trading came from per commodity
  */
 import { mcxExpiry } from "./mcx.ts";
 
@@ -148,4 +149,26 @@ export function parseMcxCalendar(input: unknown): McxCalendarRow[] {
     });
   }
   return out;
+}
+
+export type McxTraders = { trade_date: string; symbol: string; value_crore: number; own_pct: number; client_pct: number; algo_pct: number };
+
+const share = (v: unknown): number | null => { const n = nonNeg(v); return n !== null && n <= 100 ? n : null; };
+/** Two rounded shares of one whole. */
+const isWhole = (a: number, b: number): boolean => Math.abs(a + b - 100) <= 0.1;
+
+/**
+ * GetProCLI pages: of each commodity's traded value, the part brokers did on their own account
+ * and the part they did for clients (together the whole), and the part placed by algorithms
+ * (counted across both).
+ */
+export function parseMcxTraders(input: unknown): McxTraders[] {
+  return rows(input, 60).flatMap((page) => rows((page.Data as { ProCLIDetailsItems?: unknown } | null)?.ProCLIDetailsItems, 100)).flatMap((r) => {
+    const symbol = String(r.Commodity ?? "").trim().toUpperCase();
+    const trade_date = /^(\d{4}-\d{2}-\d{2})T/.exec(String(r.TradingDateRaw ?? ""))?.[1];
+    const value_crore = nonNeg(r.TotalTradeValueInCrores);
+    const [own_pct, client_pct, algo_pct] = [share(r.PercentageOfPropTradeToTTV), share(r.PercentageOfClientTradeToTTV), share(r.PercentageOfAlgoHFTTradeToTTV)];
+    if (!trade_date || !SYMBOL.test(symbol) || !value_crore || own_pct === null || client_pct === null || algo_pct === null || !isWhole(own_pct, client_pct)) return [];
+    return [{ trade_date, symbol, value_crore, own_pct, client_pct, algo_pct }];
+  });
 }

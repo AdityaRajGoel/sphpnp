@@ -87,6 +87,7 @@ MCX futures (market watch + bhavcopy)|select max(trade_date) from mcx_futures_da
 MCX options EOD|select max(trade_date) from mcx_options_daily|4
 MCX spot prices|select max(trade_date) from mcx_spot_daily|4
 MCX iCOMDEX indices|select max(trade_date) from mcx_index_daily|4
+MCX trading by own account, client and algorithm|select max(trade_date) from mcx_traders_daily|4
 MCX contract calendar - sync|select max(updated_at) from mcx_contract_calendar|5
 FII/DII flows (NSE)|select max(activity_date) from market_flows|4
 FII derivatives stats|select max(trade_date) from fii_derivatives_daily|4
@@ -114,6 +115,8 @@ Foreign markets - companies of the stalest market|select min(t) from (select max
 Foreign markets - prices|select max(stats_at) from world_instruments|3
 Foreign markets - company accounts|select max(company_at) from world_instruments where company is not null|5
 Foreign markets - 95% of instruments current|select percentile_disc(0.05) within group (order by (stats->>'as_of')::date) from world_instruments where stats is not null|12
+US company filings (SEC)|select max(filings_at) from sec_companies|3
+US company yearly record (SEC, weekly)|select max(years_at) from sec_companies|9
 Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
 Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3

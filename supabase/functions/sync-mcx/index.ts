@@ -1,10 +1,10 @@
 // Stores what scripts/host-mcx.mts reads from MCX: futures quotes (market watch, bhavcopy),
-// options bhavcopy, spot prices, iCOMDEX indices and the contract calendar.
+// options bhavcopy, spot prices, iCOMDEX indices, the contract calendar and who traded.
 // The host only fetches; parsing and validation happen here (_shared/mcx.ts), so the
 // posted rows are treated as untrusted input. Protected by SYNC_SECRET.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parseMcxBhavcopy, parseMcxFutures } from "../_shared/mcx.ts";
-import { parseMcxCalendar, parseMcxIndices, parseMcxOptions, parseMcxSpot } from "../_shared/mcx-extras.ts";
+import { parseMcxCalendar, parseMcxIndices, parseMcxOptions, parseMcxSpot, parseMcxTraders } from "../_shared/mcx-extras.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
     { table: "mcx_spot_daily", key: "trade_date,symbol,location", rows: parseMcxSpot(body?.spot) },
     { table: "mcx_index_daily", key: "trade_date,code", rows: parseMcxIndices(body?.indices) },
     { table: "mcx_contract_calendar", key: "symbol,expiry", rows: parseMcxCalendar(body?.calendar) },
+    { table: "mcx_traders_daily", key: "trade_date,symbol", rows: parseMcxTraders(body?.traders) },
   ];
   const stored: Record<string, number> = {};
   for (const job of jobs) {

@@ -11,6 +11,8 @@ describe("MCX labels", () => {
   });
   it("names contracts, falling back to the symbol", () => {
     expect(mcxName("GOLDM")).toBe("Gold Mini");
+    expect(mcxName("NATGASLITE")).toBe("Natural gas Lite");
+    expect(mcxName("MCXBULLDEX")).toBe("Bullion index (BULLDEX)");
     expect(mcxName("NEWMETAL")).toBe("Newmetal");
   });
 });

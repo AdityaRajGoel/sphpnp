@@ -49,10 +49,11 @@ export async function mcxSeries(symbol: string, since = "2012-01-01"): Promise<{
 const NAMES: Record<string, string> = {
   GOLD: "Gold", GOLDM: "Gold Mini", GOLDGUINEA: "Gold Guinea", GOLDPETAL: "Gold Petal", GOLDTEN: "Gold Ten",
   SILVER: "Silver", SILVERM: "Silver Mini", SILVERMIC: "Silver Micro", SILVER100: "Silver 100",
-  CRUDEOIL: "Crude oil", CRUDEOILM: "Crude oil Mini", NATURALGAS: "Natural gas", NATGASMINI: "Natural gas Mini",
+  CRUDEOIL: "Crude oil", CRUDEOILM: "Crude oil Mini", NATURALGAS: "Natural gas", NATGASMINI: "Natural gas Mini", NATGASLITE: "Natural gas Lite",
   COPPER: "Copper", ZINC: "Zinc", ZINCMINI: "Zinc Mini", ALUMINIUM: "Aluminium", ALUMINI: "Aluminium Mini",
   LEAD: "Lead", LEADMINI: "Lead Mini", NICKEL: "Nickel", MENTHAOIL: "Mentha oil", CARDAMOM: "Cardamom",
   KAPAS: "Cotton (Kapas)", COTTON: "Cotton", ELECDMBL: "Electricity (base load)",
+  MCXBULLDEX: "Bullion index (BULLDEX)", MCXMETLDEX: "Metal index (METLDEX)", MCXENRGDEX: "Energy index (ENRGDEX)",
 };
 export const mcxName = (symbol: string) => NAMES[symbol] ?? symbol.charAt(0) + symbol.slice(1).toLowerCase();
 

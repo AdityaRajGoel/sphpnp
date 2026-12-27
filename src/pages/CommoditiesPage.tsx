@@ -20,6 +20,7 @@ import { alignRupees, monthTicks, trailingReturns, yearRange, GOLD_10G_PER_OZ, S
 import McxBoard from "@/components/markets/McxBoard";
 import McxOptionsSection from "@/components/markets/McxOptionsSection";
 import McxSpotIndices from "@/components/markets/McxSpotIndices";
+import McxTraders from "@/components/markets/McxTraders";
 import CommodityResearchSection from "@/components/markets/CommodityResearchSection";
 
 /** "₹1,47,724.00" -> 147724; "+1.10%" -> 1.1. The live feed sends display strings. */
@@ -156,6 +157,7 @@ export default function CommoditiesPage() {
 
         <McxBoard />
         <McxSpotIndices />
+        <McxTraders />
         <McxOptionsSection />
 
         <section aria-labelledby="history-heading" className="mt-10">
@@ -232,7 +234,7 @@ export default function CommoditiesPage() {
           MCX quotes from MCX's market watch (Economic Times if that is unavailable); international closes from EODHD and Yahoo Finance; energy spot prices from the US EIA via FRED. Market data, not investment advice. See also{" "}
           <a href="#research" className="underline underline-offset-4 hover:text-secondary">ten-year commodity research</a>,{" "}
           <Link to="/indices" className="underline underline-offset-4 hover:text-secondary">NSE indices</Link> and{" "}
-          <Link to="/market-pulse#global" className="underline underline-offset-4 hover:text-secondary">global cues</Link>.
+          <Link to="/global-markets" className="underline underline-offset-4 hover:text-secondary">global markets</Link>.
         </p>
       </main>
       <FAQ title="Commodities: common questions" subtitle="Answered from the figures on this page." items={faq} />

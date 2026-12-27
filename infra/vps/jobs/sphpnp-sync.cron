@@ -51,6 +51,10 @@ J=/opt/sphpnp/jobs/sync.sh
 40 3  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"prices"}' 170
 50 3  * * *     deploy flock -w 300 /tmp/sync-world.lock $J repeat sync-world 3 170 '{"step":"history"}'
 50 9  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"reports"}' 170
+# US companies at their regulator (SEC): the filings of a week's turn of them each night, and the yearly
+# accounts back to 2008 on Sundays. The SEC asks for a contact address, which SEC_USER_AGENT holds.
+10 1  * * *     deploy flock -n /tmp/sync-sec.lock $J once sync-sec '{}' 170
+40 0  * * 0     deploy flock -n /tmp/sync-sec.lock $J once sync-sec '{"step":"accounts"}' 170
 0  10 * * 1-5   deploy flock -n /tmp/mospi.lock /opt/sphpnp/jobs/mospi.sh
 0  1  * * 2-6   deploy flock -n /tmp/sync-market-backfill.lock $J market-backfill
 
