@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { deriveIpoStatus, isOrphanIpo, istDate } from "../_shared/ipo-status.ts";
-import { performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink } from "../_shared/ipo-listing.ts";
+import { listingFigures, performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink } from "../_shared/ipo-listing.ts";
 import { listingFields, type ListingFigures } from "../_shared/ipo-listing-day.ts";
 
 const cors = {
@@ -57,7 +57,6 @@ const formatDateRange = (ipo: IpoRow) => {
 
 import { forListing } from "../_shared/ipo-payload.ts";
 import { forPublication } from "../_shared/ipo-publication.ts";
-import { allPages } from "../_shared/paging.ts";
 import { type ExchangeRecord, withExchangeRecord } from "../_shared/ipo-price-band.ts";
 
 const client = () => createClient(
@@ -95,24 +94,16 @@ Deno.serve(async (req) => {
     const records = await exchangeRecords(supabase, body.slug);
     const ipos = ((data ?? []) as IpoRow[]).map((stored) => withExchangeRecord(stored, records.get(stored.slug)));
 
-    // Listing performance from exchange bars, for listed issues the catalogue
-    // has no listing price for (which, as of Sept 2026, is all of them). A
-    // failure here leaves those fields null rather than failing the catalogue.
-    const needsListing = ipos.filter((ipo) => ipo.listing_date && ipo.listing_price === null).map((ipo) => ipo.slug);
+    // Listing performance from exchange bars, for every listed issue. A failure
+    // here leaves those fields null rather than failing the catalogue.
+    const needsListing = ipos.filter((ipo) => ipo.listing_date).map((ipo) => ipo.slug);
     let performance = new Map<string, ListingPerformance>();
     if (needsListing.length > 0) {
       try {
         const { data: links } = await supabase.from("nse_ipos").select("symbol,ipo_slug,issue_price,listing_date").in("ipo_slug", needsListing);
-        const symbols = (links ?? []).map((l) => l.symbol);
-        const earliest = (links ?? []).map((l) => l.listing_date).filter(Boolean).sort()[0];
-        if (symbols.length > 0 && earliest) {
-          // Paged: `.limit(20000)` was
-          // capped at 1,000 bars, so later listings lost their gain and close.
-          const bars = await allPages<EodBar>((from, to) =>
-            supabase.from("eq_eod").select("symbol,trade_date,open,close").eq("exchange", "NSE").in("symbol", symbols).gte("trade_date", earliest)
-              .order("trade_date", { ascending: true }).order("symbol", { ascending: true }).order("series", { ascending: true }).range(from, to));
-          performance = performanceBySlug((links ?? []) as NseIpoLink[], bars);
-        }
+        const { data: bars, error: barsError } = await supabase.rpc("ipo_listing_bars", { p_slugs: needsListing });
+        if (barsError) throw new Error(barsError.message);
+        performance = performanceBySlug((links ?? []) as NseIpoLink[], (bars ?? []) as EodBar[]);
       } catch (e) {
         console.error("listing performance skipped:", e instanceof Error ? e.message : e);
       }
@@ -133,15 +124,7 @@ Deno.serve(async (req) => {
       const { listing_figures: _figures, ...row } = ipo;
       return {
         ...row,
-        listing_price: ipo.listing_price ?? perf?.listing_price ?? page?.listing_price ?? null,
-        listing_gain_pct: ipo.listing_gain_pct ?? perf?.listing_gain_pct ?? page?.listing_gain_pct ?? null,
-        listing_day_close: perf?.listing_day_close ?? page?.listing_day_close ?? null,
-        listing_day_close_gain_pct: perf?.listing_day_close_gain_pct ?? page?.listing_day_close_gain_pct ?? null,
-        latest_close: perf?.latest_close ?? page?.latest_close ?? null,
-        latest_close_date: perf?.latest_close_date ?? page?.latest_close_date ?? null,
-        gain_since_issue_pct: perf?.gain_since_issue_pct ?? page?.gain_since_issue_pct ?? null,
-        listing_exchange: perf ? "NSE" : page?.listing_exchange ?? null,
-        nse_symbol: perf?.nse_symbol ?? null,
+        ...listingFigures(ipo, perf, page),
         status: deriveIpoStatus(ipo, ipo.status, today),
         type: ipo.board === "sme" ? "SME" : "Mainboard",
         ...(single ? { company_facts: companyFacts } : {}),

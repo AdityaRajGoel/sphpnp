@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { listingPerformance, performanceBySlug, type EodBar } from "../../supabase/functions/_shared/ipo-listing";
+import { listingPerformance, performanceBySlug, type EodBar, listingFigures } from "../../supabase/functions/_shared/ipo-listing";
 
 const link = { symbol: "DEEPA", ipo_slug: "deepa-jewellers", issue_price: 177, listing_date: "2026-09-08" };
 const bars: EodBar[] = [
@@ -31,5 +31,23 @@ describe("performanceBySlug", () => {
   it("keys by catalogue slug and skips unlinked filings", () => {
     const map = performanceBySlug([link, { symbol: "805TACA29", ipo_slug: null, issue_price: null, listing_date: "2026-09-10" }], bars);
     expect([...map.keys()]).toEqual(["deepa-jewellers"]);
+  });
+});
+
+describe("the listing figures an IPO page shows", () => {
+  const nse = listingPerformance({ symbol: "MANIKA", ipo_slug: "manika", issue_price: 43, listing_date: "2026-12-18" }, [
+    { symbol: "MANIKA", trade_date: "2026-12-18", open: 45, close: 44 }, { symbol: "MANIKA", trade_date: "2026-12-24", open: 42, close: 41.6 },
+  ]);
+  const copied = { listing_price: 45, listing_gain_pct: 4.65, listing_day_close: 44, listing_day_close_gain_pct: 2.33, latest_close: 45.14, latest_close_date: "2026-12-19", gain_since_issue_pct: 4.98, listing_exchange: "BSE" };
+  it("come from the exchange even when the catalogue has a listing price, so the last close is the last one", () => {
+    const shown = listingFigures({ listing_price: 45.2, listing_gain_pct: 5.1 }, nse, copied);
+    expect(shown).toMatchObject({ listing_price: 45, latest_close: 41.6, latest_close_date: "2026-12-24", listing_exchange: "NSE", nse_symbol: "MANIKA" });
+    expect(shown.gain_since_issue_pct).toBeCloseTo(-3.26, 2);
+  });
+  it("fall back to the issue page for a listing NSE has no prices for, and keep the catalogue's price", () => {
+    expect(listingFigures({ listing_price: 45.2, listing_gain_pct: 5.1 }, null, copied)).toMatchObject({ listing_price: 45.2, listing_gain_pct: 5.1, latest_close: 45.14, listing_exchange: "BSE", nse_symbol: null });
+  });
+  it("are empty before listing", () => {
+    expect(Object.values(listingFigures({ listing_price: null, listing_gain_pct: null }, null, null)).every((v) => v === null)).toBe(true);
   });
 });

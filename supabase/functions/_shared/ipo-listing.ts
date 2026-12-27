@@ -58,3 +58,26 @@ export function performanceBySlug(links: readonly NseIpoLink[], bars: readonly E
   }
   return out;
 }
+
+type StoredListing = { listing_price: number | null; listing_gain_pct: number | null };
+type PageListing = Omit<ListingPerformance, "listing_price" | "listing_gain_pct" | "nse_symbol"> & StoredListing & { listing_exchange: string | null };
+
+/**
+ * The listing figures a page shows, all from one place. NSE's own bars come first: they are read
+ * anew each time, while the catalogue's price and the figures copied from an issue's page stay as
+ * they were (seven IPOs showed a "latest close" up to six days old, Dec 2026).
+ */
+export function listingFigures(stored: StoredListing, nse: ListingPerformance | null, page: Partial<PageListing> | null) {
+  if (nse) return { ...nse, listing_exchange: "NSE" };
+  return {
+    listing_price: stored.listing_price ?? page?.listing_price ?? null,
+    listing_gain_pct: stored.listing_gain_pct ?? page?.listing_gain_pct ?? null,
+    listing_day_close: page?.listing_day_close ?? null,
+    listing_day_close_gain_pct: page?.listing_day_close_gain_pct ?? null,
+    latest_close: page?.latest_close ?? null,
+    latest_close_date: page?.latest_close_date ?? null,
+    gain_since_issue_pct: page?.gain_since_issue_pct ?? null,
+    listing_exchange: page?.listing_exchange ?? null,
+    nse_symbol: null,
+  };
+}
