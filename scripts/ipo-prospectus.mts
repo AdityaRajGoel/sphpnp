@@ -124,12 +124,13 @@ function tablesOf(pdf: string, folder: string): PageTable[] {
 }
 
 /** What the two readings of one document say together. */
-function together(text: ProspectusFacts, tables: PageTable[]): ProspectusFacts {
+function together(laidOut: string, tables: PageTable[]): ProspectusFacts {
+  const text = parseProspectus(laidOut);
   const cells = parseTables(tables);
   const cases = agreedCases(cells.cases, text.cases);
   if (cells.cases.length && text.cases.length && !cases.length) console.log("  the two readings of the case table differ: left out");
-  const directors = agreedBoard(cells.directors, text.directors);
-  if (cells.directors.length && text.directors.length && !directors.length) console.log("  the two readings of the board differ: left out");
+  const directors = agreedBoard(cells.directors, text.directors, laidOut);
+  if ((cells.directors.length || text.directors.length) && !directors.length) console.log("  the names on the board are not sure: left out");
   return { ...text, directors, cases };
 }
 
@@ -141,7 +142,7 @@ async function read(slug: string, document: ProspectusDocument) {
     const pdf = await pdfOf(document.url, folder);
     const text = textOf(pdf, folder);
     if (kept) writeFileSync(kept, text);
-    return { slug, document, ...together(parseProspectus(text), tablesOf(pdf, folder)) };
+    return { slug, document, ...together(text, tablesOf(pdf, folder)) };
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

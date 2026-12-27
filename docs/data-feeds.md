@@ -103,7 +103,8 @@ board and the count of legal cases, each as printed in its prospectus. The IPO p
   `scripts/prospectus-tables.py` and `_shared/prospectus-cells.ts`).
 - **Strictness:** a table with one cell that does not fit is dropped whole. A case count on which the two
   readings differ is dropped too, as is a board on which they name different people (when one reading only
-  lost people, the longer stands), and a board with no one running the company or no independent director
+  lost people, the longer stands), a board with a name that one reading found and that stands nowhere else in
+  the document, and a board with no one running the company or no independent director
   (that is the second page of a longer table). A blank on the page is preferred to a wrong number.
 - **Privacy:** the same tables print directors' home addresses, director numbers and dates of birth. Only the
   name and designation leave the reader, and `cleanReading` in the function refuses digits in a name.

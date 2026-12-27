@@ -259,12 +259,26 @@ const COUNTS = ["criminal", "tax", "regulatory", "disciplinary", "civil"] as con
 /** Cases "by" a party with no row for those against it: the table was cut short. */
 const isCutShort = (rows: ProspectusCases[]): boolean => rows.some((row) => row.side === "by" && !rows.some((r) => r.party === row.party && r.side === "against"));
 
+/** Words in lower case with one space between them; a comma or a bracket still parts two names. */
+const flat = (text: string): string => ` ${text.toLowerCase().replace(/[\s.'\u2019-]+/g, " ").replace(/[^a-z ]+/g, " | ").replace(/ +/g, " ").trim()} `;
+
 /** The board as both readers saw it: the longer one when the other only lost people, nothing when they name different people. */
-export function agreedBoard(cells: ProspectusDirector[], text: ProspectusDirector[]): ProspectusDirector[] {
+function joinedBoard(cells: ProspectusDirector[], text: ProspectusDirector[]): ProspectusDirector[] {
   if (!cells.length || !text.length) return cells.length ? cells : text;
   if (cells.length === text.length) return cells;
   const [longer, shorter] = cells.length > text.length ? [cells, text] : [text, cells];
   return shorter.every((p) => longer.some((o) => o.name === p.name)) ? longer : [];
+}
+
+/**
+ * The board, when every name is sure: found by both readers, or printed whole somewhere in the
+ * document. A surname taken for the start of the next person's name is found by one and printed nowhere.
+ */
+export function agreedBoard(cells: ProspectusDirector[], text: ProspectusDirector[], laidOut: string): ProspectusDirector[] {
+  const document = flat(laidOut);
+  const has = (people: ProspectusDirector[], name: string) => people.some((p) => p.name === name);
+  const board = joinedBoard(cells, text);
+  return board.every(({ name }) => (has(cells, name) && has(text, name)) || document.includes(flat(name))) ? board : [];
 }
 
 /** The cases as both readers saw them; nothing when they differ on a count, since one of them is wrong. */

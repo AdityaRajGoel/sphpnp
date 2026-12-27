@@ -100,18 +100,25 @@ describe("the table of legal cases", () => {
 const row = (over: Partial<ProspectusCases>): ProspectusCases => ({ party: "company", side: "against", criminal: 0, tax: 1, regulatory: 0, disciplinary: null, civil: 0, amount: null, ...over });
 
 describe("agreedBoard", () => {
-  const [asha, kiran, sunil] = ["Asha Verma", "Kiran Mehta", "Sunil Rao"].map((name) => ({ name, designation: "Independent Director" }));
+  const [asha, kiran, sunil] = ["Asha Ravi Verma", "Kiran Mehta", "Sunil Rao"].map((name) => ({ name, designation: "Independent Director" }));
+  const DOCUMENT = "Our Directors are Asha Ravi\n  Verma, Kiran Mehta and Mr. Sunil   Rao; see page 200.";
 
   it("takes either reading when the other found nothing, and the ruled table when both are the same length", () => {
-    expect(agreedBoard([], [asha, kiran])).toEqual([asha, kiran]);
-    expect(agreedBoard([asha, kiran], [])).toEqual([asha, kiran]);
-    expect(agreedBoard([asha, kiran], [asha, { ...kiran, name: "Kiran Meht" }])).toEqual([asha, kiran]);
+    expect(agreedBoard([], [asha, kiran], DOCUMENT)).toEqual([asha, kiran]);
+    expect(agreedBoard([asha, kiran], [], DOCUMENT)).toEqual([asha, kiran]);
+    expect(agreedBoard([asha, kiran], [asha, { ...kiran, name: "Kiran Meht" }], DOCUMENT)).toEqual([asha, kiran]);
   });
 
   it("keeps the longer board when the other lost people, and nothing when they name different people", () => {
-    expect(agreedBoard([kiran, sunil], [asha, kiran, sunil])).toEqual([asha, kiran, sunil]);
-    expect(agreedBoard([asha, kiran, sunil], [kiran])).toEqual([asha, kiran, sunil]);
-    expect(agreedBoard([asha, { ...sunil, name: "Meera Nair" }], [asha, kiran, sunil])).toEqual([]);
+    expect(agreedBoard([kiran, sunil], [asha, kiran, sunil], DOCUMENT)).toEqual([asha, kiran, sunil]);
+    expect(agreedBoard([asha, kiran, sunil], [kiran], DOCUMENT)).toEqual([asha, kiran, sunil]);
+    expect(agreedBoard([asha, { ...sunil, name: "Meera Nair" }], [asha, kiran, sunil], DOCUMENT)).toEqual([]);
+  });
+
+  it("gives nothing when a name stands nowhere in the document, unless both readings have it", () => {
+    const shifted = [{ ...asha, name: "Asha Ravi" }, { ...kiran, name: "Verma Kiran Mehta" }, sunil];
+    expect(agreedBoard([], shifted, DOCUMENT)).toEqual([]);
+    expect(agreedBoard(shifted, shifted, DOCUMENT)).toEqual(shifted);
   });
 });
 
