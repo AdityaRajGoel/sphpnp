@@ -119,6 +119,8 @@ US company filings (SEC)|select max(filings_at) from sec_companies|3
 US company yearly record (SEC, weekly)|select max(years_at) from sec_companies|9
 Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
 Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
+US government debt (US Treasury)|select max(period) from macro_monthly where series = 'USDEBT'|7
+US bonds held abroad (US Treasury, monthly)|select max(period) from macro_monthly where series = 'USHOLDER:Grand Total'|110
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3

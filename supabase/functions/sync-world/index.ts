@@ -17,7 +17,8 @@ import { SyncObservation } from "../_shared/observation.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { COMPANY_SERIES, companyFacts, parseCompany, parseQuotes, type Valuation } from "../_shared/world-company.ts";
 import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/world-markets.ts";
-import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES } from "../_shared/world-reports.ts";
+import { parseUsDebt, parseUsDebtRate, parseUsHolders, parseUsInterest, US_HOLDERS_URL, usDebtRateUrl, usDebtUrl, usInterestUrl } from "../_shared/us-debt.ts";
+import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES, type MonthlyRate } from "../_shared/world-reports.ts";
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
@@ -279,6 +280,16 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
       const rows = parseOecdRates(await readReport(oecdRatesUrl(measure, ["IND", ...WORLD_BANK_COUNTRIES], since)));
       return { table: "macro_monthly", key: "series,period,source", rows: rows.map((r) => ({ ...r, source: "oecd", fetched_at: new Date().toISOString() })) };
     });
+  }
+  const tenYears = `${new Date().getUTCFullYear() - RATE_YEARS}-01-01`;
+  const usDebt: [string, string, (text: string) => MonthlyRate[]][] = [
+    ["US debt", usDebtUrl(tenYears), (text) => parseUsDebt(JSON.parse(text))],
+    ["US debt interest rate", usDebtRateUrl(tenYears), (text) => parseUsDebtRate(JSON.parse(text))],
+    ["US interest bill", usInterestUrl(tenYears), (text) => parseUsInterest(JSON.parse(text))],
+    ["US bonds held abroad", US_HOLDERS_URL, parseUsHolders],
+  ];
+  for (const [name, url, parse] of usDebt) {
+    await attempt(name, async () => ({ table: "macro_monthly", key: "series,period,source", rows: parse(await readReport(url)).map((r) => ({ ...r, source: "ustreasury", fetched_at: new Date().toISOString() })) }));
   }
   return { written, failed, blocked: written === 0 };
 }

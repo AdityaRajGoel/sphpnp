@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import CountryEconomy from "@/components/world/CountryEconomy";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
 import { CountryRates } from "@/components/world/InterestRates";
+import UsDebt from "@/components/world/UsDebt";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import MarketChart from "@/components/world/MarketChart";
@@ -34,6 +35,7 @@ export default function MarketEconomyPage() {
       <div className="[&>section:first-child]:mt-0">
         <CountryEconomy market={market} />
         <CountryRates market={market} />
+        {code === "USA" && <UsDebt />}
       </div>
       {market.currency && (
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
