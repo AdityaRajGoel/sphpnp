@@ -14,11 +14,11 @@ import { EVERY_DAY_SESSIONS, inRupees, liveRates, marketRow } from "../_shared/m
 import { INSTRUMENTS, WORLD_BANK_COUNTRIES, type Instrument } from "../_shared/market-catalog.ts";
 import { SyncObservation } from "../_shared/observation.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
-import { COMPANY_SERIES, companyFacts, parseCompany } from "../_shared/world-company.ts";
+import { COMPANY_SERIES, companyFacts, parseCompany, parseQuotes, type Valuation } from "../_shared/world-company.ts";
 import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/world-markets.ts";
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES } from "../_shared/world-reports.ts";
 import { longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
-import { fetchTimeseries } from "../_shared/yahoo.ts";
+import { fetchTimeseries, getYahooCrumb } from "../_shared/yahoo.ts";
 import { chunks, fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
 
 const JOB = "world";
@@ -161,6 +161,16 @@ async function fetchEvents(symbol: string): Promise<unknown> {
   return await res.json();
 }
 
+/** Market value, earnings per share and the next results date; one call covers a whole batch. */
+async function fetchValuations(symbols: string[]): Promise<Map<string, Valuation>> {
+  const session = await getYahooCrumb();
+  if (!session) return new Map();
+  const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbols.join(","))}&crumb=${encodeURIComponent(session.crumb)}`;
+  const res = await fetch(url, { headers: { "User-Agent": YAHOO_UA, Cookie: session.cookie }, signal: AbortSignal.timeout(12_000) });
+  if (!res.ok) { await res.body?.cancel(); return new Map(); }
+  return parseQuotes(await res.json());
+}
+
 type StoredQuote = { symbol: string; company_at: string | null; last: number | null; currency: string | null; as_of: string | null };
 
 async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outcome> {
@@ -172,6 +182,9 @@ async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outc
   const batch = due.slice(0, COMPANIES_PER_RUN);
   if (batch.length === 0) return { written: 0, failed: [], wrapped: true };
 
+  const valuations = await fetchValuations(batch.map((i) => i.item.symbol)).catch(() => new Map<string, Valuation>());
+  // Without this, one refusal would blank two dozen companies' stored market values.
+  if (valuations.size === 0) return { written: 0, failed: ["Yahoo gave no market values"], blocked: true };
   const rates = liveRates(await fetchCharts(CURRENCIES.map((c) => fxSymbol(c.code)).filter((s): s is string => s !== null), "1d"));
   const perUsd = new Map(Object.entries(rates).map(([code, rate]) => [code, rate.per_usd]));
   const stamp = new Date().toISOString();
@@ -181,7 +194,7 @@ async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outc
     rows.push(...await Promise.all(group.map(async (instrument) => {
       const { symbol } = instrument.item;
       const [accounts, events] = await Promise.all([fetchTimeseries(symbol, COMPANY_SERIES, STATEMENT_YEARS).catch(() => null), fetchEvents(symbol).catch(() => null)]);
-      const company = parseCompany(accounts, events);
+      const company = parseCompany(accounts, events, valuations.get(symbol) ?? null);
       if (!company) { silent.push(symbol); return { ...identity(instrument), company_at: stamp }; }
       const quote = stored.get(symbol);
       const price = quote?.last && quote.currency && quote.as_of ? { price: quote.last, currency: quote.currency, as_of: quote.as_of } : null;

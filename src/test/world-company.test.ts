@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyFacts, dividendYield, isYearBefore, parseCompany, parseEvents } from "../../supabase/functions/_shared/world-company";
+import { COMPANY_SERIES, companyFacts, dividendYield, isYearBefore, parseCompany, parseEvents, parseQuotes } from "../../supabase/functions/_shared/world-company";
 
 const obs = (asOfDate: string, raw: number, currencyCode = "USD") => ({ asOfDate, currencyCode, reportedValue: { raw, fmt: "" } });
 const series = (name: string, values: unknown[]) => ({ meta: { symbol: ["X"], type: [name] }, timestamp: [1], [name]: values });
@@ -8,20 +8,41 @@ const seconds = (iso: string) => Date.parse(`${iso}T12:00:00Z`) / 1000;
 const chart = (currency: string, events: object) => ({ chart: { result: [{ meta: { currency }, events }] } });
 
 const FULL = accounts(
-  series("annualTotalRevenue", [obs("2025-12-31", 200), null, obs("2024-12-31", 160)]),
+  series("annualOperatingRevenue", [obs("2025-12-31", 200), null, obs("2024-12-31", 160)]),
   series("annualNetIncomeCommonStockholders", [obs("2024-12-31", 16), obs("2025-12-31", 30)]),
   series("annualStockholdersEquity", [obs("2025-12-31", 120)]),
   series("annualTotalDebt", [obs("2025-12-31", 60)]),
   series("annualCapitalExpenditure", [obs("2025-12-31", -12)]),
   series("annualTotalAssets", [obs("2023-12-31", 500)]),
-  series("quarterlyTotalRevenue", [obs("2026-09-30", 55)]),
-  series("trailingMarketCap", [obs("2026-12-22", 900, "GBP"), obs("2026-12-24", 1000, "GBP")]),
-  series("trailingPeRatio", [obs("2026-12-24", 21.5, "GBP")]),
-  series("trailingPbRatio", [obs("2026-12-24", 9_999, "GBP")]),
+  series("quarterlyOperatingRevenue", [obs("2026-09-30", 55)]),
+  series("trailingNetIncomeCommonStockholders", [obs("2026-06-30", 32), obs("2026-09-30", 40)]),
 );
 
+const quoted = (...result: object[]) => ({ quoteResponse: { result } });
+const LONDON = { symbol: "X.L", currency: "GBp", marketCap: 800, trailingPE: 21.504, epsTrailingTwelveMonths: 1.14, priceToBook: 66.9, regularMarketTime: seconds("2026-12-24"), earningsTimestampStart: seconds("2027-02-23"), isEarningsDateEstimate: false };
+const VALUE = parseQuotes(quoted(LONDON)).get("X.L")!;
+
+describe("the quote list", () => {
+  it("reads the market value in pounds though the shares trade in pence", () => {
+    expect(VALUE).toEqual({ as_of: "2026-12-24", currency: "GBP", market_cap: 800, pe: 21.5, eps: 1.14, next_results: { date: "2027-02-23", estimated: false } });
+  });
+  it("keeps a loss per share, and drops a ratio that cannot be right and a results date gone by", () => {
+    const odd = parseQuotes(quoted({ ...LONDON, epsTrailingTwelveMonths: -2, trailingPE: 5_000, earningsTimestampStart: seconds("2026-10-20") })).get("X.L")!;
+    expect(odd).toMatchObject({ eps: -2, pe: null, next_results: null });
+  });
+  it("calls a date an estimate unless the source says otherwise", () => {
+    expect(parseQuotes(quoted({ ...LONDON, isEarningsDateEstimate: undefined })).get("X.L")!.next_results).toEqual({ date: "2027-02-23", estimated: true });
+  });
+  it("copes with an answer without quotes", () => {
+    for (const bad of [null, {}, quoted(), { quoteResponse: { result: [null, { symbol: "A" }] } }]) expect(parseQuotes(bad).size).toBe(0);
+  });
+});
+
 describe("a company's accounts", () => {
-  const company = parseCompany(FULL, null)!;
+  const company = parseCompany(FULL, null, VALUE)!;
+  it("never asks for the series the source has stopped filling", () => {
+    expect(COMPANY_SERIES).not.toMatch(/TotalRevenue|DilutedEPS|trailing(MarketCap|Pe|Pb|Ps)/);
+  });
   it("lines the figures up by period, oldest first, in the reporting currency", () => {
     expect(company.currency).toBe("USD");
     expect(company.annual.map((y) => [y.end, y.revenue, y.net])).toEqual([["2024-12-31", 160, 16], ["2025-12-31", 200, 30]]);
@@ -30,15 +51,15 @@ describe("a company's accounts", () => {
   it("shows spending on assets as an amount spent", () => {
     expect(company.annual[1].capex).toBe(12);
   });
-  it("takes the newest valuation and drops a ratio that cannot be right", () => {
-    expect(company.valuation).toEqual({ as_of: "2026-12-24", market_cap: 1000, pe: 21.5, pb: null, ps: null });
+  it("takes the newest twelve months' profit", () => {
+    expect(company.net_12m).toBe(40);
   });
   it("leaves out a figure in another currency than the rest", () => {
-    const mixed = parseCompany(accounts(series("annualTotalRevenue", [obs("2024-12-31", 5, "EUR"), obs("2025-12-31", 6, "USD")]), series("annualTotalDebt", [obs("2025-12-31", 6, "USD")])), null)!;
+    const mixed = parseCompany(accounts(series("annualOperatingRevenue", [obs("2024-12-31", 5, "EUR"), obs("2025-12-31", 6, "USD")]), series("annualTotalDebt", [obs("2025-12-31", 6, "USD")])), null, null)!;
     expect(mixed.annual.map((y) => y.end)).toEqual(["2025-12-31"]);
   });
   it("is null for an answer with nothing in it", () => {
-    for (const bad of [null, {}, accounts(), accounts({ meta: {} }), { timeseries: { result: [null] } }]) expect(parseCompany(bad, null)).toBeNull();
+    for (const bad of [null, {}, accounts(), accounts({ meta: {} }), { timeseries: { result: [null] } }]) expect(parseCompany(bad, null, VALUE)).toBeNull();
   });
 });
 
@@ -75,13 +96,26 @@ describe("dividends and splits", () => {
 
 describe("comparable facts", () => {
   const perUsd = new Map([["GBP", 0.8], ["INR", 88]]);
-  const company = parseCompany(FULL, null)!;
+  const company = parseCompany(FULL, null, VALUE)!;
   it("puts the market value in dollars and rupees and works out the ratios", () => {
     const facts = companyFacts(company, { price: 1100, currency: "GBp", as_of: "2026-12-24" }, perUsd);
-    expect(facts).toMatchObject({ cap_usd: 1250, cap_inr: 110_000, margin: 15, roe: 25, debt_equity: 0.5, revenue_growth: 25, pe: 21.5, year_end: "2025-12-31" });
+    expect(facts).toMatchObject({ cap_usd: 1000, cap_inr: 88_000, margin: 15, roe: 25, debt_equity: 0.5, revenue_growth: 25, pe: 21.5, pb: 8.33, year_end: "2025-12-31" });
   });
-  it("leaves the market value out when the currency's rate is unknown", () => {
-    expect(companyFacts(company, { price: 1, currency: "XYZ", as_of: "2026-12-24" }, perUsd).cap_usd).toBeNull();
-    expect(companyFacts(company, null, perUsd).cap_usd).toBeNull();
+  it("works out a P/E the source left blank from the twelve months' profit", () => {
+    expect(companyFacts({ ...company, valuation: { ...VALUE, pe: null } }, null, perUsd).pe).toBe(25);
+    expect(companyFacts({ ...company, net_12m: -40, valuation: { ...VALUE, pe: null } }, null, perUsd).pe).toBeNull();
+  });
+  it("trusts the accounts over a quoted P/E in the wrong unit, and drops the earnings per share with it", () => {
+    expect(companyFacts({ ...company, valuation: { ...VALUE, pe: 400 } }, null, perUsd)).toMatchObject({ pe: 25, eps: null });
+    expect(companyFacts({ ...company, valuation: { ...VALUE, pe: 75 } }, null, perUsd)).toMatchObject({ pe: 75, eps: 1.14 });
+  });
+  it("sets the price against the latest quarter's net assets when there is one", () => {
+    const later = { ...company, quarterly: [{ ...company.quarterly[0], equity: 125 }] };
+    expect(companyFacts(later, null, perUsd).pb).toBe(8);
+  });
+  it("leaves the market value and its ratios out when the currency's rate is unknown", () => {
+    const facts = companyFacts({ ...company, valuation: { ...VALUE, currency: "XYZ", pe: null } }, null, perUsd);
+    expect([facts.cap_usd, facts.cap_inr, facts.pb, facts.pe]).toEqual([null, null, null, null]);
+    expect(companyFacts({ ...company, valuation: null }, null, perUsd).cap_usd).toBeNull();
   });
 });

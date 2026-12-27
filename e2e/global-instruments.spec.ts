@@ -22,16 +22,17 @@ const stats = (row: ReturnType<typeof price>) => ({
   growth: { from: "2016-12", inr: [100_000, 150_000, 300_000] }, risk, row, last_inr: row.last * 90,
 });
 const year = (end: string, revenue: number) => ({
-  end, revenue, gross: revenue * 0.4, operating: revenue * 0.3, net: revenue * 0.25, eps: 6, assets: revenue, equity: revenue / 2, debt: revenue / 4,
+  end, revenue, gross: revenue * 0.4, operating: revenue * 0.3, net: revenue * 0.25, assets: revenue, equity: revenue / 2, debt: revenue / 4,
   cash: null, current_assets: null, current_liabilities: null, operating_cash: revenue * 0.3, capex: null, free_cash: null,
 });
-const facts = (cap: number) => ({ cap_usd: cap, cap_inr: cap * 90, pe: 30, pb: 15, year_end: "2025-12-31", margin: 25, roe: 50, debt_equity: 0.5, revenue_growth: 10, dividend_yield: 0.5, as_of: "2026-12-24" });
+const facts = (cap: number) => ({ cap_usd: cap, cap_inr: cap * 90, pe: 30, pb: 15, eps: 8.98, year_end: "2025-12-31", margin: 25, roe: 50, debt_equity: 0.5, revenue_growth: 10, dividend_yield: 0.5, as_of: "2026-12-24" });
 const stored = (symbol: string, name: string, over: object = {}) => ({ symbol, name, stats: stats(price(symbol, name, 100)), returns: returns(20), inr: returns(27), years: [[2025, 10, 14], [2026, 20, 27]], growth: null, risk, company: null, facts: null, extra: null, ...over });
 const TABLE = [
   stored("^NSEI", "Nifty 50"), stored("^GSPC", "S&P 500"), stored("^FTSE", "FTSE 100", { returns: returns(-4), inr: returns(3) }),
   stored("AAPL", "Apple", {
     stats: stats(BOARD_ROWS.us[0]), facts: facts(3e12),
-    company: { currency: "USD", annual: [year("2024-12-31", 4e11), year("2025-12-31", 4.4e11)], quarterly: [year("2026-09-30", 1e11)], valuation: null, dividends: [["2026-11-07", 0.26]], dividend_currency: "USD", splits: [["2020-08-31", "4-for-1"]] },
+    company: { currency: "USD", annual: [year("2024-12-31", 4e11), year("2025-12-31", 4.4e11)], quarterly: [year("2026-09-30", 1e11)], net_12m: 1.1e11,
+      valuation: { as_of: "2026-12-24", currency: "USD", market_cap: 3e12, pe: 30, eps: 8.98, next_results: { date: "2099-01-29", estimated: true } }, dividends: [["2026-11-07", 0.26]], dividend_currency: "USD", splits: [["2020-08-31", "4-for-1"]] },
   }),
   stored("005930.KS", "Samsung Electronics", { facts: facts(5e11) }),
   stored("BTC-USD", "Bitcoin", { stats: stats(BOARD_ROWS.crypto[0]) }),

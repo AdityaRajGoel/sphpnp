@@ -7,7 +7,7 @@ import { COMPARE_SYMBOLS, comparedReturns, comparedRows, comparedYears } from "@
 import { NIFTY, alignGrowth, bigDollars, bigRupees, currentRate, dividendsByYear, nearestPeers, plain, scaleFor, signed, signedTone, statementSections, type LongReturns, type LongRow, type Statement } from "@/lib/world-instruments";
 import { instrumentRoutes } from "../../scripts/lib/instrument-routes.mjs";
 
-const EMPTY: Statement = { end: "2025-12-31", revenue: null, gross: null, operating: null, net: null, eps: null, assets: null, equity: null, debt: null, cash: null, current_assets: null, current_liabilities: null, operating_cash: null, capex: null, free_cash: null };
+const EMPTY: Statement = { end: "2025-12-31", revenue: null, gross: null, operating: null, net: null, assets: null, equity: null, debt: null, cash: null, current_assets: null, current_liabilities: null, operating_cash: null, capex: null, free_cash: null };
 const year = (end: string, over: Partial<Statement>): Statement => ({ ...EMPTY, end, ...over });
 const returns = (y1: number | null, y5: number | null = null): LongReturns => ({ m1: null, m3: null, m6: null, y1, y3: null, y5, y10: null });
 const longRow = (symbol: string, over: Partial<LongRow> = {}): LongRow => ({ symbol, name: symbol, returns: returns(5), inr: returns(9), years: [[2025, 1, 2]], risk: null, facts: null, ...over });
@@ -29,14 +29,14 @@ describe("figures as text", () => {
 });
 
 describe("a company's accounts as a table", () => {
-  const accounts = [year("2024-12-31", { revenue: 2e11, net: 2e10, eps: 1.5 }), year("2025-12-31", { revenue: 2.2e11, net: -1e10, eps: -0.8, equity: 1e11, debt: 5e10 })];
+  const accounts = [year("2024-12-31", { revenue: 2e11, net: 2e10 }), year("2025-12-31", { revenue: 2.2e11, net: -1e10, equity: 1e11, debt: 5e10 })];
   const { ends, scale, sections } = statementSections(accounts, true);
   const line = (label: string) => sections.flatMap((s) => s.lines).find((l) => l.label === label);
   it("puts the newest year first, in one unit", () => {
     expect(ends).toEqual(["2025-12-31", "2024-12-31"]);
     expect(scale.name).toBe("billion");
     expect(line("Revenue")!.values).toEqual(["220.0", "200.0"]);
-    expect(line("Earnings per share")!.values).toEqual(["−0.80", "1.50"]);
+    expect(line("Net profit")!.values).toEqual(["−10.0", "20.0"]);
   });
   it("works growth out from the year before, and leaves it out where that is missing", () => {
     expect(line("Revenue growth")!.values).toEqual(["+10.0%", "—"]);

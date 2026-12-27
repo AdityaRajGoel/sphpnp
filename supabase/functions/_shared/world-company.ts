@@ -1,6 +1,10 @@
 /**
  * A foreign company's statements, valuation, dividends and splits from Yahoo's
- * fundamentals-timeseries and chart responses. Pure; sync-world does the network.
+ * fundamentals-timeseries, quote and chart responses. Pure; sync-world does the network.
+ *
+ * On 27 Dec 2026 the timeseries endpoint answered every request for total revenue, earnings
+ * per share and the trailing market value and ratios with an empty list, for every company.
+ * Operating revenue carries the sales figure, and the quote list the valuation.
  *
  * Amounts stay in the currency the company reports in, which is often not the
  * one its shares trade in: Shell trades in pence and reports in dollars.
@@ -8,19 +12,30 @@
 import { MAJOR_UNIT } from "./world-markets.ts";
 
 const FIELDS = {
-  TotalRevenue: "revenue", GrossProfit: "gross", OperatingIncome: "operating", NetIncomeCommonStockholders: "net", DilutedEPS: "eps",
+  OperatingRevenue: "revenue", GrossProfit: "gross", OperatingIncome: "operating", NetIncomeCommonStockholders: "net",
   TotalAssets: "assets", StockholdersEquity: "equity", TotalDebt: "debt", CashAndCashEquivalents: "cash",
   CurrentAssets: "current_assets", CurrentLiabilities: "current_liabilities",
   OperatingCashFlow: "operating_cash", CapitalExpenditure: "capex", FreeCashFlow: "free_cash",
 } as const;
 type Field = (typeof FIELDS)[keyof typeof FIELDS];
 export type Statement = { end: string } & Record<Field, number | null>;
-export type Valuation = { as_of: string; market_cap: number | null; pe: number | null; pb: number | null; ps: number | null };
+/** From the quote list, in whole units of the currency the shares trade in. */
+export type Valuation = {
+  as_of: string;
+  currency: string | null;
+  market_cap: number | null;
+  pe: number | null;
+  /** Of the past twelve months. */
+  eps: number | null;
+  next_results: { date: string; /** The source's guess from past years, not a date the company gave. */ estimated: boolean } | null;
+};
 export type Company = {
   /** The currency of every amount in the statements. */
   currency: string | null;
   annual: Statement[];
   quarterly: Statement[];
+  /** Net profit of the past twelve months. */
+  net_12m: number | null;
   valuation: Valuation | null;
   /** Newest first, in whole units of the currency the shares trade in. */
   dividends: [date: string, amount: number][];
@@ -29,11 +44,8 @@ export type Company = {
   splits: [date: string, ratio: string][];
 };
 
-const VALUATION = { trailingMarketCap: "market_cap", trailingPeRatio: "pe", trailingPbRatio: "pb", trailingPsRatio: "ps" } as const;
-export const COMPANY_SERIES: string = [
-  ...Object.keys(FIELDS).flatMap((name) => [`annual${name}`, `quarterly${name}`]),
-  ...Object.keys(VALUATION),
-].join(",");
+const NET_12M = "trailingNetIncomeCommonStockholders";
+export const COMPANY_SERIES: string = [...Object.keys(FIELDS).flatMap((name) => [`annual${name}`, `quarterly${name}`]), NET_12M].join(",");
 
 type Observation = { end: string; value: number; currency: string | null };
 
@@ -76,24 +88,35 @@ function commonest(values: (string | null)[]): string | null {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-const inRange = (value: number | undefined, low: number, high: number): number | null =>
-  value !== undefined && value > low && value < high ? value : null;
-/** Ratios outside these are a tiny denominator or a units mix-up at the source, not a valuation. */
-const MAX_PE = 1000;
-const MAX_PB = 500;
+/** A ratio past this is a tiny denominator or a units mix-up at the source, not a valuation. */
+const MAX_RATIO = 1000;
+const positive = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+const sane = (value: number | null): number | null => (value !== null && value > 0 && value < MAX_RATIO ? Number(value.toFixed(2)) : null);
 
-function valuation(series: Map<string, Observation[]>): Valuation | null {
-  const latest = (name: string) => (series.get(name) ?? []).at(-1);
-  const cap = latest("trailingMarketCap");
-  const dates = Object.keys(VALUATION).flatMap((name) => latest(name)?.end ?? []).sort();
-  if (dates.length === 0) return null;
-  return {
-    as_of: dates[dates.length - 1],
-    market_cap: inRange(cap?.value, 0, Infinity),
-    pe: inRange(latest("trailingPeRatio")?.value, 0, MAX_PE),
-    pb: inRange(latest("trailingPbRatio")?.value, 0, MAX_PB),
-    ps: inRange(latest("trailingPsRatio")?.value, 0, MAX_PB),
-  };
+type Quote = { symbol?: unknown; currency?: unknown; marketCap?: unknown; trailingPE?: unknown; epsTrailingTwelveMonths?: unknown; regularMarketTime?: unknown; earningsTimestampStart?: unknown; isEarningsDateEstimate?: unknown };
+
+/**
+ * Market value, earnings and the next results date, by symbol. The list's own price-to-book is
+ * not used: it sets a price in one currency against net assets in another (67 for TSMC's shares
+ * in New York), so companyFacts works that out from the accounts.
+ */
+export function parseQuotes(json: unknown): Map<string, Valuation> {
+  const list = (json as { quoteResponse?: { result?: unknown } } | null)?.quoteResponse?.result;
+  if (!Array.isArray(list)) return new Map();
+  return new Map(list.flatMap((q: Quote | null): [string, Valuation][] => {
+    if (typeof q?.symbol !== "string" || typeof q.regularMarketTime !== "number") return [];
+    const as_of = dayOf(q.regularMarketTime);
+    const code = typeof q.currency === "string" ? q.currency : null;
+    const next = typeof q.earningsTimestampStart === "number" ? dayOf(q.earningsTimestampStart) : null;
+    return [[q.symbol, {
+      as_of,
+      currency: code ? MAJOR_UNIT[code] ?? code : null,
+      market_cap: positive(q.marketCap),
+      pe: sane(positive(q.trailingPE)),
+      eps: typeof q.epsTrailingTwelveMonths === "number" && Number.isFinite(q.epsTrailingTwelveMonths) ? q.epsTrailingTwelveMonths : null,
+      next_results: next && next > as_of ? { date: next, estimated: q.isEarningsDateEstimate !== false } : null,
+    }]];
+  }));
 }
 
 type Events = { dividends?: Record<string, { date?: number; amount?: number }>; splits?: Record<string, { date?: number; numerator?: number; denominator?: number }> };
@@ -114,15 +137,15 @@ export function parseEvents(raw: unknown): Pick<Company, "dividends" | "dividend
 }
 
 /** Everything known about a company, or null when Yahoo sent neither statements nor a valuation. */
-export function parseCompany(timeseries: unknown, chart: unknown): Company | null {
+export function parseCompany(timeseries: unknown, chart: unknown, value: Valuation | null): Company | null {
   const series = seriesByName(timeseries);
   const reported = Object.keys(FIELDS).flatMap((name) => [...(series.get(`annual${name}`) ?? []), ...(series.get(`quarterly${name}`) ?? [])]);
   const currency = commonest(reported.map((o) => o.currency));
   const annual = statements(series, "annual", currency);
   const quarterly = statements(series, "quarterly", currency);
-  const value = valuation(series);
-  if (annual.length === 0 && quarterly.length === 0 && !value) return null;
-  return { currency, annual, quarterly, valuation: value, ...parseEvents(chart) };
+  if (annual.length === 0 && quarterly.length === 0) return null;
+  const year = (series.get(NET_12M) ?? []).filter((o) => !o.currency || o.currency === currency).at(-1);
+  return { currency, annual, quarterly, net_12m: year?.value ?? null, valuation: value, ...parseEvents(chart) };
 }
 
 const YEAR_DAYS = [350, 380];
@@ -140,6 +163,8 @@ export type Facts = {
   cap_inr: number | null;
   pe: number | null;
   pb: number | null;
+  /** Of the past twelve months, in whole units of the currency the shares trade in. */
+  eps: number | null;
   /** The latest full year. */
   year_end: string | null;
   margin: number | null;
@@ -167,27 +192,40 @@ export function dividendYield(company: Pick<Company, "dividends">, price: number
   return pct !== null && pct > 0 && pct <= MAX_YIELD ? pct : null;
 }
 
+/** One-off gains and losses put the quoted P/E up to three times off one worked out from the accounts. Ten times is
+    earnings in the wrong unit: 550 for a Turkish bank whose twelve months' profit makes it 5.5. */
+const UNITS_APART = 10;
+
 /** `perUsd` is a currency's units per dollar, by code; `quote` the price and the currency it is in. */
 export function companyFacts(company: Company, quote: { price: number; currency: string; as_of: string } | null, perUsd: ReadonlyMap<string, number>): Facts {
   const latest = company.annual.at(-1);
   const before = company.annual.at(-2);
-  const major = quote ? MAJOR_UNIT[quote.currency] ?? quote.currency : null;
-  const rate = major === "USD" ? 1 : major ? perUsd.get(major) : undefined;
-  const cap = company.valuation?.market_cap ?? null;
-  const capUsd = cap !== null && rate ? cap / rate : null;
+  const dollars = (amount: number | null | undefined, currency: string | null | undefined): number | null => {
+    const rate = currency === "USD" ? 1 : currency ? perUsd.get(currency) : undefined;
+    return typeof amount === "number" && rate ? amount / rate : null;
+  };
+  const worth = company.valuation;
+  const capUsd = dollars(worth?.market_cap, worth?.currency);
+  const equity = [...company.quarterly].reverse().find((q) => q.equity !== null)?.equity ?? latest?.equity;
+  // The accounts are often in another currency than the shares, so both sides go through dollars.
+  const against = (amount: number | null | undefined) => sane(ratio(capUsd, dollars(amount, company.currency), 1));
+  const own = against(company.net_12m);
+  const quotedPe = worth?.pe ?? null;
+  const mixedUp = own !== null && quotedPe !== null && (quotedPe > own * UNITS_APART || quotedPe < own / UNITS_APART);
   const inr = perUsd.get("INR");
-  const price = quote && major ? (MAJOR_UNIT[quote.currency] ? quote.price / 100 : quote.price) : null;
+  const price = quote ? (MAJOR_UNIT[quote.currency] ? quote.price / 100 : quote.price) : null;
   return {
     cap_usd: capUsd && Math.round(capUsd),
     cap_inr: capUsd && inr ? Math.round(capUsd * inr) : null,
-    pe: company.valuation?.pe ?? null,
-    pb: company.valuation?.pb ?? null,
+    pe: mixedUp ? own : quotedPe ?? own,
+    pb: against(equity),
+    eps: mixedUp ? null : worth?.eps ?? null,
     year_end: latest?.end ?? null,
     margin: ratio(latest?.net, latest?.revenue),
     roe: ratio(latest?.net, latest?.equity),
     debt_equity: ratio(latest?.debt, latest?.equity, 1),
     revenue_growth: latest?.revenue && before?.revenue && before.revenue > 0 && isYearBefore(before, latest) ? Number(((latest.revenue / before.revenue - 1) * 100).toFixed(2)) : null,
     dividend_yield: quote ? dividendYield(company, price, quote.as_of) : null,
-    as_of: company.valuation?.as_of ?? null,
+    as_of: worth?.as_of ?? null,
   };
 }

@@ -2,7 +2,7 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import Figures, { type Figure } from "@/components/world/Figures";
 import { shortDate } from "@/lib/market-data";
 import { rowRange, type MarketRow } from "@/lib/market-pages";
-import { bigDollars, bigRupees, plain, signed, type Facts } from "@/lib/world-instruments";
+import { bigDollars, bigRupees, CURRENCY_WORDS, plain, signed, type Company, type Facts } from "@/lib/world-instruments";
 
 const percent = (value: number | null) => plain(value, "%");
 
@@ -20,11 +20,21 @@ function companyFigures(facts: Facts): Figure[] {
   ];
 }
 
+function resultsFigures(eps: number | null | undefined, valuation: Company["valuation"]): Figure[] {
+  if (!valuation) return [];
+  const { currency, next_results: next } = valuation;
+  return [
+    ...(typeof eps === "number" ? [{ label: "Earnings per share", value: plain(eps), note: `Past twelve months${currency ? `, in ${CURRENCY_WORDS[currency] ?? currency}` : ""}` }] : []),
+    ...(next && Date.parse(next.date) > Date.now() ? [{ label: "Next results", value: shortDate(next.date), note: next.estimated ? "Expected date, not confirmed" : undefined }] : []),
+  ];
+}
+
 /** Valuation and profitability of a company, and the year's range of anything. */
-export default function KeyFigures({ name, row, facts }: { name: string; row: MarketRow | null; facts: Facts | null }) {
+export default function KeyFigures({ name, row, facts, valuation }: { name: string; row: MarketRow | null; facts: Facts | null; valuation: Company["valuation"] }) {
   const range = row ? rowRange(row) : null;
   const figures: Figure[] = [
     ...(facts ? companyFigures(facts) : []),
+    ...resultsFigures(facts?.eps, valuation),
     { label: "Highest close in a year", value: range?.high ?? null },
     { label: "Lowest close in a year", value: range?.low ?? null },
     ...(range && row?.high52 && row.low52 && row.kind !== "yield" ? [

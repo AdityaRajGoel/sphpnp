@@ -1,9 +1,8 @@
 import { Fragment, useId, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
-import { statementSections, type Company } from "@/lib/world-instruments";
+import { CURRENCY_WORDS, statementSections, type Company } from "@/lib/world-instruments";
 
-const CURRENCY_WORDS: Record<string, string> = { USD: "US dollars", EUR: "euros", GBP: "pounds", JPY: "yen", CNY: "yuan", KRW: "won", TWD: "Taiwan dollars", CHF: "Swiss francs", AUD: "Australian dollars", CAD: "Canadian dollars", HKD: "Hong Kong dollars", SGD: "Singapore dollars" };
 const endLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 /** Yearly and interim accounts: profit, margins, balance sheet and cash flow, newest first, in the currency the company reports in. */
@@ -17,7 +16,7 @@ export default function CompanyAccounts({ name, company }: { name: string; compa
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Amounts in {scale.name} {currency}, except per share.</p>
+        <p className="text-sm text-muted-foreground">Amounts in {scale.name} {currency}.</p>
         {both && (
           <div role="group" aria-label="Accounts by" className={segmentTrack}>
             <Segment group={group} selected={yearly} onClick={() => setYearly(true)}>Yearly</Segment>

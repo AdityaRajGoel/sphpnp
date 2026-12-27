@@ -33,6 +33,8 @@ async function stubMarkets(page: Page, working = true): Promise<void> {
     if (!working || (!body.rates && !body.market)) return route.fulfill({ status: 502, headers, json: { success: false } });
     return route.fulfill({ status: 200, headers, json: body.rates ? rates : board(body.market!) });
   });
+  // The nightly figures have a spec of their own; the live table would put every company here twice.
+  await page.route("**/rest/v1/world_instruments*", (route) => route.fulfill({ status: 200, headers, json: [] }));
 }
 
 const cookies = (page: Page) => page.getByRole("button", { name: "Essential Only" }).click();

@@ -184,7 +184,7 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
                 <div className="mt-4"><CurrencyConverter from={pair.from} to={pair.to} /></div>
               </section>
             )}
-            <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} />
+            <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} valuation={stored.data?.company?.valuation ?? null} />
             <section aria-labelledby="chart" className="mt-12 scroll-mt-28">
               <SectionHeading id="chart" title={item.kind === "yield" ? "Yield history" : "Price history"} />
               <div className="mt-4"><MarketChart rows={[row]} /></div>
