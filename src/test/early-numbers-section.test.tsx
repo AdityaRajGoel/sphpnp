@@ -27,7 +27,7 @@ it("shows a covered company's official figures", async () => {
 
 it("shows only the filed updates of a company no regulator reports on", async () => {
   vi.mocked(getCompanyUpdates).mockResolvedValue([UPDATE]);
-  show("MARUTI");
+  show("COALINDIA");
   expect(await screen.findByRole("link", { name: UPDATE.subject })).toHaveAttribute("href", UPDATE.url);
   expect(getIndicators).not.toHaveBeenCalled();
 });

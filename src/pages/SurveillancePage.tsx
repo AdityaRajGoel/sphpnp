@@ -23,7 +23,7 @@ const CSV_COLUMNS: CsvColumn<SurveillanceRow>[] = [
 
 const FAQ_ITEMS = [
   { q: "What is ASM?", a: "The Additional Surveillance Measure is a framework the exchanges use to watch stocks whose price, volume or volatility has moved out of line with their past behaviour. It does not say anything about the company. A listed stock can be placed in a long-term or a short-term ASM list, each with stages, and the higher stages carry stricter trading conditions such as higher margins or trading only in a trade-for-trade segment." },
-  { q: "What is GSM?", a: "The Graded Surveillance Measure is a SEBI-exchange framework applied to stocks whose price looks out of step with their financials. It is graded in stages, and each stage adds restrictions, from a price band and trade-for-trade settlement to periodic call auctions. Stage 0 means the stock has been shortlisted." },
+  { q: "What is GSM?", a: "The Graded Surveillance Measure is a SEBI-exchange framework applied to stocks whose price looks out of step with their financials. It is graded in stages, and each stage adds restrictions, from a price band and delivery-only trading to a deposit from the buyer and trading once a week. Stage 0 means the stock has been shortlisted." },
   { q: "Does being on the list mean the company is in trouble?", a: "No. The lists are triggered by trading patterns and price behaviour against a rule set. They are a market-conduct measure, not a statement about the company's business, and a stock leaves the list when the exchange's review finds the conditions no longer apply." },
   { q: "What does the date on this page mean?", a: "It is the date of the NSE list we read. We keep the current list only, so it does not show when a stock first entered it. The exchange's circulars carry that history." },
 ];
@@ -117,7 +117,8 @@ export default function SurveillancePage() {
       <section className="mt-8 max-w-prose space-y-2 text-sm leading-relaxed text-muted-foreground" aria-labelledby="asm-gsm-explainer">
         <h2 id="asm-gsm-explainer" className="text-lg font-semibold text-foreground">How to read the stages</h2>
         <p><strong className="text-foreground">ASM</strong> has a long-term list (stages I to IV) and a short-term list (stages I and II). A higher stage means stricter conditions on trading the stock, such as a higher margin requirement or settlement on a trade-for-trade basis.</p>
-        <p><strong className="text-foreground">GSM</strong> runs from stage 0 to VI. Each stage adds conditions, for example a price band, trade-for-trade settlement, and call auctions in place of continuous trading. A few rows mention more than one framework (for example ESM, the Enhanced Surveillance Measure, or IBC, the insolvency code); the description column quotes NSE as published.</p>
+        <p><strong className="text-foreground">GSM</strong> has four stages, I to IV, above a shortlist called stage 0. Each stage adds conditions, for example a price band, delivery-only trading, a deposit from the buyer and trading once a week. A few stocks still carry stage VI from the older six-stage version. A few rows mention more than one framework (for example ESM, the Enhanced Surveillance Measure, or IBC, the insolvency code); the description column quotes NSE as published.</p>
+        <p>What each stage changes, and how a stock leaves the list: <Link to="/learn/asm-and-gsm-stages" className="font-medium text-secondary underline-offset-2 hover:underline">ASM and GSM stages explained</Link>.</p>
         <p>Source: NSE ASM and GSM lists. These are exchange measures on trading, not ratings, and we draw no conclusion from them.</p>
       </section>
     </DataPageShell>

@@ -11,6 +11,7 @@ const INDICATORS = [
   monthly("HDFCLIFE", "life_premium", 3_000, 3_000), monthly("HDFCLIFE", "life_policies", 100_000, 100_000),
   monthly("*", "life_premium", 40_000, 32_000), monthly("*", "life_policies", 2_000_000, 2_000_000),
   monthly("SBICARD", "card_spend", 45_000, null), monthly("SBICARD", "cards", 23_000_000, null),
+  monthly("MARUTI", "vehicles_car", 200_000, 160_000), monthly("M&M", "vehicles_car", 60_000, 80_000), monthly("M&M", "vehicles_tractor", 30_000, 30_000),
 ];
 const UPDATES = [
   { news_id: "1", symbol: "MARUTI", subject: "Maruti Suzuki Production Volume: November 2026", attachment_url: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/1.pdf", published_at: new Date().toISOString() },
@@ -48,6 +49,16 @@ test("sets each company's quarter so far beside the same months a year earlier",
   await expect(page.getByRole("heading", { name: "Credit card issuers" })).toBeVisible();
   // No figures stored for this group, so no empty table is drawn.
   await expect(page.getByRole("heading", { name: "Mutual fund houses" })).toHaveCount(0);
+});
+
+test("counts vehicles by maker, with a maker in every table it belongs to", async ({ page }) => {
+  await page.goto("/before-results");
+  const cars = page.getByRole("region", { name: "Carmakers, Cars registered" });
+  await expect(cars.getByRole("row", { name: /Maruti Suzuki/ })).toContainText("4.00 lakh");
+  await expect(cars.getByRole("row", { name: /Maruti Suzuki/ })).toContainText("+25.0%");
+  await expect(cars.getByRole("row", { name: /Mahindra & Mahindra/ })).toContainText("−25.0%");
+  await expect(page.getByRole("region", { name: "Tractor makers, Tractors registered" }).getByRole("row", { name: /Mahindra & Mahindra/ })).toContainText("60,000");
+  await expect(page.getByRole("link", { name: "Federation of Automobile Dealers Associations" }).first()).toHaveAttribute("href", /fada\.in/);
 });
 
 test("links a company's update to its BSE filing and to nothing else", async ({ page }) => {

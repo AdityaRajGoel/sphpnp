@@ -25,9 +25,10 @@ const UPDATES_SHOWN = 15;
 const CRUMBS = [{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "Before the results" }];
 
 const FAQ_ITEMS = [
-  { q: "Where do these figures come from?", a: "Life insurers' premium is published by the Life Insurance Council, general insurers' by the General Insurance Council, card figures by the Reserve Bank of India and fund house assets by the Association of Mutual Funds in India. Company updates are the companies' own filings with BSE." },
-  { q: "Do these figures predict a company's profit?", a: "No. They show one part of the business, such as premium sold or money spent on cards. Costs, claims, bad loans, investment returns and tax are known only when the company reports its results." },
-  { q: "Why are the months different for each group?", a: "Each body publishes on its own timetable. Premium figures come out within weeks of a month ending, card figures about two months later, and fund house averages once a quarter." },
+  { q: "Where do these figures come from?", a: "Life insurers' premium is published by the Life Insurance Council, general insurers' by the General Insurance Council, card figures by the Reserve Bank of India, fund house assets by the Association of Mutual Funds in India and vehicle registrations by the Federation of Automobile Dealers Associations. Company updates are the companies' own filings with BSE." },
+  { q: "Do these figures predict a company's profit?", a: "No. They show one part of the business, such as premium sold or vehicles registered. Costs, claims, bad loans, investment returns and tax are known only when the company reports its results." },
+  { q: "Why are the months different for each group?", a: "Each body publishes on its own timetable. Vehicle and premium figures come out within weeks of a month ending, card figures about two months later, and fund house averages once a quarter." },
+  { q: "Why do vehicle registrations differ from the sales a company announces?", a: "A registration is counted when a buyer registers the vehicle. Companies announce what they sent to dealers, and usually add exports. Before a festival dealers stock up, so the company's number rises first and registrations follow." },
   { q: "What is a business update?", a: "Some companies tell the exchange how a month or quarter went before their full results: a carmaker's sales, a bank's loans and deposits, a miner's output. These numbers are usually provisional and can change in the audited results." },
 ];
 
@@ -46,7 +47,7 @@ export default function BeforeResultsPage() {
     <div className="min-h-svh bg-background">
       <SEOHead
         title="Before the Results: Early Figures of Listed Companies"
-        description="Insurance premium, credit card spending and mutual fund assets already published for the quarter, company by company, with a year earlier and results dates."
+        description="Vehicle registrations, insurance premium, card spending and fund assets already published for the quarter, company by company, with a year earlier."
         breadcrumbs={CRUMBS}
         faqItems={FAQ_ITEMS.map((f) => ({ question: f.q, answer: f.a }))}
       />
@@ -86,6 +87,7 @@ export default function BeforeResultsPage() {
         <p className="mt-8 max-w-prose text-xs text-muted-foreground">
           Figures are as published, and some are provisional. They show part of a business and are not a forecast of results, investment advice or a recommendation to buy or sell any security.
           See the <Link to="/results-calendar" className="underline underline-offset-4 hover:text-secondary">results calendar</Link> for board meeting dates.
+          What each figure leaves out is explained in <Link to="/learn/figures-before-quarterly-results" className="underline underline-offset-4 hover:text-secondary">what you can know before the results</Link>.
         </p>
       </main>
       <FAQ title="Before the results: common questions" subtitle="About the figures on this page." items={FAQ_ITEMS} />

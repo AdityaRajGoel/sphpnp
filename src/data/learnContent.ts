@@ -3,6 +3,11 @@
 // NOTE: This is factual finance-education content - review for accuracy
 // before major edits. It is not investment advice or stock recommendations.
 
+import { asmAndGsmStages } from "@/data/learn/asm-and-gsm-stages";
+import { figuresBeforeQuarterlyResults } from "@/data/learn/figures-before-quarterly-results";
+import { howToReadQuarterlyResults } from "@/data/learn/how-to-read-quarterly-results";
+import { investInForeignSharesFromIndia } from "@/data/learn/invest-in-foreign-shares-from-india";
+
 export type LearnArticle = {
   slug: string;
   title: string;               // <title> / H1
@@ -1114,6 +1119,12 @@ Most of the adjustment is behavioural rather than technical.
 
 *This article explains market mechanics based on the SEBI circular cited above. It is educational content, not investment advice, and it does not recommend any security or strategy.*`,
   },
+
+  // Newer articles have a file each in ./learn; scripts/lib/learn-articles.mjs reads both places.
+  [figuresBeforeQuarterlyResults.slug]: figuresBeforeQuarterlyResults,
+  [howToReadQuarterlyResults.slug]: howToReadQuarterlyResults,
+  [asmAndGsmStages.slug]: asmAndGsmStages,
+  [investInForeignSharesFromIndia.slug]: investInForeignSharesFromIndia,
 };
 
 export const LEARN_SLUGS = Object.keys(LEARN_ARTICLES);

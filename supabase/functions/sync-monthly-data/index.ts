@@ -5,10 +5,11 @@
 // (_shared/monthly-datasets.ts), so it is treated as untrusted. Protected by SYNC_SECRET.
 //
 //   POST { amfi?: [{ grid: unknown[][] }], sip_html?: string, fpi_html?: string[], cdsl_html?: string,
-//          life_html?: string[], general?: { month: string; grid: unknown[][] }[], cards_html?: string[], fund_assets?: unknown[] }
+//          life_html?: string[], general?: { month: string; grid: unknown[][] }[], cards_html?: string[], fund_assets?: unknown[], vehicle_text?: string[] }
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   type Indicator, mergeIndicators, parseCardStatistics, parseFundAssets, parseGeneralPremium, parseLifePremium,
+  parseVehicleSales,
 } from "../_shared/company-indicators.ts";
 import { parseAmfiMonthlyGrid, parseAmfiSip, parseCdslAccounts, parseFpiMonthly } from "../_shared/monthly-datasets.ts";
 
@@ -29,6 +30,7 @@ async function storeIndicators(sb: SupabaseClient, body: Record<string, unknown>
   const incoming = [
     ...texts(body.life_html).flatMap(parseLifePremium), ...list(body.general).filter(isGeneralReport).flatMap(parseGeneralPremium),
     ...texts(body.cards_html).flatMap(parseCardStatistics), ...list(body.fund_assets).flatMap(parseFundAssets),
+    ...texts(body.vehicle_text).flatMap(parseVehicleSales),
   ];
   if (incoming.length === 0) return 0;
   const metrics = [...new Set(incoming.map((r) => r.metric))];

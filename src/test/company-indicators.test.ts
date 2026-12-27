@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  INDUSTRY, mergeIndicators, parseCardStatistics, parseFundAssets, parseGeneralPremium, parseLifePremium, type Indicator,
+  INDUSTRY, mergeIndicators, parseCardStatistics, parseFundAssets, parseGeneralPremium, parseLifePremium, parseVehicleSales, type Indicator,
 } from "../../supabase/functions/_shared/company-indicators";
 
 const table = (rows: (string | number)[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("\n")}</table>`;
@@ -86,6 +86,79 @@ describe("fund house averages", () => {
   });
   it("gives nothing for an empty or refused answer", () => {
     for (const bad of [null, {}, { selectedPeriod: "Too Many Requests", data: [] }, { selectedPeriod: "July - September 2026", data: "x" }]) expect(parseFundAssets(bad)).toEqual([]);
+  });
+});
+
+describe("dealers' federation release", () => {
+  const release = `
+                                        FEDERATION OF AUTOMOBILE DEALERS ASSOCIATIONS
+ Two-Wheeler OEM                                                 Nov'26      Share (%)   Nov'25          Share (%)
+                                                                               Nov'26                      Nov'25
+ HERO MOTOCORP LTD                                           11,94,438         35.28%  8,99,822            34.03%
+ ROYAL-ENFIELD (UNIT OF EICHER LTD)                           1,19,304          3.52%  1,22,887             4.65%
+ OLA ELECTRIC TECHNOLOGIES PVT LTD                               8,775          0.26%     8,889             0.34%
+  Others Including EV                                        20,62,891         60.93%  16,12,632            60.98%
+ Total                                                       33,85,408           100% 26,44,230              100%
+Source: FADA Research
+ Commercial Vehicle OEM                                             Nov'26        Share (%)      Nov'25      Share (%)
+ MAHINDRA & MAHINDRA LIMITED                                        29,901          29.97%       29,086        30.16%
+   MAHINDRA & MAHINDRA LIMITED                                       27,690           27.75%       26,883         27.88%
+   MAHINDRA LAST MILE MOBILITY LTD                                     2,211           2.22%        2,203          2.28%
+ VE COMMERCIAL VEHICLES LTD                                          7,880            7.90%        7,400          7.67%
+   VE COMMERCIAL VEHICLES LTD (VOLVO BUSES DIVISION)                      63           0.06%           36          0.04%
+ Total                                                              99,769         100.00%       96,424       100.00%
+ Tractor OEM                                                              Nov'26       Share (%)         Nov'25      Share (%)
+ MAHINDRA & MAHINDRA LIMITED (TRACTOR)                                    18,340         23.44%          31,960        24.65%
+ MAHINDRA & MAHINDRA LIMITED (SWARAJ DIVISION)                            14,289         18.27%          23,224        17.91%
+ EICHER TRACTORS                                                           4,751          6.07%           7,235         5.58%
+ Total                                                                    78,226           100%        1,29,675          100%`;
+
+  it("reads each listed maker's vehicles, with a year earlier and the whole market", () => {
+    const rows = parseVehicleSales(release);
+    expect(find(rows, "HEROMOTOCO", "vehicles_two")).toEqual(["2026-11-01", 1_194_438, 899_822]);
+    expect(find(rows, "EICHERMOT", "vehicles_two")).toEqual(["2026-11-01", 119_304, 122_887]);
+    expect(find(rows, INDUSTRY, "vehicles_two")).toEqual(["2026-11-01", 3_385_408, 2_644_230]);
+  });
+  it("counts a group once, though its largest company is listed under it by the same name", () => {
+    const rows = parseVehicleSales(release);
+    expect(find(rows, "M&M", "vehicles_cv")).toEqual(["2026-11-01", 29_901, 29_086]);
+    expect(find(rows, "EICHERMOT", "vehicles_cv")).toEqual(["2026-11-01", 7_880, 7_400]);
+  });
+  it("adds Mahindra's two tractor divisions, and leaves out the Eicher tractors another company makes", () => {
+    const rows = parseVehicleSales(release).filter((r) => r.metric === "vehicles_tractor");
+    expect(find(rows, "M&M", "vehicles_tractor")).toEqual(["2026-11-01", 32_629, 55_184]);
+    expect(rows.map((r) => r.symbol).sort()).toEqual([INDUSTRY, "M&M"]);
+  });
+  it("reads the layout most months use: split headings, wrapped names and a group above its company", () => {
+    const rows = parseVehicleSales(`
+                                                                          Market Share                      Market Share
+Two-Wheeler OEM                                                Jul'26                           Jul'25
+                                                                            (%) Jul'26                        (%) Jul'25
+ HONDA MOTORCYCLE AND SCOOTER INDIA (P)
+ LTD                                                       4,69,687             25.83% 3,65,395                   25.77%
+ BAJAJ AUTO GROUP                                          1,87,452             10.31% 1,58,000                   11.14%
+   BAJAJ AUTO LTD                                          1,87,000             10.28% 1,57,900                   11.13%
+ Total                                                    18,18,382               100% 14,18,000                    100%
+ Tractor OEM                                                           Jul'26                             Jul'25
+ MAHINDRA & MAHINDRA LIMITED (TRACTOR)                                26,863          22.89%             20,617           22.51%
+ MAHINDRA & MAHINDRA LIMITED (SWARAJ
+                                                                      22,334             19.03%          16,733              18.27%
+ DIVISION)
+ Total                                                              1,17,357            100%             91,590             100%`);
+    expect(find(rows, "BAJAJ-AUTO", "vehicles_two")).toEqual(["2026-07-01", 187_452, 158_000]);
+    expect(find(rows, "M&M", "vehicles_tractor")).toEqual(["2026-07-01", 49_197, 37_350]);
+  });
+  it("leaves out a maker when one of its two divisions is missing, which would understate it", () => {
+    const rows = parseVehicleSales(release.replace(/ MAHINDRA & MAHINDRA LIMITED \(SWARAJ.*\n/, ""));
+    expect(find(rows, "M&M", "vehicles_tractor")).toBeUndefined();
+    expect(find(rows, INDUSTRY, "vehicles_tractor")).toBeDefined();
+  });
+  it("gives nothing for a full-year table, or one whose shares do not match its counts", () => {
+    expect(parseVehicleSales(release.replace(/Nov'/g, "FY'"))).toEqual([]);
+    const moved = parseVehicleSales(release.replace("11,94,438         35.28%", "11,94,438         53.28%"));
+    expect(moved.some((r) => r.metric === "vehicles_two")).toBe(false);
+    expect(moved.some((r) => r.metric === "vehicles_cv")).toBe(true);
+    expect(parseVehicleSales("Attention Required! | Cloudflare")).toEqual([]);
   });
 });
 

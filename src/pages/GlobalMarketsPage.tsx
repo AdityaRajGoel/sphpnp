@@ -157,6 +157,7 @@ function InvestAbroad() {
           <li>India INX GA introduces you to an international broker such as Interactive Brokers or ViewTrade IFSC, which holds your funds and securities and executes your orders.</li>
           <li>Indian and GIFT City investor protection funds, exchange dispute resolution and grievance redressal do not cover these accounts.</li>
           <li>Orders are your own decisions; neither Rajat Finance nor India INX GA gives investment advice on global products. Tax applies as per your jurisdiction.</li>
+          <li>Limits, tax and what to report in your return: <Link to="/learn/invest-in-foreign-shares-from-india" className="underline underline-offset-4 hover:text-secondary">how to buy foreign shares from India</Link>.</li>
         </ul>
       </div>
     </section>

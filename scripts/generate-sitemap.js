@@ -6,38 +6,15 @@ import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
 import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
+import { readLearnArticles } from './lib/learn-articles.mjs';
 import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const today = new Date().toISOString().split('T')[0];
 
-// Derived from the content file for the same reason as in prerender.js: an
-// article that exists but is missing from this list would now be a hard 404.
-const learnArticleSlugs = [
-  ...new Set(
-    Array.from(
-      fs
-        .readFileSync(path.resolve(__dirname, '../src/data/learnContent.ts'), 'utf-8')
-        .matchAll(/slug:\s*"([a-z0-9-]+)"/g),
-      (match) => match[1]
-    )
-  ),
-];
-
 // Each article's own `updated` date, so its lastmod moves only when the article does.
-const learnUpdated = new Map(
-  Array.from(
-    fs
-      .readFileSync(path.resolve(__dirname, '../src/data/learnContent.ts'), 'utf-8')
-      .matchAll(/slug:\s*"([a-z0-9-]+)",[\s\S]*?updated:\s*"(\d{4}-\d{2}-\d{2})"/g),
-    (m) => [m[1], m[2]],
-  ),
-);
-
-if (learnArticleSlugs.length === 0) {
-  console.error('No article slugs found in learnContent.ts - refusing to write an incomplete sitemap.');
-  process.exit(1);
-}
+const learnUpdated = readLearnArticles();
+const learnArticleSlugs = [...learnUpdated.keys()];
 
 // Derived from the live universe for the same reason the slugs above are derived
 // from the content file: a stock the app serves but the sitemap omits is a page

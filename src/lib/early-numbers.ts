@@ -1,7 +1,8 @@
 /**
  * What a regulator or industry body has already published about a company while its quarterly
- * results are still to come: insurers' premium, banks' cards, fund houses' assets. The figures
- * are shown as published, set beside a year earlier; nothing here is a forecast of results.
+ * results are still to come: insurers' premium, banks' cards, fund houses' assets, vehicles
+ * registered. The figures are shown as published, set beside a year earlier; nothing here is
+ * a forecast of results.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { decodeEntities } from "@/lib/ipo";
@@ -25,9 +26,14 @@ export const METRICS: Record<Metric, MetricInfo> = {
   card_spend: { label: "Credit card spending", unit: "crore", basis: "month", explains: "What customers paid for with the issuer's credit cards, in shops and online." },
   cards: { label: "Credit cards in use", unit: "count", basis: "month-end", explains: "Credit cards outstanding at the end of the month." },
   aum: { label: "Average assets managed", unit: "crore", basis: "quarter", explains: "Average assets of the fund house's schemes over the quarter, leaving out money its funds hold in other Indian funds." },
+  vehicles_car: { label: "Cars registered", unit: "count", basis: "month", explains: "New cars, vans and SUVs registered to buyers in India." },
+  vehicles_two: { label: "Two-wheelers registered", unit: "count", basis: "month", explains: "New motorcycles, scooters and mopeds registered to buyers in India." },
+  vehicles_cv: { label: "Trucks and buses registered", unit: "count", basis: "month", explains: "New goods vehicles and buses registered to buyers in India." },
+  vehicles_three: { label: "Three-wheelers registered", unit: "count", basis: "month", explains: "New passenger and goods three-wheelers registered to buyers in India." },
+  vehicles_tractor: { label: "Tractors registered", unit: "count", basis: "month", explains: "New tractors registered to buyers in India." },
 };
 
-export type SectorId = "life" | "general" | "cards" | "funds";
+export type SectorId = "life" | "general" | "cards" | "funds" | "cars" | "two-wheelers" | "trucks" | "three-wheelers" | "tractors";
 export type Sector = {
   id: SectorId; title: string; metrics: Metric[]; companies: [symbol: string, name: string][];
   /** What the figure does and does not say about the results that follow. */
@@ -47,6 +53,14 @@ const GENERAL_COMPANIES: Sector["companies"] = [
 const FUND_COMPANIES: Sector["companies"] = [
   ["ICICIAMC", "ICICI Prudential AMC"], ["HDFCAMC", "HDFC AMC"], ["NAM-INDIA", "Nippon Life India AMC"], ["ABSLAMC", "Aditya Birla Sun Life AMC"], ["UTIAMC", "UTI AMC"], ["CRAMC", "Canara Robeco AMC"],
 ];
+
+/** One table for each kind of vehicle; a maker of several kinds is in several tables. */
+const vehicles = (id: SectorId, title: string, metric: Metric, companies: Sector["companies"]): Sector => ({
+  id, title, metrics: [metric], companies,
+  means: "These are vehicles buyers registered. Companies report sales to dealers and count exports, so the two can differ, most of all around a festival. Telangana is missing from some of the truck, three-wheeler and tractor figures.",
+  source: { name: "Federation of Automobile Dealers Associations", url: "https://www.fada.in/press-release-list.php" },
+  timing: "Each month's figures come out in the first week of the next month.", whole: [],
+});
 
 export const SECTORS: Sector[] = [
   {
@@ -77,9 +91,24 @@ export const SECTORS: Sector[] = [
     source: { name: "Association of Mutual Funds in India", url: "https://www.amfiindia.com/aum-data/average-aum" },
     timing: "Each quarter's averages come out in the first days of the next quarter.", whole: FUND_COMPANIES.map(([s]) => s),
   },
+  vehicles("cars", "Carmakers", "vehicles_car", [["MARUTI", "Maruti Suzuki"], ["TMPV", "Tata Motors Passenger Vehicles"], ["M&M", "Mahindra & Mahindra"], ["HYUNDAI", "Hyundai Motor India"], ["FORCEMOT", "Force Motors"]]),
+  vehicles("two-wheelers", "Two-wheeler makers", "vehicles_two", [
+    ["HEROMOTOCO", "Hero MotoCorp"], ["TVSMOTOR", "TVS Motor"], ["BAJAJ-AUTO", "Bajaj Auto"], ["EICHERMOT", "Eicher Motors (Royal Enfield)"], ["ATHERENERG", "Ather Energy"],
+    ["OLAELEC", "Ola Electric"], ["GREAVESCOT", "Greaves Cotton (Ampere)"],
+  ]),
+  vehicles("trucks", "Truck and bus makers", "vehicles_cv", [
+    ["TMCV", "Tata Motors"], ["M&M", "Mahindra & Mahindra"], ["ASHOKLEY", "Ashok Leyland"], ["EICHERMOT", "Eicher Motors (VE Commercial Vehicles)"], ["MARUTI", "Maruti Suzuki"],
+    ["FORCEMOT", "Force Motors"], ["SMLMAH", "SML Mahindra"],
+  ]),
+  vehicles("three-wheelers", "Three-wheeler makers", "vehicles_three", [["BAJAJ-AUTO", "Bajaj Auto"], ["M&M", "Mahindra & Mahindra"], ["TVSMOTOR", "TVS Motor"], ["ATULAUTO", "Atul Auto"]]),
+  vehicles("tractors", "Tractor makers", "vehicles_tractor", [["M&M", "Mahindra & Mahindra"], ["ESCORTS", "Escorts Kubota"]]),
 ];
 
-export const sectorOf = (symbol: string): Sector | undefined => SECTORS.find((s) => s.companies.some(([c]) => c === symbol));
+/** The company's own sector, with the figures of every table it is in: Mahindra makes cars, trucks, three-wheelers and tractors. */
+export function sectorOf(symbol: string): Sector | undefined {
+  const own = SECTORS.filter((s) => s.companies.some(([c]) => c === symbol));
+  return own[0] && { ...own[0], metrics: own.flatMap((s) => s.metrics) };
+}
 
 // --- months and quarters -------------------------------------------------------------------
 
@@ -201,7 +230,7 @@ export function resultState(symbol: string, quarter: string, dates: ResultDates)
   return due ? { kind: "due", on: due } : { kind: "waiting" };
 }
 
-const COVERED = SECTORS.flatMap((s) => s.companies.map(([symbol]) => symbol));
+const COVERED = [...new Set(SECTORS.flatMap((s) => s.companies.map(([symbol]) => symbol)))];
 
 export async function getResultDates(today: string): Promise<ResultDates> {
   const [declared, due] = await Promise.all([

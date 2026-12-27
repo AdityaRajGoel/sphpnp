@@ -67,6 +67,8 @@ describe("beside the results", () => {
   it("knows which sector a company's figures come from", () => {
     expect(sectorOf("SBICARD")?.id).toBe("cards");
     expect(sectorOf("TCS")).toBeUndefined();
+    expect(sectorOf("M&M")?.metrics).toEqual(["vehicles_car", "vehicles_cv", "vehicles_three", "vehicles_tractor"]);
+    expect(sectorOf("EICHERMOT")?.metrics).toEqual(["vehicles_two", "vehicles_cv"]);
   });
 });
 

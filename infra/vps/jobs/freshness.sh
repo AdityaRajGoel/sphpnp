@@ -70,6 +70,7 @@ Life insurers' premium (Life Insurance Council)|select max(latest) from company_
 General insurers' premium (GI Council)|select max(latest) from company_indicators where metric = 'general_premium'|85
 Card spending by bank (RBI)|select max(latest) from company_indicators where metric = 'card_spend'|110
 Fund house average assets (AMFI, quarterly)|select max(latest) from company_indicators where metric = 'aum'|135
+Vehicles registered by maker (FADA)|select max(latest) from company_indicators where metric = 'vehicles_two'|75
 FPI by asset class (NSDL monthly) - sync|select max(fetched_at) from fpi_monthly|3
 Demat accounts (CDSL) - sync|select coalesce(max(fetched_at), now()) from depository_accounts|3
 Demat accounts (CDSL) - month|select coalesce(max(as_of), current_date) from depository_accounts|75

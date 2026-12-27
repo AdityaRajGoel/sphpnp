@@ -192,11 +192,14 @@ Figures a regulator or industry body publishes about a listed company ahead of i
 | `general_premium`, `general_motor`, `general_health` | General Insurance Council, segment-wise xlsx | same script | the following month; year-to-date totals, so a month is this total less the last |
 | `cards`, `card_spend` | RBI, ATM and card statistics (reuse allowed with acknowledgement) | same script | about two months later |
 | `aum` | AMFI, quarterly average assets by fund house | `blocked-sources-sync.yml` (AMFI does not answer the server) | first days of the next quarter |
+| `vehicles_car`, `vehicles_two`, `vehicles_cv`, `vehicles_three`, `vehicles_tractor` | FADA (vehicle dealers), monthly release, a PDF read with `pdftotext -layout` | `blocked-sources-sync.yml`, first 15 days of a month (FADA does not answer the server) | first week of the next month |
 
 `--backfill` loads 32 months, `--dry` prints what was found without sending it. AMFI answers 429 when asked faster than about once in three seconds.
 
 The view `company_updates` lists companies' own business updates from `bse_announcements` (sales, output, loans and deposits). Its condition is repeated word for word in a partial index; change both together.
 
+FADA's tables: a group stands above its companies, sometimes under the same name, so only a maker's first row counts; long names wrap onto the line above their numbers; Mahindra's tractors are two divisions; "Eicher Tractors" is not Eicher Motors. A table is dropped when a printed share disagrees with its count. The list page keeps the last 15 releases only.
+
 Traps. The life council's form fails with a 500 unless it is sent the page's own "nothing chosen" value. The general council's October 2026 sheet is titled September, so the month comes from the file's address and the title only has to be in the same financial year. SBI Card is the RBI row "State Bank of India". Tickers in both lists (`company-indicators.ts` and `early-numbers.ts`) have to follow a rename by hand: ICICI Prudential Life became ICICILIFE in October 2026. Card spending is in thousands of rupees, AMFI's assets in lakh.
 
-Deliberately no estimate of profit or sales: SEBI's research analyst rules cover opinion about a company's earnings, and this site only shows data. Left out: TRAI and PPAC (both ask for permission by email before reuse), NSE's active clients by broker (no public monthly file), and FADA, VAHAN, NPCI and IRDAI (they refuse the server).
+Deliberately no estimate of profit or sales: SEBI's research analyst rules cover opinion about a company's earnings, and this site only shows data. Left out: TRAI, PPAC and the VAHAN vehicle dashboard (all three ask for permission by email before reuse), NPCI's UPI figures by app and bank (its robots.txt shuts out every crawler it does not name), NSE's active clients by broker (no public monthly file), and IRDAI (it refuses the server; the two insurance councils carry the same figures).

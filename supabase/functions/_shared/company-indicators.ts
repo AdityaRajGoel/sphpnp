@@ -5,6 +5,7 @@
 //   General Insurance Council  gross premium by insurer and segment, year to date, monthly
 //   Reserve Bank of India    credit cards and card spending, by bank, monthly
 //   AMFI                     average assets by fund house, quarterly
+//   FADA (vehicle dealers)   vehicles registered to buyers, by maker, monthly
 //
 // scripts/host-company-indicators.mts fetches; everything below turns that untrusted text
 // into rows, so the edge function and the tests share one set of rules. Each body's own
@@ -13,7 +14,8 @@ import { firstOfMonth, type Grid, monthIndex, num, tableRows } from "./monthly-d
 
 export const INDUSTRY = "*";
 
-export type Metric = "life_premium" | "life_policies" | "general_premium" | "general_motor" | "general_health" | "cards" | "card_spend" | "aum";
+export type Metric = "life_premium" | "life_policies" | "general_premium" | "general_motor" | "general_health" | "cards" | "card_spend" | "aum"
+  | "vehicles_car" | "vehicles_two" | "vehicles_three" | "vehicles_cv" | "vehicles_tractor";
 /** First day of the month (a quarter's last month), the figure, and the same figure a year earlier when the same report gives it. */
 export type Point = [period: string, value: number, yearAgo: number | null];
 export type Indicator = { symbol: string; metric: Metric; points: Point[] };
@@ -37,6 +39,22 @@ const CARDS: Names = [
 const FUNDS: Names = [
   ["ICICIAMC", /^icici prudential mutual/i], ["HDFCAMC", /^hdfc mutual/i], ["NAM-INDIA", /^nippon india mutual/i],
   ["ABSLAMC", /^aditya birla sun life mutual/i], ["UTIAMC", /^uti mutual/i], ["CRAMC", /^canara robeco mutual/i],
+];
+
+// Eicher Motors makes Royal Enfield and, with Volvo, VE Commercial Vehicles; "Eicher Tractors" belongs to another company.
+// A maker named twice is filed as two divisions, which are added.
+const VEHICLES: { metric: Metric; table: RegExp; makers: Names }[] = [
+  { metric: "vehicles_car", table: /^PV$/i, makers: [
+    ["MARUTI", /^maruti suzuki/i], ["TMPV", /^tata motors/i], ["M&M", /^mahindra & mahindra/i], ["HYUNDAI", /^hyundai motor india/i], ["FORCEMOT", /^force motors/i]] },
+  { metric: "vehicles_two", table: /^two[- ]?wheeler$/i, makers: [
+    ["HEROMOTOCO", /^hero motocorp/i], ["TVSMOTOR", /^tvs motor/i], ["BAJAJ-AUTO", /^bajaj auto/i], ["EICHERMOT", /^royal[- ]enfield/i],
+    ["ATHERENERG", /^ather energy/i], ["OLAELEC", /^ola electric/i], ["GREAVESCOT", /^greaves electric/i]] },
+  { metric: "vehicles_three", table: /^three[- ]?wheeler$/i, makers: [
+    ["BAJAJ-AUTO", /^bajaj auto/i], ["M&M", /^mahindra & mahindra/i], ["TVSMOTOR", /^tvs motor/i], ["ATULAUTO", /^atul auto/i]] },
+  { metric: "vehicles_cv", table: /^commercial vehicle$/i, makers: [
+    ["TMCV", /^tata motors/i], ["M&M", /^mahindra & mahindra/i], ["ASHOKLEY", /^ashok leyland/i], ["EICHERMOT", /^ve commercial vehicles/i],
+    ["MARUTI", /^maruti suzuki/i], ["FORCEMOT", /^force motors/i], ["SMLMAH", /^sml (mahindra|isuzu)/i]] },
+  { metric: "vehicles_tractor", table: /^tractor$/i, makers: [["M&M", /^mahindra & mahindra.*\(tractor/i], ["M&M", /^mahindra & mahindra.*\(swaraj/i], ["ESCORTS", /^escorts kubota/i]] },
 ];
 
 const symbolOf = (names: Names, text: string): string | null => names.find(([, re]) => re.test(text.trim()))?.[0] ?? null;
@@ -140,6 +158,54 @@ export function parseFundAssets(payload: unknown): Indicator[] {
   }));
   const total = { symbol: INDUSTRY, crore: houses.reduce((n, h) => n + h.crore, 0) };
   return [...houses, total].flatMap((h) => (h.symbol && h.crore > 0 ? point(h.symbol, "aum", period, round2(h.crore), null) : []));
+}
+
+const VEHICLE_HEAD = /^\s*(\S.*?) OEM\s+([A-Z][a-z]{2,8})['’]\s?(\d{2})\s+(?:Share \(%\)\s+)?([A-Z][a-z]{2,8})['’]\s?(\d{2})\b/;
+// The name is missing when a long one was wrapped onto the line above.
+const VEHICLE_ROW = /^\s*(\S.*?\s+)?([\d,]+|-)\s+([\d.]+)\s?%\s+([\d,]+|-)\s+([\d.]+)\s?%\s*$/;
+const SHARE_ROUNDING = 0.06;
+const LONGEST_LINE = 300;
+type VehicleRow = { maker: string; value: number; share: number; yearAgo: number };
+
+/** The rows under a heading, down to its total. */
+function vehicleRows(lines: string[]): VehicleRow[] {
+  const rows: VehicleRow[] = [];
+  let above = "";
+  for (const line of lines) {
+    if (VEHICLE_HEAD.test(line)) break;
+    const r = VEHICLE_ROW.exec(line);
+    if (!r) { above = cell(line) || above; continue; }
+    const maker = cell(r[1]) || above;
+    rows.push({ maker, value: num(r[2]) ?? 0, share: Number(r[3]), yearAgo: num(r[4]) ?? 0 });
+    if (/^total$/i.test(maker)) break;
+  }
+  return rows;
+}
+
+/**
+ * fada.in, the monthly release as text (pdftotext -layout): one table for each kind of vehicle.
+ * A group stands above its companies, often with one of the same name, so a maker's first row is
+ * the whole of it. A table is dropped when a printed share disagrees with its count.
+ */
+export function parseVehicleSales(text: string): Indicator[] {
+  const lines = text.split("\n").map((l) => l.slice(0, LONGEST_LINE));
+  return lines.flatMap((line, at) => {
+    const head = VEHICLE_HEAD.exec(line);
+    const kind = head && VEHICLES.find((v) => v.table.test(head[1]));
+    const month = head ? monthIndex(head[2]) : -1;
+    if (!head || !kind || month < 0 || head[4] !== head[2] || Number(head[5]) !== Number(head[3]) - 1) return [];
+    const rows = vehicleRows(lines.slice(at + 1));
+    const total = rows.find((r) => /^total$/i.test(r.maker));
+    const parts = kind.makers.map(([symbol, name]) => ({ symbol, row: rows.find((r) => name.test(r.maker)) }));
+    if (!total || parts.some(({ row }) => row && Math.abs((row.value / total.value) * 100 - row.share) > SHARE_ROUNDING)) return [];
+    const period = firstOfMonth(2000 + Number(head[3]), month);
+    const makers = [...new Set(kind.makers.map(([symbol]) => symbol))].flatMap((symbol) => {
+      const own = parts.filter((p) => p.symbol === symbol).map((p) => p.row);
+      if (!own.every((r) => r !== undefined)) return [];
+      return point(symbol, kind.metric, period, own.reduce((n, r) => n + r.value, 0), own.reduce((n, r) => n + r.yearAgo, 0) || null);
+    });
+    return [...makers, ...point(INDUSTRY, kind.metric, period, total.value, total.yearAgo)];
+  });
 }
 
 /** Folds new points into stored ones, a newer report replacing the same month; oldest first. */

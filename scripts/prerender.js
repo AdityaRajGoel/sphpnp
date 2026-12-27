@@ -9,32 +9,17 @@ import { writeRenamedStockPages } from './lib/renamed-stocks.mjs';
 import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
 import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
+import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 
-// Article routes are derived from the content file rather than hardcoded. Since
-// unmatched paths now return a real 404, an article present in learnContent.ts
-// but missing here would hard-404 instead of quietly falling back to the SPA.
-// Deriving the list makes that drift impossible.
-const learnArticleSlugs = [
-  ...new Set(
-    Array.from(
-      fs
-        .readFileSync(path.resolve(__dirname, '../src/data/learnContent.ts'), 'utf-8')
-        .matchAll(/slug:\s*"([a-z0-9-]+)"/g),
-      (match) => match[1]
-    )
-  ),
-];
+// Article routes are read from the content files rather than hardcoded: an unmatched path is a
+// real 404, so an article missing here would not open at all.
+const learnArticleSlugs = [...readLearnArticles().keys()];
 const learnArticleRoutes = learnArticleSlugs.map((slug) => `/learn/${slug}`);
-
-if (learnArticleSlugs.length === 0) {
-  console.error('No article slugs found in learnContent.ts - refusing to prerender an incomplete site.');
-  process.exit(1);
-}
 
 // Define all routes we want to prerender (matching our sitemap)
 const routes = [
