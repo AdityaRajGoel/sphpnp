@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MARKETS } from "@/lib/market-pages";
+import { MARKETS, MARKET_TABS } from "@/lib/market-pages";
 import { SCREENS } from "@/lib/screens";
+import { LISTS, hasStocks, listHref, sectorHref } from "@/lib/world-stocks";
 import { PARTY_INDEX_ROUTE } from "../../scripts/lib/deal-party-routes.mjs";
 import { MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from "../../scripts/lib/market-list-routes.mjs";
+import { countryTabRoutes, worldListRoutes, worldRoutes, worldSectorRoutes } from "../../scripts/lib/world-routes.mjs";
+import { WORLD_SECTORS } from "../../supabase/functions/_shared/world-stocks";
 
 /*
  * nginx answers 404 for any path with no prerendered file and no location of its
@@ -19,6 +22,7 @@ describe("routes and the files behind them", () => {
     const served = new Set([
       ...matches(read("scripts/prerender.js"), /^\s*'(\/[a-z0-9/-]*)',?$/gm),
       ...MARKET_MOVER_ROUTES,
+      ...worldRoutes(),
       // The hub pages of the lists the prerender script reads from the database.
       PARTY_INDEX_ROUTE, "/indices",
       ...matches(read("infra/vps/nginx/sphpnp-com.conf"), /location = (\/[a-z0-9/-]+) /g),
@@ -35,12 +39,23 @@ describe("routes and the files behind them", () => {
     expect(worldMarketRoutes()).toEqual(MARKETS.map((market) => `/global-markets/${market.slug}`));
   });
 
+  it("gives the world pages, sectors, lists and every country's tabs their own files", () => {
+    expect(worldSectorRoutes()).toEqual(WORLD_SECTORS.map((s) => sectorHref(s.slug)));
+    expect(worldListRoutes()).toEqual(LISTS.map((l) => listHref(l.slug)));
+    const tabs = countryTabRoutes();
+    for (const market of MARKETS) {
+      const own = tabs.filter((route) => route.startsWith(`/global-markets/${market.slug}/`)).map((route) => route.split("/")[3]);
+      expect(own).toEqual(MARKET_TABS.filter((tab) => (tab === "economy" ? !!market.worldBank : hasStocks(market.slug))));
+    }
+    expect(new Set(worldRoutes()).size).toBe(worldRoutes().length);
+  });
+
   // A new kind of page ("/screens/:id") has to be added to the prerender script and the
   // sitemap by hand; this fails until someone says where its files come from.
   it("knows where the files for every kind of page come from", () => {
     const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/:-]*\/):[a-z]+"/g);
     const built: Record<string, string> = {
-      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
+      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/global-markets/sectors/": "worldSectorRoutes", "/global-markets/lists/": "worldListRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
       "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/screens/": "screenRoutes",
       "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
     };

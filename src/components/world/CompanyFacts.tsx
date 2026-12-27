@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { instrumentPath } from "@/lib/market-pages";
+import { marketLabel, stockHref, type ListedStock } from "@/lib/world-stocks";
 import { bigRupees, marketLabelOf, plain, signed, signedTone, type Facts, type LongRow } from "@/lib/world-instruments";
 
 type Column = { key: string; label: string; title: string; value: (r: LongRow) => number | null | undefined; show: (v: number | null | undefined) => string; tone?: boolean; /** Too long for half a phone's width. */ wide?: true };
@@ -27,7 +28,7 @@ export const LONG_RUN: Column[] = [
 ];
 
 /** Companies side by side on stored figures; tap a heading to sort. `current` marks the page's own company. */
-export default function CompanyFacts({ caption, rows, columns, current, withMarket = false, first = "Company" }: { caption: string; rows: LongRow[]; columns: Column[]; current?: string; withMarket?: boolean; first?: string }) {
+export default function CompanyFacts({ caption, rows, columns, current, withMarket = false, first = "Company", companies = [] }: { caption: string; rows: LongRow[]; columns: Column[]; current?: string; withMarket?: boolean; first?: string; /** Where to find companies the catalog does not name. */ companies?: ListedStock[] }) {
   const stackRef = useStackTable();
   const [sort, setSort] = useState<string | null>(null);
   const by = columns.find((c) => c.key === sort);
@@ -49,8 +50,9 @@ export default function CompanyFacts({ caption, rows, columns, current, withMark
         </thead>
         <tbody>
           {ordered.map((r) => {
-            const path = instrumentPath(r.symbol);
-            const place = withMarket ? marketLabelOf(r.symbol) : null;
+            const listed = companies.find((s) => s.symbol === r.symbol);
+            const path = instrumentPath(r.symbol) ?? (listed ? stockHref(listed) : null);
+            const place = withMarket ? marketLabelOf(r.symbol) ?? (listed ? marketLabel(listed.market) : null) : null;
             return (
               <tr key={r.symbol} className={`border-t ${r.symbol === current ? "bg-secondary/10" : "hover:bg-muted/30"}`}>
                 <td className="px-4 py-2">

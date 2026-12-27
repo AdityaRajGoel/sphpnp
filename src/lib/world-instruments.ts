@@ -1,13 +1,14 @@
 /** The stored figures behind the instrument pages, and how they read on the page. sync-world writes them each night. */
 import { supabase } from "@/integrations/supabase/client";
-import { INSTRUMENTS, instrumentOf } from "@/lib/market-pages";
+import { instrumentOf } from "@/lib/market-pages";
 import { isYearBefore, type Company, type Facts, type Statement } from "../../supabase/functions/_shared/world-company";
+import type { Profile } from "../../supabase/functions/_shared/world-profile";
 import type { GasStorage, Mood, Positions } from "../../supabase/functions/_shared/world-reports";
 import type { LongReturns, LongStats, StoredStats } from "../../supabase/functions/_shared/world-stats";
 
-export type { Company, Facts, GasStorage, LongReturns, LongStats, Mood, Positions, Statement, StoredStats };
+export type { Company, Facts, GasStorage, LongReturns, LongStats, Mood, Positions, Profile, Statement, StoredStats };
 export type Extra = { positions?: Positions[]; gas?: GasStorage; mood?: Mood };
-export type StoredInstrument = { symbol: string; stats: StoredStats | null; company: Company | null; facts: Facts | null; extra: Extra | null };
+export type StoredInstrument = { symbol: string; stats: StoredStats | null; company: Company | null; facts: Facts | null; extra: Extra | null; profile: Profile | null };
 /** What a table of several instruments needs, without anyone's accounts. */
 export type LongRow = { symbol: string; name: string; returns: LongReturns | null; inr: LongReturns | null; years: LongStats["years"] | null; risk: LongStats["risk"] | null; facts: Facts | null };
 
@@ -17,7 +18,7 @@ const table = () => supabase.from("world_instruments" as never);
 
 /** One instrument's figures, or null before the first night's run has reached it. */
 export async function getInstrument(symbol: string): Promise<StoredInstrument | null> {
-  const { data, error } = await table().select("symbol,stats,company,facts,extra").eq("symbol", symbol).maybeSingle();
+  const { data, error } = await table().select("symbol,stats,company,facts,extra,profile").eq("symbol", symbol).maybeSingle();
   if (error) throw new Error(error.message);
   return data as StoredInstrument | null;
 }
@@ -30,18 +31,6 @@ export async function getLongRows(symbols: string[]): Promise<LongRow[]> {
   if (error) throw new Error(error.message);
   const bySymbol = new Map(((data ?? []) as LongRow[]).map((r) => [r.symbol, r]));
   return symbols.flatMap((s) => bySymbol.get(s) ?? []);
-}
-
-/** The nearest companies in the same line of business, wherever they are listed. Narrowed here so a static page ships nine rows, not the whole sector. */
-export async function getPeers(symbol: string): Promise<LongRow[]> {
-  const sector = instrumentOf(symbol)?.item.sector;
-  if (!sector) return [];
-  const { data, error } = await table()
-    .select("symbol,name,returns:stats->returns,inr:stats->inr,facts")
-    .in("symbol", INSTRUMENTS.filter((i) => i.item.sector === sector).map((i) => i.item.symbol));
-  if (error) throw new Error(error.message);
-  const rows = ((data ?? []) as Omit<LongRow, "years" | "risk">[]).map((r) => ({ ...r, years: null, risk: null }));
-  return nearestPeers(rows.filter((r) => r.facts?.cap_usd), symbol);
 }
 
 export type Benchmark = LongRow & { growth: LongStats["growth"] };
@@ -188,16 +177,6 @@ export function dividendsByYear(dividends: Company["dividends"]): { year: number
     years.set(year, { total: sofar.total + amount, payments: sofar.payments + 1 });
   }
   return [...years].map(([year, v]) => ({ year, ...v })).sort((a, b) => b.year - a.year);
-}
-
-const PEERS_SHOWN = 8;
-/** The companies nearest in market value, with the company itself among them, largest first. */
-export function nearestPeers(rows: LongRow[], symbol: string): LongRow[] {
-  const own = rows.find((r) => r.symbol === symbol);
-  const cap = (r: LongRow) => r.facts?.cap_usd ?? 0;
-  if (!own) return [...rows].sort((a, b) => cap(b) - cap(a)).slice(0, PEERS_SHOWN);
-  const distance = (r: LongRow) => Math.abs(Math.log(cap(r) / cap(own)));
-  return [own, ...rows.filter((r) => r !== own).sort((a, b) => distance(a) - distance(b)).slice(0, PEERS_SHOWN)].sort((a, b) => cap(b) - cap(a));
 }
 
 /** "Germany" beside a company's name in a table of several countries. */

@@ -6,7 +6,6 @@ import PageTransition from "@/components/PageTransition";
 import ScrollProgress from "@/components/ScrollProgress";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
-import GlobalCuesSection from "@/components/markets/GlobalCuesSection";
 import ValuationSection from "@/components/markets/ValuationSection";
 import DerivativesSection from "@/components/markets/DerivativesSection";
 import FlowsSection from "@/components/markets/FlowsSection";
@@ -16,16 +15,15 @@ import SectorHeatmapSection from "@/components/markets/SectorHeatmapSection";
 import MarketHistorySection from "@/components/markets/MarketHistorySection";
 import StockTicker from "@/components/StockTicker";
 import PageHeader from "@/components/PageHeader";
-import MarketSwitcher from "@/components/world/MarketSwitcher";
+import WorldCuesLine from "@/components/world/WorldCuesLine";
 import MacroRegimeSection from "@/components/markets/MacroRegimeSection";
 import WorldMarketsSection from "@/components/markets/WorldMarketsSection";
 import FiiDiiCashCard from "@/components/markets/FiiDiiCashCard";
 
 const SECTIONS = [
   { id: "regime", label: "Regime" },
-  { id: "global", label: "Global cues" },
-  { id: "world", label: "World board" },
   { id: "breadth", label: "Breadth & scans" },
+  { id: "world", label: "Sectors & ETFs" },
   { id: "valuation", label: "Valuation" },
   { id: "derivatives", label: "F&O positioning" },
   { id: "flows", label: "Flows & economy" },
@@ -57,7 +55,7 @@ export default function MarketPulsePage() {
           title="Market Pulse"
           description="How expensive the indices are against their own history, how institutions are positioned in F&O, where foreign money is flowing, and what traded today. Collected daily from NSE, BSE, NSDL and MoSPI."
         />
-        <MarketSwitcher current="india" className="mb-6" />
+        <WorldCuesLine className="mb-6" />
         <nav aria-label="Sections" className="max-md:hidden sticky top-[var(--sticky-top,4rem)] z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (
@@ -70,13 +68,10 @@ export default function MarketPulsePage() {
         {/* Phones: the regime stays open and the rest fold into MobileSection rows. */}
         <div className="space-y-14 max-md:space-y-4">
           <MacroRegimeSection />
-          <MobileSection id="global" title="Global cues and world markets" summary="Global cues, world indices, Indian sectors and ETFs from their latest closes">
-            <GlobalCuesSection />
-            <WorldMarketsSection />
-          </MobileSection>
           <MobileSection id="breadth" title="Breadth, sectors and history" summary="How widely trends spread across stocks, sectors today, and breadth over time">
             <BreadthSection />
             <SectorHeatmapSection />
+            <WorldMarketsSection boards={["sectors", "etfs"]} title="Sectors and ETFs" subtitle="NSE sector indices and Indian ETFs at their latest price, over a day to three months." />
             <MarketHistorySection />
           </MobileSection>
           <MobileSection id="valuation" title="Valuation" summary="Index P/E, P/B and dividend yield against each index's own history">

@@ -14,6 +14,8 @@ describe("header menu", () => {
     expect(activeSection("/pricing")).toBe("Services");
     expect(activeSection("/team")).toBe("About");
     expect(activeSection("/contact")).toBe("Contact");
+    // Services links to investing abroad, but the page is one of Global's.
+    for (const page of ["/global-markets", "/global-markets/invest", "/global-markets/japan/movers", "/global-markets/us/apple"]) expect(activeSection(page)).toBe("Global");
     expect(activeSection("/")).toBeNull();
   });
 

@@ -195,13 +195,15 @@ Everything is stored in `world_instruments`, one row per page under `/global-mar
 
 | Step of `sync-world` | Source | Notes | Schedule |
 |---|---|---|---|
-| `{}` (companies) | Yahoo Finance fundamentals and dividend events | Yearly and interim accounts, valuation, dividends, splits. 24 companies a call, each at most every three days. If nobody answers, the batch stays due and the loop stops | 01:20 IST daily |
-| `{"step":"prices"}` | Yahoo Finance daily and monthly closes | Returns over one month to ten years, calendar years, risk, and the same in rupees. Rows of items no longer in the catalog are deleted | 03:40 IST daily, before the rebuild |
+| `{"step":"stocks"}` | Yahoo Finance ranked lists, one request per market and sector (about 320 in 40 seconds) | About 4,600 listed companies in 29 countries into `world_stocks`: price, size, valuation, results date. One row per company and market; `home` marks the one that counts in worldwide lists. A market that is trading keeps its rows, so a stored day is always a whole one. A list that fails, comes back at under half its size or has no exchange rate leaves its market alone, and that run adds and drops no company | 03:10, 15:30 and 22:30 IST daily |
+| `{}` (companies) | Yahoo Finance fundamentals and dividend events | Yearly and interim accounts, valuation, dividends, splits, industry, ownership, insider dealing, filings. 24 companies a call: hand-picked ones at most every three days, the rest every 14. If nobody answers, the batch stays due and the loop stops | 01:20 IST daily |
+| `{"step":"prices"}` | Yahoo Finance daily and monthly closes | Returns over one month to ten years, calendar years, risk, and the same in rupees. Rows of items in neither the catalog nor `world_stocks` are deleted, but never more than a tenth of the table at once | 03:40 IST daily, before the rebuild |
+| `{"step":"history"}` | Yahoo Finance daily and monthly closes | The same returns for the other listed companies, a week's turn of them at a time | 03:50 IST daily |
 | `{"step":"reports"}` | CFTC Commitments of Traders, EIA weekly gas storage (both US government, public domain); alternative.me Fear & Greed (credit beside the data); OECD ten-year and overnight rates (CC BY 4.0, credited) into `macro_monthly`, source `oecd` | Each source on its own, so one being down does not cost the others | 09:50 IST daily |
 
-Order matters on a new database: `prices`, then companies (their valuation needs a stored price), then `reports`. The sitemap and prerender scripts stop if the table is empty.
+Order matters on a new database: `stocks`, `prices`, then companies (their valuation needs a stored price), then `reports`. The sitemap and prerender scripts stop if `world_instruments` or `world_stocks` is empty.
 
-Traps. The OECD server answers 500 to Deno's default `Accept-Language: *`. EIA's JSON starts with a byte-order mark. A country can stop reporting to the OECD without notice (Indonesia, December 2024): `currentRate` leaves out anything six months behind the newest. London, Johannesburg and Tel Aviv quote in hundredths (`MAJOR_UNIT`).
+Traps. The OECD server answers 500 to Deno's default `Accept-Language: *`. EIA's JSON starts with a byte-order mark. A country can stop reporting to the OECD without notice (Indonesia, December 2024): `currentRate` leaves out anything six months behind the newest. London, Johannesburg and Tel Aviv quote in hundredths (`MAJOR_UNIT`). The value of an insider's dealing is in dollars for US companies and in no stated currency elsewhere, so only US pages show it.
 
 Left out: SEC EDGAR (it requires a contact address in the User-Agent), World Bank commodity prices (licence of the `CM.MKT` series not confirmed).
 

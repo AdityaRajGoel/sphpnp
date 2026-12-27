@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
+import { stubWorldStocks } from "./world-stub";
 
 // The pages behind the market tables: one company, one coin, and every market side by side.
 // Prices and stored figures are stubbed, so nothing here depends on live data.
@@ -27,14 +28,18 @@ const year = (end: string, revenue: number) => ({
 });
 const facts = (cap: number) => ({ cap_usd: cap, cap_inr: cap * 90, pe: 30, pb: 15, eps: 8.98, year_end: "2025-12-31", margin: 25, roe: 50, debt_equity: 0.5, revenue_growth: 10, dividend_yield: 0.5, as_of: "2026-12-24" });
 const stored = (symbol: string, name: string, over: object = {}) => ({ symbol, name, stats: stats(price(symbol, name, 100)), returns: returns(20), inr: returns(27), years: [[2025, 10, 14], [2026, 20, 27]], growth: null, risk, company: null, facts: null, extra: null, ...over });
+const profile = {
+  industry: "Consumer Electronics", city: "Cupertino", country: "United States", employees: 150_000, website: "https://www.apple.com", insiders: 0.1, institutions: 65, institution_count: 7000,
+  holders: [], filings: [], insider_trades: [{ date: "2026-11-02", name: "Jane Example", role: "Director", kind: "sold", shares: 1000, value: 199_000 }],
+};
 const TABLE = [
   stored("^NSEI", "Nifty 50"), stored("^GSPC", "S&P 500"), stored("^FTSE", "FTSE 100", { returns: returns(-4), inr: returns(3) }),
   stored("AAPL", "Apple", {
-    stats: stats(BOARD_ROWS.us[0]), facts: facts(3e12),
+    stats: stats(BOARD_ROWS.us[0]), facts: facts(3e12), profile,
     company: { currency: "USD", annual: [year("2024-12-31", 4e11), year("2025-12-31", 4.4e11)], quarterly: [year("2026-09-30", 1e11)], net_12m: 1.1e11,
       valuation: { as_of: "2026-12-24", currency: "USD", market_cap: 3e12, pe: 30, eps: 8.98, next_results: { date: "2099-01-29", estimated: true } }, dividends: [["2026-11-07", 0.26]], dividend_currency: "USD", splits: [["2020-08-31", "4-for-1"]] },
   }),
-  stored("005930.KS", "Samsung Electronics", { facts: facts(5e11) }),
+  stored("005930.KS", "Samsung Electronics", { facts: facts(5e11), profile: { ...profile, country: "South Korea" } }),
   stored("BTC-USD", "Bitcoin", { stats: stats(BOARD_ROWS.crypto[0]) }),
 ];
 
@@ -63,6 +68,7 @@ async function visit(page: Page, path: string): Promise<void> {
   await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   await page.route("**/functions/v1/fetch-market", answerMarket);
   await page.route("**/rest/v1/world_instruments*", answerTable);
+  await stubWorldStocks(page);
   await page.goto(path);
   await page.getByRole("button", { name: "Essential Only" }).click();
 }
@@ -81,8 +87,13 @@ test("a foreign company has its price in rupees, accounts, dividends and peers",
   await expect(accounts.getByRole("columnheader", { name: /^Sept? 2026$/ })).toBeVisible();
 
   await expect(section(page, "Dividends and splits")).toContainText("4-for-1");
+  await expect(section(page, "Insiders' own dealing").getByRole("row", { name: /^Jane Example/ })).toContainText("$199,000");
   await section(page, "Similar companies").getByRole("link", { name: "Samsung Electronics" }).first().click();
   await expect(page).toHaveURL(/\/global-markets\/south-korea\/samsung-electronics$/);
+  // Outside the US the source does not say which currency a dealing is in, so its worth is left out.
+  const dealing = section(page, "Insiders' own dealing");
+  await expect(dealing.getByRole("row", { name: /^Jane Example/ })).toContainText("1,000");
+  await expect(dealing).not.toContainText("$");
 });
 
 test("a coin carries the risk notice and the tax rules, and offers no way to buy", async ({ page }) => {

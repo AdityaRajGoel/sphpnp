@@ -1,15 +1,16 @@
 // The stored figures behind the instrument pages under /global-markets/<market>/<item>,
 // refreshed overnight so that neither a reader nor a crawler makes us ask Yahoo for them.
 //
-//   {}                      company accounts, dividends and valuation: the stalest batch, until all are fresh
-//   {"step":"prices"}       long-run returns, calendar years and risk for every instrument
+//   {"step":"stocks"}       every sizeable listed company into world_stocks: price, size, valuation, results date
+//   {}                      company accounts, dividends, valuation and profile: the stalest batch, until all are fresh
+//   {"step":"prices"}       long-run returns, calendar years and risk for every hand-picked instrument
+//   {"step":"history"}      the same for the other companies in world_stocks: the stalest batch
 //   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed
 //
 // Protected by SYNC_SECRET; writes use the service-role key. What each step stores is
 // worked out in _shared/world-stats.ts, world-company.ts and world-reports.ts.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CURRENCIES } from "../_shared/currency-list.ts";
-import { upsertWithRetry } from "../_shared/db-retry.ts";
 import { EVERY_DAY_SESSIONS, inRupees, liveRates, marketRow } from "../_shared/market-board.ts";
 import { INSTRUMENTS, WORLD_BANK_COUNTRIES, type Instrument } from "../_shared/market-catalog.ts";
 import { SyncObservation } from "../_shared/observation.ts";
@@ -17,8 +18,11 @@ import { readJsonObject } from "../_shared/request-body.ts";
 import { COMPANY_SERIES, companyFacts, parseCompany, parseQuotes, type Valuation } from "../_shared/world-company.ts";
 import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/world-markets.ts";
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES } from "../_shared/world-reports.ts";
+import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
+import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
+import { allPages, store, type Db, type Outcome } from "./store.ts";
 import { longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
-import { fetchTimeseries, getYahooCrumb } from "../_shared/yahoo.ts";
+import { fetchQuoteSummary, fetchTimeseries, getYahooCrumb } from "../_shared/yahoo.ts";
 import { chunks, fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
 
 const JOB = "world";
@@ -27,12 +31,15 @@ const NIFTY = "^NSEI";
 const USD_INR = "INR=X";
 /** Four Yahoo requests at a time. */
 const SYMBOLS_AT_ONCE = 80;
-const ROWS_PER_WRITE = 100;
 const COMPANIES_PER_RUN = 24;
 const COMPANIES_AT_ONCE = 4;
 const PAUSE_MS = 400;
 /** Accounts change once a quarter and valuations daily; three days keeps both close enough at a third of the calls. */
 const COMPANY_FRESH_MS = 3 * 86_400_000;
+/** The companies nobody picked by hand: 4,300 of them, so a fortnight for accounts and a week for long-run returns. */
+const LISTED_FRESH_MS = 14 * 86_400_000;
+const HISTORY_FRESH_MS = 7 * 86_400_000;
+const HISTORY_PER_RUN = 240;
 const STATEMENT_YEARS = 6;
 /** Fewer months than this is not an index's history (the Gulf indices come with one day). */
 const MIN_INDEX_MONTHS = 37;
@@ -40,23 +47,9 @@ const REPORT_TIMEOUT_MS = 45_000;
 const RATE_YEARS = 10;
 const POSITION_WEEKS = 104;
 
-type Db = ReturnType<typeof createClient>;
-type Outcome = { written: number; failed: string[]; wrapped?: boolean; blocked?: boolean };
-
 const identity = ({ item, market, slug }: Instrument) => ({ symbol: item.symbol, market: market.slug, slug, name: item.name });
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isoDaysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
-
-/** Upserts in batches; returns the errors, already retried. */
-async function store(db: Db, table: string, rows: object[], onConflict: string, observation: SyncObservation): Promise<string[]> {
-  const errors: string[] = [];
-  for (const batch of chunks(rows, ROWS_PER_WRITE)) {
-    const failure = await upsertWithRetry(() => db.from(table).upsert(batch as never, { onConflict }), table);
-    if (failure) errors.push(`${table}: ${failure}`);
-    else observation.recordWrite(table, batch.length);
-  }
-  return errors;
-}
 
 type Series = { raw: unknown; daily: DailyPoint[]; monthly: DailyPoint[]; currency: string | null };
 async function fetchSeries(symbols: string[]): Promise<Map<string, Series>> {
@@ -80,7 +73,25 @@ function homeIndices(series: Map<string, Series>): Map<string, { symbol: string;
   return homes;
 }
 
-async function syncPrices(db: Db, observation: SyncObservation): Promise<Outcome> {
+const syncPrices = (db: Db, observation: SyncObservation) => syncLongRun(db, observation, INSTRUMENTS, true);
+
+/** Long-run figures for the companies outside the catalog, never-seen first, then the oldest. */
+async function syncHistory(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const [companies, stored] = [await listedCompanies(db), await storedTimes(db, "stats_at")];
+  const at = (i: Instrument) => Date.parse(stored.get(i.item.symbol) ?? "") || 0;
+  const due = companies.filter((i) => Date.now() - at(i) > HISTORY_FRESH_MS).sort((a, b) => at(a) - at(b));
+  if (due.length === 0) return { written: 0, failed: [], wrapped: true };
+  const outcome = await syncLongRun(db, observation, due.slice(0, HISTORY_PER_RUN), false);
+  return { ...outcome, wrapped: due.length <= HISTORY_PER_RUN };
+}
+
+/** When each stored instrument was last refreshed, past the 1,000 rows one answer holds. */
+async function storedTimes(db: Db, column: "stats_at" | "company_at"): Promise<Map<string, string | null>> {
+  const rows = await allPages<Record<string, string | null>>((from, to) => db.from(TABLE).select(`symbol,${column}`).order("symbol").range(from, to));
+  return new Map(rows.map((r) => [r.symbol!, r[column]]));
+}
+
+async function syncLongRun(db: Db, observation: SyncObservation, instruments: Instrument[], whole: boolean): Promise<Outcome> {
   const fx = await fetchSeries([...new Set(CURRENCIES.map((c) => fxSymbol(c.code)).filter((s): s is string => s !== null))]);
   const usdInr = fx.get(USD_INR);
   if (!usdInr?.daily.length) return { written: 0, failed: ["the rupee rate did not answer"], blocked: true };
@@ -122,12 +133,12 @@ async function syncPrices(db: Db, observation: SyncObservation): Promise<Outcome
 
   const failed: string[] = [];
   // First, so that a symbol replaced by another of the same name does not hold on to its address.
-  const errors = await dropUnlisted(db);
+  const errors = whole ? await dropUnlisted(db) : [];
   let written = 0;
   const stamp = new Date().toISOString();
   const niftyStats = niftySeries ? statsFor(niftySeries, null) : null;
-  if (niftyStats) errors.push(...await store(db, TABLE, [{ symbol: NIFTY, market: "india", slug: null, name: "Nifty 50", stats: niftyStats, stats_at: stamp }], "symbol", observation));
-  for (const batch of chunks(INSTRUMENTS, SYMBOLS_AT_ONCE)) {
+  if (whole && niftyStats) errors.push(...await store(db, TABLE, [{ symbol: NIFTY, market: "india", slug: null, name: "Nifty 50", stats: niftyStats, stats_at: stamp }], "symbol", observation));
+  for (const batch of chunks(instruments, SYMBOLS_AT_ONCE)) {
     const missing = batch.map((i) => i.item.symbol).filter((s) => !anchors.has(s));
     const series = new Map([...anchors, ...(missing.length > 0 ? await fetchSeries(missing) : [])]);
     const rows = batch.flatMap((instrument) => {
@@ -136,20 +147,24 @@ async function syncPrices(db: Db, observation: SyncObservation): Promise<Outcome
       if (!stats) failed.push(instrument.item.symbol);
       return stats ? [{ ...identity(instrument), stats, stats_at: stamp }] : [];
     });
+    // Marked as tried, so that a new listing without a history yet does not come first in line every time.
+    const unanswered = whole ? [] : batch.filter((i) => !rows.some((r) => r.symbol === i.item.symbol)).map((i) => ({ ...identity(i), stats_at: stamp }));
+    errors.push(...await store(db, TABLE, unanswered, "symbol", observation));
     const problems = await store(db, TABLE, rows, "symbol", observation);
     errors.push(...problems);
     if (problems.length === 0) written += rows.length;
     await pause(PAUSE_MS);
   }
-  return { written, failed: [...errors, ...failed], blocked: errors.length > 0 || written < INSTRUMENTS.length / 2 };
+  return { written, failed: [...errors, ...failed], blocked: errors.length > 0 || written < instruments.length / 2 };
 }
 
 /** Rows of instruments no longer in the catalog: their pages are gone, so a build must not be sent to them. */
 async function dropUnlisted(db: Db): Promise<string[]> {
-  const { data, error } = await db.from(TABLE).select("symbol");
-  if (error) return [`${TABLE} read: ${error.message}`];
-  const listed = new Set([NIFTY, ...INSTRUMENTS.map((i) => i.item.symbol)]);
-  const gone = (data as { symbol: string }[]).map((r) => r.symbol).filter((s) => !listed.has(s));
+  const [stored, companies] = [await storedTimes(db, "stats_at"), await listedCompanies(db)];
+  const listed = new Set([NIFTY, ...INSTRUMENTS.map((i) => i.item.symbol), ...companies.map((i) => i.item.symbol)]);
+  const gone = [...stored.keys()].filter((s) => !listed.has(s));
+  // Accounts and price history take a week to read again, so a fault in the company list must not reach them.
+  if (gone.length > Math.max(MIN_DROP, stored.size * MAX_DROP_SHARE)) return [`refusing to drop ${gone.length} of ${stored.size} instruments`];
   const results = await Promise.all(gone.map((symbol) => db.from(TABLE).delete().eq("symbol", symbol)));
   return results.flatMap((r) => (r.error ? [`${TABLE} delete: ${r.error.message}`] : []));
 }
@@ -174,11 +189,12 @@ async function fetchValuations(symbols: string[]): Promise<Map<string, Valuation
 type StoredQuote = { symbol: string; company_at: string | null; last: number | null; currency: string | null; as_of: string | null };
 
 async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outcome> {
-  const { data, error } = await db.from(TABLE).select("symbol,company_at,last:stats->last,currency:stats->>currency,as_of:stats->>as_of");
-  if (error) return { written: 0, failed: [error.message], blocked: true };
-  const stored = new Map((data as unknown as StoredQuote[]).map((r) => [r.symbol, r]));
+  const quotes = await allPages<StoredQuote>((from, to) => db.from(TABLE).select("symbol,company_at,last:stats->last,currency:stats->>currency,as_of:stats->>as_of").order("symbol").range(from, to));
+  const stored = new Map(quotes.map((r) => [r.symbol, r]));
   const checkedAt = (i: Instrument) => Date.parse(stored.get(i.item.symbol)?.company_at ?? "") || 0;
-  const due = INSTRUMENTS.filter((i) => i.item.sector && Date.now() - checkedAt(i) > COMPANY_FRESH_MS).sort((a, b) => checkedAt(a) - checkedAt(b));
+  const stalest = (list: Instrument[], fresh: number) => list.filter((i) => Date.now() - checkedAt(i) > fresh).sort((a, b) => checkedAt(a) - checkedAt(b));
+  // The hand-picked companies first; the others come largest first until each has been seen once.
+  const due = [...stalest(INSTRUMENTS.filter((i) => i.item.sector), COMPANY_FRESH_MS), ...stalest(await listedCompanies(db), LISTED_FRESH_MS)];
   const batch = due.slice(0, COMPANIES_PER_RUN);
   if (batch.length === 0) return { written: 0, failed: [], wrapped: true };
 
@@ -189,24 +205,29 @@ async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outc
   const perUsd = new Map(Object.entries(rates).map(([code, rate]) => [code, rate.per_usd]));
   const stamp = new Date().toISOString();
   const silent: string[] = [];
-  const rows: object[] = [];
+  const rows: Record<string, unknown>[] = [];
   for (const group of chunks(batch, COMPANIES_AT_ONCE)) {
     rows.push(...await Promise.all(group.map(async (instrument) => {
       const { symbol } = instrument.item;
-      const [accounts, events] = await Promise.all([fetchTimeseries(symbol, COMPANY_SERIES, STATEMENT_YEARS).catch(() => null), fetchEvents(symbol).catch(() => null)]);
+      const [accounts, events, about] = await Promise.all([
+        fetchTimeseries(symbol, COMPANY_SERIES, STATEMENT_YEARS).catch(() => null), fetchEvents(symbol).catch(() => null), fetchQuoteSummary(symbol, PROFILE_MODULES).catch(() => null),
+      ]);
       const company = parseCompany(accounts, events, valuations.get(symbol) ?? null);
       if (!company) { silent.push(symbol); return { ...identity(instrument), company_at: stamp }; }
       const quote = stored.get(symbol);
       const price = quote?.last && quote.currency && quote.as_of ? { price: quote.last, currency: quote.currency, as_of: quote.as_of } : null;
-      return { ...identity(instrument), company, facts: companyFacts(company, price, perUsd), company_at: stamp };
+      return { ...identity(instrument), company, facts: companyFacts(company, price, perUsd), company_at: stamp, profile: parseProfile(about) };
     })));
     await pause(PAUSE_MS);
   }
   // Nobody answering is Yahoo refusing us, not two dozen companies without accounts: leave them due and stop the loop.
   if (silent.length === batch.length) return { written: 0, failed: ["Yahoo answered for no company"], blocked: true };
   // Rows in one upsert must carry the same columns, or PostgREST blanks the ones a row leaves out.
-  const [full, checked] = [rows.filter((r) => "company" in r), rows.filter((r) => !("company" in r))];
-  const errors = [...await store(db, TABLE, full, "symbol", observation), ...await store(db, TABLE, checked, "symbol", observation)];
+  const full = rows.filter((r) => "company" in r);
+  // A profile that did not answer this time leaves the stored one standing, so its column is left out too.
+  const [described, plain] = [full.filter((r) => r.profile), full.filter((r) => !r.profile).map(({ profile: _none, ...rest }) => rest)];
+  const errors: string[] = [];
+  for (const part of [described, plain, rows.filter((r) => !("company" in r))]) errors.push(...await store(db, TABLE, part, "symbol", observation));
   return { written: full.length, failed: [...errors, ...silent], wrapped: due.length <= batch.length, blocked: errors.length > 0 };
 }
 
@@ -262,7 +283,7 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
   return { written, failed, blocked: written === 0 };
 }
 
-const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { prices: syncPrices, companies: syncCompanies, reports: syncReports };
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { stocks: syncStocks, prices: syncPrices, history: syncHistory, companies: syncCompanies, reports: syncReports };
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {

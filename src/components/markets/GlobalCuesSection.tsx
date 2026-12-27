@@ -43,8 +43,8 @@ export default function GlobalCuesSection() {
 
   return (
     <section id="global" aria-labelledby="global-heading" className="scroll-mt-28 space-y-4">
-      <SectionHeading id="global-heading" title="Global cues" subtitle={`How world markets, the rupee and commodities closed${latest ? ` · to ${shortDate(latest)}` : ""}. Click one to chart its year. Closes can run a session behind the live World board above.`} />
-      {isLoading ? <Skeleton className="h-64 w-full" /> : (data ?? []).length === 0 ? (
+      <SectionHeading id="global-heading" title="Global cues" subtitle={`How world markets, the rupee and commodities closed${latest ? ` · to ${shortDate(latest)}` : ""}. Click one to chart its year. Closes can run a session behind live prices.`} />
+      {isLoading ? <Card className="p-4"><Skeleton className="h-64 w-full" /></Card> : (data ?? []).length === 0 ? (
         <EmptyState text="Global markets are collected each weekday morning." />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Globe2 } from "lucide-react";
@@ -11,76 +10,34 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import LiveIndicator from "@/components/ui/live-indicator";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
-import CountryEconomy from "@/components/world/CountryEconomy";
 import CryptoMood from "@/components/world/CryptoMood";
 import CryptoRules, { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
-import CurrencySelect from "@/components/world/CurrencySelect";
 import FundsAbroad from "@/components/world/FundsAbroad";
-import { CountryRates, WorldYields } from "@/components/world/InterestRates";
+import { WorldYields } from "@/components/world/InterestRates";
 import MarketChart from "@/components/world/MarketChart";
 import MarketDepth from "@/components/world/MarketDepth";
 import MarketHours, { MarketStatusLine } from "@/components/world/MarketHours";
-import MarketSwitcher from "@/components/world/MarketSwitcher";
-import MarketTable from "@/components/world/MarketTable";
+import MarketPrices from "@/components/world/MarketPrices";
+import MarketSummary from "@/components/world/MarketSummary";
 import TreasuryCurve from "@/components/world/TreasuryCurve";
+import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
-import { symbolsDidNotAnswer } from "@/lib/format-market";
 import { marketDescription, marketFaq } from "@/lib/market-page-copy";
-import { LOCAL, changeText, convert, getMarketBoard, isPrice, marketBySlug, marketItems, money, type Market, type MarketBoard } from "@/lib/market-pages";
+import { changeText, convert, getMarketBoard, marketBySlug, marketItems, money, type Market, type MarketBoard } from "@/lib/market-pages";
 import { getInstrument } from "@/lib/world-instruments";
+import { hasStocks } from "@/lib/world-stocks";
 import NotFound from "@/pages/NotFound";
 
 const REFRESH_MS = 5 * 60_000;
-
-/** The day most rows are from, so only a row from another day needs its date shown. */
-function usualDate(board: MarketBoard | undefined): string | null {
-  const counts = new Map<string, number>();
-  for (const r of board?.rows ?? []) counts.set(r.as_of, (counts.get(r.as_of) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0]?.[0] ?? null;
-}
-
-function PriceTables({ market, board }: { market: Market; board: MarketBoard }) {
-  const [shown, setShown] = useState(LOCAL);
-  const rates = useLiveRates().data?.rates;
-  const asOf = usualDate(board);
-  const bySymbol = useMemo(() => new Map(board.rows.map((r) => [r.symbol, r])), [board]);
-  const hasPrices = board.rows.some(isPrice);
-  const rupeeReturns = board.rows.some((r) => r.inr);
-  const note = shown === LOCAL
-    ? "Prices and changes in each market's own currency."
-    : shown === "INR" && rupeeReturns
-      ? "Prices in rupees at the latest rate. Changes include the currency's own move against the rupee."
-      : `Prices in ${shown} at the latest rate. Changes are still in the original currency.`;
-
-  return (
-    <>
-      {hasPrices && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground" role="status">{note}</p>
-          <CurrencySelect id="show-prices-in" label="Show prices in" value={shown} onChange={setShown} withLocal className="w-full sm:w-auto" />
-        </div>
-      )}
-      {market.groups.map((group) => {
-        const rows = group.items.flatMap((i) => bySymbol.get(i.symbol) ?? []);
-        if (rows.length === 0) return null;
-        return (
-          <section key={group.id} aria-labelledby={`group-${group.id}`} className="mt-8 scroll-mt-28">
-            <SectionHeading id={`group-${group.id}`} title={group.title} subtitle={group.note} />
-            <div className="mt-4"><MarketTable caption={`${group.title}: ${market.heading}`} rows={rows} shown={shown} rates={rates} asOf={asOf} /></div>
-          </section>
-        );
-      })}
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <LiveIndicator updatedAt={board.generated_at} />
-        <span>Tap a period to sort by it.{board.failed.length > 0 && ` ${symbolsDidNotAnswer(board.failed.length)}`}</span>
-      </p>
-    </>
-  );
-}
+/** Groups a country with its own Companies and Sectors pages leaves to them; its overview lists the largest companies further down. */
+const HAVE_THEIR_OWN_PAGE = ["companies", "sectors"];
+const overviewGroups = (market: Market): Market["groups"] =>
+  hasStocks(market.slug)
+    ? market.groups.filter((g) => !HAVE_THEIR_OWN_PAGE.includes(g.id))
+    : market.groups;
 
 /** "Of 20 companies, 12 rose and 7 fell in the last session." Counts, so a market can be read before its table is. */
 function Breadth({ market, board }: { market: Market; board: MarketBoard }) {
@@ -141,6 +98,7 @@ export default function MarketPage() {
   const crumbs = [{ name: "Home", url: "/" }, { name: "Global markets", url: "/global-markets" }, { name: market.label }];
   const faq = marketFaq(market, new Date().getUTCFullYear());
   const currency = market.currency;
+  const wide = hasStocks(market.slug);
 
   return (
     <div className="min-h-svh bg-background">
@@ -154,12 +112,12 @@ export default function MarketPage() {
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
       <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={board.isLoading ? "loading" : board.data ? "ready" : "failed"}>
-        <PageHeader className="mb-6" eyebrow={<><Globe2 className="h-3.5 w-3.5" aria-hidden /> Global markets</>} title={market.heading} description={market.lead}>
+        <PageHeader className="mb-4" eyebrow={<><Globe2 className="h-3.5 w-3.5" aria-hidden /> Global markets</>} title={market.heading} description={market.lead}>
           {market.hours && <HeaderStat label="Market" value={<MarketStatusLine hours={market.hours} quotedAt={board.data?.quoted_at ?? null} />} />}
           {currency && <RupeeStat code={currency} year={board.data?.currency?.year ?? null} />}
         </PageHeader>
 
-        <MarketSwitcher key={`switch-${market.slug}`} current={market.slug} />
+        <WorldNav market={market} />
         {market.slug === "crypto" && <div className="mt-4"><CryptoNotice /></div>}
 
         {market.slug === "currencies" && (
@@ -175,8 +133,8 @@ export default function MarketPage() {
           <Card className="mt-8 p-8 text-center text-sm text-muted-foreground">Prices for this market could not be loaded. Please try again in a few minutes.</Card>
         ) : (
           <>
-            <Breadth market={market} board={board.data} />
-            <PriceTables key={`tables-${market.slug}`} market={market} board={board.data} />
+            {!wide && <Breadth market={market} board={board.data} />}
+            <div className="mt-6"><MarketPrices key={`tables-${market.slug}`} market={market} board={board.data} groups={overviewGroups(market)} /></div>
           </>
         )}
 
@@ -194,7 +152,7 @@ export default function MarketPage() {
           </section>
         )}
 
-        <MarketDepth key={`depth-${market.slug}`} market={market} />
+        {wide ? <MarketSummary key={`summary-${market.slug}`} market={market} /> : <MarketDepth key={`depth-${market.slug}`} market={market} />}
 
         {market.hours && (
           <div className="mt-12 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
@@ -211,8 +169,6 @@ export default function MarketPage() {
           </div>
         )}
 
-        <CountryRates market={market} />
-        <CountryEconomy market={market} />
         <FundsAbroad market={market} />
         {market.slug === "bonds" && <WorldYields />}
         {market.slug === "crypto" && <CryptoSections />}
@@ -221,7 +177,7 @@ export default function MarketPage() {
           Prices and rates from Yahoo Finance{market.slug === "bonds" ? "; the yield curve from the US Department of the Treasury" : ""}. Market data, not investment advice. See also{" "}
           <Link to="/global-markets" className="underline underline-offset-4 hover:text-secondary">all world markets</Link>,{" "}
           <Link to="/global-markets/compare" className="underline underline-offset-4 hover:text-secondary">markets compared</Link> and{" "}
-          <Link to="/global-markets#invest-abroad" className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
+          <Link to="/global-markets/invest" className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
         </p>
       </main>
       <FAQ title="Common questions" subtitle={`About this page and ${market.name}.`} items={faq} />

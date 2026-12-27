@@ -27,7 +27,7 @@ const GROUPS: { title: string; blurb: string; items: Service[] }[] = [
       { icon: Wallet, title: "Mutual funds", id: "mutual-funds", href: "/mutual-funds", description: "Compare every scheme's returns by category with AMFI's own NAVs.", fact: "Research only" },
       { icon: FileText, title: "IPOs", id: "ipo-services", href: "/ipo", description: "Open, upcoming and listed issues with subscription and premium, and apply by UPI.", fact: "UPI / ASBA" },
       { icon: Building2, title: "Unlisted shares", id: "unlisted-shares", href: "/unlisted-space", description: "Pre-IPO and unlisted company shares, transferred straight to your Demat.", fact: "Settled to your Demat" },
-      { icon: Globe, title: "Global markets", id: "global-investing", href: "/global-markets#invest-abroad", description: "US stocks from India through GIFT City, plus world indices and currencies to follow.", fact: "India INX Global Access" },
+      { icon: Globe, title: "Global markets", id: "global-investing", href: "/global-markets/invest", description: "US stocks from India through GIFT City, plus world indices and currencies to follow.", fact: "India INX Global Access" },
     ],
   },
   {

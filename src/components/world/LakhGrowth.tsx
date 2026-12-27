@@ -9,8 +9,9 @@ const rupees = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
 const axisRupees = (v: number) => (v >= 1e7 ? `₹${Number((v / 1e7).toFixed(2))}\u00a0cr` : `₹${Number((v / 1e5).toFixed(2))}\u00a0lakh`);
 const AXIS_PX = 68;
 const monthLabel = (month: string) => new Date(`${month.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
-const COLORS = [CHART.primary, CHART.accent, CHART.muted];
-const DASHES = [undefined, "5 4", "2 3"];
+/** Five at most: four companies and the Nifty. The dashes tell them apart without colour. */
+const COLORS = [CHART.primary, CHART.accent, CHART.muted, CHART.series[0], CHART.series[3]];
+const DASHES = [undefined, "5 4", "2 3", "10 3", "8 3 2 3"];
 
 /** What ₹1 lakh became month by month, the currency's move included, beside the Nifty 50. */
 export default function LakhGrowth({ lines }: { lines: GrowthLine[] }) {

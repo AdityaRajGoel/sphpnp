@@ -10,7 +10,7 @@ const stats = (over: Partial<StoredStats>): StoredStats => ({
   as_of: "2026-12-24", last: 100, currency: "USD", returns: { ...NONE, y5: 10 }, inr: { ...NONE, y5: 13.2 }, years: [], growth: null,
   risk: { volatility: null, worst_year: null, best_day: null, worst_day: null, worst_decade: null, home: null, nifty: null }, row: null, last_inr: 9505, ...over,
 } as StoredStats);
-const stored = (symbol: string, over: Partial<StoredInstrument> = {}): StoredInstrument => ({ symbol, stats: stats({}), company: null, facts: null, extra: null, ...over });
+const stored = (symbol: string, over: Partial<StoredInstrument> = {}): StoredInstrument => ({ symbol, stats: stats({}), company: null, facts: null, extra: null, profile: null, ...over });
 const paying = (date: string): StoredInstrument["company"] => ({ currency: "USD", annual: [], quarterly: [], net_12m: null, valuation: null, dividends: [[date, 0.26]], dividend_currency: "USD", splits: [] });
 const answers = (symbol: string, record = stored(symbol)) => instrumentFaq(of(symbol), record, 12);
 const text = (symbol: string, record?: StoredInstrument) => answers(symbol, record).map((f) => `${f.q} ${f.a}`).join("\n");

@@ -1,4 +1,5 @@
 import { instrumentPath } from '../../supabase/functions/_shared/market-catalog.ts';
+import { pages } from './lite-stock-page.mjs';
 import { readSupabaseConfig } from './stock-routes.mjs';
 
 /**
@@ -12,11 +13,9 @@ export function instrumentRoutes(rows) {
 
 export async function fetchInstrumentRoutes() {
   const { url, key } = readSupabaseConfig();
-  const res = await fetch(`${url}/rest/v1/world_instruments?select=symbol&stats=not.is.null`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
-  if (!res.ok) throw new Error(`world_instruments fetch failed: HTTP ${res.status}`);
-  const routes = instrumentRoutes(await res.json());
+  // Since 28 Dec 2026 the table also holds companies outside the catalog, thousands of them, so one answer is not all.
+  const rows = await pages('world_instruments?select=symbol&stats=not.is.null&order=symbol', { apikey: key, Authorization: `Bearer ${key}` }, url);
+  const routes = instrumentRoutes(rows);
   if (routes.length === 0) throw new Error('No instruments in world_instruments: run sync-world {"step":"prices"} first');
   return routes;
 }

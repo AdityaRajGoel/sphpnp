@@ -16,8 +16,8 @@ import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import StockSectionNav from "@/components/stock/StockSectionNav";
 import CompanyAccounts from "@/components/world/CompanyAccounts";
-import CompanyFacts, { LONG_RUN, VALUATION } from "@/components/world/CompanyFacts";
 import CompanyPayouts from "@/components/world/CompanyPayouts";
+import { About, Filings, InsiderDealing, Ownership } from "@/components/world/CompanyProfile";
 import CryptoMood from "@/components/world/CryptoMood";
 import { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
@@ -27,14 +27,17 @@ import InstrumentLinks from "@/components/world/InstrumentLinks";
 import KeyFigures from "@/components/world/KeyFigures";
 import MarketChart from "@/components/world/MarketChart";
 import { MarketStatusLine } from "@/components/world/MarketHours";
+import Peers from "@/components/world/Peers";
 import Performance from "@/components/world/Performance";
+import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
 import { inIndianUnits } from "@/lib/commodity-units";
 import { currencyPairOf, figureLabel, headingOf, instrumentDescription, instrumentFaq, instrumentTitle, kindOf, spokenName, tickerOf } from "@/lib/instrument-copy";
 import { shortDate } from "@/lib/market-data";
 import { LOCAL, changeText, changeTone, convert, getMarketBoard, instrumentAt, instrumentOf, marketHref, money, rowFigure, wholeUnits, type Instrument, type MarketRow } from "@/lib/market-pages";
 import { isPrerender } from "@/lib/prerender";
-import { NIFTY, getBenchmarks, getInstrument, getPeers, type StoredInstrument } from "@/lib/world-instruments";
+import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
+import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
 import NotFound from "@/pages/NotFound";
 
@@ -57,15 +60,21 @@ function RupeeStat({ row, stored }: { row: MarketRow; stored: number | null }) {
   );
 }
 
-function CompanySections({ instrument, stored }: { instrument: Instrument; stored: StoredInstrument | null }) {
-  const { symbol, sector } = instrument.item;
-  const peers = useQuery({ queryKey: ["world-peers", symbol], queryFn: () => getPeers(symbol), enabled: !!sector, staleTime: HOUR });
-  const name = headingOf(instrument);
+/** "Lasertec is a semiconductor equipment and materials company based in Yokohama, Japan." For companies without a written note. */
+function introOf(name: string, ticker: string, profile: Profile | null | undefined): string {
+  if (!profile?.industry) return "";
+  const place = [profile.city, profile.country].filter(Boolean).join(", ");
+  return `Line of business: ${profile.industry.toLowerCase()}.${place ? ` ${name} (${ticker}) is run from ${place}` : ""}${place && profile.employees ? ` and employs ${profile.employees.toLocaleString("en-IN")} people` : ""}${place ? "." : ""}`;
+}
+
+function CompanySections({ name, market, stock, stored }: { name: string; market: string; stock: WorldStock | null; stored: StoredInstrument | null }) {
   const company = stored?.company;
+  const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
   const hasPayouts = !!company && ((company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
   return (
     <>
+      {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
       {hasAccounts && (
         <section aria-labelledby="accounts" className="mt-12 scroll-mt-28">
           <SectionHeading id="accounts" title="Accounts" subtitle="Profit, margins, balance sheet and cash flow, newest first." />
@@ -78,15 +87,10 @@ function CompanySections({ instrument, stored }: { instrument: Instrument; store
           <div className="mt-4"><CompanyPayouts company={company} /></div>
         </section>
       )}
-      {peers.data && peers.data.length > 1 && (
-        <section aria-labelledby="peers" className="mt-12 scroll-mt-28">
-          <SectionHeading id="peers" title="Similar companies" subtitle={`${sector}, nearest in market value, wherever they are listed. Tap a heading to sort.`} />
-          <div className="mt-4 space-y-5">
-            <CompanyFacts caption={`Companies like ${name}, valuation`} rows={peers.data} columns={VALUATION} current={symbol} withMarket />
-            <CompanyFacts caption={`Companies like ${name}, returns`} rows={peers.data} columns={LONG_RUN} current={symbol} withMarket />
-          </div>
-        </section>
-      )}
+      {profile && <Ownership name={name} profile={profile} />}
+      {profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
+      {stock && <Peers stock={stock} />}
+      {profile && <Filings profile={profile} />}
     </>
   );
 }
@@ -116,22 +120,27 @@ function ReportSections({ name, extra }: { name: string; extra: StoredInstrument
   );
 }
 
-function InstrumentView({ instrument }: { instrument: Instrument }) {
+/** `listed` is the company's row in world_stocks when the address was found there; the catalog's own companies look theirs up. */
+function InstrumentView({ instrument, listed }: { instrument: Instrument; listed?: WorldStock }) {
   const { item, market } = instrument;
   const main = useRef<HTMLElement>(null);
   const stored = useQuery({ queryKey: ["world-instrument", item.symbol], queryFn: () => getInstrument(item.symbol), staleTime: HOUR, retry: 1 });
   // The live price comes from the market's own board, which the server keeps for a few minutes. Static HTML carries last night's close instead.
-  const board = useQuery({ queryKey: ["market-board", market.slug], queryFn: () => getMarketBoard(market.slug), enabled: !isPrerender(), staleTime: REFRESH_MS, refetchInterval: REFRESH_MS, retry: 1 });
+  const board = useQuery({ queryKey: ["market-board", market.slug], queryFn: () => getMarketBoard(market.slug), enabled: !isPrerender() && !listed, staleTime: REFRESH_MS, refetchInterval: REFRESH_MS, retry: 1 });
   const stats = stored.data?.stats ?? null;
   const beside = [...(stats?.risk.home ? [stats.risk.home.symbol] : []), NIFTY];
   const benchmarks = useQuery({ queryKey: ["world-benchmarks", ...beside], queryFn: () => getBenchmarks(beside), enabled: !!stats, staleTime: HOUR });
 
   const kind = kindOf(instrument);
+  const own = useQuery({ queryKey: ["world-stock", item.symbol], queryFn: () => stockOf(item.symbol), enabled: kind === "company" && !listed, staleTime: HOUR, retry: 1 });
+  const stock = listed ?? own.data ?? null;
   const name = headingOf(instrument);
-  const note = WORLD_NOTES[item.symbol] ?? "";
+  const note = WORLD_NOTES[item.symbol] ?? introOf(name, item.symbol, stored.data?.profile);
   const ticker = tickerOf(instrument);
   const live = board.data?.rows.find((r) => r.symbol === item.symbol) ?? null;
-  const row = live ?? stats?.row ?? null;
+  // The nightly history of a listed company can be days old; its price in world_stocks is not.
+  const listedRow = stock ? rowOf(stock) : null;
+  const row = live ?? (listedRow && (!stats || listedRow.as_of > stats.as_of) ? { ...stats?.row, ...listedRow, inr: stats?.row?.inr ?? null } : stats?.row ?? null);
   const loading = !row && (stored.isLoading || board.isLoading);
   const crypto = kind === "coin" || kind === "stablecoin";
   const pair = currencyPairOf(item.symbol);
@@ -152,17 +161,17 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
       />
       <Header />
       <VisibleBreadcrumbs items={crumbs} />
-      <main ref={main} className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : stats ? "ready" : "failed"}>
+      <main ref={main} className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : stats || listed ? "ready" : "failed"}>
         <PageHeader
           className="mb-2"
-          eyebrow={<><Globe2 className="h-3.5 w-3.5" aria-hidden /> <Link to={marketHref(market.slug)} className="underline-offset-4 hover:underline">{market.label}</Link>{item.sector && <> · <span>{item.sector}</span></>}</>}
+          eyebrow={<><Globe2 className="h-3.5 w-3.5" aria-hidden /> <Link to={marketHref(market.slug)} className="underline-offset-4 hover:underline">{market.label}</Link>{(item.sector ?? (stock && sectorName(stock.sector))) && <> · <span>{item.sector ?? sectorName(stock!.sector)}</span></>}</>}
           title={<>{name}{ticker && kind === "company" && <span className="ml-3 text-lg font-medium text-muted-foreground">{ticker}</span>}</>}
           description={note}
         >
           {row && (
             <>
               <HeaderStat label={live ? figureLabel(instrument) : `Close on ${shortDate(row.as_of)}`} value={<>{rowFigure(row, LOCAL, undefined).main}{row.unit && <span className="ml-1 font-normal text-muted-foreground">/ {row.unit}</span>}<span className={`ml-2 font-normal ${changeTone(row.day, row.kind)}`}>{row.day !== null && changeText(row.day, row.kind)}</span></>} />
-              <RupeeStat row={row} stored={stats?.last_inr ?? null} />
+              <RupeeStat row={row} stored={stock?.price_inr ?? stats?.last_inr ?? null} />
             </>
           )}
           {market.hours && <HeaderStat label="Market" value={<MarketStatusLine hours={market.hours} quotedAt={board.data?.quoted_at ?? null} />} />}
@@ -170,6 +179,7 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
         {live && board.data && <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground"><LiveIndicator updatedAt={board.data.generated_at} /><span>Quotes can be fifteen minutes late or more.</span></p>}
         {crypto && <div className="mt-4"><CryptoNotice /></div>}
 
+        <div className="mt-4"><WorldNav market={market} /></div>
         <StockSectionNav root={main} />
 
         {loading ? (
@@ -184,7 +194,7 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
                 <div className="mt-4"><CurrencyConverter from={pair.from} to={pair.to} /></div>
               </section>
             )}
-            <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} valuation={stored.data?.company?.valuation ?? null} />
+            <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} valuation={stored.data?.company?.valuation ?? null} stock={stock} />
             <section aria-labelledby="chart" className="mt-12 scroll-mt-28">
               <SectionHeading id="chart" title={item.kind === "yield" ? "Yield history" : "Price history"} />
               <div className="mt-4"><MarketChart rows={[row]} /></div>
@@ -197,7 +207,7 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
               </section>
             )}
             <ReportSections name={name} extra={stored.data?.extra ?? null} />
-            <CompanySections instrument={instrument} stored={stored.data ?? null} />
+            {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} />}
           </>
         )}
 
@@ -206,7 +216,7 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
         <p className="mt-10 text-xs text-muted-foreground">
           Prices{stored.data?.company ? ", accounts and dividends" : ""} from Yahoo Finance. Long-run figures are worked out once a night{stats ? `, last to ${shortDate(stats.as_of)}` : ""}. Market data, not investment advice. See also{" "}
           <Link to="/global-markets/compare" className="underline underline-offset-4 hover:text-secondary">world markets compared</Link> and{" "}
-          <Link to="/global-markets#invest-abroad" className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
+          <Link to="/global-markets/invest" className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
         </p>
       </main>
       {faq.length > 0 && <FAQ title="Common questions" subtitle={`About ${spokenName(instrument)}.`} items={faq} />}
@@ -216,10 +226,31 @@ function InstrumentView({ instrument }: { instrument: Instrument }) {
   );
 }
 
+/** A company the catalog does not name: found by its address in world_stocks. */
+function ListedCompany({ market, slug }: { market: string; slug: string }) {
+  const { data, isLoading, isError } = useQuery({ queryKey: ["world-stock-at", market, slug], queryFn: () => stockAt(market, slug), staleTime: HOUR, retry: 1 });
+  const instrument = data ? instrumentFor(data) : null;
+  if (instrument && data) return <InstrumentView key={data.symbol} instrument={instrument} listed={data} />;
+  if (!isLoading && !isError) return <NotFound />;
+  return (
+    <div className="min-h-svh bg-background">
+      <SEOHead title="Share Price in Rupees, Results and Returns" description="A foreign company's share price in rupees, accounts, dividends and returns." noindex />
+      <Header />
+      <main className="container mx-auto px-4 py-8" data-list-state={isLoading ? "loading" : "failed"}>
+        {isLoading ? <div aria-busy="true" className="space-y-4"><LoadingNotice label="Loading the company" /><Skeleton className="h-24 w-full max-w-xl" /><Skeleton className="h-96 w-full" /></div> : (
+          <Card className="mt-8 p-8 text-center text-sm text-muted-foreground">This page could not be loaded. Please try again in a few minutes.</Card>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 /** /global-markets/:market/:item - one foreign index, company, commodity, currency, bond or coin in depth. */
 export default function InstrumentPage() {
   const { market, item } = useParams();
   const instrument = instrumentAt(market, item);
   // Keyed, so that a chart range or a table's sorting does not carry over to the next company.
-  return instrument ? <InstrumentView key={instrument.item.symbol} instrument={instrument} /> : <NotFound />;
+  if (instrument) return <InstrumentView key={instrument.item.symbol} instrument={instrument} />;
+  return market && item && hasStocks(market) ? <ListedCompany key={`${market}/${item}`} market={market} slug={item} /> : <NotFound />;
 }

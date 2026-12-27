@@ -60,9 +60,9 @@ case "$mode" in
     exit 1 ;;
 
   repeat)
-    fn=${2:?fn}; calls=${3:?calls}; max=${4:-300}
+    fn=${2:?fn}; calls=${3:?calls}; max=${4:-300}; body=${5:-'{}'}
     for i in $(seq 1 "$calls"); do
-      call "$fn" '{}' "$max"
+      call "$fn" "$body" "$max"
       log "$fn call $i/$calls ($CODE): $BODY"
       [ "$CODE" = "200" ] || exit 1
     done ;;

@@ -12,6 +12,7 @@ import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, scr
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
+import { countryTabRoutes, fetchWorldStocks, worldListRoutes, worldRoutes, worldSectorRoutes, writeWorldStockPages } from './lib/world-routes.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -58,7 +59,7 @@ const routes = [
   '/markets/volatility',
   '/markets/delivery',
   '/global-markets',
-  '/global-markets/compare',
+  ...worldRoutes(),
   ...worldMarketRoutes(),
   '/mutual-funds',
   '/nps',
@@ -106,6 +107,9 @@ const routes = [
 // Router catch-all, so it renders NotFound -> SEOHead noindex and the file
 // ships noindex,nofollow even if the status code ever regresses to 200.
 const ERROR_ROUTE = '/404';
+
+// Two levels deep like a company's page, but lists: an empty results week is a page, not a failure.
+const WORLD_LIST_PAGES = new Set([...worldSectorRoutes(), ...worldListRoutes(), ...countryTabRoutes()]);
 
 // Bounded on purpose. Two flakes in four back-to-back 169-route runs - a
 // capture in neither state on ABB, a `ProtocolError: Runtime.callFunctionOn
@@ -220,12 +224,12 @@ async function captureOnce(browser, port, route) {
     }
     // Foreign prices come from a source that can be down. The page then says so and the
     // live app tries again, so unlike the lists above it is not a reason to fail the build.
-    if (/^\/global-markets\/[^/]+$/.test(route)) {
+    if (/^\/global-markets\/[^/]+$/.test(route) || WORLD_LIST_PAGES.has(route)) {
       await page.waitForSelector('[data-list-state="ready"], [data-list-state="failed"]', { timeout: 25000 }).catch(() => {});
     }
     // An index's or company's own page reads our database, which the route itself came from:
     // here a page without its figures is a failed capture, to be tried again.
-    if (/^\/global-markets\/[^/]+\/[^/]+$/.test(route)) {
+    if (/^\/global-markets\/[^/]+\/[^/]+$/.test(route) && !WORLD_LIST_PAGES.has(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 });
     }
     // Panels below the page's own data (results, red flags, peers, news) load
@@ -393,6 +397,7 @@ async function prerender() {
       // skipped: the capture writes those after this and wins anyway.
       const liteWritten = await writeLiteStockPages(RAW_SHELL, DIST_DIR, new Set(liteRoutes.map((r) => decodeURIComponent(r.slice('/stock/'.length)))));
       console.log(`Wrote ${liteWritten} static lighter stock pages.`);
+      console.log(`Wrote ${writeWorldStockPages(RAW_SHELL, DIST_DIR, await fetchWorldStocks())} static pages for foreign companies.`);
       const forwarded = await writeRenamedStockPages(DIST_DIR, [...stockRoutes, ...(await fetchLiteStockRoutes())]);
       console.log(`Wrote ${forwarded} forwarding pages for renamed stocks.`);
 

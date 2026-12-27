@@ -4,7 +4,7 @@ import { inIndianUnits } from "@/lib/commodity-units";
 import { FUND_RULES, fundMatches, fundName } from "@/lib/funds-abroad";
 import { INSTRUMENTS } from "@/lib/market-pages";
 import { COMPARE_SYMBOLS, comparedReturns, comparedRows, comparedYears } from "@/lib/world-compare";
-import { NIFTY, alignGrowth, bigDollars, bigRupees, currentRate, dividendsByYear, nearestPeers, plain, scaleFor, signed, signedTone, statementSections, type LongReturns, type LongRow, type Statement } from "@/lib/world-instruments";
+import { NIFTY, alignGrowth, bigDollars, bigRupees, currentRate, dividendsByYear, plain, scaleFor, signed, signedTone, statementSections, type LongReturns, type LongRow, type Statement } from "@/lib/world-instruments";
 import { instrumentRoutes } from "../../scripts/lib/instrument-routes.mjs";
 
 const EMPTY: Statement = { end: "2025-12-31", revenue: null, gross: null, operating: null, net: null, shares: null, assets: null, equity: null, debt: null, cash: null, current_assets: null, current_liabilities: null, operating_cash: null, capex: null, free_cash: null };
@@ -53,15 +53,6 @@ describe("a company's accounts as a table", () => {
 describe("dividends, peers and growth", () => {
   it("adds dividends up by year, newest first", () => {
     expect(dividendsByYear([["2026-05-01", 1], ["2025-11-01", 2], ["2025-05-01", 3]])).toEqual([{ year: 2026, total: 1, payments: 1 }, { year: 2025, total: 5, payments: 2 }]);
-  });
-  it("shows the companies nearest in size, largest first, with the company itself among them", () => {
-    const rows = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024].map((n) => worth(`S${n}`, n * 1e9));
-    const peers = nearestPeers(rows, "S16").map((r) => r.symbol);
-    expect(peers).toHaveLength(9);
-    expect(peers).toContain("S16");
-    expect(peers).not.toContain("S1024");
-    expect(peers[0]).toBe("S256");
-    expect(nearestPeers(rows, "GONE")[0].symbol).toBe("S1024");
   });
   it("starts every line at one lakh in the first month they share", () => {
     const rows = alignGrowth([{ name: "a", growth: { from: "2025-11", inr: [100_000, 110_000, 121_000] } }, { name: "b", growth: { from: "2025-12", inr: [100_000, 90_000] } }]);

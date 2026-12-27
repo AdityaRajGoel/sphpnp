@@ -113,6 +113,15 @@ const GlobalMarketsPage = lazy(() => import("./pages/GlobalMarketsPage"));
 const MarketPage = lazy(() => import("./pages/MarketPage"));
 const MarketComparePage = lazy(() => import("./pages/MarketComparePage"));
 const InstrumentPage = lazy(() => import("./pages/InstrumentPage"));
+const WorldScreenerPage = lazy(() => import("./pages/world/WorldScreenerPage"));
+const WorldMoversPage = lazy(() => import("./pages/world/WorldMoversPage"));
+const WorldSectorsPage = lazy(() => import("./pages/world/WorldSectorsPage"));
+const WorldSectorPage = lazy(() => import("./pages/world/WorldSectorPage"));
+const WorldResultsPage = lazy(() => import("./pages/world/WorldResultsPage"));
+const WorldListPage = lazy(() => import("./pages/world/WorldListPage"));
+const WorldInvestPage = lazy(() => import("./pages/world/WorldInvestPage"));
+const CompareCompaniesPage = lazy(() => import("./pages/world/CompareCompaniesPage"));
+const MarketEconomyPage = lazy(() => import("./pages/world/MarketEconomyPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const NpsPage = lazy(() => import("./pages/NpsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -250,6 +259,20 @@ const AnimatedRoutes = () => {
         <Route path="/markets/delivery" element={<DeliveryPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
         <Route path="/global-markets/compare" element={<MarketComparePage />} />
+        <Route path="/global-markets/screener" element={<WorldScreenerPage />} />
+        <Route path="/global-markets/movers" element={<WorldMoversPage />} />
+        <Route path="/global-markets/sectors" element={<WorldSectorsPage />} />
+        <Route path="/global-markets/sectors/:sector" element={<WorldSectorPage />} />
+        <Route path="/global-markets/results" element={<WorldResultsPage />} />
+        <Route path="/global-markets/lists/:list" element={<WorldListPage />} />
+        <Route path="/global-markets/compare-companies" element={<CompareCompaniesPage />} />
+        <Route path="/global-markets/invest" element={<WorldInvestPage />} />
+        {/* A country's own pages. MARKET_TABS in the market catalog keeps companies off these addresses. */}
+        <Route path="/global-markets/:market/stocks" element={<WorldScreenerPage />} />
+        <Route path="/global-markets/:market/movers" element={<WorldMoversPage />} />
+        <Route path="/global-markets/:market/sectors" element={<WorldSectorsPage />} />
+        <Route path="/global-markets/:market/results" element={<WorldResultsPage />} />
+        <Route path="/global-markets/:market/economy" element={<MarketEconomyPage />} />
         <Route path="/global-markets/:market" element={<MarketPage />} />
         <Route path="/global-markets/:market/:item" element={<InstrumentPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />

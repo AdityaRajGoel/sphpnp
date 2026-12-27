@@ -109,6 +109,8 @@ NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
 Mutual fund NAVs|select max(updated_at) from mf_schemes|3
 NPS NAVs (NPS Trust)|select max(nav_date) from nps_navs|5
 World Bank macro|select max(fetched_at) from macro_indicators|3
+Foreign markets - listed companies|select max(updated_at) from world_stocks|2
+Foreign markets - companies of the stalest market|select min(t) from (select max(updated_at) t from world_stocks group by market) m|3
 Foreign markets - prices|select max(stats_at) from world_instruments|3
 Foreign markets - company accounts|select max(company_at) from world_instruments where company is not null|5
 Foreign markets - 95% of instruments current|select percentile_disc(0.05) within group (order by (stats->>'as_of')::date) from world_instruments where stats is not null|12

@@ -70,6 +70,8 @@ async function fetchWorldBank(code: string): Promise<unknown | null> {
 
 /** Years of country history kept: enough for a ten-year view allowing for late reporters. */
 const COUNTRY_YEARS = 12;
+const WORLD_BANK_TIMEOUT_MS = 30_000;
+const WORLD_BANK_ATTEMPTS = 2;
 
 /** One indicator for every country page, plus India to compare with, in one request. */
 async function fetchWorldBankCountries(code: string): Promise<unknown | null> {
@@ -78,9 +80,17 @@ async function fetchWorldBankCountries(code: string): Promise<unknown | null> {
   const url =
     `https://api.worldbank.org/v2/country/${countries.join(";")}/indicator/${encodeURIComponent(code)}` +
     `?format=json&date=${thisYear - COUNTRY_YEARS}:${thisYear}&per_page=${countries.length * (COUNTRY_YEARS + 1)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) { await res.body?.cancel(); return null; }
-  return await res.json();
+  // Two of the eight timed out on the first run (27 Dec 2026) and the country pages went without inflation for a day.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(WORLD_BANK_TIMEOUT_MS) });
+      if (res.ok) return await res.json();
+      await res.body?.cancel();
+      if (attempt === WORLD_BANK_ATTEMPTS) return null;
+    } catch (error) {
+      if (attempt === WORLD_BANK_ATTEMPTS) throw error;
+    }
+  }
 }
 
 async function fetchFrankfurter(base: string, quote: string): Promise<unknown | null> {

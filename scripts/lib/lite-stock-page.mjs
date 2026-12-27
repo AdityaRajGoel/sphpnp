@@ -58,6 +58,25 @@ export function renderLiteStockPage(shell, { symbol, name, board, close, prevClo
     `${label} (NSE: ${symbol}) ${fact ? `${fact}. ` : 'share price, '}` +
     `52-week range, returns and delivery % from NSE's daily data.`;
 
+  return fillShell(shell, { title, description, url }, block(label, symbol, exchange, fact), symbol);
+}
+
+const block = (label, symbol, exchange, fact) =>
+  `<noscript>
+    <h1>${escapeHtml(label)} (${escapeHtml(symbol)}) share price</h1>
+    <p>${escapeHtml(label)} is listed on ${exchange} as ${escapeHtml(symbol)}${fact ? ` and ${escapeHtml(fact)}` : ''}. The page carries the 52-week range, returns, volume and delivery percentage from NSE's daily data, with the company's results, shareholding, documents, filings and news where they are available. Information only, not investment advice.</p>
+    <nav>
+      <ul>
+        <li><a href="/screener">Stock screener</a></li>
+        <li><a href="/indices">NSE indices and sectors</a></li>
+        <li><a href="/52-week-tracker">52 week high and low tracker</a></li>
+        <li><a href="/open-account">Open a demat and trading account</a></li>
+      </ul>
+    </nav>
+  </noscript>`;
+
+/** The raw shell with one page's head, and what the page says for readers without scripts. */
+export function fillShell(shell, { title, description, url }, noscript, what) {
   const head = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
@@ -80,30 +99,17 @@ export function renderLiteStockPage(shell, { symbol, name, board, close, prevClo
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
   ].join('\n    ');
 
-  const block =
-    `<noscript>
-      <h1>${escapeHtml(label)} (${escapeHtml(symbol)}) share price</h1>
-      <p>${escapeHtml(label)} is listed on ${exchange} as ${escapeHtml(symbol)}${fact ? ` and ${escapeHtml(fact)}` : ''}. The page carries the 52-week range, returns, volume and delivery percentage from NSE's daily data, with the company's results, shareholding, documents, filings and news where they are available. Information only, not investment advice.</p>
-      <nav>
-        <ul>
-          <li><a href="/screener">Stock screener</a></li>
-          <li><a href="/indices">NSE indices and sectors</a></li>
-          <li><a href="/52-week-tracker">52 week high and low tracker</a></li>
-          <li><a href="/open-account">Open a demat and trading account</a></li>
-        </ul>
-      </nav>
-    </noscript>`;
-
   const out = shell
     .replace(/<title[^>]*>[^<]*<\/title>/i, () => head)
-    .replace(/<noscript>[\s\S]*?<\/noscript>/i, () => block);
+    .replace(/<noscript>[\s\S]*?<\/noscript>/i, () => noscript);
   if (!out.includes('rel="canonical"') || !out.includes('<h1>')) {
-    throw new Error(`Could not template the lighter page for ${symbol}: the shell has no <title> or <noscript>.`);
+    throw new Error(`Could not template the lighter page for ${what}: the shell has no <title> or <noscript>.`);
   }
   return out;
 }
 
-async function pages(path_, headers, url) {
+/** Every row of a query, past PostgREST's limit of 1,000 an answer. The query needs an order. */
+export async function pages(path_, headers, url) {
   const rows = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const res = await fetch(`${url}/rest/v1/${path_}&limit=${PAGE_SIZE}&offset=${from}`, { headers });

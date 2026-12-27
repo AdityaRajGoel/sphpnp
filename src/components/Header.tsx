@@ -190,14 +190,14 @@ const Header = () => {
 
       <div className={`relative bg-background transition-colors duration-base ease-out ${scrolled ? "border-b border-border/40 shadow-sm" : "border-b border-transparent"}`}>
         {/* Tighter padding and gaps under 360px: at 280px (folded phones) the row ran 6px wide. */}
-        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-1 max-[359px]:gap-1 max-[359px]:px-3 sm:gap-4">
+        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-1 max-[359px]:gap-1 max-[359px]:px-3 sm:gap-4 xl:gap-2 2xl:gap-4">
           {/* Fixed-height logo box so the header never changes size; the shrink on
               scroll is a transform, which costs no layout. */}
           <Link to="/" className="flex h-12 shrink-0 items-center md:h-16 [@media(orientation:landscape)_and_(max-height:500px)]:h-12" aria-label="Rajat Finance - home">
             <span className={`inline-flex h-full items-center origin-left transition-transform duration-base ease-out ${scrolled ? "scale-90" : "scale-100"}`}><BrandLogo size={44} className="hidden md:inline-flex" /><BrandLogo size={36} className="md:hidden" /></span>
           </Link>
 
-          <nav className="hidden items-center min-[1170px]:flex" aria-label="Main navigation">
+          <nav className="hidden items-center xl:flex" aria-label="Main navigation">
             <ul className="flex items-center">
               {megaMenuItems.map((item) => {
                 const isCurrent = current === item.label;
@@ -210,7 +210,7 @@ const Header = () => {
                     onMouseEnter={() => (item.groups ? handleMouseEnter(item.label) : setActiveMenu(null))}
                     onMouseLeave={handleMouseLeave}
                   >
-                    <div className={`flex min-h-[48px] items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-muted/50 2xl:px-3.5 ${tone}`}>
+                    <div className={`flex min-h-[48px] items-center whitespace-nowrap rounded-md px-2 text-sm font-medium transition-colors hover:bg-muted/50 2xl:px-3.5 ${tone}`}>
                       <Link to={item.href!} aria-current={isCurrent ? "page" : undefined} className="py-3 hover:text-secondary">
                         {navLabel(item.label)}
                       </Link>
@@ -245,7 +245,7 @@ const Header = () => {
                     </div>
                     <span
                       aria-hidden
-                      className={`pointer-events-none absolute bottom-1 left-2.5 right-2.5 h-0.5 origin-left rounded-full bg-secondary transition-transform duration-fast ease-out 2xl:left-3.5 2xl:right-3.5 ${
+                      className={`pointer-events-none absolute bottom-1 left-2 right-2 h-0.5 origin-left rounded-full bg-secondary transition-transform duration-fast ease-out 2xl:left-3.5 2xl:right-3.5 ${
                         isCurrent || isOpen ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
                       }`}
                     />
@@ -275,7 +275,7 @@ const Header = () => {
             </Button>
             <button
               type="button"
-              className="p-2 text-foreground transition-colors hover:text-secondary min-[1170px]:hidden"
+              className="p-2 text-foreground transition-colors hover:text-secondary xl:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
@@ -316,7 +316,7 @@ const Header = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setMobileMenuOpen(false)}
-            className="absolute inset-x-0 top-full h-dvh bg-black/50 min-[1170px]:hidden"
+            className="absolute inset-x-0 top-full h-dvh bg-black/50 xl:hidden"
           />
         )}
         {mobileMenuOpen && (
@@ -326,7 +326,7 @@ const Header = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-100%-var(--consent-dock-height,0px))] flex-col border-t border-border bg-card min-[1170px]:hidden"
+            className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-100%-var(--consent-dock-height,0px))] flex-col border-t border-border bg-card xl:hidden"
           >
             <MobileMenu activeLabel={current} navLabel={navLabel} onClose={() => setMobileMenuOpen(false)} />
           </motion.div>

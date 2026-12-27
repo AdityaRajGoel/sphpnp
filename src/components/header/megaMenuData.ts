@@ -50,7 +50,7 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Unlisted Shares", href: "/unlisted-space", icon: Flame, description: "Pre-IPO and unlisted companies" },
           { label: "Mutual Funds", href: "/mutual-funds", icon: PieChart, description: "Compare every fund by category, and invest" },
           { label: "FDs & Bonds", href: "/products", icon: Building2, description: "Fixed deposits, bonds and insurance" },
-          { label: "Invest Globally", href: "/global-markets#invest-abroad", icon: Globe, description: "US stocks through India INX GIFT City" },
+          { label: "Invest Globally", href: "/global-markets/invest", icon: Globe, description: "US stocks through India INX GIFT City" },
         ],
       },
       {
@@ -96,9 +96,6 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "Commodities", href: "/commodities", icon: Gem, description: "MCX prices and ten-year research" },
-          { label: "Global Markets", href: "/global-markets", icon: Globe, description: "Shares and indices of 30 countries in rupees" },
-          { label: "Crypto", href: "/global-markets/crypto", icon: Activity, description: "Coin prices in rupees, returns and Indian tax" },
-          { label: "Currency Converter", href: "/global-markets/currencies", icon: Landmark, description: "Live rates for 40 currencies" },
           { label: "Currency Futures", href: "/markets/currency", icon: Landmark, description: "USDINR, EURINR, GBPINR, JPYINR" },
           { label: "ETFs", href: "/etfs", icon: Briefcase, description: "Price against NAV, premium and discount" },
           { label: "NPS", href: "/nps", icon: Landmark, description: "Pension fund NAVs by tier and asset class" },
@@ -128,6 +125,53 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Updates", href: "/updates", icon: FileText, description: "Exchange filings and regulator notices" },
           { label: "Regulatory Updates", href: "/regulatory-updates", icon: FileText, description: "RBI, SEBI and NSE notices" },
           { label: "Reports & Downloads", href: "/reports", icon: FileText, description: "Bhavcopy, delivery and exchange data" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Global",
+    href: "/global-markets",
+    groups: [
+      {
+        title: "World today",
+        items: [
+          { label: "Global Markets", href: "/global-markets", icon: Globe, description: "Every market outside India, on one page" },
+          { label: "Global Movers", href: "/global-markets/movers", icon: TrendingUp, description: "Rises, falls and most traded worldwide" },
+          { label: "World Sectors", href: "/global-markets/sectors", icon: PieChart, description: "Eleven sectors by size, return and P/E" },
+          { label: "Global Results Calendar", href: "/global-markets/results", icon: Calendar, description: "Who reports in the next eight weeks" },
+          { label: "Compare Countries", href: "/global-markets/compare", icon: GitCompare, description: "Ten years of returns beside the Nifty 50" },
+        ],
+      },
+      {
+        title: "Research",
+        items: [
+          { label: "Global Screener", href: "/global-markets/screener", icon: Search, description: "Filter companies in 29 countries" },
+          { label: "Compare Companies", href: "/global-markets/compare-companies", icon: BarChart3, description: "Up to four side by side, in rupees" },
+          { label: "Largest Companies", href: "/global-markets/lists/largest-companies", icon: Building2, description: "The world's hundred largest by value" },
+          { label: "Highest Dividend Yield", href: "/global-markets/lists/highest-dividend-yield", icon: Percent, description: "Among companies over $10 billion" },
+          { label: "Invest From India", href: "/global-markets/invest", icon: Banknote, description: "Accounts, charges and the rules" },
+        ],
+      },
+      {
+        title: "Countries",
+        items: [
+          { label: "United States", href: "/global-markets/us", icon: LineChart, description: "S&P 500, Nasdaq and 1,000 companies" },
+          { label: "Japan", href: "/global-markets/japan", icon: LineChart, description: "Nikkei 225, Toyota, Sony" },
+          { label: "China", href: "/global-markets/china", icon: LineChart, description: "Shanghai and Shenzhen shares" },
+          { label: "Hong Kong", href: "/global-markets/hong-kong", icon: LineChart, description: "Hang Seng, Tencent, Alibaba" },
+          { label: "United Kingdom", href: "/global-markets/uk", icon: LineChart, description: "FTSE 100, Shell, HSBC" },
+          { label: "Germany", href: "/global-markets/germany", icon: LineChart, description: "DAX, SAP, Siemens" },
+          { label: "All Countries", href: "/global-markets#markets", icon: LayoutGrid, description: "31 countries and regions" },
+        ],
+      },
+      {
+        title: "Other markets",
+        items: [
+          { label: "Currency Converter", href: "/global-markets/currencies", icon: Landmark, description: "Live rates for 40 currencies" },
+          { label: "World Commodities", href: "/global-markets/commodities", icon: Gem, description: "Oil, gold and wheat in dollars and rupees" },
+          { label: "Crypto", href: "/global-markets/crypto", icon: Activity, description: "Coin prices in rupees, returns and Indian tax" },
+          { label: "US Bonds", href: "/global-markets/bonds", icon: Percent, description: "Treasury yields and the yield curve" },
         ],
       },
     ],
@@ -239,7 +283,8 @@ const pathOf = (href: string) => href.split("#")[0];
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
   IPO: ["/ipo"],
-  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/global-markets", "/fii-dii-data"],
+  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data"],
+  Global: ["/global-markets"],
   Learn: ["/learn"],
 };
 
@@ -251,11 +296,9 @@ const SECTION_PREFIXES: Record<string, string[]> = {
 export function activeSection(pathname: string, items: MegaMenuItem[] = megaMenuItems): string | null {
   const direct = items.find((i) => !i.groups && i.href && (pathname === i.href || (SECTION_PREFIXES[i.label] ?? []).some((p) => pathname === p || pathname.startsWith(`${p}/`))));
   if (direct) return direct.label;
-  for (const i of items) {
-    if (!i.groups) continue;
-    if (i.href && pathname === i.href) return i.label;
-    if (menuLinks(i).some((l) => !l.external && pathOf(l.href) === pathname)) return i.label;
-    if ((SECTION_PREFIXES[i.label] ?? []).some((p) => pathname.startsWith(p))) return i.label;
-  }
-  return null;
+  const menus = items.filter((i) => i.groups);
+  // A section's own pages belong to it even where another menu links to one, as Services does to investing abroad.
+  const owner = menus.find((i) => (SECTION_PREFIXES[i.label] ?? []).some((p) => pathname.startsWith(p)))
+    ?? menus.find((i) => (i.href && pathname === i.href) || menuLinks(i).some((l) => !l.external && pathOf(l.href) === pathname));
+  return owner?.label ?? null;
 }

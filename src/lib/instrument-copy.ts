@@ -11,7 +11,9 @@ const GROUP_KIND: Record<string, InstrumentKind> = {
 };
 
 export function kindOf({ item, market }: Instrument): InstrumentKind {
-  const group = market.groups.find((g) => g.items.includes(item))?.id ?? "";
+  const group = market.groups.find((g) => g.items.includes(item))?.id;
+  // Only companies have pages without being in the catalog.
+  if (!group) return "company";
   if (GROUP_KIND[group]) return GROUP_KIND[group];
   return item.kind === "gauge" ? "gauge" : item.kind === "index" ? "index" : "fund";
 }
@@ -78,6 +80,7 @@ const CONTENTS: Record<InstrumentKind, string> = {
 export function instrumentDescription(instrument: Instrument, note: string): string {
   const name = headingOf(instrument);
   const contents = CONTENTS[kindOf(instrument)];
+  if (!note) return `${name}: ${contents.charAt(0).toLowerCase()}${contents.slice(1)}`;
   const about = firstSentence(note);
   const whole = `${name}: ${about.charAt(0).toLowerCase() === about.charAt(0) || /^[A-Z]{2}/.test(about) ? about : about.charAt(0).toLowerCase() + about.slice(1)} ${contents}`;
   return whole.length <= DESCRIPTION_MAX ? whole : `${name}. ${contents}`;

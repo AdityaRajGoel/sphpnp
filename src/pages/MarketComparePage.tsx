@@ -14,10 +14,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
 import { SectionHeading, divergingFill } from "@/components/markets/chart-kit";
-import MarketSwitcher from "@/components/world/MarketSwitcher";
+import WorldNav from "@/components/world/WorldNav";
 import { yearStep } from "@/components/world/CalendarYears";
 import { useStackTable } from "@/hooks/use-stack-table";
-import { COMPARE_SLUG } from "@/lib/market-pages";
 import { COMPARE_SYMBOLS, comparedReturns, comparedRows, comparedYears, type Compared } from "@/lib/world-compare";
 import { getLongRows, plain, signed, signedTone, type LongReturns } from "@/lib/world-instruments";
 
@@ -127,7 +126,7 @@ export default function MarketComparePage() {
       <VisibleBreadcrumbs items={CRUMBS} />
       <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={state}>
         <PageHeader eyebrow={<><Globe2 className="h-3.5 w-3.5" aria-hidden /> Global markets</>} title="World markets compared" description="How the main index of each country has done beside the Nifty 50, gold, oil and Bitcoin, counted in rupees or in its own currency." />
-        <MarketSwitcher current={COMPARE_SLUG} />
+        <WorldNav />
         {state === "loading" ? (
           <div className="mt-6 space-y-4" aria-busy="true"><LoadingNotice label="Loading markets" /><Skeleton className="h-[60rem] w-full" /></div>
         ) : state === "failed" ? (

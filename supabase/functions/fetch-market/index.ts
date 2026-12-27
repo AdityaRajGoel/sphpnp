@@ -1,12 +1,13 @@
 // Prices for the market pages under /global-markets, from Yahoo's public endpoints.
 //
 //   {"market":"us"}                    one page's rows, its rupee rate, and the Treasury curve for bonds
-//   {"chart":"^GSPC","range":"5y"}     one instrument's closes
+//   {"chart":"^GSPC","range":"5y"}     one instrument's or listed company's closes
 //   {"rates":true}                     the converter's live currency rates
 //
-// Only what _shared/market-catalog.ts and _shared/currency-list.ts name is
-// served, so this cannot be used as an open quote proxy. Answers are kept in
-// memory; nothing is stored.
+// Only what _shared/market-catalog.ts, _shared/currency-list.ts and the
+// world_stocks table name is served, so this cannot be used as an open quote
+// proxy. Answers are kept in memory; nothing is stored.
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { catalogItem, marketBySlug, marketItems, type Market } from "../_shared/market-catalog.ts";
 import { EVERY_DAY_SESSIONS, liveRates, marketRow, quotedAt, rupeeRate, treasuryCurve, type FxSeries, type MarketBoard, type TreasuryCurve } from "../_shared/market-board.ts";
 import { CURRENCIES } from "../_shared/currency-list.ts";
@@ -115,6 +116,22 @@ async function answerFor(key: string, ttl: number, make: () => Promise<{ size: n
   return await refresh;
 }
 
+/** Letters, digits and the marks exchanges use: "BRK-B", "0700.HK", "NOVO-B.CO". */
+const SYMBOL = /^[A-Z0-9][A-Z0-9.&-]{0,19}$/;
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+/** Symbols already looked up, so a chart's ranges ask the table once. Only the ones it holds, so strangers cannot fill it. */
+const listedSymbols = new Set<string>();
+
+/** Whether a symbol is one of the companies on the screener, which have pages of their own. */
+async function isListed(symbol: unknown): Promise<boolean> {
+  if (typeof symbol !== "string" || !SYMBOL.test(symbol)) return false;
+  if (listedSymbols.has(symbol)) return true;
+  const { data, error } = await db.from("world_stocks").select("symbol").eq("symbol", symbol).maybeSingle();
+  if (error) throw new Error(`world_stocks: ${error.message}`);
+  if (data) listedSymbols.add(symbol);
+  return data !== null;
+}
+
 const respond = (body: string, status: number, maxAge: number) => new Response(body, {
   status,
   headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": maxAge > 0 ? `public, max-age=${maxAge}` : "no-store" },
@@ -137,13 +154,13 @@ Deno.serve(async (req) => {
     }
 
     if (asked.chart !== undefined) {
-      const item = catalogItem(asked.chart);
-      if (!item) return refuse("Unknown symbol", 400);
+      const symbol = catalogItem(asked.chart)?.symbol ?? ((await isListed(asked.chart)) ? (asked.chart as string) : null);
+      if (!symbol) return refuse("Unknown symbol", 400);
       const range = typeof asked.range === "string" && Object.hasOwn(CHART_INTERVALS, asked.range) ? asked.range : "1y";
-      const answer = await answerFor(`chart:${item.symbol}:${range}`, CHART_CACHE_MS, async () => {
-        const charts = await fetchCharts([item.symbol], range, CHART_INTERVALS[range]);
-        const closes = chartPoints(charts.get(item.symbol)).points.filter((p) => p.close > 0).map((p) => [p.date, p.close]);
-        return { size: closes.length, payload: { symbol: item.symbol, range, closes } };
+      const answer = await answerFor(`chart:${symbol}:${range}`, CHART_CACHE_MS, async () => {
+        const charts = await fetchCharts([symbol], range, CHART_INTERVALS[range]);
+        const closes = chartPoints(charts.get(symbol)).points.filter((p) => p.close > 0).map((p) => [p.date, p.close]);
+        return { size: closes.length, payload: { symbol, range, closes } };
       });
       return respond(answer.body, 200, 300);
     }

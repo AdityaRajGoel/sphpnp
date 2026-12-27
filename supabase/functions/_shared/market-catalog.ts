@@ -513,6 +513,11 @@ export const instrumentPath = (symbol: string): string | null => {
   return home ? `/global-markets/${home.market.slug}/${home.slug}` : null;
 };
 
+/** The pages every country has beside its overview. No company may take one of these as its address. */
+export const MARKET_TABS = ["stocks", "movers", "sectors", "results", "economy"] as const;
+export type MarketTab = (typeof MARKET_TABS)[number];
+export const RESERVED_SLUGS: ReadonlySet<string> = new Set<string>([...MARKET_TABS, ...INSTRUMENTS.map((i) => i.slug)]);
+
 /** The page for a world-board country code ("US"), or null when it has none. */
 export const marketForCountry = (country: string | undefined): Market | null =>
   (country && MARKETS.find((m) => m.boardCountry === country)) || null;

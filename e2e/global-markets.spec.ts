@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+import { stubWorldStocks } from "./world-stub";
 
-// The market pages, their switcher, the region suggestion and the currency converter.
+// The market pages, the market picker, the region suggestion and the currency converter.
 // Prices are stubbed, so nothing here depends on live data.
 
 const QUOTED = "2026-12-24T12:00:00Z";
@@ -35,6 +36,7 @@ async function stubMarkets(page: Page, working = true): Promise<void> {
   });
   // The nightly figures have a spec of their own; the live table would put every company here twice.
   await page.route("**/rest/v1/world_instruments*", (route) => route.fulfill({ status: 200, headers, json: [] }));
+  await stubWorldStocks(page);
 }
 
 const cookies = (page: Page) => page.getByRole("button", { name: "Essential Only" }).click();
@@ -42,58 +44,53 @@ const cookies = (page: Page) => page.getByRole("button", { name: "Essential Only
 test.describe("a reader in Dubai", () => {
   test.use({ timezoneId: "Asia/Dubai" });
 
-  test("is offered the UAE page, and is not asked again after switching", async ({ page }) => {
+  test("is offered the UAE page, and is not asked again after going there", async ({ page }) => {
     await stubMarkets(page);
-    await page.goto("/global-markets/uk");
+    await page.goto("/global-markets");
     await cookies(page);
     await expect(page.getByText("It looks like you're in the United Arab Emirates.")).toBeVisible();
     // A suggestion only: the page never moves by itself.
-    await expect(page).toHaveURL(/\/global-markets\/uk$/);
-    await page.getByRole("link", { name: "Switch to UAE" }).click();
+    await expect(page).toHaveURL(/\/global-markets$/);
+    await page.getByRole("link", { name: "Go to UAE" }).click();
     await expect(page).toHaveURL(/\/global-markets\/uae$/);
     await expect(page.getByRole("heading", { level: 1, name: "UAE stock market today" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Europe", exact: true }).click();
-    await page.getByRole("link", { name: "UK", exact: true }).click();
+    await page.getByRole("combobox", { name: "Market", exact: true }).selectOption("uk");
     await expect(page.getByRole("heading", { level: 1, name: "UK stock market today" })).toBeVisible();
+    await page.getByRole("link", { name: "World today" }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "Global markets" })).toBeVisible();
     await expect(page.getByText("It looks like")).toHaveCount(0);
   });
 
   test("can stay, and the answer is remembered", async ({ page }) => {
     await stubMarkets(page);
-    await page.goto("/global-markets/uk");
+    await page.goto("/global-markets");
     await cookies(page);
     await page.getByRole("button", { name: "Stay here" }).click();
     await expect(page.getByText("It looks like")).toHaveCount(0);
     await page.reload();
-    await expect(page.getByText("Choose a region, then a market.")).toBeVisible();
-    await expect(page).toHaveURL(/\/global-markets\/uk$/);
+    await expect(page.getByRole("region", { name: "Markets", exact: true }).getByRole("link", { name: /^Japan/ })).toBeVisible();
+    await expect(page.getByText("It looks like")).toHaveCount(0);
   });
 });
 
 test.describe("a reader in India", () => {
   test.use({ timezoneId: "Asia/Kolkata" });
 
-  test("is offered Market Pulse, and is offered nothing there", async ({ page }) => {
+  test("is offered Market Pulse, which links back to the world", async ({ page }) => {
     await stubMarkets(page);
-    await page.goto("/global-markets/uk");
+    await page.goto("/global-markets");
     await cookies(page);
-    await page.getByRole("link", { name: "Switch to India" }).click();
+    await page.getByRole("link", { name: "Go to India" }).click();
     await expect(page).toHaveURL(/\/market-pulse$/);
-    await expect(page.getByRole("link", { name: "India", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByText("It looks like")).toHaveCount(0);
+    await page.getByRole("link", { name: "All global markets" }).click();
+    await expect(page).toHaveURL(/\/global-markets$/);
   });
 
-  test("sees foreign prices in rupees and converts an amount", async ({ page }) => {
+  test("converts an amount", async ({ page }) => {
     await stubMarkets(page);
     await page.goto("/global-markets/uk");
     await cookies(page);
-    const share = page.getByRole("row", { name: /AstraZeneca/ });
-    await expect(share).toContainText("£75.00"); // sent as 7,500 pence
-    await page.getByLabel("Show prices in").selectOption("INR");
-    await expect(share).toContainText("₹9,000.00");
-    await expect(share).toContainText("+2.00%");
-
     const converter = page.locator("section", { hasText: "Convert GBP to rupees" }).last();
     await expect(converter).toContainText("₹120.00");
     await converter.getByLabel("Amount").fill("2,500");
@@ -102,12 +99,24 @@ test.describe("a reader in India", () => {
     await expect(converter).toContainText("Enter an amount in numbers");
   });
 
+  test("sees foreign prices in rupees", async ({ page }) => {
+    await stubMarkets(page);
+    await page.goto("/global-markets/uae");
+    await cookies(page);
+    const share = page.getByRole("row", { name: /Emaar Properties/ });
+    await expect(share).toContainText("AED 14.46");
+    await page.getByLabel("Show prices in").selectOption("INR");
+    await expect(share).toContainText("₹354.36");
+    await expect(share).toContainText("+2.00%");
+  });
+
   test("is told when prices cannot be loaded, and can still switch", async ({ page }) => {
     await stubMarkets(page, false);
     await page.goto("/global-markets/uk");
     await cookies(page);
     await expect(page.getByText("Prices for this market could not be loaded.", { exact: false })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole("link", { name: "Germany", exact: true })).toBeVisible();
+    await page.getByRole("combobox", { name: "Market", exact: true }).selectOption("germany");
+    await expect(page).toHaveURL(/\/global-markets\/germany$/);
   });
 });
 

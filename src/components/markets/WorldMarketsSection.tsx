@@ -83,14 +83,13 @@ export function HeatStrip({ rows }: { rows: BoardRow[] }) {
 }
 
 /**
- * The world, India's sectors and India's ETFs on one board - the per-country
- * index table worldmonitor carries, widened to sectors and BeES ETF flow
- * estimates for an Indian reader.
+ * World indices by region on /global-markets; India's sectors and ETFs, with
+ * BeES flow estimates, on Market Pulse. One source and one table for both.
  */
-export default function WorldMarketsSection() {
+export default function WorldMarketsSection({ boards = ["world"], title = "World indices", subtitle = "The main index of each country at its latest price." }: { boards?: BoardGroup[]; title?: string; subtitle?: string }) {
   const stackRef = useStackTable();
   const { data, isLoading, error } = useQuery({ queryKey: ["world-board"], queryFn: getWorldBoard, staleTime: 15 * 60_000, retry: 1 });
-  const [tab, setTab] = useState<BoardGroup>("world");
+  const [tab, setTab] = useState<BoardGroup>(boards[0]);
   const [sort, setSort] = useState<SortKey>("day");
   // World markets can be read in their own currency or as a dollar holder saw them.
   const [inUsd, setInUsd] = useState(false);
@@ -106,18 +105,18 @@ export default function WorldMarketsSection() {
 
   return (
     <section id="world" aria-labelledby="world-heading" className="scroll-mt-28 space-y-4">
-      <SectionHeading id="world-heading" title="World board" subtitle="Global indices, Indian sectors and ETFs, at their latest price. Global cues below show the previous close.">
-        <div role="tablist" aria-label="Board" className="flex gap-1 rounded-lg bg-muted p-1">
-          {TABS.map((t) => (
+      <SectionHeading id="world-heading" title={title} subtitle={subtitle}>
+        {boards.length > 1 && <div role="tablist" aria-label="Board" className="flex gap-1 rounded-lg bg-muted p-1">
+          {TABS.filter((t) => boards.includes(t.id)).map((t) => (
             <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${tab === t.id ? "bg-background text-foreground " : "text-muted-foreground hover:text-foreground"}`}>
               {t.label}
             </button>
           ))}
-        </div>
+        </div>}
       </SectionHeading>
 
-      {isLoading ? <Skeleton className="h-72 w-full" /> : error || !data ? (
-        <EmptyState text="The world board is not reachable right now." />
+      {isLoading ? <Card className="p-4"><Skeleton className="h-72 w-full" /></Card> : error || !data ? (
+        <EmptyState text="These prices are not reachable right now." />
       ) : (
         <>
           {tab === "world" && (
