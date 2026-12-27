@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STOCK_SOURCES, WORLD_SECTORS, commonName, companyKey, isInSession, isTooFew, listQuotes, listRequest, parseListings, standIns, stockRows, type Known, type Listing } from "../../supabase/functions/_shared/world-stocks";
+import type { Facts } from "../../supabase/functions/_shared/world-company";
 import { MARKETS } from "@/lib/market-pages";
 
 const NOW = Date.parse("2026-12-28T00:00:00Z");
@@ -41,6 +42,30 @@ describe("one listing", () => {
   });
   it("drops figures no company could have", () => {
     expect(parse([quote({ trailingPE: 90_000, dividendYield: 700, regularMarketChangePercent: 5000 })])[0]).toMatchObject({ pe: null, dividend_yield: null, day: null });
+  });
+  it("leaves out a year whose low is in another unit than today's price", () => {
+    const slipped = { symbol: "AMPA.TA", currency: "ILA", financialCurrency: "ILS", regularMarketPrice: 1825, fiftyTwoWeekHigh: 2024, fiftyTwoWeekLow: 12.83, fiftyTwoWeekChangePercent: 12002, fiftyDayAverage: 1570, twoHundredDayAverage: 1134 };
+    const using = { perUsd: new Map([...perUsd, ["ILS", 3.2]]), now: NOW };
+    expect(parseListings([quote(slipped)], "israel", "technology", using)[0]).toMatchObject({ price: 18.25, high52: 20.24, low52: null, off_low: null, year: null, vs_ma50: null, vs_ma200: null });
+    expect(parseListings([quote({ ...slipped, fiftyTwoWeekLow: 1100, fiftyTwoWeekChangePercent: 20 })], "israel", "technology", using)[0]).toMatchObject({ low52: 11, year: 20, vs_ma200: 60.93 });
+  });
+  it("keeps a share that really rose seventeen times, and drops a high from before its shares were merged", () => {
+    expect(parse([quote({ regularMarketPrice: 30.9, fiftyTwoWeekHigh: 31.4, fiftyTwoWeekLow: 1.604, fiftyTwoWeekChangePercent: 1651.7 })])[0]).toMatchObject({ low52: 1.604, year: 1651.7 });
+    expect(parse([quote({ regularMarketPrice: 10.76, fiftyTwoWeekHigh: 34_496_828, fiftyTwoWeekLow: 0, fiftyTwoWeekChangePercent: -73.9, twoHundredDayAverage: 1_079_627 })])[0]).toMatchObject({ high52: null, off_high: null, year: null, vs_ma200: null });
+  });
+  it("drops earnings per share of more than ten times the price", () => {
+    expect(parse([quote({ epsTrailingTwelveMonths: 1_585_455 })])[0].eps).toBeNull();
+    expect(parse([quote({ epsTrailingTwelveMonths: -12.5 })])[0].eps).toBe(-12.5);
+  });
+  it("takes the market value the accounts bear out when the quoted one is many times off", () => {
+    const stored = new Map([["AAPL", 3e11]]);
+    expect(parse([quote({})], "us", stored)[0].cap_usd).toBe(3e11);
+    expect(parse([quote({ marketCap: 6e11 })], "us", stored)[0].cap_usd).toBe(6e11);
+  });
+  it("leaves out funds that follow an index or hold metal, and Brazil's passing share codes", () => {
+    const none = [quote({ longName: "DCVFMVN30 ETF Fund" }), quote({ longName: "Sprott Physical Gold Trust" }), quote({ symbol: "RAIZ55.SA", longName: "Raízen S.A." })];
+    expect(parse(none)).toEqual([]);
+    expect(parse([quote({ symbol: "KLBN11.SA", longName: "Klabin S.A." }), quote({ symbol: "AURA33.SA", longName: "Aura Minerals Inc." }), quote({ longName: "Northern Trust Corporation" })])).toHaveLength(3);
   });
   it("skips dead quotes, London's lines for foreign shares and barely traded copies", () => {
     expect(parse([quote({ regularMarketTime: FRIDAY - 60 * 86_400 }), quote({ symbol: "0R2V.L" }), quote({ symbol: "1ANT.DE", currency: "EUR", averageDailyVolume3Month: 200 })])).toEqual([]);
@@ -95,7 +120,10 @@ describe("names", () => {
   it.each([
     ["Apple Inc.", "Apple"], ["Toyota Motor Corporation", "Toyota Motor"], ["SAP SE", "SAP"], ["AB Volvo (publ)", "AB Volvo"], ["PT Bank Central Asia Tbk", "Bank Central Asia"],
     ["Airports of Thailand Public Company Limited", "Airports of Thailand"], ["Eli Lilly and Company", "Eli Lilly and Company"], ["The Coca-Cola Company", "The Coca-Cola Company"],
-    ["Merck & Co., Inc.", "Merck & Co."], ["UniCredit S.p.A.", "UniCredit"], ["Visa Inc.", "Visa"], ["Bank Leumi le-Israel B.M.", "Bank Leumi le-Israel"],
+    ["Merck & Co., Inc.", "Merck & Co."], ["Mitsui & Co., Ltd.", "Mitsui & Co."], ["UniCredit S.p.A.", "UniCredit"], ["Visa Inc.", "Visa"], ["Bank Leumi le-Israel B.M.", "Bank Leumi le-Israel"],
+    ["Beiersdorf Aktiengesellschaft", "Beiersdorf"], ["Anheuser-Busch InBev SA/NV", "Anheuser-Busch InBev"], ["AAK AB (publ.)", "AAK"], ["Nemak, S. A. B. de C. V.", "Nemak"], ["Fibra Mty, S.A.P.I. de C.V.", "Fibra Mty"],
+    ["Fidelity European Trust Ord", "Fidelity European Trust"], ["emeis Société anonyme", "emeis"], ["Embla Medical hf.", "Embla Medical"], ["Sichuan Chuantou Energy Co.Ltd", "Sichuan Chuantou Energy"], ["Fastned B.V.", "Fastned"],
+    ["Société Anonyme des Bains de Mer", "Société Anonyme des Bains de Mer"], ["Plains All American Pipeline, L.P.", "Plains All American Pipeline"], ["Altarea SCA", "Altarea"],
   ])("%s is %s", (legal, common) => expect(commonName(legal)).toBe(common));
   it("matches a company across its listings", () => {
     expect(companyKey("Anthropic, PBC")).toBe(companyKey("Anthropic PBC"));
@@ -113,6 +141,12 @@ describe("one row a company", () => {
     const tsmc = { longName: "Taiwan Semiconductor Manufacturing Company Limited", financialCurrency: "TWD", marketCap: 5e13 };
     const made = rows([...parse([quote({ ...tsmc, symbol: "TSM", marketCap: 1.7e12, averageDailyVolume3Month: 1.4e7 })]), ...parse([quote({ ...tsmc, symbol: "2330.TW", currency: "TWD", regularMarketPrice: 2000, averageDailyVolume3Month: 3e7 })], "taiwan")]);
     expect(Object.fromEntries(made.map((r) => [r.symbol, r.home]))).toEqual({ TSM: false, "2330.TW": true });
+  });
+  it("works out a P/E the quote lacks from the accounts, at today's price", () => {
+    const facts = new Map([["AAPL", { pe: 20, cap_usd: 2e12 } as Facts]]);
+    const made = (trailingPE?: number) => stockRows(parse([quote({ trailingPE })]), new Map(), facts, new Set())[0].pe;
+    expect(made()).toBe(30);
+    expect(made(28)).toBe(28);
   });
   it("uses the name and address the site already has, and never one that is taken", () => {
     const made = rows(parse([apple, quote({ symbol: "MOV", longName: "Movers Inc." })]), [["AAPL", { name: "Apple", slug: "apple", market: "us" }]], ["movers"]);

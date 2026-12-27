@@ -9,7 +9,7 @@
  */
 import { priceReturns, yieldChanges, type MarketRow, type Sessions } from "./market-board.ts";
 import type { ItemKind } from "./market-catalog.ts";
-import type { DailyPoint } from "./world-markets.ts";
+import { inOneUnit, type DailyPoint } from "./world-markets.ts";
 
 /** One month to one year as total change; three years and longer as change a year, compounded. */
 export type LongReturns = { m1: number | null; m3: number | null; m6: number | null; y1: number | null; y3: number | null; y5: number | null; y10: number | null };
@@ -56,21 +56,6 @@ const MIN_GROWTH_MONTHS = 36;
 const SESSIONS_A_YEAR = 252;
 const DAYS_A_YEAR = 365;
 
-/** A close this many times its neighbour is a units slip at the source (pounds sent for pence), not a move. */
-const UNIT_SLIP = 50;
-
-/** Real closes, oldest first. Read back from the newest, so whatever a slip separates from today's units is left out. */
-function usable(points: DailyPoint[]): DailyPoint[] {
-  const kept: DailyPoint[] = [];
-  let next: number | null = null;
-  for (const p of [...points].reverse()) {
-    if (!Number.isFinite(p.close) || p.close <= 0) continue;
-    if (next !== null && Math.max(p.close / next, next / p.close) >= UNIT_SLIP) continue;
-    kept.push(p);
-    next = p.close;
-  }
-  return kept.reverse();
-}
 const round = (value: number | null, digits = 2): number | null => (value === null || !Number.isFinite(value) ? null : Number(value.toFixed(digits)));
 const monthOf = (iso: string) => iso.slice(0, 7);
 const monthNumber = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1;
@@ -80,8 +65,8 @@ const monthEnd = (month: string) => Date.UTC(Number(month.slice(0, 4)), Number(m
 
 /** Monthly bars as closes by month, with the current month taken from the newest daily close. */
 export function monthCloses(monthly: DailyPoint[], daily: DailyPoint[]): Map<string, number> {
-  const months = new Map(usable(monthly).map((p) => [monthOf(p.date), p.close]));
-  const last = usable(daily).at(-1);
+  const months = new Map(inOneUnit(monthly).map((p) => [monthOf(p.date), p.close]));
+  const last = inOneUnit(daily).at(-1);
   if (last) months.set(monthOf(last.date), last.close);
   return new Map([...months].sort(([a], [b]) => a.localeCompare(b)));
 }
@@ -123,7 +108,7 @@ const pointsSince = (closes: MonthCloses, years: number, asOf: string): number |
 };
 
 function longReturns(daily: DailyPoint[], months: MonthCloses, kind: ItemKind, sessions?: Sessions): LongReturns {
-  const points = usable(daily);
+  const points = inOneUnit(daily);
   const asOf = points.at(-1)?.date;
   if (!asOf) return NONE;
   const short = kind === "yield" ? yieldChanges(points) : priceReturns(points, sessions);
@@ -179,7 +164,7 @@ export function linkBetween(own: MonthCloses, other: MonthCloses, symbol: string
 }
 
 function dailyRisk(daily: DailyPoint[], everyDay: boolean): Pick<LongStats["risk"], "volatility" | "worst_year" | "best_day" | "worst_day"> {
-  const points = usable(daily);
+  const points = inOneUnit(daily);
   const moves = points.slice(1).map((p, i): [string, number] => [p.date, (p.close / points[i].close - 1) * 100]);
   if (moves.length < MIN_DAYS) return { volatility: null, worst_year: null, best_day: null, worst_day: null };
   const logs = points.slice(1).map((p, i) => Math.log(p.close / points[i].close));
@@ -222,7 +207,7 @@ export type SeriesInput = {
 
 /** Every stored figure for one instrument, or null when it has no history to work from. */
 export function longStats(input: SeriesInput): LongStats | null {
-  const daily = usable(input.daily);
+  const daily = inOneUnit(input.daily);
   const last = daily.at(-1);
   if (!last || daily.length < 2) return null;
   const { kind } = input;

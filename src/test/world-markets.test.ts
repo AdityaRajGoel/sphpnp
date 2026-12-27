@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BOARD, INDIA_ETFS, INDIA_SECTORS, WORLD_INDICES, summariseChart, summariseSeries, fxSymbol, inDollars } from "../../supabase/functions/_shared/world-markets";
+import { BOARD, INDIA_ETFS, INDIA_SECTORS, WORLD_INDICES, summariseChart, summariseSeries, fxSymbol, inDollars, inOneUnit } from "../../supabase/functions/_shared/world-markets";
 
 const chart = (closes: (number | null)[], volumes?: (number | null)[]) => ({
   chart: {
@@ -109,5 +109,19 @@ describe("returns in US dollars", () => {
     expect(fxSymbol("GBp")).toBe("GBP=X");
     expect(fxSymbol("ILA")).toBe("ILS=X");
     expect(fxSymbol(null)).toBeNull();
+  });
+});
+
+describe("inOneUnit", () => {
+  const at = (closes: number[]) => closes.map((close, i) => ({ date: `2026-05-${String(i + 1).padStart(2, "0")}`, close, volume: null }));
+  const closes = (list: number[]) => inOneUnit(at(list)).map((p) => p.close);
+  it("puts closes from before a change to hundredths into today's unit", () => {
+    expect(closes([15, 15.4, 1666, 1650])).toEqual([1500, 1540, 1666, 1650]);
+    expect(closes([1500, 1540, 16.66])).toEqual([15, 15.4, 16.66]);
+  });
+  it("mends one day sent in the other unit", () => expect(closes([100, 1.01, 102])).toEqual([100, 101, 102]));
+  it("leaves out what no unit explains, and keeps real moves", () => {
+    expect(closes([5, 0.002, 6])).toEqual([5, 6]);
+    expect(closes([5, 0, 40])).toEqual([5, 40]);
   });
 });

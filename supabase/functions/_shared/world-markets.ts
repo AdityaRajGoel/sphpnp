@@ -84,6 +84,32 @@ const change = (closes: number[], sessions: number): number | null =>
 
 export type DailyPoint = { date: string; close: number; volume: number | null };
 
+/** A price this many times its neighbour is a units slip at the source (pounds sent for pence), not a move. */
+export const UNIT_SLIP = 50;
+/** Hundredths in a whole unit: what a slip is nearly always made of. */
+const HUNDREDTHS = 100;
+/** How far a mended close may still stand from the next one, over a day or a month. */
+const MENDED_WITHIN = 2;
+const timesApart = (a: number, b: number) => Math.max(a / b, b / a);
+
+/**
+ * Closes in the unit of the newest one, oldest first. Yahoo sent Tel Aviv in shekels until May 2026 and in
+ * agorot since, and sends the odd day in pounds for pence. A close no unit explains is left out.
+ */
+export function inOneUnit(points: DailyPoint[]): DailyPoint[] {
+  const kept: DailyPoint[] = [];
+  let next: number | null = null;
+  for (const p of [...points].reverse()) {
+    if (!Number.isFinite(p.close) || p.close <= 0) continue;
+    const later = next ?? p.close;
+    const close = timesApart(p.close, later) < UNIT_SLIP ? p.close : [p.close * HUNDREDTHS, p.close / HUNDREDTHS].find((c) => timesApart(c, later) <= MENDED_WITHIN);
+    if (close === undefined) continue;
+    kept.push(close === p.close ? p : { ...p, close });
+    next = close;
+  }
+  return kept.reverse();
+}
+
 /** A volume ratio needs this many earlier sessions with volume to average over. */
 const MIN_VOLUME_SESSIONS = 10;
 /** Above this the ratio is a data artefact (a near-empty average), not a real spike:

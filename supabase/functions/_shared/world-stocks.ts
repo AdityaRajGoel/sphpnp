@@ -11,8 +11,8 @@
  *   - trailingAnnualDividendYield is a hundredth of the truth for London, so dividendYield is read.
  */
 import { itemSlug } from "./item-slug.ts";
-import { MAJOR_UNIT } from "./world-markets.ts";
-import type { Facts } from "./world-company.ts";
+import { MAJOR_UNIT, UNIT_SLIP } from "./world-markets.ts";
+import { saneEps, type Facts } from "./world-company.ts";
 import type { Sector } from "./market-companies.ts";
 
 /** Yahoo's sector names, and ours for the page and its address. */
@@ -137,11 +137,18 @@ const YIELD_LIMITS = [0, 40] as const;
 const MAX_DAY_MOVE = 300;
 /** London's order book for other countries' shares: 0R2V.L is Apple. */
 const LONDON_FOREIGN = /^0[A-Z0-9]{3}\.L$/;
+/** São Paulo's codes for shares, units and receipts. RAIZ55 stood in for Raízen while its shares were being merged, at thirty times its size. */
+const BRAZIL_CODE = /^[A-Z0-9]{4}(?:[3-8]|11|3[1-5]|39)\.SA$/;
+/** Baskets of shares or metal, which are no company. */
+const NOT_A_COMPANY = /\bETF\b|\bPhysical (?:Gold|Silver|Platinum|Palladium|Uranium)\b/i;
+/** A quoted market value this many times off the one from the accounts counts the wrong number of shares. */
+const VALUES_APART = 6;
 
 const finite = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const positive = (v: unknown): number | null => { const n = finite(v); return n !== null && n > 0 ? n : null; };
 const round = (v: number | null, digits = 2): number | null => (v === null ? null : Number(v.toFixed(digits)));
 const within = (v: number | null, [low, high]: readonly [number, number]): number | null => (v !== null && v >= low && v <= high ? v : null);
+const isSlip = (price: number, other: number | null): boolean => other !== null && Math.max(price / other, other / price) >= UNIT_SLIP;
 const against = (price: number, base: number | null): number | null => (base ? round((price / base - 1) * 100) : null);
 /** The date at the exchange, which Yahoo gives as so many milliseconds from GMT. */
 const isoDay = (seconds: number, offsetMs: number) => new Date(seconds * 1000 + offsetMs).toISOString().slice(0, 10);
@@ -179,19 +186,24 @@ export function parseListings(quotes: unknown[], market: string, sector: WorldSe
     const last = positive(q?.regularMarketPrice);
     const at = positive(q?.regularMarketTime);
     if (!q || typeof symbol !== "string" || !legal || !quoted || last === null || at === null) return [];
-    if (LONDON_FOREIGN.test(symbol) || now - at * 1000 > MAX_QUOTE_AGE_DAYS * DAY_MS) return [];
+    if (LONDON_FOREIGN.test(symbol) || (symbol.endsWith(".SA") && !BRAZIL_CODE.test(symbol)) || NOT_A_COMPANY.test(legal) || now - at * 1000 > MAX_QUOTE_AGE_DAYS * DAY_MS) return [];
 
     const currency = MAJOR_UNIT[quoted] ?? quoted;
     const unit = MAJOR_UNIT[quoted] ? 100 : 1;
     const rate = currency === "USD" ? 1 : perUsd.get(currency);
     const quotedCap = positive(q.marketCap);
-    const cap = quotedCap !== null && rate ? quotedCap / rate : caps?.get(symbol);
-    if (!rate || !cap) return [];
+    const accounted = caps?.get(symbol);
+    const listed = quotedCap !== null && rate ? quotedCap / rate : accounted;
+    if (!rate || !listed) return [];
+    const cap = accounted && Math.max(listed / accounted, accounted / listed) >= VALUES_APART ? accounted : listed;
     const price = last / unit;
     const volume = positive(q.averageDailyVolume3Month);
     const turnover = volume === null ? 0 : (volume * price) / rate;
-    const high = positive(q.fiftyTwoWeekHigh);
-    const low = positive(q.fiftyTwoWeekLow);
+    const [quotedHigh, quotedLow] = [positive(q.fiftyTwoWeekHigh), positive(q.fiftyTwoWeekLow)];
+    const high = isSlip(last, quotedHigh) ? null : quotedHigh;
+    const low = isSlip(last, quotedLow) ? null : quotedLow;
+    // One end of the year in another unit means the averages and the year's change mix the two.
+    const mixed = high !== quotedHigh || low !== quotedLow;
     const day = finite(q.regularMarketChangePercent);
     const offset = finite(q.gmtOffSetMilliseconds) ?? 0;
     const reports = typeof q.financialCurrency === "string" ? q.financialCurrency : null;
@@ -202,17 +214,17 @@ export function parseListings(quotes: unknown[], market: string, sector: WorldSe
       symbol, market, sector, legal_name: legal, currency, reports_in: reports,
       price: round(price, price < 1 ? 6 : 4)!,
       day: day !== null && Math.abs(day) <= MAX_DAY_MOVE ? round(day) : null,
-      year: round(finite(q.fiftyTwoWeekChangePercent)),
+      year: mixed ? null : round(finite(q.fiftyTwoWeekChangePercent)),
       high52: high && round(high / unit, 4), low52: low && round(low / unit, 4),
       off_high: high === null ? null : Math.min(0, against(last, high)!),
       off_low: low === null ? null : Math.max(0, against(last, low)!),
-      vs_ma50: against(last, positive(q.fiftyDayAverage)), vs_ma200: against(last, positive(q.twoHundredDayAverage)),
+      vs_ma50: mixed ? null : against(last, positive(q.fiftyDayAverage)), vs_ma200: mixed ? null : against(last, positive(q.twoHundredDayAverage)),
       cap_usd: Math.round(cap), cap_inr: inr && Math.round(cap * inr), price_inr: inr && round((price / rate) * inr, 4),
       avg_volume: volume, turnover_usd: Math.round(turnover),
       volume_ratio: volume !== null && traded !== null ? round(traded / volume) : null,
       pe: round(within(positive(q.trailingPE), PE_LIMITS)),
       pb: reports === currency ? round(within(positive(q.priceToBook), PB_LIMITS)) : null,
-      eps: round(finite(q.epsTrailingTwelveMonths), 4),
+      eps: round(saneEps(finite(q.epsTrailingTwelveMonths), price), 4),
       dividend_yield: round(within(finite(q.dividendYield), YIELD_LIMITS)),
       next_results: next === null ? null : isoDay(next, offset),
       results_estimated: next !== null ? q.isEarningsDateEstimate !== false : null,
@@ -227,8 +239,11 @@ export function parseListings(quotes: unknown[], market: string, sector: WorldSe
 
 /** Legal forms at the end of a name. The short ones only in capitals, where they cannot be a word. */
 const FORMS = [
-  /[,\s]+(?:incorporated|inc\.?|corporation|corp\.?|limited|ltd\.?|plc|p\.l\.c\.?|s\.p\.a\.?|kgaa|tbk\.?|berhad|bhd\.?|public|pcl|pbc|\(publ\)|oyj|abp|asa|a\/s|b\.m\.?|s\.a\.b\. de c\.v\.?|s\.a\. de c\.v\.?|n\.v\.?|s\.a\.?|s\.e\.?|a\.g\.?|a\.ş\.?|a\.s\.?|t\.a\.ş\.?|anonim (?:şirketi|sirketi)|co\.?|company)$/i,
-  /[,\s]+(?:SA|SE|AG|AB|NV|SpA|AS|PJSC)$/,
+  /[,\s]+(?:incorporated|inc\.?|corporation|corp\.?|limited|ltd\.?|plc|p\.l\.c\.?|s\.p\.a\.?|kgaa|tbk\.?|berhad|bhd\.?|public|pcl|pbc|\(publ\.?\)|oyj|abp|asa|a\/s|b\.m\.?|n\.v\.?|b\.v\.?|hf\.|s\.a\.?|s\.e\.?|a\.g\.?|a\.ş\.?|a\.s\.?|t\.a\.ş\.?|anonim (?:şirketi|sirketi)|co\.?|co\.ltd\.?|company)$/i,
+  /[,\s]+(?:SA|SE|AG|AB|NV|SA\/NV|SpA|AS|PJSC|SCA|L\.P\.|Ord)$/,
+  // Mexico's, with or without spaces: "S. A. B. de C. V.", "S.A.P.I. de C.V."
+  /[,\s]+s\.\s?a\.\s?(?:b\.\s?|p\.\s?i\.\s?)?de\s?c\.\s?v\.?$/i,
+  /[,\s]+(?:aktiengesellschaft|kommanditgesellschaft auf aktien|soci[eé]t[eé] (?:anonyme|coop[eé]rative|en commandite par actions)|joint stock)$/i,
 ];
 const LEADING = /^(?:PT|P\.T\.)\s+/;
 const DANGLING = /(?:\band|&|\bof|\bde)$/i;
@@ -330,6 +345,8 @@ export function stockRows(listings: Listing[], known: ReadonlyMap<string, Known>
       taken.add(slug);
       return {
         ...figures, name, slug, home, rank: i + 1,
+        // Seoul is quoted without a P/E; the one from the accounts moves with the market value since.
+        pe: listing.pe ?? (deep?.pe && deep.cap_usd ? round(within(deep.pe * (listing.cap_usd / deep.cap_usd), PE_LIMITS)) : null),
         // Worked out from the accounts with both currencies known, so it beats the quoted one.
         pb: deep?.pb ?? listing.pb,
         roe: deep?.roe ?? null, margin: deep?.margin ?? null, debt_equity: deep?.debt_equity ?? null, revenue_growth: deep?.revenue_growth ?? null,

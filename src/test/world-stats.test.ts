@@ -20,9 +20,9 @@ describe("month closes", () => {
     const closes = monthCloses([point("2026-11-01", 90), point("2026-12-01", 95)], [point("2026-12-24", 99)]);
     expect([...closes]).toEqual([["2026-11", 90], ["2026-12", 99]]);
   });
-  it("leaves out a price sent in the wrong units, and everything before a change of units", () => {
-    expect([...monthCloses([point("2026-09-01", 100), point("2026-10-01", 1.02), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()]).toEqual([100, 104, 105]);
-    expect([...monthCloses([point("2026-09-01", 1), point("2026-10-01", 1.1), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()]).toEqual([104, 105]);
+  it("puts a price sent in hundredths into the unit of the rest, and every price from before a change of units", () => {
+    expect([...monthCloses([point("2026-09-01", 100), point("2026-10-01", 1.02), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()]).toEqual([100, 102, 104, 105]);
+    expect([...monthCloses([point("2026-09-01", 1), point("2026-10-01", 1.1), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()].map((c) => Number(c.toFixed(2)))).toEqual([100, 110, 104, 105]);
   });
 });
 

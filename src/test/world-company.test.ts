@@ -109,6 +109,10 @@ describe("comparable facts", () => {
     expect(companyFacts({ ...company, valuation: { ...VALUE, pe: 400 } }, null, perUsd)).toMatchObject({ pe: 25, eps: null });
     expect(companyFacts({ ...company, valuation: { ...VALUE, pe: 75 } }, null, perUsd)).toMatchObject({ pe: 75, eps: 1.14 });
   });
+  it("drops earnings per share of more than ten times the price", () => {
+    const made = (eps: number) => companyFacts({ ...company, valuation: { ...VALUE, eps } }, { price: 1100, currency: "GBp", as_of: "2026-12-24" }, perUsd).eps;
+    expect([made(1.14), made(-9), made(1_585_455)]).toEqual([1.14, -9, null]);
+  });
   it("sets the price against the latest quarter's net assets when there is one", () => {
     const later = { ...company, quarterly: [{ ...company.quarterly[0], equity: 125 }] };
     expect(companyFacts(later, null, perUsd).pb).toBe(8);
@@ -118,6 +122,27 @@ describe("comparable facts", () => {
     const quote = { price: 4, currency: "USD", as_of: "2026-12-24" };
     expect(companyFacts(silent, quote, perUsd)).toMatchObject({ cap_usd: 200, pb: 1.67 });
     expect(companyFacts({ ...silent, valuation: { ...VALUE, market_cap: null } }, quote, perUsd).cap_usd).toBeNull();
+  });
+  describe("a market value counted on the wrong number of shares", () => {
+    // Inbursa, Dec 2026: quoted at ten times what its shares come to at 42.87 pesos.
+    const quote = { price: 42.87, currency: "MXN", as_of: "2026-12-24" };
+    const rates = new Map([["MXN", 20], ["INR", 90]]);
+    const made = (over: { shares?: number | null; net?: number; eps?: number; equity?: number; cap?: number }) => {
+      const year = { ...company.annual.at(-1)!, shares: over.shares === undefined ? 6_048_606_935 : over.shares, equity: over.equity ?? 279e9 };
+      return companyFacts({ ...company, currency: "MXN", annual: [year], quarterly: [], net_12m: over.net ?? 25_461_681_864, valuation: { ...VALUE, currency: "MXN", market_cap: over.cap ?? 2_558_462_263_296, pe: null, eps: over.eps ?? 3.46 } }, quote, rates);
+    };
+    it("is worked out from the shares in the accounts when the earnings say the same", () => {
+      expect(made({}).cap_usd).toBe(Math.round((6_048_606_935 * 42.87) / 20));
+      expect(made({ net: -25e9, eps: -3.46 }).cap_usd).toBe(Math.round((6_048_606_935 * 42.87) / 20));
+    });
+    it("is worked out from the earnings when the accounts' own share count is as old as the quote's", () => {
+      expect(made({ shares: 59_679_600_000, equity: 20e9 }).cap_usd).toBe(Math.round((25_461_681_864 / 3.46) * 42.87 / 20));
+    });
+    it("stands when only one of them differs: a share class the accounts leave out, or earnings in another unit", () => {
+      expect(made({ net: 200e9 }).cap_usd).toBe(Math.round(2_558_462_263_296 / 20));
+      expect(made({ shares: null, equity: 900e9 }).cap_usd).toBe(Math.round(2_558_462_263_296 / 20));
+      expect(made({ cap: 259e9 }).cap_usd).toBe(12_950_000_000);
+    });
   });
   it("leaves the market value and its ratios out when the currency's rate is unknown", () => {
     const facts = companyFacts({ ...company, valuation: { ...VALUE, currency: "XYZ", pe: null } }, null, perUsd);

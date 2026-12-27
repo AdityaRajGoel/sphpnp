@@ -197,6 +197,30 @@ export function dividendYield(company: Pick<Company, "dividends">, price: number
     earnings in the wrong unit: 550 for a Turkish bank whose twelve months' profit makes it 5.5. */
 const UNITS_APART = 10;
 
+/** Earnings per share past this many times the price are from before the shares were merged (Azul's 1,585,455 reais). */
+const MAX_EPS_OF_PRICE = 10;
+export const saneEps = (eps: number | null, price: number | null): number | null => (eps !== null && price !== null && Math.abs(eps) > price * MAX_EPS_OF_PRICE ? null : eps);
+
+/** A market value on this many times the shares, or on one in this many, is a miscount at the source. */
+const SHARES_APART = 8;
+/** Hardly a company is worth this many times its net assets. */
+const TIMES_BOOK = 80;
+type Accounts = { shares: number | null; net: number | null; eps: number | null; equity: number | null };
+
+/**
+ * The quoted market value, unless two of the company's own figures say it counts the wrong number of shares:
+ * Inbursa was quoted on 59.7 billion where it has 6. One figure alone proves nothing: accounts often leave out
+ * a share class, and earnings per share may be in another unit.
+ */
+function countedRight(cap: number, price: number, { shares, net, eps, equity }: Accounts): number {
+  const quoted = cap / price;
+  const earned = net && eps && net / eps > 0 ? net / eps : null;
+  const isOver = (real: number | null) => real !== null && quoted >= real * SHARES_APART;
+  const isUnder = (real: number | null) => real !== null && quoted <= real / SHARES_APART;
+  if (shares && ((isOver(shares) && isOver(earned)) || (isUnder(shares) && isUnder(earned)))) return shares * price;
+  return earned !== null && isOver(earned) && equity !== null && equity > 0 && cap >= equity * TIMES_BOOK ? earned * price : cap;
+}
+
 /** `perUsd` is a currency's units per dollar, by code; `quote` the price and the currency it is in. */
 export function companyFacts(company: Company, quote: { price: number; currency: string; as_of: string } | null, perUsd: ReadonlyMap<string, number>): Facts {
   const latest = company.annual.at(-1);
@@ -211,9 +235,12 @@ export function companyFacts(company: Company, quote: { price: number; currency:
   // The quote list never gives the server a market value for a few companies (ANZ, Kweichow Moutai). A company that
   // reports in another currency may trade as receipts for several shares or part of one, so it gets no stand-in.
   const shares = worth?.currency && worth.currency === company.currency ? newest("shares") : null;
-  const cap = worth?.market_cap ?? (shares !== null && price !== null ? shares * price : null);
-  const capUsd = dollars(cap, worth?.currency);
   const equity = newest("equity");
+  const inOneCurrency = worth?.currency != null && worth.currency === company.currency && price !== null;
+  const cap = worth?.market_cap && inOneCurrency
+    ? countedRight(worth.market_cap, price, { shares, net: company.net_12m, eps: worth.eps, equity })
+    : worth?.market_cap ?? (shares !== null && price !== null ? shares * price : null);
+  const capUsd = dollars(cap, worth?.currency);
   // The accounts are often in another currency than the shares, so both sides go through dollars.
   const against = (amount: number | null | undefined) => sane(ratio(capUsd, dollars(amount, company.currency), 1));
   const own = against(company.net_12m);
@@ -225,7 +252,7 @@ export function companyFacts(company: Company, quote: { price: number; currency:
     cap_inr: capUsd && inr ? Math.round(capUsd * inr) : null,
     pe: mixedUp ? own : quotedPe ?? own,
     pb: against(equity),
-    eps: mixedUp ? null : worth?.eps ?? null,
+    eps: mixedUp ? null : saneEps(worth?.eps ?? null, price),
     year_end: latest?.end ?? null,
     margin: ratio(latest?.net, latest?.revenue),
     roe: ratio(latest?.net, latest?.equity),
