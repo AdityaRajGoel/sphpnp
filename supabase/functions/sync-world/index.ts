@@ -20,7 +20,7 @@ import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/w
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES } from "../_shared/world-reports.ts";
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
-import { allPages, store, type Db, type Outcome } from "./store.ts";
+import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 import { longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
 import { fetchQuoteSummary, fetchTimeseries, getYahooCrumb } from "../_shared/yahoo.ts";
 import { chunks, fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";

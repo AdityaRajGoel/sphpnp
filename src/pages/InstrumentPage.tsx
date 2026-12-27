@@ -17,6 +17,7 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import StockSectionNav from "@/components/stock/StockSectionNav";
 import CompanyAccounts from "@/components/world/CompanyAccounts";
 import CompanyPayouts from "@/components/world/CompanyPayouts";
+import { LongRecord, SecFilings } from "@/components/world/SecRecord";
 import { About, Filings, InsiderDealing, Ownership } from "@/components/world/CompanyProfile";
 import CryptoMood from "@/components/world/CryptoMood";
 import { CryptoNotice } from "@/components/world/CryptoRules";
@@ -36,6 +37,7 @@ import { currencyPairOf, figureLabel, headingOf, instrumentDescription, instrume
 import { shortDate } from "@/lib/market-data";
 import { LOCAL, changeText, changeTone, convert, getMarketBoard, instrumentAt, instrumentOf, marketHref, money, rowFigure, wholeUnits, type Instrument, type MarketRow } from "@/lib/market-pages";
 import { isPrerender } from "@/lib/prerender";
+import { getSecCompany, type SecCompany } from "@/lib/sec-company";
 import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
 import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
@@ -67,7 +69,8 @@ function introOf(name: string, ticker: string, profile: Profile | null | undefin
   return `Line of business: ${profile.industry.toLowerCase()}.${place ? ` ${name} (${ticker}) is run from ${place}` : ""}${place && profile.employees ? ` and employs ${profile.employees.toLocaleString("en-IN")} people` : ""}${place ? "." : ""}`;
 }
 
-function CompanySections({ name, market, stock, stored }: { name: string; market: string; stock: WorldStock | null; stored: StoredInstrument | null }) {
+type CompanyProps = { name: string; market: string; stock: WorldStock | null; stored: StoredInstrument | null; sec: SecCompany | null };
+function CompanySections({ name, market, stock, stored, sec }: CompanyProps) {
   const company = stored?.company;
   const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
@@ -81,6 +84,12 @@ function CompanySections({ name, market, stock, stored }: { name: string; market
           <div className="mt-4"><CompanyAccounts name={name} company={company} /></div>
         </section>
       )}
+      {sec?.years && (
+        <section aria-labelledby="record" className="mt-12 scroll-mt-28">
+          <SectionHeading id="record" title="The long record" subtitle={`${sec.years.length} years of yearly reports, from the company's own filings.`} />
+          <div className="mt-4"><LongRecord name={name} years={sec.years} /></div>
+        </section>
+      )}
       {hasPayouts && (
         <section aria-labelledby="payouts" className="mt-12 scroll-mt-28">
           <SectionHeading id="payouts" title="Dividends and splits" />
@@ -90,7 +99,12 @@ function CompanySections({ name, market, stock, stored }: { name: string; market
       {profile && <Ownership name={name} profile={profile} />}
       {profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
       {stock && <Peers stock={stock} />}
-      {profile && <Filings profile={profile} />}
+      {sec?.filings?.length ? (
+        <section aria-labelledby="filings" className="mt-12 scroll-mt-28">
+          <SectionHeading id="filings" title="Reports to the regulator" subtitle="The originals, at the US Securities and Exchange Commission." />
+          <div className="mt-4"><SecFilings name={name} filings={sec.filings} /></div>
+        </section>
+      ) : profile && <Filings profile={profile} />}
     </>
   );
 }
@@ -134,6 +148,7 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
   const kind = kindOf(instrument);
   const own = useQuery({ queryKey: ["world-stock", item.symbol], queryFn: () => stockOf(item.symbol), enabled: kind === "company" && !listed, staleTime: HOUR, retry: 1 });
   const stock = listed ?? own.data ?? null;
+  const sec = useQuery({ queryKey: ["sec-company", item.symbol], queryFn: () => getSecCompany(item.symbol), enabled: kind === "company" && market.slug === "us", staleTime: HOUR, retry: 1 });
   const name = headingOf(instrument);
   const note = WORLD_NOTES[item.symbol] ?? introOf(name, item.symbol, stored.data?.profile);
   const ticker = tickerOf(instrument);
@@ -207,7 +222,7 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
               </section>
             )}
             <ReportSections name={name} extra={stored.data?.extra ?? null} />
-            {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} />}
+            {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>
         )}
 

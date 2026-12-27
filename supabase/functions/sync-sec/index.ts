@@ -1,0 +1,121 @@
+// What the US regulator holds on the US companies under /global-markets, into sec_companies.
+//
+//   {}                      the filings of the companies looked at longest ago, until all are a week fresh
+//   {"step":"accounts"}     every company's yearly accounts back to 2008, in one go
+//
+// The SEC asks automated readers to name themselves with a contact address and to stay under ten
+// requests a second (sec.gov/os/accessing-edgar-data): SEC_USER_AGENT holds "Name address", and
+// this makes about five. Protected by SYNC_SECRET; writes use the service-role key.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { SyncObservation } from "../_shared/observation.ts";
+import { readJsonObject } from "../_shared/request-body.ts";
+import { allNumbers, FIRST_YEAR, frameUrls, longRecords, parseFrame, type Frame, type Listed } from "../_shared/sec-accounts.ts";
+import { companyNumbers, filingsUrl, parseFilings, TICKERS_URL } from "../_shared/sec-filings.ts";
+import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
+
+const TABLE = "sec_companies";
+const AT_ONCE = 4;
+/** Each of the four waits this long from one request to the next: about five a second between them. */
+const PACE_MS = 800;
+const TIMEOUT_MS = 30_000;
+const FILINGS_PER_RUN = 160;
+const FILINGS_FRESH_MS = 6 * 86_400_000;
+/** More missing answers than this and the record would have holes: keep what is stored. */
+const MAX_FAILED_FRAMES = 5;
+
+type Held = { symbol: string; annual: Listed["annual"] | null };
+
+async function read(url: string): Promise<{ status: number; body: unknown }> {
+  const res = await fetch(url, { headers: { "User-Agent": Deno.env.get("SEC_USER_AGENT") ?? "" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) { await res.body?.cancel(); return { status: res.status, body: null }; }
+  return { status: res.status, body: await res.json() };
+}
+
+/** Runs the work a few at a time, each worker pausing so that the site is asked at a steady pace. */
+async function paced<T>(items: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+  const queue = items.values();
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    for (const item of queue) {
+      const next = Date.now() + PACE_MS;
+      await work(item);
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, next - Date.now())));
+    }
+  }));
+}
+
+/** The US companies on the site that file with the SEC, with the accounts already held. */
+async function filers(db: Db): Promise<Map<string, Listed>> {
+  const [held, tickers] = await Promise.all([
+    allPages<Held>((from, to) => db.from("world_instruments").select("symbol,annual:company->annual").eq("market", "us").order("symbol").range(from, to)),
+    read(TICKERS_URL),
+  ]);
+  const numbers = companyNumbers(tickers.body);
+  if (numbers.size === 0) throw new Error(`the SEC's company list answered ${tickers.status}`);
+  return new Map(held.flatMap(({ symbol, annual }): [string, Listed][] => { const cik = numbers.get(symbol); return cik ? [[symbol, { cik, annual: annual ?? [] }]] : []; }));
+}
+
+async function syncAccounts(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const companies = await filers(db);
+  const wanted = new Set([...companies.values()].flatMap((c) => allNumbers(c.cik)));
+  const frames: Frame[] = [];
+  const failed: string[] = [];
+  await paced(frameUrls(FIRST_YEAR, new Date().getUTCFullYear()), async ({ tag, url }) => {
+    const { status, body } = await read(url).catch(() => ({ status: 0, body: null }));
+    // 404: nobody used that concept in that year.
+    if (body) frames.push(parseFrame(tag, body, wanted));
+    else if (status !== 404) failed.push(url.slice(-50));
+  });
+  if (failed.length > MAX_FAILED_FRAMES || frames.length === 0) return { written: 0, failed, blocked: true };
+  const stamp = new Date().toISOString();
+  const rows = longRecords(frames, companies).map(({ symbol, years }) => ({ symbol, cik: companies.get(symbol)!.cik, years, years_at: stamp }));
+  const errors = await store(db, TABLE, rows, "symbol", observation);
+  return { written: rows.length, failed: [...failed, ...errors], blocked: errors.length > 0 };
+}
+
+async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const [companies, stored] = await Promise.all([
+    filers(db),
+    allPages<{ symbol: string; filings_at: string | null }>((from, to) => db.from(TABLE).select("symbol,filings_at").order("symbol").range(from, to)),
+  ]);
+  const at = new Map(stored.map((r) => [r.symbol, Date.parse(r.filings_at ?? "") || 0]));
+  const due = [...companies].filter(([symbol]) => Date.now() - (at.get(symbol) ?? 0) > FILINGS_FRESH_MS).sort(([a], [b]) => (at.get(a) ?? 0) - (at.get(b) ?? 0));
+  if (due.length === 0) return { written: 0, failed: [], wrapped: true };
+  const rows: object[] = [];
+  const failed: string[] = [];
+  const stamp = new Date().toISOString();
+  const batch = due.slice(0, FILINGS_PER_RUN);
+  await paced(batch, async ([symbol, { cik }]) => {
+    const { body } = await read(filingsUrl(cik)).catch(() => ({ body: null }));
+    if (body) rows.push({ symbol, cik, filings: parseFilings(body, cik), filings_at: stamp });
+    else failed.push(symbol);
+  });
+  const errors = await store(db, TABLE, rows, "symbol", observation);
+  // Mostly refusals is the SEC asking us to stop, not companies without filings.
+  return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || rows.length < batch.length / 2 };
+}
+
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { filings: syncFilings, accounts: syncAccounts };
+const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  const secret = Deno.env.get("SYNC_SECRET");
+  if (!secret || req.headers.get("x-sync-secret") !== secret) return reply({ error: "Unauthorized" }, 401);
+  if (!Deno.env.get("SEC_USER_AGENT")) return reply({ error: "SEC_USER_AGENT is not set" }, 503);
+  const asked = (await readJsonObject<{ step: unknown }>(req)).step ?? "filings";
+  const step = typeof asked === "string" && Object.hasOwn(STEPS, asked) ? asked : null;
+  if (!step) return reply({ error: "Unknown step" }, 400);
+
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const observation = new SyncObservation(db, `sec-${step}`);
+  await observation.open({ step });
+  try {
+    const { written, failed, wrapped, blocked } = await STEPS[step](db, observation);
+    await observation.close({ status: blocked ? "failed" : "ok", detail: { written, failed: failed.slice(0, 60), wrapped }, error: blocked ? failed.slice(0, 5).join("; ") : undefined });
+    return reply({ ok: !blocked, step, written, wrapped: wrapped ?? true, failed: failed.slice(0, 60) }, blocked ? 502 : 200);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`sync-sec ${step}:`, message);
+    await observation.close({ status: "failed", error: message });
+    return reply({ ok: false, step, error: message }, 500);
+  }
+});

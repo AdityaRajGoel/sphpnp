@@ -9,7 +9,7 @@ import { fxSymbol } from "../_shared/world-markets.ts";
 import { SECTOR_OF, STOCK_SOURCES, WORLD_SECTORS, isInSession, isTooFew, listQuotes, listRequest, parseListings, standIns, stockRows, type Known, type Listing, type ParseWith, type StockRow } from "../_shared/world-stocks.ts";
 import { getYahooCrumb } from "../_shared/yahoo.ts";
 import { chunks, fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
-import { allPages, store, type Db, type Outcome } from "./store.ts";
+import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 
 const TABLE = "world_stocks";
 const LISTS_AT_ONCE = 4;

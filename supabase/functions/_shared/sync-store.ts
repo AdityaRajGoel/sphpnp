@@ -1,8 +1,8 @@
-// Reading and writing for sync-world's steps.
+// Reading and writing for the sync functions that work in steps (sync-world, sync-sec).
 import type { createClient } from "npm:@supabase/supabase-js@2";
-import { upsertWithRetry } from "../_shared/db-retry.ts";
-import type { SyncObservation } from "../_shared/observation.ts";
-import { chunks } from "../_shared/yahoo-batch.ts";
+import { upsertWithRetry } from "./db-retry.ts";
+import type { SyncObservation } from "./observation.ts";
+import { chunks } from "./yahoo-batch.ts";
 
 export type Db = ReturnType<typeof createClient>;
 export type Outcome = { written: number; failed: string[]; wrapped?: boolean; blocked?: boolean };
