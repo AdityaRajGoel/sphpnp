@@ -76,7 +76,7 @@ jobs:
         id: releases
         run: |
           if [ "$(date -u +%-d)" -gt 15 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then echo "Not the first half of the month."; exit 0; fi
-          ua="Mozilla/5.0 (compatible; RajatFinanceBot/1.0; +https://www.sphpnp.com)"
+          ua="Mozilla/5.0 (compatible; MarketDataBot/1.0)"
           curl -sS -f -L -m 40 --retry 2 -A "$ua" -o list.html "https://www.fada.in/press-release-list.php"
           sudo apt-get install -y -qq poppler-utils > /dev/null
           # Three, because a festival release may stand above the month's; the parser skips what is not a month.

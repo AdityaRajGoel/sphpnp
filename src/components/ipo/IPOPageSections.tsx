@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { factRowsFromLines, PEER_WIDGET, peerSummary } from "../../../supabase/functions/_shared/ipo-detail";
-import { decodeEntities, isSectionFigure as isFigure, sectionTableHasHeader, tidySectionCell as tidyCell, type IpoPageSection } from "@/lib/ipo";
+import { decodeEntities, isFigureColumn, sectionTableHasHeader, tidySectionCell as tidyCell, type IpoPageSection } from "@/lib/ipo";
 import { deriveSectionInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
 import IPOSectionViewToggle, { SECTION_VIEW_KEY, type SectionView } from "@/components/ipo/IPOSectionViewToggle";
@@ -33,7 +33,7 @@ function KeyValueList({ rows, full = false }: { rows: string[][]; full?: boolean
 
 /** A table's cells as shown: tidied, with empty rows and unpublished columns dropped. */
 function tidyTable(rows: string[][]): string[][] {
-  const cells = rows.map((row) => row.map((cell, i) => tidyCell(cell, i > 0 ? row[0] : undefined))).filter((row) => row.some((cell) => cell !== ""));
+  const cells = rows.map((row) => row.map((cell, i) => tidyCell(cell, i > 0 ? row[0] : undefined, rows[0][i]))).filter((row) => row.some((cell) => cell !== ""));
   return dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
 }
 
@@ -47,7 +47,7 @@ function SectionTable({ rows, full = false }: { rows: string[][]; full?: boolean
   // A column is numeric when every body cell in it is a figure; text columns
   // wrap and sit left. Right-aligning and no-wrapping every column stretched
   // "Objects of the issue" to 918px and pushed its descriptions off-screen.
-  const numeric = (header ?? body[0] ?? []).map((_, i) => i > 0 && body.every((row) => isFigure(row[i] ?? "")));
+  const numeric = (header ?? body[0] ?? []).map((_, i) => i > 0 && isFigureColumn(body.map((row) => row[i] ?? "")));
   // Wide tables scroll on phones; the row label stays pinned so figures keep their meaning.
   // A serial "#" column ("Objects of the issue") is neither pinned nor widened.
   const labelled = body.some((row) => (row[0] ?? "").length > 3);

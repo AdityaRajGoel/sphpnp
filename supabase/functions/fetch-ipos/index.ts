@@ -58,12 +58,28 @@ const formatDateRange = (ipo: IpoRow) => {
 import { forListing } from "../_shared/ipo-payload.ts";
 import { forPublication } from "../_shared/ipo-publication.ts";
 import { allPages } from "../_shared/paging.ts";
-import { widerBand } from "../_shared/ipo-price-band.ts";
+import { type ExchangeRecord, withExchangeRecord } from "../_shared/ipo-price-band.ts";
 
 const client = () => createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_ANON_KEY")!,
 );
+
+/** NSE's own band and dates, for what the catalogue lacks. Without them each issue stays as stored. */
+async function exchangeRecords(supabase: ReturnType<typeof client>, slug?: string): Promise<Map<string, ExchangeRecord>> {
+  let query = supabase.from("nse_ipos").select("ipo_slug,price_band_min,price_band_max,issue_start,issue_end,listing_date").not("ipo_slug", "is", null).order("ipo_slug").limit(1000);
+  if (slug) query = query.eq("ipo_slug", slug);
+  const { data, error } = await query;
+  if (error) console.error("NSE issue records skipped:", error.message);
+  return new Map((data ?? []).map((row) => [row.ipo_slug as string, row as ExchangeRecord]));
+}
+
+/** Read from the prospectus by sync-ipo-prospectus. The page is complete without it, so a failure is logged and left out. */
+async function companyFactsFor(supabase: ReturnType<typeof client>, slug: string): Promise<Record<string, unknown> | null> {
+  const { data, error } = await supabase.from("ipo_company_facts").select("cin,auditors,directors,cases,document_kind,document_url,document_date").eq("ipo_slug", slug).maybeSingle();
+  if (error) console.error("company facts skipped:", error.message);
+  return data;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -76,7 +92,8 @@ Deno.serve(async (req) => {
     if (body.slug) query = query.eq("slug", body.slug);
     const { data, error } = await query;
     if (error) throw error;
-    const ipos = (data ?? []) as IpoRow[];
+    const records = await exchangeRecords(supabase, body.slug);
+    const ipos = ((data ?? []) as IpoRow[]).map((stored) => withExchangeRecord(stored, records.get(stored.slug)));
 
     // Listing performance from exchange bars, for listed issues the catalogue
     // has no listing price for (which, as of Sept 2026, is all of them). A
@@ -101,21 +118,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    // NSE's lower price for issues the catalogue has only the top of. Without it the band stays as stored.
-    const nseBands = new Map<string, { price_band_min: number | null; price_band_max: number | null }>();
-    let bandQuery = supabase.from("nse_ipos").select("ipo_slug,price_band_min,price_band_max").not("ipo_slug", "is", null).order("ipo_slug").limit(1000);
-    if (body.slug) bandQuery = bandQuery.eq("ipo_slug", body.slug);
-    const { data: bands, error: bandError } = await bandQuery;
-    if (bandError) console.error("NSE price bands skipped:", bandError.message);
-    for (const b of bands ?? []) nseBands.set(b.ipo_slug as string, b);
+    // The company behind the issue, for its own page only.
+    const companyFacts = body.slug ? await companyFactsFor(supabase, body.slug) : null;
 
     // Re-derived on every read, not just at sync time: sync-ipos runs three times
     // a day on weekdays, so a stored status can be up to a weekend old. The
     // stored value only ever moves the answer forward (see ipo-status.ts).
     const today = istDate();
     const single = Boolean(body.slug);
-    const payload = ipos.map((stored) => {
-      const ipo = { ...stored, ...widerBand(stored, nseBands.get(stored.slug)) };
+    const payload = ipos.map((ipo) => {
       const perf = performance.get(ipo.slug) ?? null;
       // BSE-only listings have no NSE bars: the figures read from the issue pages stand in.
       const page = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
@@ -133,6 +144,7 @@ Deno.serve(async (req) => {
         nse_symbol: perf?.nse_symbol ?? null,
         status: deriveIpoStatus(ipo, ipo.status, today),
         type: ipo.board === "sme" ? "SME" : "Mainboard",
+        ...(single ? { company_facts: companyFacts } : {}),
         price: formatPriceBand(ipo),
         date: formatDateRange(ipo),
         size: ipo.issue_size_crore === null ? "—" : `₹${inr(ipo.issue_size_crore)} Cr`,

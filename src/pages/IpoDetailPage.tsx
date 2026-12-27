@@ -22,6 +22,10 @@ import { IpoIssueFigures, IpoListingFigures } from "@/components/ipo/IpoKeyFigur
 import { IPOBreakdownCard, IPOResearchCard } from "@/components/ipo/IPOBreakdown";
 import { istToday } from "@/lib/market-data";
 import IpoInContext from "@/components/ipo/IpoInContext";
+import IpoCompanyCard from "@/components/ipo/IpoCompanyCard";
+import IpoLegalCard from "@/components/ipo/IpoLegalCard";
+import IpoSummaryCard from "@/components/ipo/IpoSummaryCard";
+import { withoutCompanySections } from "@/lib/ipo-company";
 import IPOPageSections from "@/components/ipo/IPOPageSections";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -90,6 +94,9 @@ export default function IpoDetailPage() {
           <IpoIssueFigures ipo={ipo} />
           <IpoListingFigures ipo={ipo} />
         </div>
+        <IpoSummaryCard ipo={ipo} today={istToday()} />
+        <IpoCompanyCard ipo={ipo} />
+        <IpoLegalCard ipo={ipo} />
         <NseExchangeCard ipo={ipo} />
         <IPOBreakdownCard ipo={ipo} today={istToday()} />
         <IPOAllotmentCard ipo={ipo} />
@@ -100,7 +107,7 @@ export default function IpoDetailPage() {
           <Card><CardContent className="p-4 md:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <SectionTitle icon={Users} title="Subscription by category" subtitle={ipo.subscription_as_of ? `As of ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ipo.subscription_as_of))}.` : undefined} />
-              {ipo.subscription_total !== null && <div className="text-right"><p className="text-xs text-muted-foreground">Total subscription</p><p className="font-heading text-2xl font-bold">{formatSubscription(ipo.subscription_total)}</p></div>}
+              {ipo.subscription_total !== null && <div className="sm:text-right"><p className="text-xs text-muted-foreground">Total subscription</p><p className="font-heading text-2xl font-bold">{formatSubscription(ipo.subscription_total)}</p></div>}
             </div>
             <TileGrid phone={1} tablet={2} desktop={4} plain className="mt-5">
               {subscriptions.map(([label, value]) => (
@@ -113,7 +120,7 @@ export default function IpoDetailPage() {
           </CardContent></Card>
         )}
         <IpoInContext ipo={ipo} />
-        <IPOPageSections sections={ipo.details?.sections ?? []} fetchedAt={ipo.details_fetched_at} />
+        <IPOPageSections sections={withoutCompanySections(ipo.details?.sections ?? [])} fetchedAt={ipo.details_fetched_at} />
         <Card><CardContent className="p-4 md:p-6">
           <SectionTitle icon={Newspaper} title={`${ipo.name} IPO in the news`} subtitle="Recent coverage in the financial press. Headlines are the publishers' own; verify details with the RHP." />
           {news.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No coverage found yet.</p> : (

@@ -11,6 +11,8 @@ const ipo = {
   listing_price: null, listing_gain_pct: null, source: "x", source_url: null, data_as_of: "2026-09-20T05:00:00Z",
 } as unknown as Ipo;
 
+const monthOf = (iso: string): string => new Date(iso).toLocaleDateString("en-IN", { month: "short" });
+
 describe("ipoFaqItems", () => {
   it("answers the questions people actually ask about an issue", () => {
     const items = ipoFaqItems(ipo);
@@ -25,6 +27,28 @@ describe("ipoFaqItems", () => {
     expect(ipoFaqItems(ipo).some((i) => i.question.includes("listing price"))).toBe(false);
     const listed = ipoFaqItems({ ...ipo, listing_price: 126, listing_gain_pct: 20 } as Ipo);
     expect(listed.find((i) => i.question.includes("listing price"))!.answer).toContain("gain of 20.00%");
+  });
+
+  it("speaks of a listed issue in the past tense, with its allotment and listing dates", () => {
+    const done = { ...ipo, status: "listed", allotment_date: "2026-09-23" } as Ipo;
+    const answers = ipoFaqItems(done).map((i) => i.answer);
+    expect(answers).toContain("Bidding ran from 18 Sept 2026 to 22 Sept 2026.".replace(/Sept/g, monthOf("2026-09-18")));
+    expect(answers).toContain("Allotment was on 23 Sept 2026 and the shares listed on 25 Sept 2026.".replace(/Sept/g, monthOf("2026-09-18")));
+    expect(answers.join(" ")).not.toContain("expected");
+    expect(ipoFaqItems({ ...done, status: "closed" } as Ipo).map((i) => i.answer).join(" ")).toContain("Allotment is due on");
+  });
+
+  it("names the promoters and the board only when the record has them", () => {
+    const known = {
+      ...ipo,
+      details: { sections: [{ title: "Acme IPO Promoter Holding", tables: [], lines: ["Company Promoters: Asha Verma and Sunil Rao."] }] },
+      company_facts: { cin: null, auditors: [], cases: [], document_kind: "rhp", document_url: "https://example.com/a.pdf", document_date: null,
+        directors: [{ name: "Asha Verma", designation: "Managing Director" }, { name: "Meera Nair", designation: "Independent Director" }] },
+    } as unknown as Ipo;
+    const answers = ipoFaqItems(known).map((i) => i.answer);
+    expect(answers).toContain("The promoters are Asha Verma and Sunil Rao.");
+    expect(answers).toContain("The red herring prospectus names Asha Verma (Managing Director), Meera Nair (Independent Director).");
+    expect(ipoFaqItems(ipo).some((i) => i.question.startsWith("Who are"))).toBe(false);
   });
 
   it("returns nothing without an issue", () => {

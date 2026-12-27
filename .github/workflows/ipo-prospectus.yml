@@ -1,0 +1,66 @@
+# Reads each new IPO prospectus for the company's registration number, auditors, board and the
+# count of legal cases it discloses, and posts those figures to sync-ipo-prospectus.
+#
+# On a GitHub machine because reading a PDF needs poppler and PyMuPDF, and the VPS is kept lean:
+# poppler lays the text out, PyMuPDF turns the ruled tables into JSON, and a case count on which
+# the two differ is not posted. The documents are the exchanges' own copies (NSE's offer document
+# list, BSE's download links); SEBI's site is not used. A run reads at most 25 documents, one at a
+# time from each exchange, and never one it has read before, so most days there is little or
+# nothing to do. Run it by hand with a higher limit and "again" to read everything afresh, for
+# example after the readers improve.
+#
+# Secrets: VPS_ANON_KEY and VPS_SYNC_SECRET, as in blocked-sources-sync.yml.
+name: IPO prospectus sync
+
+on:
+  schedule:
+    - cron: "15 14 * * 1-6"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many documents to read"
+        default: "25"
+      minutes:
+        description: "Stop starting new ones after this many minutes (at most 110)"
+        default: "40"
+      again:
+        description: "Also read documents that were read before"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipo-prospectus
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # PyMuPDF is AGPL-3.0, like this repository. It runs here only and is no part of the site.
+      - name: Install the PDF readers
+        run: |
+          sudo apt-get install -y -qq poppler-utils unzip > /dev/null
+          pip install --quiet --only-binary :all: pymupdf==1.28.2
+
+      - name: Read new prospectuses
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.VPS_ANON_KEY }}
+          MARKET_SYNC_SECRET: ${{ secrets.VPS_SYNC_SECRET }}
+          LIMIT: ${{ inputs.limit || '25' }}
+          MINUTES: ${{ inputs.minutes || '40' }}
+          AGAIN: ${{ inputs.again && '--again' || '' }}
+        run: node --experimental-strip-types --no-warnings scripts/ipo-prospectus.mts --limit "$LIMIT" --minutes "$MINUTES" $AGAIN

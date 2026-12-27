@@ -8,6 +8,7 @@
  */
 import type { Ipo } from "@/lib/ipo";
 import { formatDate, formatRupees } from "@/lib/ipo";
+import { companyPromoters, PROSPECTUS_NAME } from "@/lib/ipo-company";
 import { istDay, signedPct } from "@/lib/seo-title";
 
 export type FaqItem = { question: string; answer: string };
@@ -18,6 +19,35 @@ const band = (ipo: Ipo) => {
   if (lo !== null && hi !== null && lo !== hi) return `${formatRupees(lo)} to ${formatRupees(hi)}`;
   return formatRupees(hi ?? lo);
 };
+
+/** "The issue opens on ..." before listing; once listed, the same dates in the past tense. */
+function biddingAnswer(ipo: Ipo): string {
+  if (ipo.status === "listed" && ipo.open_date && ipo.close_date) {
+    return `Bidding ran from ${formatDate(ipo.open_date)} to ${formatDate(ipo.close_date)}.`;
+  }
+  const listing = ipo.listing_date ? `, with listing expected on ${formatDate(ipo.listing_date)}` : "";
+  return `The issue opens on ${formatDate(ipo.open_date)} and closes on ${formatDate(ipo.close_date)}${listing}.`;
+}
+
+/** Allotment and listing dates, the promoters and the board: each only where the record has it. */
+function dateAndPeopleItems(ipo: Ipo): FaqItem[] {
+  const promoters = companyPromoters(ipo.details?.sections ?? []);
+  const facts = ipo.company_facts ?? null;
+  const listed = ipo.status === "listed";
+  const dates = ipo.allotment_date && ipo.listing_date
+    ? listed
+      ? `Allotment was on ${formatDate(ipo.allotment_date)} and the shares listed on ${formatDate(ipo.listing_date)}.`
+      : `Allotment is due on ${formatDate(ipo.allotment_date)} and listing on ${formatDate(ipo.listing_date)}. Holidays can move either date.`
+    : null;
+  const board = facts && facts.directors.length > 0
+    ? `The ${PROSPECTUS_NAME[facts.document_kind]} names ${facts.directors.map((d) => `${d.name} (${d.designation})`).join(", ")}.`
+    : null;
+  return [
+    dates && { question: `What are the ${ipo.name} IPO allotment and listing dates?`, answer: dates },
+    promoters && { question: `Who are the promoters of ${ipo.name}?`, answer: `The promoters are ${promoters}.` },
+    board && { question: `Who are the directors of ${ipo.name}?`, answer: board },
+  ].filter((item): item is FaqItem => Boolean(item));
+}
 
 export function ipoFaqItems(ipo: Ipo | null): FaqItem[] {
   if (!ipo) return [];
@@ -34,7 +64,7 @@ export function ipoFaqItems(ipo: Ipo | null): FaqItem[] {
   if (ipo.open_date || ipo.close_date) {
     items.push({
       question: `When does the ${ipo.name} IPO open and close?`,
-      answer: `The issue opens on ${formatDate(ipo.open_date)} and closes on ${formatDate(ipo.close_date)}${ipo.listing_date ? `, with listing expected on ${formatDate(ipo.listing_date)}` : ""}.`,
+      answer: biddingAnswer(ipo),
     });
   }
 
@@ -69,7 +99,7 @@ export function ipoFaqItems(ipo: Ipo | null): FaqItem[] {
     });
   }
 
-  return items;
+  return [...items, ...dateAndPeopleItems(ipo)];
 }
 
 /** Dataset markup for the issue's own record: dates, band, subscription, listing. */

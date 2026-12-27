@@ -26,7 +26,7 @@ const POST_CHUNK = 4;
 const FETCH_TIMEOUT_MS = 40_000;
 const DELAY_MS = 1_000;
 const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 sphpnp-market-monitor/1.0 (+https://www.sphpnp.com)";
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36";
 const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 type Month = { year: number; month: number };

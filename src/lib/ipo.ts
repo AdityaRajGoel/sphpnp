@@ -1,3 +1,5 @@
+import type { ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
+import type { ProspectusKind } from "../../supabase/functions/_shared/prospectus-documents";
 import { supabase } from "@/integrations/supabase/client";
 import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
 
@@ -83,6 +85,18 @@ export type Ipo = {
   /** Recent coverage from Google News, gathered by the sync. */
   news: IpoNewsItem[] | null;
   news_fetched_at: string | null;
+  /** From the prospectus (sync-ipo-prospectus); only on a single issue's response, null until one is read. */
+  company_facts?: IpoCompanyFacts | null;
+};
+
+export type IpoCompanyFacts = {
+  cin: string | null;
+  auditors: string[];
+  directors: { name: string; designation: string }[];
+  cases: ProspectusCases[];
+  document_kind: ProspectusKind;
+  document_url: string;
+  document_date: string | null;
 };
 
 export type IpoDocumentLink = { kind: "rhp" | "drhp" | "anchor" | "allotment" | "company"; label: string; url: string };
@@ -158,6 +172,13 @@ export function formatMinInvestment(ipo: MinInvestmentFields): { amount: string;
 const SECTION_FIGURE = /^[-+−]?\s*₹?\s*[\d,]+(\.\d+)?\s*(%|x|×|Cr\.?)?$/i;
 export const isSectionFigure = (cell: string): boolean => cell === "" || cell === "—" || SECTION_FIGURE.test(cell);
 
+/** Figures all the way down, "NA" where one does not apply: "Max Allottees" is NA, 10,040, 5,020. */
+export const isFigureColumn = (cells: string[]): boolean =>
+  cells.every((cell) => isSectionFigure(cell) || /^n\.?a\.?$/i.test(cell)) && !cells.every((cell) => /^n\.?a\.?$/i.test(cell));
+
+/** A column of share or lot counts, where 1904 is a count and not a year. */
+const COUNT_HEADING = /^(?:no\.? of )?(?:shares|lots)\b/i;
+
 /** Labels whose values are identifiers or contact details: never number-formatted. */
 export const IDENTIFIER_LABEL = /phone|mobile|\btel\b|contact|fax|pin ?code|zip|\bisin\b|\bcin\b|\bcode\b|symbol|script|\bid\b|\bpan\b|\bgst/i;
 
@@ -166,7 +187,7 @@ export const IDENTIFIER_LABEL = /phone|mobile|\btel\b|contact|fax|pin ?code|zip|
  * years are left alone, and so are identifiers: a value under a phone/PIN/ISIN/code label, and
  * any bare run of ten or more digits (a phone number is not a share count).
  */
-export function tidySectionCell(raw: string, label?: string): string {
+export function tidySectionCell(raw: string, label?: string, heading?: string): string {
   const cell = spaceAbbreviations(decodeEntities(raw))
     .trim()
     // "null": a blank the source's own page printed as text.
@@ -178,7 +199,8 @@ export function tidySectionCell(raw: string, label?: string): string {
     .replace(/(\d)\s+x(?=$|[\s,;)])/g, "$1x");
   if (!/^\d{4,9}$/.test(cell) || (label !== undefined && IDENTIFIER_LABEL.test(label))) return cell;
   const n = Number(cell);
-  return n >= 1900 && n <= 2100 ? cell : n.toLocaleString("en-IN");
+  const isYear = n >= 1900 && n <= 2100 && !COUNT_HEADING.test(heading ?? "");
+  return isYear ? cell : n.toLocaleString("en-IN");
 }
 
 export const sectionTableHasHeader = (rows: string[][]): boolean =>

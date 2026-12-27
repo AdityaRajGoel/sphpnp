@@ -3,7 +3,7 @@ import {
   cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable,
   isPriceJourneyTable, unifyRupeeColumns,
 } from "@/lib/ipo-sections";
-import { tidySectionCell } from "@/lib/ipo";
+import { isFigureColumn, tidySectionCell } from "@/lib/ipo";
 
 describe("cleanSectionLines", () => {
   it("drops scraped widget lines and everything after the news heading", () => {
@@ -100,5 +100,18 @@ describe("tidySectionCell lone dashes", () => {
     expect(tidySectionCell("-")).toBe("—");
     expect(tidySectionCell(" – ")).toBe("—");
     expect(tidySectionCell("-5")).toBe("-5");
+  });
+});
+
+describe("table columns of figures", () => {
+  it("groups a share count that looks like a year, and leaves real years alone", () => {
+    expect(tidySectionCell("1904", "S-HNI (Min)", "Shares")).toBe("1,904");
+    expect(tidySectionCell("2026", "Year", "Period")).toBe("2026");
+  });
+
+  it("counts NA as an empty figure, unless the whole column is NA", () => {
+    expect(isFigureColumn(["NA", "10,040", "5,020", "—"])).toBe(true);
+    expect(isFigureColumn(["NA", "NA"])).toBe(false);
+    expect(isFigureColumn(["Corporate", "10,040"])).toBe(false);
   });
 });

@@ -17,3 +17,23 @@ export function widerBand<T extends Band>(stored: T, other: Band | null | undefi
   const low = Number(other.price_band_min);
   return low > 0 && low < Number(price_band_max) ? { price_band_min: low, price_band_max } : kept;
 }
+
+type Issue = Band & { open_date: string | null; close_date: string | null; listing_date: string | null };
+export type ExchangeRecord = Band & { issue_start: string | null; issue_end: string | null; listing_date: string | null };
+
+/**
+ * The stored issue, with what it lacks taken from the exchange's own record: a whole band, the
+ * bidding dates, the listing date. A stored figure is never replaced here, only its lower price
+ * (see widerBand). One MobiKwik (Dec 2024) had none of them and read "Closed, price band TBA".
+ */
+export function withExchangeRecord<T extends Issue>(stored: T, nse: ExchangeRecord | null | undefined): T {
+  if (!nse) return stored;
+  const hasBand = stored.price_band_min !== null || stored.price_band_max !== null;
+  return {
+    ...stored,
+    ...(hasBand ? widerBand(stored, nse) : { price_band_min: nse.price_band_min, price_band_max: nse.price_band_max }),
+    open_date: stored.open_date ?? nse.issue_start,
+    close_date: stored.close_date ?? nse.issue_end,
+    listing_date: stored.listing_date ?? nse.listing_date,
+  };
+}

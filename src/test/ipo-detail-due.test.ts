@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isBackfill, isDetailDue, readBeforeListing, type DetailRow } from "../../supabase/functions/_shared/ipo-detail-due";
-import { widerBand } from "../../supabase/functions/_shared/ipo-price-band";
+import { widerBand, withExchangeRecord } from "../../supabase/functions/_shared/ipo-price-band";
 
 const now = Date.parse("2026-12-26T10:00:00Z");
 const row = (over: Partial<DetailRow>): DetailRow => ({
@@ -51,5 +51,21 @@ describe("widerBand", () => {
   });
   it("never narrows a real band", () => {
     expect(widerBand({ price_band_min: 540, price_band_max: 574 }, nse)).toEqual({ price_band_min: 540, price_band_max: 574 });
+  });
+});
+
+describe("withExchangeRecord", () => {
+  const bare = { slug: "acme", price_band_min: null, price_band_max: null, open_date: null, close_date: null, listing_date: null };
+  const record = { price_band_min: 265, price_band_max: 279, issue_start: "2024-12-11", issue_end: "2024-12-13", listing_date: "2024-12-18" };
+
+  it("takes the band and every date the catalogue lacks", () => {
+    expect(withExchangeRecord(bare, record)).toEqual({ slug: "acme", price_band_min: 265, price_band_max: 279, open_date: "2024-12-11", close_date: "2024-12-13", listing_date: "2024-12-18" });
+  });
+  it("never replaces a stored date or a stored top price", () => {
+    const stored = { ...bare, price_band_min: 270, price_band_max: 270, open_date: "2024-12-10" };
+    expect(withExchangeRecord(stored, record)).toMatchObject({ price_band_min: 270, price_band_max: 270, open_date: "2024-12-10", close_date: "2024-12-13" });
+  });
+  it("leaves the issue alone without a record", () => {
+    expect(withExchangeRecord(bare, undefined)).toBe(bare);
   });
 });

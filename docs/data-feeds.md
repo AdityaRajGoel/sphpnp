@@ -87,6 +87,27 @@ stopped on 24 Dec 2026; the rows in `ipo_gmp_snapshots` are kept, private.
   practice ("WHO-GMP plant") is not mistaken for it.
 - The ticker, news feeds, page titles, descriptions and the assistant carry no GMP figures.
 
+## IPO prospectuses (27 Dec 2026)
+
+`ipo_company_facts` holds one row per IPO: the company's registration number (CIN), statutory auditors,
+board and the count of legal cases, each as printed in its prospectus. The IPO page shows them under
+"About the company" and "Legal cases disclosed", with a link to the document.
+
+- **Documents:** the exchanges' own copies, from NSE's list
+  (`www.nseindia.in/api/corporates/offerdocs?index=equities|sme`, needs the page's cookie) or the BSE link
+  on the issue page. The final prospectus is preferred, then the red herring, then the draft. SEBI's site is
+  not used: reusing its content needs written permission.
+- **Reading:** `.github/workflows/ipo-prospectus.yml`, daily, runs `scripts/ipo-prospectus.mts` on a GitHub
+  machine, since the VPS has no PDF reader. Each document is read twice, as laid-out text (`pdftotext`,
+  `_shared/prospectus-board.ts` and `prospectus-cases.ts`) and as ruled tables turned into JSON (PyMuPDF,
+  `scripts/prospectus-tables.py` and `_shared/prospectus-cells.ts`).
+- **Strictness:** a table with one cell that does not fit is dropped whole. A case count on which the two
+  readings differ is dropped too, as is a board with no one running the company or no independent director
+  (that is the second page of a longer table). A blank on the page is preferred to a wrong number.
+- **Privacy:** the same tables print directors' home addresses, director numbers and dates of birth. Only the
+  name and designation leave the reader, and `cleanReading` in the function refuses digits in a name.
+- `sync-ipo-prospectus` stores a later document only when it reads at least as completely as the one before.
+
 ## NSE filings and ETFs (11 Dec 2026)
 
 Probed from a Mac with Node and a browser UA, no cookie. Fixtures: `src/test/fixtures/nse-filings/`.
