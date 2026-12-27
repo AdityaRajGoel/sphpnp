@@ -31,6 +31,20 @@ describe("the board table", () => {
     expect(names([{ page: 90, rows: [HEAD, ASHA, broken] }, { page: 91, rows: [HEAD, KIRAN, SUNIL, boardRow("Meera Nair", "Independent Director", "04567890", null)] }])).toEqual([]);
   });
 
+  it("puts back together a person whom shaded lines cut into several rows", () => {
+    const cut = [
+      HEAD, ASHA,
+      boardRow("Kiran", "Non-Executive", "02345678", "34, Hill Street"), boardRow("Lakshmi", "Independent Director", null, "Testpur 400 002"), boardRow("K", null, null, null),
+      // The whole cell and its shaded lines, both.
+      boardRow("Sunil Rao", "Non-Executive\nIndependent Director", "03456789", "56, Park Lane"), boardRow(null, "Independent Director", null, "Testpur 400 003"),
+      boardRow("Meera Nair", "Whole-Time Director", "04567890", "78, Garden Row"),
+    ];
+    expect(names([{ page: 90, rows: cut }])).toEqual([
+      "Asha Ravi Verma: Chairperson and Managing Director", "Kiran Lakshmi K: Non-Executive Independent Director",
+      "Sunil Rao: Non-Executive Independent Director", "Meera Nair: Whole-time Director",
+    ]);
+  });
+
   it("does not take a company's own identification number, printed above the board, for the board's heading", () => {
     const company: TableCell[][] = [[[62, 186, "Name of Issuer"], [197, 533, "Example Limited"]], [[62, 186, "Corporate Identification Number"], [197, 533, "U12345MH2020PLC123456"]]];
     const next = { page: 91, rows: [HEAD, KIRAN, SUNIL, boardRow("Meera Nair", "Independent Director", "04567890", null)] };

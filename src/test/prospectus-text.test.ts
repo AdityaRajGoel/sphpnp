@@ -165,6 +165,8 @@ describe("tidyTitle", () => {
     ["Managing Director and CEO", "Managing Director and Chief Executive Officer"],
     ["Independent", "Independent Director"],
     ["Joint Managing Director", "Joint Managing Director"],
+    ["Whole-time-Director and Chief-Executive Officer", "Whole-time Director and Chief Executive Officer"],
+    ["Manging Director", "Managing Director"],
   ])("writes %s as %s", (printed, tidy) => {
     expect(tidyTitle(printed)).toBe(tidy);
   });

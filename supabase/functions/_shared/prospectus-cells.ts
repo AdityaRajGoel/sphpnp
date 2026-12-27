@@ -46,10 +46,14 @@ function nameAndRole(text: string): ProspectusDirector | null {
   return from < 0 ? null : { name: lines.slice(0, from).join(" "), designation: lines.slice(from).join(" ").replace(/^designation\s*:?\s*/i, "") };
 }
 
-/** The end of a row cut in two by the foot of a page: the rest of the name, the title, or only of the address. */
+/** The rest of a row cut in two, by the foot of a page or by shading behind each line: more of the name, of the title, or only of the address. */
 function carriedOn(person: ProspectusDirector, row: TableCell[], name: Edges, role: Edges | null): ProspectusDirector {
   const within = (column: Edges | null) => squash(row.filter((c) => column && isUnder(c, column) && c[1] - c[0] <= column.right - column.left + 4 * EDGE).map((c) => c[2]).join(" "));
-  return { name: squash(`${person.name} ${within(name)}`), designation: squash(`${person.designation} ${within(role)}`) };
+  // A shaded line can be read twice, on its own and in the whole cell.
+  const joined = (text: string, more: string) => (` ${squash(text)} `.toLowerCase().includes(` ${more} `.toLowerCase()) ? text : squash(`${text} ${more}`));
+  const more = within(name);
+  if (!role && isRoleText(more)) return { ...person, designation: joined(person.designation, more) };
+  return { name: joined(person.name, more), designation: joined(person.designation, within(role)) };
 }
 
 const isNumbered = (row: TableCell[]): boolean => row.some((c) => DIN.test(c[2]));
@@ -74,9 +78,8 @@ const isSecondHalf = (tables: PageTable[], at: number): boolean =>
 
 function boardAt(tables: PageTable[], at: number): ProspectusDirector[] | null {
   if (!namesNumbers(tables[at].rows) || isBeforeAnother(tables, at) || isSecondHalf(tables, at)) return null;
-  const parts = boardTables(tables, at);
   // The heading can stand alone at the foot of a page, with every row on the next.
-  const rows = parts.flat();
+  const rows = boardTables(tables, at).flat();
   const first = rows.findIndex(isNumbered);
   if (first < 0) return null;
   const header = rows.slice(0, first).flat();
@@ -91,14 +94,16 @@ function boardAt(tables: PageTable[], at: number): ProspectusDirector[] | null {
     if (!named) return null;
     return titled ? { name: squash(named[2]), designation: squash(titled[2]) } : nameAndRole(named[2]);
   };
-  let people: ProspectusDirector[] = [];
-  for (const part of parts) {
-    const from = part.findIndex(isNumbered);
-    const cut = part.slice(0, Math.max(0, from)).filter((row) => !isBoardHeading(row));
-    const read = part.filter(isNumbered).map(personIn);
-    if (read.some((p) => p === null)) return null;
-    const last = people[people.length - 1];
-    people = [...(last ? [...people.slice(0, -1), cut.reduce((p, row) => carriedOn(p, row, name, role), last)] : []), ...read.flatMap((p) => (p ? [p] : []))];
+  const people: ProspectusDirector[] = [];
+  for (const row of rows.slice(first)) {
+    if (isNumbered(row)) {
+      const person = personIn(row);
+      if (!person) return null;
+      people.push(person);
+    } else if (!isBoardHeading(row)) {
+      const last = people.pop();
+      if (last) people.push(carriedOn(last, row, name, role));
+    }
   }
   return wholeBoard(people.map((p) => ({ ...p, name: p.name.replace(/^(?:Name\s*:\s*)/i, "") })));
 }

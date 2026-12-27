@@ -120,6 +120,8 @@ const isDesignation = (role: string): boolean =>
   !/\bDirector\s+(?:Non|Whole|Managing|Independent|Executive|Additional|Chair|Joint)/i.test(role);
 
 const SPELLINGS: Array<[RegExp, string]> = [
+  // A hyphen left by the end of a line, and two misprints that prospectuses do carry.
+  [/\b(Chief|time|Executive)-(?=(?:Executive|Director)\b)/gi, "$1 "], [/\bManging\b/gi, "Managing"], [/\bExecutvie\b/gi, "Executive"],
   [/\s*&\s*|\s*\/\s*|\s+cum\s+/gi, " and "], [/\bnon[\s\u2013-]+(executive|independent)\b/gi, "Non-$1"], [/\bwhole[\s\u2013-]*time\b/gi, "Whole-time"],
   [/\bCEO\b/g, "Chief Executive Officer"], [/\bCFO\b/g, "Chief Financial Officer"], [/\b(?:CMD)\b/g, "Chairman and Managing Director"],
   [/\b(executive|independent|director|directors|nominee|managing|chairman|chairperson|additional|promoter|joint|officer|chief|founder)\b/gi, "\u0000$1"],
