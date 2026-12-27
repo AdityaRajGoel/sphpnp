@@ -51,6 +51,24 @@ export function parseWorldBankIndicator(json: unknown): WorldBankObservation[] {
   });
 }
 
+export type WorldBankCountryObservation = WorldBankObservation & { country: string };
+
+/**
+ * The same envelope for a request naming several countries: each row says
+ * which one it belongs to in `countryiso3code`. A row without a code (some
+ * regional aggregates send an empty one) is dropped rather than misfiled.
+ */
+export function parseWorldBankCountries(json: unknown): WorldBankCountryObservation[] {
+  if (!Array.isArray(json) || json.length < 2 || !Array.isArray(json[1])) return [];
+  const byCountry = new Map<string, unknown[]>();
+  for (const row of json[1]) {
+    const code = (row as { countryiso3code?: unknown } | null)?.countryiso3code;
+    if (typeof code !== "string" || !/^[A-Z]{3}$/.test(code)) continue;
+    byCountry.set(code, [...(byCountry.get(code) ?? []), row]);
+  }
+  return [...byCountry].flatMap(([country, rows]) => parseWorldBankIndicator([json[0], rows]).map((o) => ({ ...o, country })));
+}
+
 export type FrankfurterRate = {
   date: string;
   rate: number;

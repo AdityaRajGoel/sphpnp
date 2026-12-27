@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
+import MarketSwitcher from "@/components/world/MarketSwitcher";
 import WorldMarketsSection from "@/components/markets/WorldMarketsSection";
 import GlobalCuesSection from "@/components/markets/GlobalCuesSection";
 import { CHART, EmptyState, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
@@ -195,6 +196,8 @@ export default function GlobalMarketsPage() {
         >
           <Button asChild variant="outline" size="sm"><a href="#invest-abroad">Invest abroad</a></Button>
         </PageHeader>
+
+        <MarketSwitcher current="world" className="mb-10" />
 
         <WorldMarketsSection />
 

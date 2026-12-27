@@ -109,6 +109,7 @@ const CurrencyDerivativesPage = lazy(() => import("./pages/CurrencyDerivativesPa
 const FoVolatilityPage = lazy(() => import("./pages/FoVolatilityPage"));
 const DeliveryPage = lazy(() => import("./pages/DeliveryPage"));
 const GlobalMarketsPage = lazy(() => import("./pages/GlobalMarketsPage"));
+const MarketPage = lazy(() => import("./pages/MarketPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const NpsPage = lazy(() => import("./pages/NpsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -244,6 +245,7 @@ const AnimatedRoutes = () => {
         <Route path="/markets/volatility" element={<FoVolatilityPage />} />
         <Route path="/markets/delivery" element={<DeliveryPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
+        <Route path="/global-markets/:market" element={<MarketPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
         <Route path="/nps" element={<NpsPage />} />
         <Route path="/markets/:list" element={<MarketMoversPage />} />

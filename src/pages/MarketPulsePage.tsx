@@ -16,6 +16,7 @@ import SectorHeatmapSection from "@/components/markets/SectorHeatmapSection";
 import MarketHistorySection from "@/components/markets/MarketHistorySection";
 import StockTicker from "@/components/StockTicker";
 import PageHeader from "@/components/PageHeader";
+import MarketSwitcher from "@/components/world/MarketSwitcher";
 import MacroRegimeSection from "@/components/markets/MacroRegimeSection";
 import WorldMarketsSection from "@/components/markets/WorldMarketsSection";
 import FiiDiiCashCard from "@/components/markets/FiiDiiCashCard";
@@ -56,6 +57,7 @@ export default function MarketPulsePage() {
           title="Market Pulse"
           description="How expensive the indices are against their own history, how institutions are positioned in F&O, where foreign money is flowing, and what traded today. Collected daily from NSE, BSE, NSDL and MoSPI."
         />
+        <MarketSwitcher current="india" className="mb-6" />
         <nav aria-label="Sections" className="max-md:hidden sticky top-[var(--sticky-top,4rem)] z-20 -mx-4 mb-8 overflow-x-auto border-y bg-background/90 px-4 py-2 ">
           <ul className="flex gap-1 whitespace-nowrap">
             {SECTIONS.map((s) => (

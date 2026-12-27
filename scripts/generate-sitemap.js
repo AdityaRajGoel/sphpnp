@@ -5,7 +5,7 @@ import { fetchStockRoutes, fetchLiteStockRoutes } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
-import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes } from './lib/market-list-routes.mjs';
+import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const today = new Date().toISOString().split('T')[0];
@@ -106,6 +106,7 @@ const urls = [
   { loc: '/markets/volatility',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/delivery',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  ...worldMarketRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/nps',                 changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/compare',             changefreq: 'weekly',  priority: '0.7',  lastmod: null },

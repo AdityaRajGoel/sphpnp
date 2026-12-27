@@ -96,7 +96,8 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "Commodities", href: "/commodities", icon: Gem, description: "MCX prices and ten-year research" },
-          { label: "Global Markets", href: "/global-markets", icon: Globe, description: "World indices, and investing in US stocks" },
+          { label: "Global Markets", href: "/global-markets", icon: Globe, description: "Stock markets of 30 countries, and US bonds" },
+          { label: "Currency Converter", href: "/global-markets/currencies", icon: Landmark, description: "Live rates for 40 currencies" },
           { label: "Currency Futures", href: "/markets/currency", icon: Landmark, description: "USDINR, EURINR, GBPINR, JPYINR" },
           { label: "F&O Volatility", href: "/markets/volatility", icon: Activity, description: "How much each F&O stock swings" },
           { label: "ETFs", href: "/etfs", icon: Briefcase, description: "Price against NAV, premium and discount" },

@@ -1,4 +1,5 @@
-// Ingests Indian macro indicators from World Bank Open Data (CC-BY 4.0) and
+// Ingests macro indicators from World Bank Open Data (CC-BY 4.0), for India and
+// for the countries with a page under /global-markets, and
 // USD/EUR/GBP-INR exchange rates from Frankfurter (open source over ECB
 // reference rates) - the two sources in a wide survey with unambiguously
 // clean licensing, and neither requiring an API key.
@@ -10,15 +11,18 @@
 // same upstream answer.
 //
 // No cursor/batch here, unlike sync-fundamentals-yahoo: the whole job is three
-// World Bank indicators and three currency pairs, six HTTP calls total, so it
-// always completes in one invocation and there is no universe to page through.
+// World Bank indicators, three currency pairs and one multi-country request per
+// country indicator, eleven HTTP calls in all, so it always completes in one
+// invocation and there is no universe to page through.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
+  parseWorldBankCountries,
   parseWorldBankIndicator,
   parseFrankfurterRate,
   type WorldBankObservation,
 } from "../_shared/macro.ts";
+import { COUNTRY_INDICATORS, WORLD_BANK_COUNTRIES } from "../_shared/market-catalog.ts";
 import { SyncObservation } from "../_shared/observation.ts";
 import { upsertWithRetry } from "../_shared/db-retry.ts";
 
@@ -64,6 +68,21 @@ async function fetchWorldBank(code: string): Promise<unknown | null> {
   return await res.json();
 }
 
+/** Years of country history kept: enough for a ten-year view allowing for late reporters. */
+const COUNTRY_YEARS = 12;
+
+/** One indicator for every country page, plus India to compare with, in one request. */
+async function fetchWorldBankCountries(code: string): Promise<unknown | null> {
+  const countries = [COUNTRY, ...WORLD_BANK_COUNTRIES];
+  const thisYear = new Date().getUTCFullYear();
+  const url =
+    `https://api.worldbank.org/v2/country/${countries.join(";")}/indicator/${encodeURIComponent(code)}` +
+    `?format=json&date=${thisYear - COUNTRY_YEARS}:${thisYear}&per_page=${countries.length * (COUNTRY_YEARS + 1)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) { await res.body?.cancel(); return null; }
+  return await res.json();
+}
+
 async function fetchFrankfurter(base: string, quote: string): Promise<unknown | null> {
   // api.frankfurter.app 301s to api.frankfurter.dev/v1. Deno follows the
   // redirect so the old host still worked, but it cost an extra round trip on
@@ -95,6 +114,7 @@ Deno.serve(async (req) => {
     indicators: INDICATORS.length,
     pairs: FX_PAIRS.length,
     macroRows: 0,
+    countryRows: 0,
     fxRows: 0,
     worldBankFailed: 0,
     frankfurterFailed: 0,
@@ -187,6 +207,41 @@ Deno.serve(async (req) => {
     } else {
       summary.macroRows += rows.length;
       observation.recordWrite("macro_indicators", rows.length);
+    }
+  }
+
+  // The country pages' economy tables. A failure here is recorded but does not
+  // fail the run: the figures are yearly, and yesterday's rows still stand.
+  for (const indicator of COUNTRY_INDICATORS) {
+    try {
+      const rows = parseWorldBankCountries(await fetchWorldBankCountries(indicator.code)).map((o) => ({
+        country_code: o.country,
+        indicator_code: indicator.code,
+        indicator_name: indicator.name,
+        year: o.year,
+        value: o.value,
+        source: "world-bank",
+        fetched_at: new Date().toISOString(),
+      }));
+      if (rows.length === 0) {
+        observation.recordFailure("world-bank-countries", 1);
+        continue;
+      }
+      const failure = await upsertWithRetry(
+        () => supabase.from("macro_indicators").upsert(rows, { onConflict: "country_code,indicator_code,year,source" }),
+        `macro_indicators/countries/${indicator.code}`,
+      );
+      if (failure) {
+        observation.recordFailure("macro_indicators", 1);
+        writeFailed++;
+        writeErrors.push(`macro_indicators/countries/${indicator.code}: ${failure}`);
+      } else {
+        summary.countryRows += rows.length;
+        observation.recordWrite("macro_indicators", rows.length);
+      }
+    } catch (err) {
+      console.error(`world bank countries failed for ${indicator.code}:`, (err as Error).message);
+      observation.recordFailure("world-bank-countries", 1);
     }
   }
 

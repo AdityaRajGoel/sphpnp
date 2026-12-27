@@ -7,7 +7,7 @@ import { fetchIpoRoutes, assertIpoPageCaptured } from './lib/ipo-routes.mjs';
 import { fetchDealPartyRoutes } from './lib/deal-party-routes.mjs';
 import { writeRenamedStockPages } from './lib/renamed-stocks.mjs';
 import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
-import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes } from './lib/market-list-routes.mjs';
+import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
@@ -71,6 +71,7 @@ const routes = [
   '/markets/volatility',
   '/markets/delivery',
   '/global-markets',
+  ...worldMarketRoutes(),
   '/mutual-funds',
   '/nps',
   '/compare',
@@ -228,6 +229,11 @@ async function captureOnce(browser, port, route) {
 
     if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
+    }
+    // Foreign prices come from a source that can be down. The page then says so and the
+    // live app tries again, so unlike the lists above it is not a reason to fail the build.
+    if (route.startsWith('/global-markets/')) {
+      await page.waitForSelector('[data-list-state="ready"], [data-list-state="failed"]', { timeout: 25000 }).catch(() => {});
     }
     // Panels below the page's own data (results, red flags, peers, news) load
     // on their own queries. Wait until none is in flight so each is captured

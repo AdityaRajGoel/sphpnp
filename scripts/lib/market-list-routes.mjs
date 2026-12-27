@@ -33,6 +33,13 @@ export function screenRoutes(source = fs.readFileSync(path.resolve(__dirname, '.
   return ids.map((id) => `/screens/${id}`);
 }
 
+/** One page per market in the catalog the site and fetch-market share, read as text; a test holds them together. */
+export function worldMarketRoutes(source = fs.readFileSync(path.resolve(__dirname, '../../supabase/functions/_shared/market-catalog.ts'), 'utf-8')) {
+  const slugs = [...source.matchAll(/^\s+slug: "([a-z-]+)", name: /gm)].map((m) => m[1]);
+  if (slugs.length === 0) throw new Error('No markets found in supabase/functions/_shared/market-catalog.ts');
+  return slugs.map((slug) => `/global-markets/${slug}`);
+}
+
 /** /indices, one page per index, and one per sector in the tracked universe ("General" is no sector). */
 export async function fetchMarketListRoutes() {
   const { url, key } = readSupabaseConfig();

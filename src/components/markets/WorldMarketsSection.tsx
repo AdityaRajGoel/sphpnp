@@ -2,18 +2,20 @@ import { Fragment, useMemo, useState } from "react";
 import { dayChip } from "@/lib/format-market";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { useStagger } from "@/components/ui/stagger";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import LiveIndicator from "@/components/ui/live-indicator";
 import { getWorldBoard, type BoardGroup, type BoardRow } from "@/lib/world-markets";
+import { marketForCountry, marketHref } from "@/lib/market-pages";
 import { CHART, SectionHeading, EmptyState } from "./chart-kit";
 import { AutoTerm } from "@/components/ui/term";
 import { symbolsDidNotAnswer } from "@/lib/format-market";
 
 const TABS: { id: BoardGroup; label: string; note: string }[] = [
-  { id: "world", label: "World indices", note: "Main index of 40 markets. Changes over 1, 5, 21 and 62 sessions." },
+  { id: "world", label: "World indices", note: "Main index of each market. Changes over 1, 5, 21 and 62 sessions. A linked market has a page of its own." },
   { id: "sectors", label: "Indian sectors", note: "NSE sector and size indices, plus India VIX." },
   { id: "etfs", label: "ETFs", note: "Flow is an ESTIMATE: the day's traded value signed by its direction. Exchanges do not publish daily ETF creations." },
 ];
@@ -34,6 +36,13 @@ function Spark({ values }: { values: number[] }) {
       <polyline points={points} fill="none" stroke={up ? CHART.up : CHART.down} strokeWidth="3" vectorEffect="non-scaling-stroke" />
     </svg>
   );
+}
+
+/** An index's name, linked to its country's page where there is one. */
+function MarketName({ row }: { row: BoardRow }) {
+  const market = row.group === "world" ? marketForCountry(row.country) : null;
+  if (!market) return <span className="font-semibold">{row.name}</span>;
+  return <Link to={marketHref(market.slug)} className="font-semibold underline decoration-border underline-offset-4 hover:text-secondary hover:decoration-current">{row.name}</Link>;
 }
 
 /** Heat strip: the day's move per market, strongest first - a world map without the map. */
@@ -149,7 +158,7 @@ export default function WorldMarketsSection() {
                     {region && <tr className="border-t bg-muted/20"><th colSpan={8} scope="rowgroup" className="px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"><AutoTerm>{region}</AutoTerm></th></tr>}
                     {rows.filter((r) => !region || r.region === region).map((r) => (
                       <tr key={r.symbol} className="border-t hover:bg-muted/30">
-                        <td className="px-4 py-2"><span className="font-semibold">{r.name}</span>{r.country && <span className="ml-2 text-xs text-muted-foreground">{r.country}</span>}</td>
+                        <td className="px-4 py-2"><MarketName row={r} />{r.country && <span className="ml-2 text-xs text-muted-foreground">{r.country}</span>}</td>
                         <td className="px-3 py-2 text-right tabular-nums">
                           {/* Lakh grouping only for rupees: "27,58,840" misreads an Argentine index. */}
                           {r.last.toLocaleString(tab !== "world" || r.currency === "INR" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
