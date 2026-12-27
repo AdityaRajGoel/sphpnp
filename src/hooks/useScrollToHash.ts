@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigationType, type NavigationType } from "react-router-dom";
-import { restoreScroll, saveScroll, savedScroll } from "@/lib/scroll-memory";
+import { holdTarget, restoreScroll, saveScroll, savedScroll } from "@/lib/scroll-memory";
 import { takePendingUpdate } from "@/lib/sw-update";
 
 /**
@@ -60,12 +60,10 @@ const useScrollToHash = () => {
   useEffect(() => {
     if (!hash) return applyNavigationScroll(key, navType, hash);
 
-    // Small delay to let lazy-loaded components render
-    const timeout = setTimeout(() => {
-      const el = document.getElementById(hash.replace("#", ""));
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 300);
-    return () => clearTimeout(timeout);
+    // After the old page's exit animation, so the new page is the one measured.
+    let release = () => {};
+    const timeout = setTimeout(() => { release = holdTarget(hash.slice(1)); }, 300);
+    return () => { clearTimeout(timeout); release(); };
     // Only a new page (or hash) moves the view. Query-string updates, such as
     // the screener rewriting ?q= on every keystroke, must not jump the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps

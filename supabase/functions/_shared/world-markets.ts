@@ -101,8 +101,8 @@ export function inOneUnit(points: DailyPoint[]): DailyPoint[] {
   let next: number | null = null;
   for (const p of [...points].reverse()) {
     if (!Number.isFinite(p.close) || p.close <= 0) continue;
-    const later = next ?? p.close;
-    const close = timesApart(p.close, later) < UNIT_SLIP ? p.close : [p.close * HUNDREDTHS, p.close / HUNDREDTHS].find((c) => timesApart(c, later) <= MENDED_WITHIN);
+    const later: number = next ?? p.close;
+    const close: number | undefined = timesApart(p.close, later) < UNIT_SLIP ? p.close : [p.close * HUNDREDTHS, p.close / HUNDREDTHS].find((c) => timesApart(c, later) <= MENDED_WITHIN);
     if (close === undefined) continue;
     kept.push(close === p.close ? p : { ...p, close });
     next = close;

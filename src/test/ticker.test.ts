@@ -142,13 +142,13 @@ describe("ipoItems - closing today", () => {
 });
 
 describe("globalItems", () => {
-  it("writes each market's close and day change, linking to Market Pulse", () => {
+  it("writes each market's close and day change, linking to the global markets", () => {
     const items = globalItems([
       { ticker: "GSPC.INDX", name: "S&P 500", trade_date: "2026-09-09", close: 7600 },
       { ticker: "GSPC.INDX", name: "S&P 500", trade_date: "2026-09-10", close: 7676 },
       { ticker: "BTC-USD.CC", name: "Bitcoin", trade_date: "2026-09-10", close: 80000 },
     ]);
-    expect(items).toEqual([{ kind: "global", tag: "GLOBAL", text: "S&P 500 7,676 +1.0%", href: "/market-pulse#global", tone: "up", external: false }]);
+    expect(items).toEqual([{ kind: "global", tag: "GLOBAL", text: "S&P 500 7,676 +1.0%", href: "/global-markets", tone: "up", external: false }]);
   });
   it("names the currency of dollar and rupee series", () => {
     const text = globalItems([

@@ -32,6 +32,9 @@ export function pruneOffsets(offsets: Offsets, max = MAX_ENTRIES): Offsets {
   return keys.length <= max ? offsets : Object.fromEntries(keys.slice(-max).map((k) => [k, offsets[k]]));
 }
 
+/** What the visitor does that means they are scrolling for themselves. */
+const TAKES_OVER = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
 let restoring = false;
 let cancelActive: (() => void) | null = null;
 
@@ -68,9 +71,9 @@ export function restoreScroll({ y, h }: Saved): () => void {
     if (cancelActive === stop) cancelActive = null;
     restoring = false;
     cancelAnimationFrame(frame);
-    for (const ev of ["wheel", "touchstart", "keydown"] as const) window.removeEventListener(ev, stop);
+    for (const ev of TAKES_OVER) window.removeEventListener(ev, stop);
   };
-  for (const ev of ["wheel", "touchstart", "keydown"] as const) window.addEventListener(ev, stop, { passive: true });
+  for (const ev of TAKES_OVER) window.addEventListener(ev, stop, { passive: true });
   const step = () => {
     window.scrollTo({ top: y, behavior: "instant" });
     const settled = Math.abs(window.scrollY - y) < 2 && document.documentElement.scrollHeight >= h - 2;
@@ -79,5 +82,31 @@ export function restoreScroll({ y, h }: Saved): () => void {
   };
   cancelActive = stop;
   step();
+  return stop;
+}
+
+/** How long a linked section is held in place while the page above it is still loading. */
+const HOLD_MS = 8000;
+
+/**
+ * Scrolls to a section, and again each time the page changes height: figures that load above it
+ * push it down, and a section can itself arrive late. Any scroll, touch or key from the visitor
+ * ends it.
+ */
+export function holdTarget(id: string): () => void {
+  cancelActive?.();
+  const align = () => document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
+  const watcher = new ResizeObserver(align);
+  const stop = () => {
+    if (cancelActive === stop) cancelActive = null;
+    clearTimeout(timer);
+    watcher.disconnect();
+    for (const ev of TAKES_OVER) window.removeEventListener(ev, stop);
+  };
+  const timer = setTimeout(stop, HOLD_MS);
+  for (const ev of TAKES_OVER) window.addEventListener(ev, stop, { passive: true });
+  cancelActive = stop;
+  align();
+  watcher.observe(document.body);
   return stop;
 }

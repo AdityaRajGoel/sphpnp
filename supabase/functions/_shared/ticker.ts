@@ -202,7 +202,7 @@ export function globalItems(bars: { ticker: string; name: string; trade_date: st
     return [{
       kind: "global" as const, tag: "GLOBAL",
       text: `${last.name} ${withCurrency(last.close.toLocaleString("en-US", { maximumFractionDigits: 2 }), last.unit)} ${signedPct(change)}`,
-      href: "/market-pulse#global", tone: change >= 0 ? "up" as const : "down" as const, external: false,
+      href: "/global-markets", tone: change >= 0 ? "up" as const : "down" as const, external: false,
     }];
   });
 }
