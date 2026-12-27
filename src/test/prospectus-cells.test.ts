@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agreedCases, type PageTable, parseTables, type TableCell } from "../../supabase/functions/_shared/prospectus-cells";
+import { agreedBoard, agreedCases, type PageTable, parseTables, type TableCell } from "../../supabase/functions/_shared/prospectus-cells";
 import type { ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
 
 /* Ruled tables as scripts/prospectus-tables.py writes them. Every company, person and number here is invented. */
@@ -29,6 +29,14 @@ describe("the board table", () => {
   it("never gives half a board: a first page that does not read spoils the second", () => {
     const broken = boardRow("34, Hill Street", "Testpur 400 002", "02345678", null);
     expect(names([{ page: 90, rows: [HEAD, ASHA, broken] }, { page: 91, rows: [HEAD, KIRAN, SUNIL, boardRow("Meera Nair", "Independent Director", "04567890", null)] }])).toEqual([]);
+  });
+
+  it("does not take a company's own identification number, printed above the board, for the board's heading", () => {
+    const company: TableCell[][] = [[[62, 186, "Name of Issuer"], [197, 533, "Example Limited"]], [[62, 186, "Corporate Identification Number"], [197, 533, "U12345MH2020PLC123456"]]];
+    const next = { page: 91, rows: [HEAD, KIRAN, SUNIL, boardRow("Meera Nair", "Independent Director", "04567890", null)] };
+    expect(names([{ page: 90, rows: company }, { page: 90, rows: [HEAD, ASHA] }, next])).toHaveLength(4);
+    const mentions: TableCell[][] = [[[62, 186, "Name"], [197, 533, "DIN of each director is given below"]]];
+    expect(names([{ page: 90, rows: mentions }, { page: 90, rows: [HEAD, ASHA] }, next])).toHaveLength(4);
   });
 
   it("leaves out addresses and numbers", () => {
@@ -76,6 +84,22 @@ describe("the table of legal cases", () => {
 });
 
 const row = (over: Partial<ProspectusCases>): ProspectusCases => ({ party: "company", side: "against", criminal: 0, tax: 1, regulatory: 0, disciplinary: null, civil: 0, amount: null, ...over });
+
+describe("agreedBoard", () => {
+  const [asha, kiran, sunil] = ["Asha Verma", "Kiran Mehta", "Sunil Rao"].map((name) => ({ name, designation: "Independent Director" }));
+
+  it("takes either reading when the other found nothing, and the ruled table when both are the same length", () => {
+    expect(agreedBoard([], [asha, kiran])).toEqual([asha, kiran]);
+    expect(agreedBoard([asha, kiran], [])).toEqual([asha, kiran]);
+    expect(agreedBoard([asha, kiran], [asha, { ...kiran, name: "Kiran Meht" }])).toEqual([asha, kiran]);
+  });
+
+  it("keeps the longer board when the other lost people, and nothing when they name different people", () => {
+    expect(agreedBoard([kiran, sunil], [asha, kiran, sunil])).toEqual([asha, kiran, sunil]);
+    expect(agreedBoard([asha, kiran, sunil], [kiran])).toEqual([asha, kiran, sunil]);
+    expect(agreedBoard([asha, { ...sunil, name: "Meera Nair" }], [asha, kiran, sunil])).toEqual([]);
+  });
+});
 
 describe("agreedCases", () => {
   it("joins what the two readers found, taking an amount from either", () => {

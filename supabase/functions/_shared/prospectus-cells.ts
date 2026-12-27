@@ -63,13 +63,17 @@ function boardTables(tables: PageTable[], at: number): TableCell[][][] {
   return [tables[at].rows, ...(end < 0 ? next : next.slice(0, end))];
 }
 
-const namesNumbers = (rows: TableCell[][]): boolean => rows.some((row) => row.some((c) => /\bDIN\b|Identification/i.test(c[2])));
+/** Whether a table speaks of director numbers; the company's own number, often printed just above the board, is another matter. */
+const namesNumbers = (rows: TableCell[][]): boolean => rows.some((row) => row.some((c) => /\bDIN\b|(?<!\b(?:Corporate|Company)\s+)Identification/i.test(c[2])));
+/** A table without a single director number carries on over the page only when it is the last on its own page. */
+const isBeforeAnother = (tables: PageTable[], at: number): boolean =>
+  !tables[at].rows.some(isNumbered) && tables.slice(at + 1).some((t) => t.page === tables[at].page);
 /** The second half of a board whose first half is on the page before: never a board of its own. */
 const isSecondHalf = (tables: PageTable[], at: number): boolean =>
   tables.find((t) => t.page === tables[at].page) === tables[at] && tables.some((t) => t.page === tables[at].page - 1 && namesNumbers(t.rows) && t.rows.some(isNumbered));
 
 function boardAt(tables: PageTable[], at: number): ProspectusDirector[] | null {
-  if (!namesNumbers(tables[at].rows) || isSecondHalf(tables, at)) return null;
+  if (!namesNumbers(tables[at].rows) || isBeforeAnother(tables, at) || isSecondHalf(tables, at)) return null;
   const parts = boardTables(tables, at);
   // The heading can stand alone at the foot of a page, with every row on the next.
   const rows = parts.flat();
@@ -249,6 +253,14 @@ export const parseTables = (tables: PageTable[]): TableFacts => ({
 const COUNTS = ["criminal", "tax", "regulatory", "disciplinary", "civil"] as const;
 /** Cases "by" a party with no row for those against it: the table was cut short. */
 const isCutShort = (rows: ProspectusCases[]): boolean => rows.some((row) => row.side === "by" && !rows.some((r) => r.party === row.party && r.side === "against"));
+
+/** The board as both readers saw it: the longer one when the other only lost people, nothing when they name different people. */
+export function agreedBoard(cells: ProspectusDirector[], text: ProspectusDirector[]): ProspectusDirector[] {
+  if (!cells.length || !text.length) return cells.length ? cells : text;
+  if (cells.length === text.length) return cells;
+  const [longer, shorter] = cells.length > text.length ? [cells, text] : [text, cells];
+  return shorter.every((p) => longer.some((o) => o.name === p.name)) ? longer : [];
+}
 
 /** The cases as both readers saw them; nothing when they differ on a count, since one of them is wrong. */
 export function agreedCases(cells: ProspectusCases[], text: ProspectusCases[]): ProspectusCases[] {

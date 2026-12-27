@@ -22,7 +22,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseProspectus, type ProspectusFacts } from "../supabase/functions/_shared/prospectus.ts";
-import { agreedCases, type PageTable, parseTables } from "../supabase/functions/_shared/prospectus-cells.ts";
+import { agreedBoard, agreedCases, type PageTable, parseTables } from "../supabase/functions/_shared/prospectus-cells.ts";
 import { documentFor, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
@@ -128,7 +128,9 @@ function together(text: ProspectusFacts, tables: PageTable[]): ProspectusFacts {
   const cells = parseTables(tables);
   const cases = agreedCases(cells.cases, text.cases);
   if (cells.cases.length && text.cases.length && !cases.length) console.log("  the two readings of the case table differ: left out");
-  return { ...text, directors: cells.directors.length ? cells.directors : text.directors, cases };
+  const directors = agreedBoard(cells.directors, text.directors);
+  if (cells.directors.length && text.directors.length && !directors.length) console.log("  the two readings of the board differ: left out");
+  return { ...text, directors, cases };
 }
 
 async function read(slug: string, document: ProspectusDocument) {
