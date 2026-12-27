@@ -105,6 +105,7 @@ const urls = [
   { loc: '/regulatory-updates',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/updates',             changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/results-calendar',    changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/before-results',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/etfs',                changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/currency',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/volatility',  changefreq: 'daily',   priority: '0.7',  lastmod: today },

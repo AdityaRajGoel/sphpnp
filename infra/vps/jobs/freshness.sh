@@ -66,6 +66,10 @@ IIP (MoSPI)|select max(period) from macro_monthly where series like 'IIP%'|100
 WPI (MoSPI)|select max(period) from macro_monthly where series like 'WPI%'|80
 AMFI category flows (monthly report)|select max(month) from amfi_mf_monthly|75
 AMFI SIP contribution|select max(month) from amfi_sip_monthly where contribution_cr is not null|75
+Life insurers' premium (Life Insurance Council)|select max(latest) from company_indicators where metric = 'life_premium'|75
+General insurers' premium (GI Council)|select max(latest) from company_indicators where metric = 'general_premium'|85
+Card spending by bank (RBI)|select max(latest) from company_indicators where metric = 'card_spend'|110
+Fund house average assets (AMFI, quarterly)|select max(latest) from company_indicators where metric = 'aum'|135
 FPI by asset class (NSDL monthly) - sync|select max(fetched_at) from fpi_monthly|3
 Demat accounts (CDSL) - sync|select coalesce(max(fetched_at), now()) from depository_accounts|3
 Demat accounts (CDSL) - month|select coalesce(max(as_of), current_date) from depository_accounts|75

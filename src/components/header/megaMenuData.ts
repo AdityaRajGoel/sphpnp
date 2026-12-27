@@ -121,6 +121,7 @@ export const megaMenuItems: MegaMenuItem[] = [
         title: "Calendars & filings",
         items: [
           { label: "Results Calendar", href: "/results-calendar", icon: Calendar, description: "Results dates and corporate events" },
+          { label: "Before the Results", href: "/before-results", icon: BarChart3, description: "Premium, card spending and assets already out" },
           { label: "Economic Calendar", href: "/economy/calendar", icon: Calendar, description: "RBI, MoSPI, AMFI, NSDL dates and expiries" },
           { label: "Economy", href: "/economy", icon: Landmark, description: "Inflation, growth and RBI rates" },
           { label: "IPO Pipeline", href: "/ipo-pipeline", icon: History, description: "Issues filed with SEBI" },

@@ -13,8 +13,8 @@
 export type Grid = unknown[][];
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const monthIndex = (name: string): number => MONTHS.indexOf(name.trim().slice(0, 3).toLowerCase());
-const firstOfMonth = (year: number, month0: number) => `${year}-${String(month0 + 1).padStart(2, "0")}-01`;
+export const monthIndex = (name: string): number => MONTHS.indexOf(name.trim().slice(0, 3).toLowerCase());
+export const firstOfMonth = (year: number, month0: number) => `${year}-${String(month0 + 1).padStart(2, "0")}-01`;
 
 const clean = (v: unknown): string => String(v ?? "").replace(/\s+/g, " ").trim();
 
@@ -118,7 +118,7 @@ const cellText = (html: string) => clean(decode(html.replace(/<[^>]+>/g, " ")));
 const textOf = (html: string) =>
   clean(decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")));
 
-function tableRows(tableHtml: string): string[][] {
+export function tableRows(tableHtml: string): string[][] {
   return (tableHtml.match(/<tr[\s\S]*?(?=<tr|<\/table)/gi) ?? [])
     .map((tr) => (tr.match(/<t[hd][\s\S]*?<\/t[hd]>/gi) ?? []).map(cellText))
     .filter((r) => r.length > 0);

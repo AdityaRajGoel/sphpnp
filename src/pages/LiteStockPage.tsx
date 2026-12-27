@@ -63,6 +63,7 @@ const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeal
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
 const ClosestCompanies = lazy(() => import("@/components/stock/ClosestCompanies"));
+const EarlyNumbers = lazy(() => import("@/components/stock/EarlyNumbers"));
 const ResultReactions = lazy(() => import("@/components/stock/ResultReactions"));
 const RiskPanel = lazy(() => import("@/components/stock/RiskPanel"));
 const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
@@ -225,6 +226,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
               <NewsFilingsTimeline symbol={symbol} name={name} />
             </MobileSection>
+            <Suspense fallback={null}><EarlyNumbers symbol={symbol} name={shortName} statements={st.statements} /></Suspense>
 
             {facts && facts.segments.length > 0 && (
               <MobileSection id="segments" title="Business segments" summary="What each part of the business sold and earned">

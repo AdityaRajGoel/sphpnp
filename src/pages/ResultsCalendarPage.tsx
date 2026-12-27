@@ -189,7 +189,7 @@ export default function ResultsCalendarPage() {
 
         <p className="mt-8 text-xs text-muted-foreground">
           Source: NSE and BSE board-meeting intimations and corporate-event calendars. Dates can change; check the company&apos;s own announcement. Information only, not investment advice or a recommendation to buy or sell any security.
-          See also <Link to="/holidays" className="underline underline-offset-4 hover:text-secondary">market holidays</Link> and <Link to="/market-pulse" className="underline underline-offset-4 hover:text-secondary">Market Pulse</Link>.
+          See also <Link to="/before-results" className="underline underline-offset-4 hover:text-secondary">figures already out before the results</Link>, <Link to="/holidays" className="underline underline-offset-4 hover:text-secondary">market holidays</Link> and <Link to="/market-pulse" className="underline underline-offset-4 hover:text-secondary">Market Pulse</Link>.
         </p>
       </main>
       <FAQ title="Results calendar: common questions" subtitle="About the dates on this page." items={FAQ_ITEMS} />

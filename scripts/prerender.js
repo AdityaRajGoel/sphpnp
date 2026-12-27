@@ -67,6 +67,7 @@ const routes = [
   '/regulatory-updates',
   '/updates',
   '/results-calendar',
+  '/before-results',
   '/etfs',
   '/markets/currency',
   '/markets/volatility',
@@ -229,7 +230,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Foreign prices come from a source that can be down. The page then says so and the

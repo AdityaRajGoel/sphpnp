@@ -181,3 +181,22 @@ Order matters on a new database: `prices`, then companies (their valuation needs
 Traps. The OECD server answers 500 to Deno's default `Accept-Language: *`. EIA's JSON starts with a byte-order mark. A country can stop reporting to the OECD without notice (Indonesia, December 2024): `currentRate` leaves out anything six months behind the newest. London, Johannesburg and Tel Aviv quote in hundredths (`MAJOR_UNIT`).
 
 Left out: SEC EDGAR (it requires a contact address in the User-Agent), World Bank commodity prices (licence of the `CM.MKT` series not confirmed).
+
+## Before the results (27 Dec 2026)
+
+Figures a regulator or industry body publishes about a listed company ahead of its quarterly results, on `/before-results` and in a section of each covered stock page. Stored in `company_indicators`, one row per company and metric (`*` is the whole industry), as monthly points with the figure a year earlier. Parsers: `_shared/company-indicators.ts` (tests: `src/test/company-indicators.test.ts`); wording, sectors and the quarter sums: `src/lib/early-numbers.ts`.
+
+| Metrics | Source | Fetched by | Out |
+|---|---|---|---|
+| `life_premium`, `life_policies` | Life Insurance Council, new business performance (form post per month) | `scripts/host-company-indicators.mts` through `jobs/host-monthly.sh`, 20:40 IST daily | second week of the next month |
+| `general_premium`, `general_motor`, `general_health` | General Insurance Council, segment-wise xlsx | same script | the following month; year-to-date totals, so a month is this total less the last |
+| `cards`, `card_spend` | RBI, ATM and card statistics (reuse allowed with acknowledgement) | same script | about two months later |
+| `aum` | AMFI, quarterly average assets by fund house | `blocked-sources-sync.yml` (AMFI does not answer the server) | first days of the next quarter |
+
+`--backfill` loads 32 months, `--dry` prints what was found without sending it. AMFI answers 429 when asked faster than about once in three seconds.
+
+The view `company_updates` lists companies' own business updates from `bse_announcements` (sales, output, loans and deposits). Its condition is repeated word for word in a partial index; change both together.
+
+Traps. The life council's form fails with a 500 unless it is sent the page's own "nothing chosen" value. The general council's October 2026 sheet is titled September, so the month comes from the file's address and the title only has to be in the same financial year. SBI Card is the RBI row "State Bank of India". Tickers in both lists (`company-indicators.ts` and `early-numbers.ts`) have to follow a rename by hand: ICICI Prudential Life became ICICILIFE in October 2026. Card spending is in thousands of rupees, AMFI's assets in lakh.
+
+Deliberately no estimate of profit or sales: SEBI's research analyst rules cover opinion about a company's earnings, and this site only shows data. Left out: TRAI and PPAC (both ask for permission by email before reuse), NSE's active clients by broker (no public monthly file), and FADA, VAHAN, NPCI and IRDAI (they refuse the server).

@@ -60,6 +60,7 @@ const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeal
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
 const ClosestCompanies = lazy(() => import("@/components/stock/ClosestCompanies"));
+const EarlyNumbers = lazy(() => import("@/components/stock/EarlyNumbers"));
 const ResultReactions = lazy(() => import("@/components/stock/ResultReactions"));
 const ShareholderVotes = lazy(() => import("@/components/stock/ShareholderVotes"));
 const StatementsSection = lazy(() => import("@/components/stock/StatementsSection"));
@@ -353,6 +354,8 @@ export default function StockPage() {
                 <Suspense fallback={<Skeleton className="h-64 w-full" />}><BusinessSegments segments={facts.segments} /></Suspense>
               </MobileSection>
             )}
+
+            {s.header && <Suspense fallback={null}><EarlyNumbers symbol={s.header.symbol} name={s.header.name} statements={st.statements} /></Suspense>}
 
             {/* Tracked but unreached by the sync cursor. Ordinary, not broken -
                 the backfill covers ~2 symbols an hour. */}

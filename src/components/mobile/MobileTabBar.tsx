@@ -7,7 +7,7 @@ import { openAskAI } from "@/components/assistant/ask-ai-events";
 /** Pages that own the whole screen: sign-in, admin, the account flow. */
 const HIDDEN = /^\/(auth|admin|reset-password|banner-manager|open-account)/;
 /** Which tab a page belongs to, so the right one reads as current. */
-const MARKETS = /^\/(market-pulse|markets|indices|commodities|fii-dii-data|bulk-block-deals|surveillance|etfs|nps|mutual-funds|global-markets|economy|results-calendar|updates|regulatory-updates|reports|screener|screens|stock|compare|52-week-tracker|fno)/;
+const MARKETS = /^\/(market-pulse|markets|indices|commodities|fii-dii-data|bulk-block-deals|surveillance|etfs|nps|mutual-funds|global-markets|economy|results-calendar|before-results|updates|regulatory-updates|reports|screener|screens|stock|compare|52-week-tracker|fno)/;
 
 const tab = "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors active:scale-[0.97]";
 const tone = (on: boolean) => (on ? "text-secondary" : "text-muted-foreground hover:text-foreground");
