@@ -20,8 +20,8 @@ const FN_URL = process.env.BSE_SYNC_URL ?? "http://127.0.0.1:8000/functions/v1/s
 const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
 const SYNC_SECRET = process.env.MARKET_SYNC_SECRET ?? "";
 
-/** Batches of 50: ten cover the ~250 stocks with a BSE code with room to grow. */
-const MAX_BATCHES = Number(process.env.MAX_BATCHES ?? 10);
+/** Batches of 50: 26 a night go round the ~2,550 companies with a BSE code in two nights, about an hour each. */
+const MAX_BATCHES = Number(process.env.MAX_BATCHES ?? 26);
 const PACE_MS = 1_000;
 /** This many stocks failing in a row means BSE is refusing this host too: stop, and
  *  let freshness.sh raise it, rather than walk the cursor past every stock. */

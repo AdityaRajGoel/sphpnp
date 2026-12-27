@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { allPages } from "../../supabase/functions/_shared/paging";
 
 /** One open-market insider trade, as the board needs it. */
 export type BoardTrade = { symbol: string; category: string | null; transaction: string; mode: string | null; value: number | null };
@@ -35,13 +36,13 @@ export function insiderBoard(trades: BoardTrade[], top = 8): { buying: InsiderNe
 /** Open-market insider trades of the last `days` days, across every tracked stock. */
 export async function recentInsiderTrades(days = 30): Promise<BoardTrade[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
-  const { data, error } = await (supabase
+  // Paged: a busy month passes the 1,000 rows one answer carries (1,083 in December 2026).
+  return allPages<BoardTrade>((from, to) => (supabase
     .from("nse_insider_trades" as never) as ReturnType<typeof supabase.from>)
     .select("symbol, category, transaction, mode, value")
     .gte("traded_to", since)
     .in("transaction", ["buy", "sell"])
     .ilike("mode", "market%")
-    .limit(1000);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as BoardTrade[];
+    .order("disclosure_id")
+    .range(from, to) as unknown as PromiseLike<{ data: BoardTrade[] | null; error: { message: string } | null }>);
 }

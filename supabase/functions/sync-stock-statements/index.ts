@@ -16,6 +16,7 @@
 // ticker would be worse than none. See _shared/indianapi.ts.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { allPages } from "../_shared/paging.ts";
 import {
   STATEMENT_KINDS,
   crossCheckRevenue,
@@ -178,14 +179,19 @@ Deno.serve(async (req) => {
     ? body.symbols.filter((s): s is string => typeof s === "string").map((s) => s.toUpperCase()).slice(0, BATCH_SIZE)
     : null;
 
-  const [{ data: universe, error: uErr }, { data: attempts, error: aErr }] = await Promise.all([
-    supabase.from("screener_stocks").select("symbol,name"),
-    supabase.from("stock_profiles").select("symbol,last_attempt_at"),
-  ]);
-  if (uErr || aErr) return json({ error: (uErr ?? aErr)!.message }, 500);
+  // Paged: past 1,000 profiles the rest looked never tried, and jumped the queue every run.
+  let universe: { symbol: string; name: string | null }[], attempts: { symbol: string; last_attempt_at: string | null }[];
+  try {
+    [universe, attempts] = await Promise.all([
+      allPages<{ symbol: string; name: string | null }>((from, to) => supabase.from("screener_stocks").select("symbol,name").order("symbol").range(from, to)),
+      allPages<{ symbol: string; last_attempt_at: string | null }>((from, to) => supabase.from("stock_profiles").select("symbol,last_attempt_at").order("symbol").range(from, to)),
+    ]);
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
 
-  const names = new Map((universe ?? []).map((r: { symbol: string; name: string | null }) => [r.symbol, r.name]));
-  const lastAttempt = new Map((attempts ?? []).map((r: { symbol: string; last_attempt_at: string | null }) => [r.symbol, r.last_attempt_at]));
+  const names = new Map(universe.map((r) => [r.symbol, r.name]));
+  const lastAttempt = new Map(attempts.map((r) => [r.symbol, r.last_attempt_at]));
   const dueBefore = Date.now() - REFRESH_DAYS * 86_400_000;
 
   const batch = requested ?? [...names.keys()]

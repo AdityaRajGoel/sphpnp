@@ -3,6 +3,7 @@
 // telegram_alerts_sent makes it idempotent: a flag that stays true is sent once.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { allPages } from "../_shared/paging.ts";
 import { fetchRedFlagInputsMany, redFlags } from "../_shared/red-flags.ts";
 import { resultsSummary, type IncomeRow } from "../_shared/results-summary.ts";
 
@@ -22,9 +23,13 @@ Deno.serve(async (req) => {
   if (!token) return json({ error: "TELEGRAM_BOT_TOKEN not set" }, 500);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  const { data: subs, error } = await sb.from("telegram_subscriptions").select("chat_id, symbol").limit(20000);
-  if (error) return json({ error: error.message }, 500);
-  if (!subs?.length) return json({ ok: true, chats: 0, sent: 0 });
+  let subs: { chat_id: number; symbol: string }[];
+  try {
+    subs = await allPages((from, to) => sb.from("telegram_subscriptions").select("chat_id, symbol").order("chat_id").order("symbol").range(from, to));
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
+  if (!subs.length) return json({ ok: true, chats: 0, sent: 0 });
   const symbols = [...new Set(subs.map((s) => s.symbol as string))];
 
   // Every alert currently true for every followed stock.
@@ -43,10 +48,12 @@ Deno.serve(async (req) => {
   const { data: filed } = await sb.from("fundamentals_filings").select("symbol").in("symbol", symbols).gte("filing_date", since).limit(1000);
   const resultSymbols = [...new Set((filed ?? []).map((f) => f.symbol as string))];
   if (resultSymbols.length) {
-    const { data: income } = await sb.from("fundamentals_income").select("symbol,period_end,is_consolidated,source,revenue,profit_after_tax")
-      .in("symbol", resultSymbols).gte("period_end", new Date(Date.now() - 500 * 86_400_000).toISOString().slice(0, 10)).limit(5000);
+    const since500 = new Date(Date.now() - 500 * 86_400_000).toISOString().slice(0, 10);
+    // Each symbol alone: a season's results for every followed stock pass 1,000 rows.
+    const income = (await Promise.all(resultSymbols.map((symbol) => sb.from("fundamentals_income").select("symbol,period_end,is_consolidated,source,revenue,profit_after_tax").eq("symbol", symbol).gte("period_end", since500))))
+      .flatMap((r) => r.data ?? []);
     for (const symbol of resultSymbols) {
-      const s = resultsSummary(((income ?? []) as (IncomeRow & { symbol: string })[]).filter((r) => r.symbol === symbol));
+      const s = resultsSummary((income as (IncomeRow & { symbol: string })[]).filter((r) => r.symbol === symbol));
       if (s) add({ key: `${symbol}|results|${s.period_end}`, symbol, text: `📊 ${symbol} results, ${s.text}` });
     }
   }
@@ -54,8 +61,14 @@ Deno.serve(async (req) => {
   // What each chat has not been sent yet.
   const byChat = new Map<number, string[]>();
   for (const s of subs) byChat.set(s.chat_id as number, [...(byChat.get(s.chat_id as number) ?? []), s.symbol as string]);
-  const { data: sentRows } = await sb.from("telegram_alerts_sent").select("chat_id, alert_key").in("chat_id", [...byChat.keys()]).limit(100000);
-  const sent = new Set((sentRows ?? []).map((r) => `${r.chat_id}#${r.alert_key}`));
+  // Paged, and a failed read stops the run: with rows missing here, people are sent old alerts again.
+  let sentRows: { chat_id: number; alert_key: string }[];
+  try {
+    sentRows = await allPages((from, to) => sb.from("telegram_alerts_sent").select("chat_id, alert_key").in("chat_id", [...byChat.keys()]).order("chat_id").order("alert_key").range(from, to));
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
+  const sent = new Set(sentRows.map((r) => `${r.chat_id}#${r.alert_key}`));
 
   let messages = 0, blocked = 0;
   const failures: string[] = [];

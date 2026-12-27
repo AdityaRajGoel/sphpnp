@@ -13,6 +13,7 @@
 // always leaves RESERVE unspent.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { allPages } from "../_shared/paging.ts";
 import { financialGrids, parseKeyStats, verifyGoogleFinance } from "../_shared/google-finance.ts";
 
 // 7 a day spends the 225 above RESERVE across a 30-day cycle; 8 ran dry around day 28.
@@ -66,15 +67,21 @@ Deno.serve(async (req) => {
   if (left === null) return json({ error: "could not read SerpApi's remaining searches; spending nothing" }, 500);
   const budget = Math.max(0, Math.min(PER_RUN, left - RESERVE));
 
-  const [{ data: universe, error: uErr }, { data: profiles, error: pErr }, { data: statements, error: sErr }] = await Promise.all([
-    supabase.from("screener_stocks").select("symbol"),
-    supabase.from("stock_profiles").select("symbol,key_metrics,fetched_at,last_attempt_error,google_finance_fetched_at,google_finance_attempted_at"),
-    supabase.from("stock_statements").select("symbol").eq("source", "indianapi"),
-  ]);
-  if (uErr || pErr || sErr) return json({ error: (uErr ?? pErr ?? sErr)!.message }, 500);
+  // Paged: one read held 1,000 of 3,275 profiles, so a company outside them looked never fetched
+  // and the month's searches went on the same names every day (AARTIIND, AAVAS, ... Dec 2026).
+  let universe: { symbol: string }[], profiles: Profile[], statements: { symbol: string }[];
+  try {
+    [universe, profiles, statements] = await Promise.all([
+      allPages<{ symbol: string }>((from, to) => supabase.from("screener_stocks").select("symbol").order("symbol").range(from, to)),
+      allPages<Profile>((from, to) => supabase.from("stock_profiles").select("symbol,key_metrics,fetched_at,last_attempt_error,google_finance_fetched_at,google_finance_attempted_at").order("symbol").range(from, to)),
+      allPages<{ symbol: string }>((from, to) => supabase.from("stock_statements").select("symbol").eq("source", "indianapi").order("symbol").order("statement").range(from, to)),
+    ]);
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
 
-  const bySymbol = new Map(((profiles ?? []) as Profile[]).map((p) => [p.symbol, p]));
-  const withStatements = new Set((statements ?? []).map((r: { symbol: string }) => r.symbol));
+  const bySymbol = new Map(profiles.map((p) => [p.symbol, p]));
+  const withStatements = new Set(statements.map((r) => r.symbol));
   const now = Date.now();
   const recent = (iso: string | null, days: number) => iso !== null && now - Date.parse(iso) < days * 86_400_000;
 
@@ -87,7 +94,7 @@ Deno.serve(async (req) => {
     return null;
   };
 
-  const queue = ((universe ?? []) as { symbol: string }[])
+  const queue = universe
     .map((r) => ({ symbol: r.symbol, rank: priority(r.symbol) }))
     .filter((r): r is { symbol: string; rank: number } => r.rank !== null)
     .sort((a, b) => a.rank - b.rank || a.symbol.localeCompare(b.symbol));

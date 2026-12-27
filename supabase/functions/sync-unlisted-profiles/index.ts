@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
 
   const [lists, known] = await Promise.all([
     Promise.all(SOURCES.map(async (s) => ({ source: s, urls: await sitemapUrls(s) }))),
-    supabase.from("unlisted_profiles").select("page_url,attempted_at").limit(2000),
+    supabase.from("unlisted_profiles").select("page_url,attempted_at").limit(1000),
   ]);
   if (known.error) return json({ error: `profiles read failed: ${known.error.message}` }, 500);
 

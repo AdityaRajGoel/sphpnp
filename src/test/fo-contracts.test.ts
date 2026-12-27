@@ -103,7 +103,7 @@ describe("getFoContracts", () => {
       ["from", ["option_chain_eod"]],
       ["select", ["symbol,spot,trade_date"]],
       ["order", ["trade_date", { ascending: false }]],
-      ["limit", [2000]],
+      ["limit", [1000]],
     ]);
   });
 

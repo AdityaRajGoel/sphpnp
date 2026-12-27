@@ -144,8 +144,9 @@ export async function fpiDaily(days = 90): Promise<FpiRow[]> {
   return out;
 }
 
+/** India's own monthly figures (CPI, WPI, IIP). The table also holds thousands of foreign rates, which would push these past the 1,000 rows one answer carries. */
 export async function macroSeries(): Promise<MacroPoint[]> {
-  return rows<MacroPoint>(table("macro_monthly").select("series,period,value,change_pct").order("period"));
+  return rows<MacroPoint>(table("macro_monthly").select("series,period,value,change_pct").eq("source", "mospi").order("period"));
 }
 
 export type BreadthDay = { trade_date: string; advances: number; declines: number; unchanged: number };

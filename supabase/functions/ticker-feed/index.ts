@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
   if (freshSymbols.length > 0) {
     const { data: income } = await supabase.from("fundamentals_income")
       .select("symbol,period_end,is_consolidated,source,revenue,profit_after_tax")
-      .in("symbol", freshSymbols).gte("period_end", addDays(today, -500)).limit(2000);
+      .in("symbol", freshSymbols).gte("period_end", addDays(today, -500)).limit(1000);
     for (const symbol of freshSymbols) {
       const s = resultsSummary(((income ?? []) as (IncomeRow & { symbol: string })[]).filter((r) => r.symbol === symbol));
       if (!s) continue;

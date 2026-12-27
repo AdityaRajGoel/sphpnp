@@ -14,7 +14,7 @@ export const INDEX_SYMBOLS = new Set(["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNI
 export async function getFoContracts(): Promise<FoContract[]> {
   const [lots, chains] = await Promise.all([
     table("fo_lot_sizes").select("symbol,underlying,lot_size").order("symbol").limit(1000),
-    table("option_chain_eod").select("symbol,spot,trade_date").order("trade_date", { ascending: false }).limit(2000),
+    table("option_chain_eod").select("symbol,spot,trade_date").order("trade_date", { ascending: false }).limit(1000),
   ]);
   if (lots.error) throw new Error(lots.error.message);
   const spots = new Map<string, { spot: number; date: string }>();

@@ -11,6 +11,7 @@
 // names the company.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { allPages } from "../_shared/paging.ts";
 import { actionsForStock, parseSebiRows, searchName, type SebiAction, type SebiActionCategory } from "../_shared/sebi-actions.ts";
 
 const JOB = "sebi-actions";
@@ -61,17 +62,22 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  const [{ data: universe, error: uErr }, { data: profiles }, { data: cursorRow }] = await Promise.all([
-    supabase.from("screener_stocks").select("symbol,name").order("symbol"),
-    supabase.from("stock_profiles").select("symbol,company_name"),
-    supabase.from("sync_cursors").select("cursor").eq("job", JOB).maybeSingle(),
-  ]);
-  if (uErr) return json({ error: uErr.message }, 500);
+  // Paged: one read held 1,000 of 3,275 legal names, and the rest were searched by the short one.
+  let universe: { symbol: string; name: string }[], profiles: { symbol: string; company_name: string | null }[];
+  try {
+    [universe, profiles] = await Promise.all([
+      allPages<{ symbol: string; name: string }>((from, to) => supabase.from("screener_stocks").select("symbol,name").order("symbol").range(from, to)),
+      allPages<{ symbol: string; company_name: string | null }>((from, to) => supabase.from("stock_profiles").select("symbol,company_name").order("symbol").range(from, to)),
+    ]);
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
+  const { data: cursorRow } = await supabase.from("sync_cursors").select("cursor").eq("job", JOB).maybeSingle();
 
   // IndianAPI's full legal name where we have it: the screener's is often
   // abbreviated ("Life Insurance Corp"), and SEBI titles use the legal name.
-  const fullName = new Map((profiles ?? []).filter((p) => p.company_name).map((p) => [p.symbol, p.company_name as string]));
-  const stocks = (universe ?? []).map((r: { symbol: string; name: string }) => ({ symbol: r.symbol, name: fullName.get(r.symbol) ?? r.name }));
+  const fullName = new Map(profiles.filter((p) => p.company_name).map((p) => [p.symbol, p.company_name as string]));
+  const stocks = universe.map((r) => ({ symbol: r.symbol, name: fullName.get(r.symbol) ?? r.name }));
   const start = cursorRow?.cursor ? stocks.findIndex((s) => s.symbol === cursorRow.cursor) + 1 : 0;
   const batch = stocks.slice(start, start + STOCKS_PER_RUN);
 

@@ -20,6 +20,7 @@ import {
   BSE_HEADERS, BSE_MAX_PAGES, bseAnnouncementsUrl, bsePagesToFetch, mergeBsePages, type BseAnnouncement,
 } from "../_shared/bse.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
+import { allPages } from "../_shared/paging.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -41,11 +42,14 @@ type Universe = { codeOf: Map<string, string>; symbols: string[] };
 
 /** Every tracked stock with a six-digit BSE code, symbols sorted for the cursor. */
 async function universe(supabase: SupabaseClient): Promise<Universe | string> {
-  const { data, error } = await supabase.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null);
-  if (error) return `profiles: ${error.message}`;
-  const codeOf = new Map(
-    (data ?? []).filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [p.symbol as string, String(p.bse_code)]),
-  );
+  // Paged: one read stopped at 1,000 of the 2,549 companies with a code.
+  let profiles: { symbol: string; bse_code: string | null }[];
+  try {
+    profiles = await allPages((from, to) => supabase.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null).order("symbol").range(from, to));
+  } catch (e) {
+    return `profiles: ${(e as Error).message}`;
+  }
+  const codeOf = new Map(profiles.filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [p.symbol, String(p.bse_code)]));
   return { codeOf, symbols: [...codeOf.keys()].sort() };
 }
 

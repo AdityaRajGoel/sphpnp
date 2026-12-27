@@ -140,8 +140,10 @@ const foVolatilityFor = (ctx: Ctx) => async (date: string) =>
   await upsert(ctx.sb, "fo_volatility_daily", parseFoVolatility(await fetchText(`${ARCHIVE}/archives/nsccl/volt/FOVOLT_${ddmmyyyy(date)}.csv`)), "trade_date,symbol");
 
 async function bseCodes(sb: SupabaseClient): Promise<Map<string, string>> {
-  const { data } = await sb.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null);
-  return new Map((data ?? []).filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [String(p.bse_code), p.symbol as string]));
+  // Paged: one read stopped at 1,000 of the 2,549 companies with a code, so the rest had no BSE bars.
+  const profiles = await allPages<{ symbol: string; bse_code: string | null }>((from, to) =>
+    sb.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null).order("symbol").range(from, to));
+  return new Map(profiles.filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [String(p.bse_code), p.symbol]));
 }
 
 const eqEodFor = (ctx: Ctx, codes: Map<string, string>) => async (date: string) => {
