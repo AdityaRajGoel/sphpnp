@@ -1,0 +1,89 @@
+{
+ "timestamp": "28-Dec-2026 16:00:00",
+ "data": [
+  {
+   "symbol": "SGBAUG28V",
+   "issue_price": "5284",
+   "ltP": "12380",
+   "prevClose": "12485.41",
+   "per": "-0.84",
+   "qty": "1318",
+   "trdVal": "16306493.7",
+   "wkhi": "18800",
+   "wklo": "12152",
+   "perChange365d": -16.42,
+   "perChange30d": -2.26,
+   "maturityDate": "UG28V"
+  },
+  {
+   "symbol": "SGBJU29III",
+   "issue_price": "4839",
+   "ltP": "12399.96",
+   "prevClose": "12431.44",
+   "per": "-0.25",
+   "qty": "650",
+   "trdVal": "8043782.5",
+   "wkhi": "18593.26",
+   "wklo": "12235",
+   "perChange365d": -15.9,
+   "perChange30d": -2.31,
+   "maturityDate": "29III"
+  },
+  {
+   "symbol": "SGBDC27VII",
+   "issue_price": "3745",
+   "ltP": "12379.99",
+   "prevClose": "12600",
+   "per": "-1.75",
+   "qty": "142",
+   "trdVal": "1750784.74",
+   "wkhi": "18800.09",
+   "wklo": "12200",
+   "perChange365d": -17.41,
+   "perChange30d": -2.45,
+   "maturityDate": "27VII"
+  },
+  {
+   "symbol": "SGBN28VIII",
+   "issue_price": "5127",
+   "ltP": "12389.99",
+   "prevClose": "12465",
+   "per": "-0.60",
+   "qty": "117",
+   "trdVal": "1447206.93",
+   "wkhi": "19000",
+   "wklo": "12110.01",
+   "perChange365d": -15.9,
+   "perChange30d": -1.91,
+   "maturityDate": "8VIII"
+  },
+  {
+   "symbol": "SGBDEC26",
+   "issue_price": "3069",
+   "ltP": "12382.63",
+   "prevClose": "12460",
+   "per": "-0.62",
+   "qty": "111",
+   "trdVal": "1373800.38",
+   "wkhi": "18999",
+   "wklo": "11851",
+   "perChange365d": -21.17,
+   "perChange30d": -1.72,
+   "maturityDate": "DEC26"
+  },
+  {
+   "symbol": "SGBJ28VIII",
+   "issue_price": "3966",
+   "ltP": "12400",
+   "prevClose": "12499",
+   "per": "-0.79",
+   "qty": "16",
+   "trdVal": "197536.96",
+   "wkhi": "18897.99",
+   "wklo": "12101",
+   "perChange365d": -15.74,
+   "perChange30d": -2.05,
+   "maturityDate": "8VIII"
+  }
+ ]
+}

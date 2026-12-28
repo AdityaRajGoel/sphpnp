@@ -31,6 +31,8 @@ const toolLinks: FooterLink[] = [
   { label: "FII & DII Data", href: "/fii-dii-data" },
   { label: "Global Markets", href: "/global-markets" },
   { label: "Mutual Funds", href: "/mutual-funds" },
+  { label: "ETFs", href: "/etfs" },
+  { label: "Bonds", href: "/bonds" },
   { label: "NPS", href: "/nps" },
   { label: "Stock Screener", href: "/screener" },
   { label: "F&O Dashboard", href: "/fno" },

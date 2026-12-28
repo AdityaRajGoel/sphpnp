@@ -70,7 +70,7 @@ export default function EconomyPage() {
       seoTitle="India Economy: Inflation, GDP, IIP and RBI Rates"
       seoDescription="India's economy in one place: inflation, industrial output, GDP growth, unemployment, RBI policy rates and foreign investor flows, with sources and dates."
       title="India's economy, in the published numbers"
-      description="Growth, inflation, industrial output and jobs from MoSPI and the World Bank, the RBI's policy rates, and foreign investor flows. Every chart names its source and the date it runs to."
+      description="Growth, inflation, industry and jobs from MoSPI and the World Bank, RBI rates and foreign flows. Every chart names its source and date."
       crumbs={crumbs}
       faq={FAQ_ITEMS}
       faqTitle="India economy data: common questions"

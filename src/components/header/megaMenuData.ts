@@ -97,9 +97,10 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "Commodities", href: "/commodities", icon: Gem, description: "MCX prices and ten-year research" },
           { label: "Mandi Prices", href: "/commodities/mandi-prices", icon: Percent, description: "24 crops beside their support price" },
-          { label: "Forex Reserves", href: "/economy/reserves", icon: Banknote, description: "The RBI's weekly figure and what is in it" },
           { label: "Currency Futures", href: "/markets/currency", icon: Landmark, description: "USDINR, EURINR, GBPINR, JPYINR" },
+          { label: "Mutual Fund Returns", href: "/mutual-funds", icon: PieChart, description: "Every fund beside its category" },
           { label: "ETFs", href: "/etfs", icon: Briefcase, description: "Price against NAV, premium and discount" },
+          { label: "Bonds", href: "/bonds", icon: Building2, description: "Government, state, company and gold bonds" },
           { label: "NPS", href: "/nps", icon: Landmark, description: "Pension fund NAVs by tier and asset class" },
         ],
       },
@@ -287,7 +288,7 @@ const pathOf = (href: string) => href.split("#")[0];
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
   IPO: ["/ipo"],
-  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data"],
+  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/nps"],
   Global: ["/global-markets"],
   Learn: ["/learn"],
 };

@@ -1,0 +1,80 @@
+{
+ "timeStamp": "28-Dec-2026 16:00:27",
+ "data": [
+  {
+   "symbol": "82HUDCO27",
+   "series": "N2",
+   "isin": "INE031A07840",
+   "coupr": "8.2",
+   "face_value": "1000",
+   "maturity_date": "05-Mar-2027",
+   "credit_rating": null,
+   "close": "1069",
+   "ltP": "1065",
+   "per": "-0.37",
+   "qtycsv": 10350,
+   "trdValcsv": 11024095.5,
+   "nxtip_date": "-"
+  },
+  {
+   "symbol": "734IRFC28",
+   "series": "N4",
+   "isin": "INE053F07579",
+   "coupr": "7.34",
+   "face_value": "1000",
+   "maturity_date": "19-Feb-2028",
+   "credit_rating": "AAA/Stable/",
+   "close": "1030.8",
+   "ltP": "1027.49",
+   "per": "-0.32",
+   "qtycsv": 7251,
+   "trdValcsv": 7396600.08,
+   "nxtip_date": "15-Oct-2013"
+  },
+  {
+   "symbol": "1015SCL28A",
+   "series": "AL",
+   "isin": "INE148I07OH5",
+   "coupr": "10.15",
+   "face_value": "400",
+   "maturity_date": "23-Mar-2028",
+   "credit_rating": "AA/Stable, AA/Stable",
+   "close": "492",
+   "ltP": "425",
+   "per": "-13.62",
+   "qtycsv": 500,
+   "trdValcsv": 212500,
+   "nxtip_date": "-"
+  },
+  {
+   "symbol": "747RIL31",
+   "series": "N0",
+   "isin": "INE002A08708",
+   "coupr": "7.47",
+   "face_value": "100000",
+   "maturity_date": "16-Sep-2031",
+   "credit_rating": "AAA/Stable, AAA/Stable",
+   "close": "100000",
+   "ltP": null,
+   "per": null,
+   "qtycsv": 0,
+   "trdValcsv": null,
+   "nxtip_date": "16-Sep-2027"
+  },
+  {
+   "symbol": "0ABCL30",
+   "series": "N0",
+   "isin": "INE674K07192",
+   "coupr": "0",
+   "face_value": "100000",
+   "maturity_date": "13-Nov-2030",
+   "credit_rating": "AAA/STABLE, AAA/STABLE",
+   "close": "100000",
+   "ltP": null,
+   "per": null,
+   "qtycsv": 0,
+   "trdValcsv": null,
+   "nxtip_date": "-"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import { toMotionConfigValue } from "@/lib/motion-preference";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 
 import useScrollToHash, { applyNavigationScroll, scrollMemoryKey } from "@/hooks/useScrollToHash";
-import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import SiteSearch from "@/components/search/SiteSearch";
 import { useLocation, useNavigationType } from "react-router-dom";
 import SmartPopup from "@/components/SmartPopup";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -27,12 +27,12 @@ import AskAI from "@/components/assistant/AskAI";
 
 const PageTracker = () => { usePageTracking(); return null; };
 const ScrollToHash = () => { useScrollToHash(); return null; };
-const KeyboardShortcuts = () => { useKeyboardShortcuts(); return null; };
 
 // Eagerly load the home page for fastest FCP
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { EASE_OUT } from "@/lib/motion";
+import { BOND_SECTIONS } from "@/lib/bond-sections";
 
 // Lazy load all other pages
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -106,6 +106,9 @@ const ScreensPage = lazy(() => import("./pages/ScreensPage"));
 const ResultsCalendarPage = lazy(() => import("./pages/ResultsCalendarPage"));
 const BeforeResultsPage = lazy(() => import("./pages/BeforeResultsPage"));
 const EtfsPage = lazy(() => import("./pages/EtfsPage"));
+const BondsPage = lazy(() => import("./pages/BondsPage"));
+const BondListPage = lazy(() => import("./pages/BondListPage"));
+const GoldBondsPage = lazy(() => import("./pages/GoldBondsPage"));
 const CurrencyDerivativesPage = lazy(() => import("./pages/CurrencyDerivativesPage"));
 const FoVolatilityPage = lazy(() => import("./pages/FoVolatilityPage"));
 const DeliveryPage = lazy(() => import("./pages/DeliveryPage"));
@@ -280,6 +283,12 @@ const AnimatedRoutes = () => {
         <Route path="/results-calendar" element={<ResultsCalendarPage />} />
         <Route path="/before-results" element={<BeforeResultsPage />} />
         <Route path="/etfs" element={<EtfsPage />} />
+        <Route path="/bonds" element={<BondsPage />} />
+        <Route path="/bonds/government" element={<BondListPage key="government" section={BOND_SECTIONS[0]} />} />
+        <Route path="/bonds/treasury-bills" element={<BondListPage key="bills" section={BOND_SECTIONS[1]} />} />
+        <Route path="/bonds/state" element={<BondListPage key="state" section={BOND_SECTIONS[2]} />} />
+        <Route path="/bonds/company" element={<BondListPage key="company" section={BOND_SECTIONS[3]} />} />
+        <Route path="/bonds/gold" element={<GoldBondsPage />} />
         <Route path="/markets/currency" element={<CurrencyDerivativesPage />} />
         <Route path="/markets/volatility" element={<FoVolatilityPage />} />
         <Route path="/markets/delivery" element={<DeliveryPage />} />
@@ -438,10 +447,10 @@ const App = () => (
             <PageTracker />
             <ScrollToHash />
             <SmoothScroll />
-            <KeyboardShortcuts />
             <SmartPopup />
             <CookieConsent />
             <AskAI />
+            <SiteSearch />
             <MobileTabBar />
             <ErrorBoundary>
               <Suspense fallback={<PageFallback />}>

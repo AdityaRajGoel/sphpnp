@@ -7,6 +7,8 @@ describe("header menu", () => {
     expect(activeSection("/ipo/acme-ltd")).toBe("IPO");
     expect(activeSection("/ipo-pipeline")).toBe("Markets");
     expect(activeSection("/stock/RELIANCE")).toBe("Markets");
+    // Services lists mutual funds too, but the pages are research.
+    expect(["/mutual-funds", "/mutual-funds/hdfc-flexi-cap-fund", "/bonds/gold", "/etfs", "/nps"].map((p) => activeSection(p))).toEqual(Array(5).fill("Markets"));
     expect(activeSection("/indices/nifty-50")).toBe("Markets");
     expect(activeSection("/learn/what-is-a-demat-account")).toBe("Learn");
     expect(activeSection("/brokerage-calculator")).toBe("Tools");

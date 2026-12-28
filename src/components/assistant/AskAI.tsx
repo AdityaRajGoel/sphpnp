@@ -1,29 +1,28 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
-import { ASK_AI_EVENT } from "./ask-ai-events";
+import { ASK_AI_EVENT, askAIHidden } from "./ask-ai-events";
 
 // The panel (markdown renderer, Radix dialog, Supabase call) loads on first use, so the
 // launcher is all the main bundle carries.
 const loadPanel = () => import("./AssistantPanel");
 const AssistantPanel = lazy(loadPanel);
 
-/** Pages where an assistant would get in the way: sign-in, admin, the account flow. */
-const HIDDEN = /^\/(auth|admin|reset-password|banner-manager|open-account)/;
-
 const AskAI = () => {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // A question handed over by the site search, asked once the panel is there.
+  const [question, setQuestion] = useState<string | null>(null);
 
-  // The phone tab bar's Ask AI button opens the same panel.
+  // The phone tab bar and the site search open the same panel.
   useEffect(() => {
-    const onOpen = () => { setMounted(true); setOpen(true); };
+    const onOpen = (e: Event) => { setMounted(true); setOpen(true); setQuestion((e as CustomEvent<string | undefined>).detail ?? null); };
     window.addEventListener(ASK_AI_EVENT, onOpen);
     return () => window.removeEventListener(ASK_AI_EVENT, onOpen);
   }, []);
 
-  if (HIDDEN.test(pathname)) return null;
+  if (askAIHidden(pathname)) return null;
 
   return (
     <>
@@ -43,7 +42,7 @@ const AskAI = () => {
       )}
       {mounted && (
         <Suspense fallback={null}>
-          <AssistantPanel open={open} onOpenChange={setOpen} />
+          <AssistantPanel open={open} onOpenChange={setOpen} question={question} onAsked={() => setQuestion(null)} />
         </Suspense>
       )}
     </>

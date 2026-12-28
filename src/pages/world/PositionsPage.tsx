@@ -35,7 +35,7 @@ export default function PositionsPage({ market: slug }: { market: keyof typeof C
     <WorldPage
       title={copy.title}
       seoTitle={copy.seo}
-      description={`How funds and other speculators are placed in US futures on ${copy.what}: net position, the week's change and the two-year range.`}
+      description={`How funds are placed in US futures on ${copy.what}: net position, the week's change and the two-year range.`}
       market={market}
       crumb="Futures positions"
       state={found.isLoading ? "loading" : rows.length > 0 ? "ready" : "failed"}

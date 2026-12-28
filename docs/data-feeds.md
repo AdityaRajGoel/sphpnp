@@ -59,6 +59,41 @@ syncs already call are unaffected. Nifty Indices timed out.
 Re-run after a source breaks: `node --experimental-strip-types scripts/discover-endpoints.mts`
 (or the `discover-endpoints.yml` workflow); `DISCOVERY_TARGETS` takes a JSON list of pages.
 
+## Search and Ask AI
+
+`site_index` holds one row for everything on the site that has a name: companies in India and abroad, mutual funds and
+their categories, ETFs, indices, commodities, currencies, coins, gold bonds, IPOs and unlisted companies, each with the
+page it has. `sync-market-data {"dataset":"site_index"}` rebuilds it at 04:15, before the nightly site build, from the
+tables the other jobs fill (`_shared/site-index-read.ts` reads, `_shared/site-index.ts` makes the rows). It keeps the old
+list when fewer than 5,000 names come back, which would mean a table was read empty.
+
+- **Site search** (`src/components/search`, Ctrl or Cmd with K, or `/`): calls the database function `search_site`. The
+  site's own pages, tools and guides come from the list in `_shared/site-pages.ts`; a test holds that list to the menu,
+  the routes and the guides, so a new page has to be added there.
+- **Ask AI**: `_shared/assistant-lookup.ts` works out what a question names (`match_site_names`), reads the stored
+  figures on each and puts them, with their dates, first in the prompt. The links under an answer come from that lookup,
+  never from the model. A follow-up that names nothing is taken to be about the last question. What people ask is not logged.
+
+First deploy, in this order: the migration `20261229120000_site_index.sql` (after the fund and bond ones), copy the
+functions, run the dataset once, then build the site. Until the table is filled the search lists the site's pages only and
+Ask AI answers as it did before.
+
+## Bonds
+
+`/bonds` and its five lists read `nse_bonds`, `nse_gold_bonds` and the view `nse_bond_summary`. `sync-market-data` with
+`{"dataset":"bonds"}` fills them at 17:25 on trading days from four NSE files, listed at the top of `_shared/nse-bonds.ts`.
+
+First deploy, in this order: migration `20261229110000_nse_bonds.sql`; copy `sync-market-data/` and `_shared/nse-bonds.ts`;
+run the dataset once; install the cron line and `freshness.sh`; then build the site.
+
+- Only a day's traded bonds get a price. NSE also sends an old price for the others, without its date, and that is not stored.
+  `nse_bond_trades` keeps one row per bond per day it traded, because NSE has no open history of them.
+- Prices include accrued interest. Yields are worked out in `src/lib/bonds.ts` (30/360, interest twice a year)
+  for government and state bonds only: NSE has no interest dates for company bonds.
+- The credit rating in the company list is from the listing day and can be years out of date, so it is not stored.
+- About 35 old government bonds are missing from `DEBT.csv`. Their coupon and year come from the name, without a full date.
+- `maturityDate` in the gold bond list is a broken piece of the symbol, so the month is read from the symbol.
+
 ## Mutual fund pages
 
 `/mutual-funds/<fund>` puts a fund's direct and regular plans on one page. The address, group and category

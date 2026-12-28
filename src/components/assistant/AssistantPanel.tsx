@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import AiMarkdown from "@/components/ai/AiMarkdown";
-import { Check, Copy, Globe, Send, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Globe, Send, Sparkles, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DAILY_CAP_MESSAGE, isDailyCapError } from "@/lib/ai-limit";
 import { segmentTrack, segmentItem } from "@/components/ui/segmented";
 import {
-  MAX_INPUT_CHARS, contextFromPath, followUps, historyForRequest, loadMessages, saveMessages, storageKey, suggestedQuestions,
+  MAX_INPUT_CHARS, contextFromPath, followUps, historyForRequest, loadMessages, saveMessages, siteLinks, storageKey, suggestedQuestions,
   type AssistantLanguage, type AssistantMessage, type WebMode,
 } from "@/lib/assistant";
 
@@ -50,9 +50,15 @@ const Chip = ({ children, onClick, disabled }: { children: string; onClick: () =
   </button>
 );
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Asked as soon as the panel opens, then dropped by `onAsked`. */
+  question?: string | null;
+  onAsked?: () => void;
+};
 
-const AssistantPanel = ({ open, onOpenChange }: Props) => {
+const AssistantPanel = ({ open, onOpenChange, question = null, onAsked }: Props) => {
   const { pathname } = useLocation();
   const ctx = useMemo(() => contextFromPath(pathname), [pathname]);
   const key = storageKey(ctx);
@@ -62,6 +68,8 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
   const [language, setLanguage] = useState<AssistantLanguage>(readLanguage);
   const [web, setWeb] = useState<WebMode>("auto");
   const endRef = useRef<HTMLDivElement>(null);
+  /** The newest question. */
+  const askedRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const keyRef = useRef(key);
 
@@ -73,7 +81,12 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
   }, [key]);
 
   useEffect(() => { saveMessages(key, messages); }, [key, messages]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages, loading]);
+  // A new answer opens at the question it answers: scrolled to its end, a long one had to be scrolled back to be read.
+  useEffect(() => {
+    const answered = messages[messages.length - 1]?.role === "ai" && !loading;
+    if (answered) askedRef.current?.scrollIntoView({ block: "start" });
+    else endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, loading]);
 
   const ask = useCallback(async (question: string) => {
     const q = question.trim().slice(0, MAX_INPUT_CHARS);
@@ -89,7 +102,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
       });
       if (error || !data?.success || !data?.verdict) throw error ?? new Error(data?.error ?? "empty reply");
       if (keyRef.current !== askedKey) return;
-      setMessages((prev) => [...prev, { role: "ai", text: String(data.verdict), sources: Array.isArray(data.sources) ? data.sources : [], web: data.web, lang: language }]);
+      setMessages((prev) => [...prev, { role: "ai", text: String(data.verdict), sources: Array.isArray(data.sources) ? data.sources : [], links: siteLinks(data.links), web: data.web, lang: language }]);
     } catch (err) {
       console.error("Assistant error:", err);
       // At the daily cap a retry cannot help, so that message carries no Retry button.
@@ -103,10 +116,17 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
     }
   }, [key, loading, messages, pathname, language, web]);
 
+  useEffect(() => {
+    if (!open || !question) return;
+    onAsked?.();
+    void ask(question);
+  }, [open, question, onAsked, ask]);
+
   const clear = () => { setMessages([]); saveMessages(key, []); };
   const changeLanguage = (next: AssistantLanguage) => { setLanguage(next); writeLanguage(next); };
 
   const lastAi = [...messages].reverse().find((m) => m.role === "ai" && !m.failed);
+  const lastAsked = messages.map((m) => m.role).lastIndexOf("user");
   const lastQuestion = [...messages].reverse().find((m) => m.role === "user")?.text ?? "";
   const lastIsAnswer = messages[messages.length - 1]?.role === "ai" && !messages[messages.length - 1].failed;
 
@@ -152,7 +172,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
           <div role="log" aria-live="polite" aria-label="Conversation" className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.length === 0 && (
               <div className="space-y-3">
-                <p className="text-sm text-foreground">Ask about the market, an IPO, a stock, the economy, or how something works.</p>
+                <p className="text-sm text-foreground">Ask about any stock, fund, IPO, bond, commodity or foreign company, or how something works.</p>
                 <div className="flex flex-wrap gap-2">
                   {suggestedQuestions(ctx, language).map((q) => <Chip key={q} onClick={() => void ask(q)} disabled={loading}>{q}</Chip>)}
                 </div>
@@ -160,7 +180,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
             )}
 
             {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+              <div key={i} ref={i === lastAsked ? askedRef : undefined} className={m.role === "user" ? "flex scroll-mt-4 justify-end" : "flex justify-start"}>
                 <div className={`max-w-[92%] rounded-surface p-3 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-md bg-primary text-primary-foreground" : `rounded-bl-md border bg-card text-foreground ${m.failed ? "border-destructive/40" : "border-border"}`}`}>
                   {m.role === "ai" ? (
                     <>
@@ -168,6 +188,15 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
                         <AiMarkdown>{m.text}</AiMarkdown>
                       </div>
                       {m.web === "unavailable" && <p className="mt-2 text-xs text-muted-foreground">Live web results were not reachable, so this answer does not include recent news.</p>}
+                      {m.links && m.links.length > 0 && (
+                        <nav aria-label="Pages on this" className="mt-2 flex flex-wrap gap-1.5 border-t border-border pt-2">
+                          {m.links.map((l) => (
+                            <Link key={l.path} to={l.path} onClick={() => onOpenChange(false)} className="inline-flex max-w-full items-center gap-1 rounded-pill border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                              <span className="truncate">{l.title}</span> <ArrowRight className="h-3 w-3 shrink-0" aria-hidden />
+                            </Link>
+                          ))}
+                        </nav>
+                      )}
                       {m.sources && m.sources.length > 0 && (
                         <div className="mt-2 border-t border-border pt-2">
                           <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Globe className="h-3 w-3" aria-hidden /> Sources</p>
@@ -203,7 +232,7 @@ const AssistantPanel = ({ open, onOpenChange }: Props) => {
 
             {lastAi && lastIsAnswer && !loading && (
               <div className="flex flex-wrap gap-2 pt-1" aria-label="Follow-up questions">
-                {followUps(lastQuestion, ctx, language).map((q) => <Chip key={q} onClick={() => void ask(q)}>{q}</Chip>)}
+                {followUps(lastQuestion, ctx, language, lastAi.links).map((q) => <Chip key={q} onClick={() => void ask(q)}>{q}</Chip>)}
               </div>
             )}
             <div ref={endRef} />

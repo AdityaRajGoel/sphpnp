@@ -12,7 +12,7 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { EmptyState } from "@/components/markets/chart-kit";
 import { shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
-import { loadListed } from "@/lib/stock-search";
+import { loadListed } from "@/lib/listed-companies";
 import { MEASURE_FILTERS, MEASURE_LABEL, alsoFor, fetchSurveillance, filterRows, stagesOf, type MeasureFilter, type SurveillanceRow } from "@/lib/surveillance";
 
 const STALE_MS = 10 * 60_000;

@@ -1,0 +1,83 @@
+{
+ "timestamp": "28-Dec-2026 16:00:00",
+ "data": [
+  {
+   "symbol": "754PN31",
+   "series": "SG",
+   "isinCode": "IN2820260106",
+   "companyName": "Punjab State",
+   "faceValue": 100,
+   "issuedSize": 117692800,
+   "lastPrice": 97.41,
+   "previousClose": 96.28,
+   "pChange": 1.1736601578728707,
+   "totalTradedVolumecsv": 100,
+   "totalTradedValuecsv": 9741
+  },
+  {
+   "symbol": "695GS2061",
+   "series": "GS",
+   "isinCode": "IN0020210202",
+   "companyName": "Government of India",
+   "faceValue": 100,
+   "issuedSize": 14700000000,
+   "lastPrice": 91,
+   "previousClose": 90.4,
+   "pChange": 0.6637168141592921,
+   "totalTradedVolumecsv": 0,
+   "totalTradedValuecsv": 0
+  },
+  {
+   "symbol": "706GS2046",
+   "series": "GS",
+   "isinCode": "IN0020160068",
+   "companyName": "GOVERNMENT OF INDIA",
+   "faceValue": 100,
+   "issuedSize": 8500000000,
+   "lastPrice": 106.5,
+   "previousClose": 106,
+   "pChange": 0.4716981132075472,
+   "totalTradedVolumecsv": 11,
+   "totalTradedValuecsv": 1171.5
+  },
+  {
+   "symbol": "364D070127",
+   "series": "TB",
+   "isinCode": "IN002025Z401",
+   "companyName": "Government of India",
+   "faceValue": 100,
+   "issuedSize": 800000000,
+   "lastPrice": 99.55,
+   "previousClose": 99.2,
+   "pChange": 0.3528225806451613,
+   "totalTradedVolumecsv": 400,
+   "totalTradedValuecsv": 39820
+  },
+  {
+   "symbol": "667GS2035",
+   "series": "GS",
+   "isinCode": "IN0020210152",
+   "companyName": "Government of India",
+   "faceValue": 100,
+   "issuedSize": 12293500000,
+   "lastPrice": 94.35,
+   "previousClose": 94.22,
+   "pChange": 0.13797495223943962,
+   "totalTradedVolumecsv": 100,
+   "totalTradedValuecsv": 9435
+  },
+  {
+   "symbol": "765TS55A",
+   "series": "SG",
+   "isinCode": "IN4520260097",
+   "companyName": "Telangana State",
+   "faceValue": 100,
+   "issuedSize": 850000000,
+   "lastPrice": 100.32,
+   "previousClose": 100.32,
+   "pChange": 0,
+   "totalTradedVolumecsv": 0,
+   "totalTradedValuecsv": 0
+  }
+ ]
+}

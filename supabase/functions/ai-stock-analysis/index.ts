@@ -15,7 +15,7 @@ import { trimPromptKeepingTail } from "../_shared/prompt-trim.ts";
 import {
   CHAT_SYSTEM_PROMPT, SCOPE_REMINDER, buildAssistantPrompt, cleanRoute, fetchNewsSources, groundingSources, headlinesBlock,
   insertBeforeQuestion, newsQuery, offTopicReply, parseWebPreference, shouldUseWeb, symbolFromRoute, trimHistory, trimMessage,
-  type Source,
+  type SiteLink, type Source,
 } from "../_shared/chat-assist.ts";
 import { buildAssistantContext } from "../_shared/assistant-context.ts";
 
@@ -1496,12 +1496,16 @@ serve(async (req) => {
     ]);
     const enriched = { ...enrichedBase, companyRecord };
     let finalPrompt = "";
+    let siteLinks: SiteLink[] = [];
 
     if (isAssistant) {
-      console.log(`[AI Assistant] ${route}: "${chat_message.slice(0, 50)}..."`);
-      finalPrompt = buildAssistantPrompt({ context: await buildAssistantContext(sb, route), history: chat_history, message: chat_message });
+      // What people ask is not logged: a question can hold personal details.
+      const found = await buildAssistantContext(sb, route, chat_message, chat_history);
+      siteLinks = found.links;
+      console.log(`[AI Assistant] ${route}: ${chat_message.length} characters, ${siteLinks.length} pages found`);
+      finalPrompt = buildAssistantPrompt({ context: found.context, history: chat_history, message: chat_message });
     } else if (is_chat) {
-      console.log(`[AI Chat] ${stockData.symbol || 'unknown'}: "${chat_message?.slice(0, 50)}..."`);
+      console.log(`[AI Chat] ${stockData.symbol || 'unknown'}: ${chat_message?.length ?? 0} characters`);
       finalPrompt = buildChatPrompt(enriched, context || "", chat_history, chat_message);
     } else {
       console.log(`[AI Report] ${stockData.symbol} @ ₹${enriched.price} (${enriched.changePct}%) | Data: ${enriched.dataSource} | RSI: ${enriched.rsiVal} | MACD: ${enriched.macd.trend}`);
@@ -1680,6 +1684,7 @@ serve(async (req) => {
       result = { ...result, result: offTopic };
       webSources = [];
       webState = "off";
+      siteLinks = [];
     }
 
     console.log(`✓ Analysis served by ${result.model}${webSearchEnabled ? ' [Web Grounded]' : ''}`);
@@ -1704,7 +1709,7 @@ serve(async (req) => {
         success: true,
         verdict: result.result,
         model: result.model,
-        ...(is_chat ? { sources: webSources, web: webState } : {}),
+        ...(is_chat ? { sources: webSources, web: webState, links: siteLinks } : {}),
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

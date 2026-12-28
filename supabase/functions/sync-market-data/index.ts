@@ -3,7 +3,7 @@
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
-//          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs"
+//          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "site_index"
 //          | "gift_nifty" | "macro_ingest", backfill?: true, rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
@@ -29,6 +29,9 @@ import {
 } from "../_shared/market-files.ts";
 import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFpiSectorFortnightly, parseNseEventCalendar, type MacroMonthly } from "../_shared/market-extra.ts";
 import { parseAnnouncementsJson, parseCreditRatings, parseSast, ratingSymbolLookup } from "../_shared/nse-filings.ts";
+import { lastTrade, parseCompanyTrades, parseDebtList, parseGoldBonds, parseGovernmentTrades, withGovernmentList } from "../_shared/nse-bonds.ts";
+import { siteEntries } from "../_shared/site-index.ts";
+import { readSiteSources } from "../_shared/site-index-read.ts";
 import { parseEtfs } from "../_shared/nse-etf.ts";
 import { allPages } from "../_shared/paging.ts";
 import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
@@ -102,6 +105,52 @@ async function latestFile(urlFor: (iso: string) => string, days = 7, headers?: R
     await sleep(600);
   }
   return null;
+}
+
+const MIN_BONDS = 4000;
+const MIN_GOLD_BONDS = 20;
+
+/** Every listed bond, and the day's trades on top of the last price each one had. */
+/** Stocks, funds and foreign companies come to about 9,000; far fewer means a table was read empty. */
+const MIN_SITE_ENTRIES = 5_000;
+
+async function syncBonds(sb: SupabaseClient) {
+  const listed = parseDebtList(await fetchText(`${ARCHIVE}/content/equities/DEBT.csv`));
+  const government = await fetchJson("https://www.nseindia.com/api/liveBonds-traded-on-cm?type=gsec");
+  const company = await fetchJson("https://www.nseindia.com/api/liveBonds-traded-on-cm?type=bonds");
+  const gold = parseGoldBonds(await fetchJson("https://www.nseindia.com/api/sovereign-gold-bonds"));
+  const updated_at = new Date().toISOString();
+  const bonds = withGovernmentList(listed, government).map((b) => ({ ...b, updated_at }));
+  if (listed.length < MIN_BONDS || gold.bonds.length < MIN_GOLD_BONDS) return { rows: 0, note: `only ${listed.length} bonds and ${gold.bonds.length} gold bonds parsed - kept the previous lists` };
+
+  const byCode = new Map([...parseGovernmentTrades(government), ...parseCompanyTrades(company)].map((t) => [t.code, t]));
+  const goldByCode = new Map(gold.trades.map((t) => [t.code, t]));
+  const goldRows = gold.bonds.map((b) => ({ ...b, updated_at }));
+  // The lists first, without a price, so a bond that did not trade keeps its last one; then the ones that did.
+  const rows = await upsert(sb, "nse_bonds", bonds, "isin") + await upsert(sb, "nse_gold_bonds", goldRows, "symbol");
+  await upsert(sb, "nse_bonds", bonds.flatMap((b) => { const t = byCode.get(b.isin); return t ? [{ ...b, ...lastTrade(t) }] : []; }), "isin");
+  await upsert(sb, "nse_gold_bonds", goldRows.flatMap((b) => { const t = goldByCode.get(b.symbol); return t ? [{ ...b, ...lastTrade(t) }] : []; }), "symbol");
+  const known = new Set(bonds.map((b) => b.isin));
+  const trades = [...[...byCode.values()].filter((t) => known.has(t.code)), ...gold.trades];
+  await upsert(sb, "nse_bond_trades", trades, "code,trade_date");
+  // Repaid bonds drop off the lists; their trades stay.
+  const gone = new Date(Date.now() - 5 * 86_400_000).toISOString();
+  for (const table of ["nse_bonds", "nse_gold_bonds"]) {
+    const { error } = await sb.from(table).delete().lt("updated_at", gone);
+    if (error) throw new Error(`${table}: ${error.message}`);
+  }
+  return { rows, traded: trades.length };
+}
+
+/** Rebuild the list of names behind the site search and Ask AI. */
+async function syncSiteIndex(sb: SupabaseClient) {
+  const entries = siteEntries(await readSiteSources(sb));
+  if (entries.length < MIN_SITE_ENTRIES) return { rows: 0, note: `only ${entries.length} names found - kept the previous list` };
+  const updated_at = new Date().toISOString();
+  const rows = await upsert(sb, "site_index", entries.map((e) => ({ ...e, updated_at })), "kind,code");
+  const { error } = await sb.from("site_index").delete().lt("updated_at", updated_at);
+  if (error) throw new Error(`site_index: ${error.message}`);
+  return { rows };
 }
 
 type Ctx = { sb: SupabaseClient; started: number };
@@ -520,6 +569,10 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       await sb.from("nse_etfs").delete().lt("updated_at", new Date(Date.now() - 3 * 86_400_000).toISOString());
       return { rows: written, with_nav: rows.filter((r) => r.nav !== null).length };
     }
+    case "bonds":
+      return await syncBonds(sb);
+    case "site_index":
+      return await syncSiteIndex(sb);
     case "lot_sizes": {
       const rows = parseLotSizes(await fetchText(`${ARCHIVE}/content/fo/fo_mktlots.csv`)).map((r) => ({ ...r, as_of: today }));
       return { rows: await upsert(sb, "fo_lot_sizes", [...new Map(rows.map((r) => [r.symbol, r])).values()], "symbol") };

@@ -12,6 +12,8 @@ export const MAX_HEADLINES = 8;
 
 export type Source = { title: string; url: string; date: string | null };
 export type ChatTurn = { role: "user" | "ai"; text: string };
+/** A page of this site that holds more on what was asked. */
+export type SiteLink = { title: string; path: string };
 
 /** What a model answers, alone, to a question outside the assistant's scope; replaced by offTopicReply. */
 export const OFF_TOPIC_MARKER = "OFF_TOPIC";
@@ -30,8 +32,9 @@ SCOPE (check this before anything else):
 WHAT YOU ANSWER:
 - General market, finance and concept questions, from general knowledge: definitions, how stocks, F&O, IPOs (price band, lot, GMP, allotment, listing), mutual funds and SIPs, bonds, taxes on equity (STCG, LTCG, STT, F&O income), demat and trading accounts, margin, circuits, settlement, indices, and how Indian markets (NSE, BSE, SEBI, RBI) are structured. Answer these fully and directly; do not refuse a finance question because no stock is open.
 - Questions about the stock or page you are given, using the CONTEXT: quote its figures exactly, in rupees with Indian grouping (lakh, crore).
-- Questions about the site's data (index levels, FII/DII flows, IPOs, repo rate, CPI) using the CONTEXT when it holds them.
-- Comparisons of two companies or concepts: explain the differences in general terms and use the figures you have.
+- Questions about the site's data (stocks, mutual funds and their category medians, ETFs, bonds, indices, commodities, currencies, crypto, foreign companies, IPOs, FII/DII flows, repo rate, CPI) using the CONTEXT when it holds them. "Figures stored on what the question is about" is the site's own data on what the reader named: answer from it first.
+- Comparisons of two companies, funds or concepts: set the figures you have side by side and explain the differences in general terms. A higher past return is not a reason to prefer one; say that past returns do not predict future ones when you quote a fund's.
+- Pages of this site that hold more are linked under your answer automatically. Do not write web addresses or tell the reader to click a link.
 - If WEB RESULTS are supplied (headlines with dates), use them for news and recent events and say which headline a point comes from. You only have headlines, not articles, so do not claim details beyond what a headline states.
 
 DATA RULES:
@@ -191,6 +194,8 @@ export type AssistantData = {
   cpi: { period: string; change_pct: number | null } | null;
   stock: { symbol: string; trade_date: string; close: number | null; change_pct: number | null; high_52: number | null; low_52: number | null; pe: number | null; market_cap_cr: number | null } | null;
   companyRecord: string;
+  /** Figures on what the question names, from assistant-lookup.ts. */
+  asked?: string;
 };
 
 const n = (v: number | null | undefined, digits = 2) => (v == null || !Number.isFinite(Number(v)) ? "N/A" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: digits }));
@@ -198,13 +203,18 @@ const n = (v: number | null | undefined, digits = 2) => (v == null || !Number.is
 const PAGE_LABELS: [RegExp, string][] = [
   [/^\/$/, "the home page"], [/^\/ipo/, "the IPO section"], [/^\/economy/, "the economy hub"],
   [/^\/news/, "the news hub"], [/^\/stock\//, "a stock page"], [/^\/markets|^\/market-pulse|^\/fno/, "the markets section"],
-  [/^\/(sip|brokerage|margin)/, "a calculator page"],
+  [/^\/mutual-funds\/./, "a mutual fund's page"], [/^\/mutual-funds/, "the mutual funds section"], [/^\/etfs/, "the ETF list"], [/^\/bonds/, "the bonds section"], [/^\/nps/, "the NPS section"],
+  [/^\/global-markets\/[^/]+\/./, "the page of a foreign company, index, commodity or currency"], [/^\/global-markets/, "the global markets section"],
+  [/^\/commodities/, "the commodities section"], [/^\/unlisted-space/, "the unlisted shares section"], [/^\/(indices|sectors)/, "the indices section"], [/^\/(screener|screens|compare|52-week)/, "a stock research tool"],
+  [/calculator|^\/tax-saving/, "a calculator page"], [/^\/(learn|help)/, "the learning section"],
 ];
 const pageLabel = (route: string) => PAGE_LABELS.find(([re]) => re.test(route))?.[1] ?? `the page ${route}`;
 
 /** The site's own latest figures, as the CONTEXT section of an assistant prompt. */
 export function formatAssistantContext(d: AssistantData, route: string): string {
   const out: string[] = [`The reader is on ${pageLabel(route)} (${route}).`];
+  // First, because a long prompt is cut from the end of the context.
+  if (d.asked) out.push(`Figures stored on what the question is about:\n${d.asked}\n\nThe market:`);
   const latest = new Map<string, AssistantData["indices"][number]>();
   for (const r of d.indices) if (!latest.has(r.index_name) || r.trade_date > latest.get(r.index_name)!.trade_date) latest.set(r.index_name, r);
   for (const r of latest.values()) out.push(`${r.index_name}: ${n(r.close)} (${r.change_pct == null ? "change N/A" : `${n(r.change_pct)}%`}) as of ${r.trade_date}`);

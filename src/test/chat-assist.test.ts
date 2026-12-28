@@ -122,6 +122,12 @@ describe("assistant context and prompt", () => {
     expect(c).toContain("RBI repo rate: 5.25%");
     expect(c).toContain("year on year for the month of 2026-10: 6.09%");
   });
+  it("puts what the question is about ahead of the market, so a long prompt keeps it", () => {
+    const c = formatAssistantContext({ ...DATA, asked: "HDFC Bank: close ₹1,012" }, "/mutual-funds/abc");
+    expect(c).toContain("a mutual fund's page");
+    expect(c.indexOf("HDFC Bank: close")).toBeLessThan(c.indexOf("NIFTY 50"));
+    expect(formatAssistantContext(DATA, "/")).not.toContain("what the question is about");
+  });
   it("adds the stock on a stock page", () => {
     const c = formatAssistantContext({ ...DATA, stock: { symbol: "TCS", trade_date: "2026-12-11", close: 3500, change_pct: 1.2, high_52: 4000, low_52: 3000, pe: null, market_cap_cr: 1270000 } }, "/stock/TCS");
     expect(c).toContain("Stock TCS (as of 2026-12-11): close ₹3,500");

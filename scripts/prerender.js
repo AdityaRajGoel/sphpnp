@@ -62,6 +62,12 @@ const routes = [
   '/results-calendar',
   '/before-results',
   '/etfs',
+  '/bonds',
+  '/bonds/government',
+  '/bonds/treasury-bills',
+  '/bonds/state',
+  '/bonds/company',
+  '/bonds/gold',
   '/markets/currency',
   '/markets/volatility',
   '/markets/delivery',
@@ -226,7 +232,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Foreign prices come from a source that can be down. The page then says so and the

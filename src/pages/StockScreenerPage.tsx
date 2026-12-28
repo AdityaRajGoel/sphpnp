@@ -36,7 +36,7 @@ import { buildMetricRows, parseRules, passesRules, serializeRules, METRIC_BY_ID,
 import { evaluateQuery, parseQuery } from "@/lib/screener-query";
 import { parseScanIds, passesScans, scanCounts, SCAN_GROUPS, type ScanGroup } from "@/lib/screener-scans";
 import StockHeatmap from "@/components/StockHeatmap";
-import GlobalStockSearch from "@/components/GlobalStockSearch";
+import { openSiteSearch } from "@/components/search/site-search-events";
 import IpoSearchMatches from "@/components/ipo/IpoSearchMatches";
 import MarketMovers from "@/components/MarketMovers";
 import BulkBlockDeals from "@/components/BulkBlockDeals";
@@ -470,7 +470,9 @@ const StockScreenerPage = () => {
 
         {/* Market context first: any-stock search, snapshot, movers, deals and circuits.
             The screen (filters, then the list) follows it; movers and deals come after the list. */}
-        <GlobalStockSearch className="mb-6" />
+        <button type="button" onClick={openSiteSearch} aria-haspopup="dialog" className="mb-6 flex h-11 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Search className="h-4 w-4 shrink-0" aria-hidden /> Search any stock, fund or index <kbd aria-hidden="true" className="ml-auto hidden font-mono text-xs sm:inline">⌘K</kbd>
+        </button>
 
         {/* Exchange-style market snapshot */}
         <MarketSnapshot />

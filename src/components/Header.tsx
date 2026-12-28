@@ -1,10 +1,11 @@
-import { Phone, Mail, Menu, X as XIcon, Star, ChevronDown } from "lucide-react";
+import { Phone, Mail, Menu, X as XIcon, Search, Star, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useRef, useCallback, useEffect, type KeyboardEvent, type MouseEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import BrandLogo from "@/components/BrandLogo";
 import { Link, useLocation } from "react-router-dom";
 import ThemeToggle from "@/components/ThemeToggle";
+import { openSiteSearch } from "@/components/search/site-search-events";
 import MotionToggle from "@/components/MotionToggle";
 import MegaDropdown from "@/components/header/MegaDropdown";
 import MobileMenu from "@/components/header/MobileMenu";
@@ -210,7 +211,7 @@ const Header = () => {
                     onMouseEnter={() => (item.groups ? handleMouseEnter(item.label) : setActiveMenu(null))}
                     onMouseLeave={handleMouseLeave}
                   >
-                    <div className={`flex min-h-[48px] items-center whitespace-nowrap rounded-md px-2 text-sm font-medium transition-colors hover:bg-muted/50 2xl:px-3.5 ${tone}`}>
+                    <div className={`flex min-h-[48px] items-center whitespace-nowrap rounded-md px-[7px] text-sm font-medium transition-colors hover:bg-muted/50 2xl:px-3.5 ${tone}`}>
                       <Link to={item.href!} aria-current={isCurrent ? "page" : undefined} className="py-3 hover:text-secondary">
                         {navLabel(item.label)}
                       </Link>
@@ -245,7 +246,7 @@ const Header = () => {
                     </div>
                     <span
                       aria-hidden
-                      className={`pointer-events-none absolute bottom-1 left-2 right-2 h-0.5 origin-left rounded-full bg-secondary transition-transform duration-fast ease-out 2xl:left-3.5 2xl:right-3.5 ${
+                      className={`pointer-events-none absolute bottom-1 left-[7px] right-[7px] h-0.5 origin-left rounded-full bg-secondary transition-transform duration-fast ease-out 2xl:left-3.5 2xl:right-3.5 ${
                         isCurrent || isOpen ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
                       }`}
                     />
@@ -258,6 +259,19 @@ const Header = () => {
           <div className="flex items-center gap-2 max-[359px]:gap-1 xl:gap-1.5 2xl:gap-2">
             {/* Display preferences as one quiet group, apart from the actions. */}
             <div className="flex items-center gap-0.5">
+              {/* Phones and tablets have it in the tab bar (MobileTabBar). */}
+              <button
+                type="button"
+                onClick={openSiteSearch}
+                aria-haspopup="dialog"
+                aria-label="Search the site"
+                aria-keyshortcuts="Meta+K Control+K"
+                className="inline-flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary max-lg:hidden 2xl:mr-1 2xl:w-40 2xl:border 2xl:border-border 2xl:px-3"
+              >
+                <Search className="h-4 w-4 shrink-0" aria-hidden />
+                <span aria-hidden className="hidden 2xl:inline">Search</span>
+                <kbd aria-hidden className="ml-auto hidden font-mono text-xs 2xl:inline">⌘K</kbd>
+              </button>
               <LanguageSwitcher labelClassName="hidden 2xl:inline" />
               <span className="contents max-sm:hidden"><MotionToggle /></span>
               <span className="contents max-sm:hidden"><ThemeToggle /></span>

@@ -1,23 +1,16 @@
-// Reads the handful of small tables the site-wide assistant answers from.
+// Reads what the site-wide assistant answers from: the market's latest figures, the stock whose
+// page is open, and whatever the question itself names (assistant-lookup.ts).
 // Every query is optional context: one that fails or is slow drops out.
 
 import { ORPHAN_AFTER_MS } from "./ipo-status.ts";
 import { fetchCompanyRecord, formatCompanyRecord } from "./company-record.ts";
-import { formatAssistantContext, symbolFromRoute, type AssistantData } from "./chat-assist.ts";
+import { lookUp, readRows } from "./assistant-lookup.ts";
+import { formatAssistantContext, symbolFromRoute, type AssistantData, type ChatTurn, type SiteLink } from "./chat-assist.ts";
 
 // deno-lint-ignore no-explicit-any
 type Sb = any;
 
-const QUERY_MS = 4_000;
-
-async function rows<T>(q: PromiseLike<{ data: T[] | null }>): Promise<T[]> {
-  try {
-    const { data } = await Promise.race([q, new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), QUERY_MS))]);
-    return data ?? [];
-  } catch {
-    return [];
-  }
-}
+const rows = readRows;
 
 export async function fetchAssistantData(sb: Sb, route: string): Promise<AssistantData> {
   const symbol = symbolFromRoute(route);
@@ -37,6 +30,8 @@ export async function fetchAssistantData(sb: Sb, route: string): Promise<Assista
   return { indices, flows, ipos, repoRate: repo[0] ?? null, cpi: cpi[0] ?? null, stock: stock[0] ?? null, companyRecord };
 }
 
-export async function buildAssistantContext(sb: Sb, route: string): Promise<string> {
-  return formatAssistantContext(await fetchAssistantData(sb, route), route);
+/** Everything the assistant is told before it answers, and the pages of this site that hold more. */
+export async function buildAssistantContext(sb: Sb, route: string, question: string, history: readonly ChatTurn[]): Promise<{ context: string; links: SiteLink[] }> {
+  const [data, found] = await Promise.all([fetchAssistantData(sb, route), lookUp(sb, question, history, route)]);
+  return { context: formatAssistantContext({ ...data, asked: found.facts }, route), links: found.links };
 }
