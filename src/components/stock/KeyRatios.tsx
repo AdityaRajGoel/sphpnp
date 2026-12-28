@@ -31,12 +31,10 @@ export default function KeyRatios({ symbol }: { symbol: string }) {
                 <h3 className="font-sans text-xs font-semibold text-muted-foreground">{area}</h3>
                 <dl className="mt-1 divide-y divide-border/60">
                   {inArea.map((item) => (
-                    <div key={item.id} className="py-2">
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <dt className="font-medium"><AutoTerm>{item.label}</AutoTerm></dt>
-                        <dd className="shrink-0 font-semibold tabular-nums">{item.value}</dd>
-                      </div>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{item.definition}</p>
+                    <div key={item.id} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 py-2 text-sm">
+                      <dt className="font-medium"><AutoTerm>{item.label}</AutoTerm></dt>
+                      <dd className="font-semibold tabular-nums">{item.value}</dd>
+                      <dd className="col-span-2 mt-0.5 text-xs text-muted-foreground">{item.definition}</dd>
                     </div>
                   ))}
                 </dl>

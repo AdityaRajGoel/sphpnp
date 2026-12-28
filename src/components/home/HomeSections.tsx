@@ -113,7 +113,7 @@ function MarketClock() {
         : "NSE is closed now. It next opens at 09:15 on the next trading day.";
   return (
     <div className="mb-12 md:col-span-4 md:mb-0">
-      <p className={`inline-block rounded-pill px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white" : "bg-muted text-muted-foreground border border-border/40"}`}>{open ? "Open" : "Closed"}</p>
+      <p className={`inline-block rounded-pill px-3 py-1.5 font-sans text-sm font-semibold ${open ? "bg-gain text-white dark:text-black" : "bg-muted text-muted-foreground border border-border/40"}`}>{open ? "Open" : "Closed"}</p>
       <p className="mt-4 max-w-[28ch] text-h3 !text-[1.5rem]">{line}</p>
     </div>
   );

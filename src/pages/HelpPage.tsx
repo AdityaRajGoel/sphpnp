@@ -248,7 +248,7 @@ export default function HelpPage() {
 
             <DocSection id="query" title="Query language" lead="Write a screen the way you would say it. Metric names are not case-sensitive.">
               <Card className="overflow-hidden p-0">
-                <div className="relative overflow-x-auto">
+                <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Query operators">
                   <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Query operators</caption>
                     <thead>

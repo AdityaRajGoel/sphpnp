@@ -56,8 +56,8 @@ function Holders({ facts }: { facts: UsDebtFacts }) {
           <thead className="bg-muted/40 text-muted-foreground">
             <tr>
               <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">Country</th>
-              <th scope="col" className="px-2 py-2.5 text-right font-medium">$ billion</th>
-              <th scope="col" className="px-2 py-2.5 text-right font-medium">In a year</th>
+              <th scope="col" className="px-2 py-2.5 text-right font-medium max-sm:px-1.5">$ billion</th>
+              <th scope="col" className="px-2 py-2.5 text-right font-medium max-sm:px-1.5">In a year</th>
               <th scope="col" className="px-3 py-2.5 text-right font-medium sm:px-4">Share</th>
             </tr>
           </thead>
@@ -65,10 +65,10 @@ function Holders({ facts }: { facts: UsDebtFacts }) {
             {rows.map((h) => (
               <tr key={h.country} className={h.country === INDIA ? "border-t bg-muted/40 font-medium" : "border-t"}>
                 <th scope="row" className={`px-3 py-2 text-left sm:px-4 ${h.country === INDIA ? "font-medium" : "font-normal"}`}>
-                  <span className="flex gap-2"><span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{h.rank}</span>{NAMES[h.country] ?? h.country}</span>
+                  <span className="flex gap-2 max-sm:gap-1.5"><span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground max-[359px]:hidden">{h.rank}</span>{NAMES[h.country] ?? h.country}</span>
                 </th>
-                <td className="px-2 py-2 text-right tabular-nums">{h.value.toLocaleString("en-US", { minimumFractionDigits: 1 })}</td>
-                <td className="px-2 py-2 text-right tabular-nums">{signed(change(h.value, h.yearAgo))}</td>
+                <td className="px-2 py-2 text-right tabular-nums max-sm:px-1.5">{h.value.toLocaleString("en-US", { minimumFractionDigits: 1 })}</td>
+                <td className="px-2 py-2 text-right tabular-nums max-sm:px-1.5">{signed(change(h.value, h.yearAgo))}</td>
                 <td className="px-3 py-2 text-right tabular-nums sm:px-4">{plain((h.value / foreign.value) * 100, "%", 1)}</td>
               </tr>
             ))}

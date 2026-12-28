@@ -105,7 +105,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
                   <th scope="col" className="py-1.5 text-left font-medium">Sector</th>
                   {recent.map((f) => (
                     <th key={f} scope="col" className="py-1.5 px-1 text-right font-medium">
-                      <button type="button" onClick={() => setPicked(f)} className={`hover:text-foreground ${f === fortnight ? "text-foreground font-semibold underline" : ""}`}>{short(f)}</button>
+                      <button type="button" onClick={() => setPicked(f)} className={`-my-1.5 inline-flex min-h-8 min-w-8 items-center justify-end hover:text-foreground ${f === fortnight ? "text-foreground font-semibold underline" : ""}`}>{short(f)}</button>
                     </th>
                   ))}
                 </tr>

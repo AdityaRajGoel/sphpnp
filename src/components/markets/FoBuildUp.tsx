@@ -51,7 +51,7 @@ export default function FoBuildUp({ snapshots, tracked, selected, onSelect }: Pr
 
   const header = (key: SortKey, label: string, align = "text-right", term?: string) => (
     <th scope="col" className={`py-2 px-2 font-medium ${align}`} aria-sort={sort === key ? (key === "symbol" ? "ascending" : "descending") : undefined}>
-      <button type="button" onClick={() => setSort(key)} className={`hover:text-foreground ${sort === key ? "text-foreground font-semibold" : ""}`}>{label}</button>{term && <> <TermInfo id={term} /></>}
+      <button type="button" onClick={() => setSort(key)} className={`-my-2 inline-flex min-h-8 min-w-8 items-center hover:text-foreground ${align === "text-right" ? "justify-end" : ""} ${sort === key ? "text-foreground font-semibold" : ""}`}>{label}</button>{term && <> <TermInfo id={term} /></>}
     </th>
   );
 

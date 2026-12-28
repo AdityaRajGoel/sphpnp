@@ -102,12 +102,12 @@ export default function IPOFilterBar({ filters, onChange, counts }: Props) {
       </div>
 
       <Select value={filters.board} onValueChange={(value: BoardFilter) => onChange({ ...filters, board: value })}>
-        <SelectTrigger className="h-9 w-[136px] text-sm"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Board" className="h-9 w-[136px] text-sm"><SelectValue /></SelectTrigger>
         <SelectContent>{BOARD_OPTIONS.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent>
       </Select>
 
       <Select value={filters.listingWindow} onValueChange={(value) => onChange({ ...filters, listingWindow: value as IpoFilters["listingWindow"] })}>
-        <SelectTrigger className="h-9 w-[168px] text-sm"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="When it listed" className="h-9 w-[168px] text-sm"><SelectValue /></SelectTrigger>
         <SelectContent>{LISTING_WINDOW_OPTIONS.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent>
       </Select>
 
