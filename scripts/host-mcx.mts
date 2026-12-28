@@ -12,6 +12,7 @@
 // that jQuery adds; the market watch does not care. The session allows ~2,700 calls.
 import { chromium } from "@playwright/test";
 import { hasBlood, jsonThroughBlood } from "./lib/blood-browser.mts";
+import { recentWeekdays } from "./lib/weekdays.mjs";
 
 const SYNC_URL = process.env.SYNC_URL ?? "http://127.0.0.1:8000/functions/v1/sync-mcx";
 const ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
@@ -50,12 +51,6 @@ const bhavcopyPath = (day: Date, kind: string) => `/market-data/bhavcopy/GetDate
 /** Who a day's trading came from, 15 commodities a page; a page past the last one is empty. */
 const TRADER_PAGES = [1, 2, 3];
 const tradersPath = (day: Date, page: number) => `/market-data/pro-cli-details/GetProCLI?currentPage=${page}&selectdate=${day.toISOString().slice(0, 10)}`;
-/** The last few weekdays, newest last: a missed night heals on the next one (upserts). */
-function recentWeekdays(count: number): Date[] {
-  const days: Date[] = [];
-  for (let t = Date.now() - DAY_MS; days.length < count; t -= DAY_MS) if (!isWeekend(new Date(t))) days.unshift(new Date(t));
-  return days;
-}
 
 /** A day's bhavcopy rows for one instrument; options without open interest or trades are dropped here to keep the post small. */
 async function bhavcopy(get: Get, day: Date, kind: string): Promise<unknown[]> {
@@ -86,7 +81,7 @@ async function spotAndIndices(get: Get) {
 }
 
 async function backfill(get: Get, from: string): Promise<void> {
-  const to = process.env.MCX_BACKFILL_TO ?? new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
+  const to = process.env.MCX_BACKFILL_TO ?? recentWeekdays(1)[0].toISOString().slice(0, 10);
   const kinds = (process.env.MCX_BACKFILL_KINDS ?? "FUTCOM").split(",");
   let stored = 0, empty = 0;
   for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += DAY_MS) {
@@ -159,6 +154,7 @@ async function withChromium(job: (get: Get) => Promise<void>): Promise<void> {
 const from = process.env.MCX_BACKFILL_FROM;
 if (from) await withChromium((get) => backfill(get, from));
 else {
+  // A few days, not one: a missed night heals on the next one (upserts).
   const days = MODE === "eod" ? recentWeekdays(EOD_WEEKDAYS) : [];
   const job = (get: Get) => (MODE === "eod" ? endOfDay(get, days) : live(get));
   const get = throughBlood(days);
