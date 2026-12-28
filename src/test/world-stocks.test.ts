@@ -152,6 +152,17 @@ describe("one row a company", () => {
     const made = rows(parse([apple, quote({ symbol: "MOV", longName: "Movers Inc." })]), [["AAPL", { name: "Apple", slug: "apple", market: "us" }]], ["movers"]);
     expect(made.map((r) => r.slug)).toEqual(["apple", "movers-mov"]);
   });
+  it("keeps the page of a company that slips just below the cut, not of one that falls far below", () => {
+    // Pages came and went from one night to the next around the last place, and links to them broke.
+    const { keep } = STOCK_SOURCES.denmark, cap = 9e11;
+    const listing = (n: number): Listing => ({ ...parse([quote({})])[0], symbol: `C${n}.CO`, legal_name: `Company ${n} A/S`, market: "denmark", currency: "DKK", reports_in: "DKK", cap_usd: cap - n * 1e6 });
+    const all = Array.from({ length: keep * 2 }, (_, n) => listing(n));
+    const held = new Map([[`C${keep + 5}.CO`, "just-below"], [`C${keep * 2 - 1}.CO`, "far-below"]]);
+    const names = stockRows(all, new Map(), new Map(), new Set(), held).map((r) => r.symbol);
+    expect(names).toHaveLength(keep + 1);
+    expect(names).toContain(`C${keep + 5}.CO`);
+    expect(names).not.toContain(`C${keep * 2 - 1}.CO`);
+  });
   it("keeps the address a company already has, whatever its size does", () => {
     const [big, small] = [quote({ symbol: "ABC", longName: "ABC Inc." }), quote({ symbol: "ABCD", longName: "A.B.C Inc.", marketCap: 1e12 })];
     const first = rows(parse([big, small]));

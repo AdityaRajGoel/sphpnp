@@ -292,6 +292,8 @@ export const standIns = (held: StockRow[]): Listing[] =>
 
 /** A listing abroad belongs in that market's list only if a fair share of the trading happens there. */
 const REAL_LISTING_SHARE = 0.05;
+/** A company with a page keeps it until it ranks this far past the last place, or its page would come and go with the day's prices. */
+const STAY = 1.15;
 /** The market a company reports to is its home unless almost nothing trades there. */
 const HOME_SHARE = 0.02;
 
@@ -331,7 +333,8 @@ export function stockRows(listings: Listing[], known: ReadonlyMap<string, Known>
   });
   return [...grouped(kept, (k) => k.listing.market)].flatMap(([market, group]) => {
     const ranked = [...group].sort((a, b) => b.listing.cap_usd - a.listing.cap_usd);
-    const chosen = ranked.filter((k, i) => i < (STOCK_SOURCES[market]?.keep ?? OTHER) || known.has(k.listing.symbol));
+    const keep = STOCK_SOURCES[market]?.keep ?? OTHER;
+    const chosen = ranked.filter(({ listing: { symbol } }, i) => i < (addresses.has(symbol) ? keep * STAY : keep) || known.has(symbol));
     const fixed = new Set([...reserved, ...[...known.values()].filter((k) => k.market === market).map((k) => k.slug)]);
     const heldBy = (symbol: string) => { const slug = addresses.get(symbol); return slug && !known.has(symbol) && !fixed.has(slug) ? slug : null; };
     const taken = new Set([...fixed, ...chosen.flatMap((k) => heldBy(k.listing.symbol) ?? [])]);
