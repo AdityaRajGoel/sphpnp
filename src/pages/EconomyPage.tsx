@@ -68,7 +68,7 @@ export default function EconomyPage() {
   return (
     <EconomyShell
       seoTitle="India Economy: Inflation, GDP, IIP and RBI Rates"
-      seoDescription="India's economy in one place: CPI and WPI inflation, industrial output, quarterly GDP growth, unemployment, RBI policy rates and foreign investor flows, with the source and date of every chart."
+      seoDescription="India's economy in one place: inflation, industrial output, GDP growth, unemployment, RBI policy rates and foreign investor flows, with sources and dates."
       title="India's economy, in the published numbers"
       description="Growth, inflation, industrial output and jobs from MoSPI and the World Bank, the RBI's policy rates, and foreign investor flows. Every chart names its source and the date it runs to."
       crumbs={crumbs}
