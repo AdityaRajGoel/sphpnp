@@ -10,6 +10,9 @@ const form = { quarter: "2026-09-30", filed: "2026-11-14", accession: "0001-26-2
 const earlier = { form: { quarter: "2026-06-30", filed: "2026-08-14", accession: "0001-26-1" }, table: before };
 
 describe("an investor's quarterly form", () => {
+  it("decodes a name once", () => {
+    expect([...parseTable(line("A &amp;lt; B CORP", "9", 5, 1)).positions.values()][0].issuer).toBe("A &lt; B CORP");
+  });
   const report = investorReport(form, now, earlier, tickersByName({ fields: ["cik", "name", "ticker", "exchange"], data: [[1, "Apple Inc.", "AAPL", "Nasdaq"], [2, "AT&T INC.", "T", "NYSE"], [2, "AT&T INC.", "T-PA", "NYSE"]] }), (n) => n)!;
   it("adds up a security's lines, whatever prefix the file uses", () => {
     expect(report.holdings.find((h) => h.name === "APPLE INC")).toMatchObject({ symbol: "AAPL", value: 900, shares: 3, change: -25, isNew: false });

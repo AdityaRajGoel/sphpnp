@@ -16,6 +16,14 @@ const USES = [
   row(null, "Net Proceeds", "16,198.36"),
 ];
 
+describe("a row of printed marks", () => {
+  it("does not hold up the reading of a purpose", () => {
+    const start = performance.now();
+    parseMoney([table([HEAD, row("1.", `${"#".repeat(28)}a`, "10.00"), ...USES])]);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+});
+
 describe("what the money is for", () => {
   it("reads each purpose with its amount in rupees when they add up to the printed total", () => {
     expect(parseMoney([table(USES)]).uses).toEqual([

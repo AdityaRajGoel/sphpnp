@@ -15,7 +15,7 @@ interface Column { left: number; right: number }
 interface Item { label: string; amount: number; isPart: boolean }
 interface Kind { total: RegExp; mustName: RegExp; neverNames: RegExp; fewest: number; pick: (columns: Column[], heading: (c: Column) => string, rows: TableCell[][]) => Column | undefined }
 
-const FOOTNOTE = /(?:\s*(?:[*#^@$~\u2020]+|\(\d{1,2}\)))+$/;
+const FOOTNOTE = /(?:\s*(?:[*#^@$~\u2020]|\(\d{1,2}\)))+$/;
 const AMOUNT = /^(?:up\s?to\s*)?(?:₹|Rs\.?)?\s*(\d[\d,]*(?:\.\d+)?)$/i;
 const NOTHING = /^(?:nil|n\.?\s?a\.?|-|\u2013|\u2014)$/i;
 const SUB_TOTAL = /^sub[-\s]?total/i;

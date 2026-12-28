@@ -17,6 +17,19 @@ const textOf = (rows: TableCell[][]): string => rows.map((r) => r.map((c) => c[2
 const read = (rows: TableCell[][], text = textOf(rows), over: Partial<PageTable> = {}) => parsePeers([table(rows, over)], text, "example-wires").rows;
 const FULL = [...HEAD, OWN, ...DIVIDER, ...RIVALS];
 
+describe("a row of printed marks", () => {
+  const MARKS = "#".repeat(28);
+  it("does not hold up the reading of a figure or a name", () => {
+    const start = performance.now();
+    expect(peerFigure(`9${MARKS}a`)).toBeUndefined();
+    read([...HEAD, OWN, ...DIVIDER, row(`${MARKS}a`, "10.00", "300.00", "5.00", "5.00", "10.00", "8.00", "50.00"), ...RIVALS]);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+  it("still leaves footnote marks off", () => {
+    expect(["9.50*#(1)", "12.00 (ii)^", "(3.25)*"].map(peerFigure)).toEqual([9.5, 12, -3.25]);
+  });
+});
+
 describe("the listed companies an IPO compares itself with", () => {
   it("takes each figure from the column its heading names", () => {
     expect(read(FULL)).toEqual([

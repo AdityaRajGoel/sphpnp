@@ -56,7 +56,7 @@ export function tableFile(folder: unknown): string | null {
   return items.map((i) => String(i.name ?? "")).find((name) => /\.xml$/i.test(name) && !/primary_doc/i.test(name)) ?? null;
 }
 
-const decode = (text: string) => text.replace(/&amp;/g, "&").replace(/&apos;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const decode = (text: string) => text.replace(/&apos;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const field = (block: string, tag: string): string => decode(new RegExp(`<(?:\\w+:)?${tag}>\\s*([^<]*?)\\s*</`).exec(block)?.[1] ?? "");
 
 const THOUSAND = 1000;

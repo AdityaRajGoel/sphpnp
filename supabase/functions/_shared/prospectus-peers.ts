@@ -39,10 +39,10 @@ const HEADINGS: [Kind, RegExp][] = [
 ];
 const NEEDED: Figure[] = ["eps", "pe", "ronw", "nav"];
 const NOTHING = /^(?:n\.?\s?[am]\.?|nil|not\s+(?:applicable|available|ascertainable|meaningful)|[-\u2013\u2014]+|\[?\s*[\u25cf\u2022.]\s*\]?|\[\s*\])[*^#@$()\d\s]*$/i;
-const NUMBER = /^(?:₹|Rs\.?)?\s*([(-]?)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:%|x|times|\/-)?\s*\)?\s*(?:%|x)?\s*(?:[*^#@$~†]+|\(\s*[\divx]{1,3}\s*\))*$/i;
+const NUMBER = /^(?:₹|Rs\.?)?\s*([(-]?)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:%|x|times|\/-)?\s*\)?\s*(?:%|x)?\s*(?:[*^#@$~†]|\(\s*[\divx]{1,3}\s*\))*$/i;
 const SEPARATOR = /\bpeers?\b|\bpeer\s+group\b|listed\s+(?:industry|companies|entit)/i;
 const COMPANY_END = /\s*[,(]?\s*\b(?:private|pvt\.?|limited|ltd\.?|inc\.?|plc|corporation|corp\.?)\b.*$/i;
-const FOOTNOTE = /(?:\s*(?:[*#^@$~†&]+|\(\s*[\divx]{1,3}\s*\)|(?<=(?:Limited|Ltd\.?))\d))+$/i;
+const FOOTNOTE = /(?:\s*(?:[*#^@$~†&]|\(\s*[\divx]{1,3}\s*\)|(?<=(?:Limited|Ltd\.?))\d))+$/i;
 const BASIS = /[\s,(\u2013-]*(?:standalone|consolidated)\)?$/i;
 const LONGEST_NAME = 90;
 const MOST_ROWS = 16;
