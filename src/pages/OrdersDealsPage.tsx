@@ -11,15 +11,17 @@ import { Segment, segmentTrack } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/markets/chart-kit";
 import { linkHref, shortCompanyName } from "@/lib/company-links";
-import { loadMarketEvents, loadOrderTotals, TOPICS, type EventSort, type EventTopic } from "@/lib/company-events";
+import { loadEventsSince, loadMarketEvents, loadOrderTotals, TOPICS, type EventSort, type EventTopic } from "@/lib/company-events";
+import { istDay } from "@/lib/ist";
 import { shortRupees } from "@/lib/stock-disclosures";
+import { countedOver } from "../../supabase/functions/_shared/event-coverage";
 
 const STALE_MS = 15 * 60_000;
 const SEARCH_DEBOUNCE_MS = 300;
 const PAGE_ROWS = 30;
 const MAX_ROWS = 300;
 const TOTALS_SHOWN = 12;
-const SORTS: { id: EventSort; label: string }[] = [{ id: "newest", label: "Newest" }, { id: "largest", label: "Largest in 12 months" }];
+const SORTS: EventSort[] = ["newest", "largest"];
 const FAQ = [
   { q: "Where does this list come from?", a: "From the announcements companies must make to NSE when they win an order, buy or sell a business, sign an agreement or add a plant. Each row links to the filing. The list covers main-board and SME companies and is updated every night." },
   { q: "Why do some orders have no value or customer?", a: "Companies may leave out a value or a customer's name, usually because the contract is confidential. Where the amount typed into the form does not match the filing's own words, the amount is left out here too." },
@@ -55,6 +57,8 @@ export default function OrdersDealsPage() {
 
   const feed = useQuery({ queryKey: ["market-events", topic, sort, q, rows], queryFn: () => loadMarketEvents({ topic, sort, q, rows }), staleTime: STALE_MS, placeholderData: keepPreviousData });
   const totals = useQuery({ queryKey: ["order-totals"], queryFn: () => loadOrderTotals(TOTALS_SHOWN), staleTime: STALE_MS });
+  const since = useQuery({ queryKey: ["events-since"], queryFn: loadEventsSince, staleTime: STALE_MS });
+  const span = since.data === undefined ? "" : ` ${countedOver(since.data, istDay(new Date().toISOString()))}`;
   const events = feed.data?.events ?? [];
   const total = feed.data?.total ?? 0;
 
@@ -71,7 +75,7 @@ export default function OrdersDealsPage() {
             {TOPICS.map((t) => <Segment key={t.topic} group={`${group}-topic`} selected={topic === t.topic} onClick={() => update({ show: t.topic === "all" ? null : t.topic as EventTopic })}>{t.label}</Segment>)}
           </div>
           <div role="group" aria-label="Order of the list" className={segmentTrack}>
-            {SORTS.map((s) => <Segment key={s.id} group={`${group}-sort`} selected={sort === s.id} onClick={() => update({ sort: s.id === "newest" ? null : s.id })}>{s.label}</Segment>)}
+            {SORTS.map((s) => <Segment key={s} group={`${group}-sort`} selected={sort === s} onClick={() => update({ sort: s === "newest" ? null : s })}>{s === "newest" ? "Newest" : `Largest${span}`}</Segment>)}
           </div>
           <div className="w-full sm:w-72">
             <label htmlFor="events-search" className="sr-only">Search by company or customer</label>
@@ -93,7 +97,7 @@ export default function OrdersDealsPage() {
           </section>
           {(totals.data?.length ?? 0) > 0 && (
             <section aria-labelledby="totals-heading" className="min-w-0 lg:col-span-4">
-              <h2 id="totals-heading" className="mb-3 text-base font-semibold">Most ordered from in 12 months</h2>
+              <h2 id="totals-heading" className="mb-3 text-base font-semibold">{`Largest order totals${span}`}</h2>
               <Card className="p-4 sm:p-5">
                 <ol className="divide-y divide-border text-sm">
                   {totals.data!.map((t) => (

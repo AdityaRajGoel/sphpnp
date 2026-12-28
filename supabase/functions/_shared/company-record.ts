@@ -6,6 +6,8 @@
 // fetchCompanyRecord never throws: every query is optional context, and a slow
 // or failed one drops out instead of costing the report.
 
+import { countedOver } from "./event-coverage.ts";
+
 // deno-lint-ignore no-explicit-any
 type Sb = any;
 
@@ -33,7 +35,7 @@ export interface CompanyRecord {
   } | null;
   events?: RecordEvent[];
   /** Orders announced in twelve months; "valued" of them came with an amount. */
-  orders?: { orders: number; valued: number; amount: number | null } | null;
+  orders?: { orders: number; valued: number; amount: number | null; since: string | null } | null;
 }
 
 /** This year and the year before. */
@@ -62,7 +64,7 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
     rows(sb.from("stock_filing_facts").select("period_end, activities:data->business->activities").eq("symbol", symbol).eq("kind", "sustainability").order("period_end", { ascending: false }).limit(1)),
     rows(sb.from("stock_filing_facts").select("period_end, directors:data->directors").eq("symbol", symbol).eq("kind", "governance").order("period_end", { ascending: false }).limit(1)),
     rows(sb.from("company_events").select("kind, event_date, party, amount, title").eq("symbol", symbol).order("event_date", { ascending: false }).limit(5)),
-    rows(sb.from("company_order_totals").select("orders, valued, amount").eq("symbol", symbol).limit(1)),
+    rows(sb.from("company_order_totals").select("orders, valued, amount, since").eq("symbol", symbol).limit(1)),
     rows(sb.from("annual_report_facts").select("fiscal_year, research, customers, foreign_exchange, regions").eq("symbol", symbol).not("read_at", "is", null).limit(1)),
   ]);
   return {
@@ -112,7 +114,7 @@ function businessLines(r: CompanyRecord): string[] {
     ...(does.length ? [`- **Lines of business** (year to ${r.business!.period_end}): ${does.join("; ")}`] : []),
     ...annualLines(r.annual),
     ...(people.length ? [`- **Board** (quarter to ${r.board!.period_end}): ${people.join("; ")}`] : []),
-    ...(r.orders?.orders ? [`- **Orders announced in 12 months**: ${r.orders.orders}${r.orders.amount ? `, ${cr(r.orders.amount)} in all for the ${r.orders.valued} with a stated value` : ""}`] : []),
+    ...(r.orders?.orders ? [`- **Orders announced ${countedOver(r.orders.since, new Date().toISOString().slice(0, 10))}**: ${r.orders.orders}${r.orders.amount ? `, ${cr(r.orders.amount)} in all for the ${r.orders.valued} with a stated value` : ""}`] : []),
     ...(r.events ?? []).map((e) => `- **Announced** ${eventLine(e)}`),
   ];
 }

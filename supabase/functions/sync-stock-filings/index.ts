@@ -8,7 +8,8 @@
 //   {"dataset":"links"}            which companies deal with each other, from the stored deals (no NSE calls)
 //   {"dataset":"directors"}        one record per director with every board they sit on (no NSE calls)
 //   {"dataset":"events","days":4}  list new announcements: orders won, deals, agreements, new capacity
-//   {"dataset":"events","days":30,"back":60,"old":true}  the 30 days ending 60 days ago, for the first fill
+//   {"dataset":"events","days":30,"back":60,"old":true}  the 30 days ending 60 days ago
+//   {"dataset":"events","history":true}  the three weeks before the oldest one held, until a year is in
 //   {}                             read the next filings in the queue, then the next announcements;
 //                                  "wrapped" once both are empty
 //   {"limit":20}                   the same, stopping after that many of each
@@ -25,6 +26,7 @@ import { parseSustainability } from "../_shared/filing-sustainability.ts";
 import { parseVotes } from "../_shared/filing-votes.ts";
 import { fetchNseJsonText, NSE_HEADERS, sleep } from "../_shared/nse.ts";
 import { syncDirectors } from "./directors.ts";
+import { olderWindow } from "../_shared/event-coverage.ts";
 import { listEvents, readEvents } from "./events.ts";
 import { syncLinks } from "./links.ts";
 
@@ -180,7 +182,7 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const started = Date.now();
-  const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number; back?: number; old?: boolean; force?: boolean; limit?: number };
+  const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number; back?: number; old?: boolean; history?: boolean; force?: boolean; limit?: number };
   try {
     if (body.dataset === "links") {
       const result = await syncLinks(supabase);
@@ -189,6 +191,15 @@ Deno.serve(async (req) => {
     if (body.dataset === "directors") {
       const result = await syncDirectors(supabase, body.force === true);
       return json({ dataset: "directors", ...result }, result.ok ? 200 : 502);
+    }
+    if (body.dataset === "events" && body.history) {
+      const { data, error } = await supabase.from("company_event_filings").select("filed_at").order("filed_at", { ascending: true }).limit(1);
+      if (error) throw new Error(`company_event_filings: ${error.message}`);
+      const older = data?.[0] ? olderWindow(istDay(Date.parse(data[0].filed_at)), istDay(started)) : null;
+      if (!older) return json({ dataset: "events", history: "complete", ok: true });
+      const window = { from: nseDay(Date.parse(older.from)), to: nseDay(Date.parse(older.to)) };
+      const result = await listEvents(supabase, eventIo, window, true);
+      return json({ dataset: "events", history: window, ...result }, result.ok ? 200 : 502);
     }
     if (body.dataset === "events") {
       const to = started - (body.back ? clamp(body.back, 1, MAX_LIST_DAYS) : 0) * DAY_MS;

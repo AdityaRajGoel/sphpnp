@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { shortCompanyName } from "@/lib/company-links";
 import { filedDay } from "@/lib/filing-facts";
+import { istDay } from "@/lib/ist";
 import { companyName } from "@/lib/names";
 import { cleanTerm } from "@/lib/search-term";
 import { shortRupees } from "@/lib/stock-disclosures";
@@ -42,7 +43,17 @@ export type CompanyEvents = {
   own: StoredEvent[];
   /** What other listed companies announced that names this one. */
   naming: StoredEvent[];
+  /** The first day of the whole collection, whatever the company. */
+  since: string | null;
 };
+
+/** The day the oldest announcement we hold was filed, from any company. */
+export async function loadEventsSince(): Promise<string | null> {
+  const { data, error } = await table("company_events").select("filed_at").order("filed_at", { ascending: true }).limit(1);
+  if (error) throw new Error(error.message);
+  const first = (data ?? [])[0] as unknown as { filed_at: string } | undefined;
+  return first ? istDay(first.filed_at) : null;
+}
 
 export async function loadCompanyEvents(symbol: string): Promise<CompanyEvents> {
   const read = async (column: "symbol" | "party_symbol") => {
@@ -51,8 +62,8 @@ export async function loadCompanyEvents(symbol: string): Promise<CompanyEvents> 
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as StoredEvent[];
   };
-  const [own, naming] = await Promise.all([read("symbol"), read("party_symbol")]);
-  return { own, naming };
+  const [own, naming, since] = await Promise.all([read("symbol"), read("party_symbol"), loadEventsSince()]);
+  return { own, naming, since };
 }
 
 export type OrderParty = { name: string; symbol: string | null; orders: number; amount: number | null; latest: string };

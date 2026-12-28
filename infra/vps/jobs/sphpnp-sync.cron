@@ -106,9 +106,10 @@ J=/opt/sphpnp/jobs/sync.sh
 # Global LEI Index and company master data for unlisted companies (weekly; 20 companies a call).
 10 7  * * 0     deploy flock -n /tmp/sync-unlisted-registers.lock $J loop sync-unlisted-registers 10
 # Segments, boards, related-party deals, sustainability figures and shareholder votes from companies'
-# NSE filings, and the orders, deals and plants they announce: list what is new for the whole market,
+# NSE filings, and the orders, deals and plants they announce: list what is new for the whole market
+# (and three weeks more of older announcements, until a year of them is in),
 # then read the queue until it is empty, then rebuild the links between companies and the directors.
-10 23 * * *     deploy flock -n /tmp/sync-stock-filings.lock bash -c '$J once sync-stock-filings "{\"dataset\":\"list\",\"days\":5}" 170; $J once sync-stock-filings "{\"dataset\":\"votes\",\"days\":10}" 170; $J once sync-stock-filings "{\"dataset\":\"events\",\"days\":4}" 170; $J loop sync-stock-filings 40; $J once sync-stock-filings "{\"dataset\":\"links\"}" 170; $J once sync-stock-filings "{\"dataset\":\"directors\"}" 170'
+10 23 * * *     deploy flock -n /tmp/sync-stock-filings.lock bash -c '$J once sync-stock-filings "{\"dataset\":\"list\",\"days\":5}" 170; $J once sync-stock-filings "{\"dataset\":\"votes\",\"days\":10}" 170; $J once sync-stock-filings "{\"dataset\":\"events\",\"days\":4}" 170; $J once sync-stock-filings "{\"dataset\":\"events\",\"history\":true}" 170; $J loop sync-stock-filings 40; $J once sync-stock-filings "{\"dataset\":\"links\"}" 170; $J once sync-stock-filings "{\"dataset\":\"directors\"}" 170'
 # Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
 30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
 

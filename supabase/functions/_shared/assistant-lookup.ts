@@ -140,7 +140,7 @@ export function directorFact(r: Row): string {
 
 const MARKET_EVENTS_DAYS = 30;
 export const marketEventsFact = (rows: readonly RecordEvent[]): string =>
-  rows.length ? `Largest orders, acquisitions and other deals announced to NSE in the last ${MARKET_EVENTS_DAYS} days: ${rows.map((e) => `${e.company ? plainCompany(e.company) : e.symbol}: ${eventLine(e)}`).join("; ")}` : "";
+  rows.length ? `Largest orders, acquisitions and other deals announced to NSE recently, at most ${MARKET_EVENTS_DAYS} days ago: ${rows.map((e) => `${e.company ? plainCompany(e.company) : e.symbol}: ${eventLine(e)}`).join("; ")}` : "";
 
 export function goldBondFact(r: Row): string {
   return line(`Sovereign gold bond ${r.symbol}${r.matures_month ? `, repaid ${String(r.matures_month).slice(0, 7)}` : ""} (last traded ${r.traded_on ?? "N/A"})`, [

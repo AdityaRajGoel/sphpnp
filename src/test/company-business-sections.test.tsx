@@ -28,20 +28,29 @@ describe("OrdersAndDeals", () => {
     ...Array.from({ length: 7 }, (_, i) => event({ party: `Customer ${i} Limited`, amount: 1e9 })), event({ kind: "acquisition", party: "Widgets Private Limited", pct: 51 }), event({ kind: "capacity", party: "Pune plant" }),
   ];
   it("shows the newest six, then all of them", () => {
-    show(<OrdersAndDeals events={events} findPage={none} />);
+    show(<OrdersAndDeals events={events} since="2026-12-25" findPage={none} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
     fireEvent.click(screen.getByRole("button", { name: "Show all 9" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(9);
   });
   it("narrows to one kind, and says which is chosen", () => {
-    show(<OrdersAndDeals events={events} findPage={none} />);
+    show(<OrdersAndDeals events={events} since="2026-12-25" findPage={none} />);
     fireEvent.click(screen.getByRole("button", { name: /^Deals/ }));
     expect(screen.getByRole("button", { name: /^Deals/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("Widgets")).toBeInTheDocument();
   });
+  it("says from when it counts while less than a year has been collected", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const recent = [event({ event_date: today, amount: 1e9 })];
+    const { unmount } = show(<OrdersAndDeals events={recent} since={today} findPage={none} />);
+    expect(screen.getByText(/^Orders announced since \d+ \w+ \d{4}$/)).toBeInTheDocument();
+    unmount();
+    show(<OrdersAndDeals events={recent} since="2020-01-01" findPage={none} />);
+    expect(screen.getByText("Orders announced in 12 months")).toBeInTheDocument();
+  });
   it("shows nothing for a company with no announcements", () => {
-    const { container } = show(<OrdersAndDeals events={[]} findPage={none} />);
+    const { container } = show(<OrdersAndDeals events={[]} since={null} findPage={none} />);
     expect(container).toBeEmptyDOMElement();
   });
 });
@@ -50,12 +59,12 @@ describe("TradingPartners", () => {
   it("names customers from its orders and the listed companies it ordered from, with links", () => {
     const own = [event({ party: "Oil India Limited", party_symbol: "OIL", amount: 5e9 })];
     const naming = [event({ symbol: "KEC", company: "KEC International Limited", party: "NBCC", party_symbol: "NBCC", amount: 2e9 })];
-    show(<TradingPartners filing={null} annual={null} events={{ own, naming }} findPage={none} />);
+    show(<TradingPartners filing={null} annual={null} events={{ own, naming, since: null }} findPage={none} />);
     expect(within(screen.getByRole("group", { name: "Customers" })).getByRole("link", { name: "Oil India" })).toHaveAttribute("href", "/stock/OIL");
     expect(within(screen.getByRole("group", { name: "Suppliers" })).getByRole("link", { name: "KEC International" })).toHaveAttribute("href", "/stock/KEC");
   });
   it("stays away when the filings say nothing", () => {
-    const { container } = show(<TradingPartners filing={null} annual={null} events={{ own: [], naming: [] }} findPage={none} />);
+    const { container } = show(<TradingPartners filing={null} annual={null} events={{ own: [], naming: [], since: null }} findPage={none} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

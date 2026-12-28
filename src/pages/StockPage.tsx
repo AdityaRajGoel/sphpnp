@@ -339,7 +339,7 @@ export default function StockPage() {
             )}
             {s.header && events && events.own.length > 0 && (
               <MobileSection id="orders" title="Orders and deals" summary="Orders won, companies bought and sold, agreements and new plants">
-                <Suspense fallback={null}><OrdersAndDeals events={events.own} findPage={findPage} /></Suspense>
+                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} findPage={findPage} /></Suspense>
               </MobileSection>
             )}
             {s.header && showCompany && (

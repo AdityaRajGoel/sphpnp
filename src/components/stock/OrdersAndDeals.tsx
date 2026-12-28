@@ -11,6 +11,7 @@ import type { PageFinder } from "@/lib/company-links";
 import { revealSection } from "@/lib/motion";
 import { istDay } from "@/lib/ist";
 import { shortRupees } from "@/lib/stock-disclosures";
+import { countedOver } from "../../../supabase/functions/_shared/event-coverage";
 
 const ROWS_SHOWN = 6;
 
@@ -25,11 +26,12 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
 }
 
 /** Orders won, companies bought and sold, agreements, and new plants and products, as the company announced them. */
-export default function OrdersAndDeals({ events, findPage }: { events: StoredEvent[]; findPage: PageFinder }) {
+export default function OrdersAndDeals({ events, since, findPage }: { events: StoredEvent[]; since: string | null; findPage: PageFinder }) {
   const group = useId();
   const [topic, setTopic] = useState<EventTopic>("all");
   const [all, setAll] = useState(false);
-  const year = useMemo(() => orderYear(events, istDay(new Date().toISOString())), [events]);
+  const today = istDay(new Date().toISOString());
+  const year = useMemo(() => orderYear(events, today), [events, today]);
   if (events.length === 0) return null;
   const topics = TOPICS.map((t) => ({ ...t, count: events.filter((e) => inTopic(e, t.topic)).length })).filter((t) => t.count > 0);
   const chosen = events.filter((e) => inTopic(e, topic));
@@ -41,7 +43,7 @@ export default function OrdersAndDeals({ events, findPage }: { events: StoredEve
       <Card className="p-4 sm:p-5">
         {year && (
           <TileGrid as="dl" plain className="mb-5 border-b border-border pb-5">
-            <Figure label="Orders announced in 12 months" value={String(year.orders)} />
+            <Figure label={`Orders announced ${countedOver(since, today)}`} value={String(year.orders)} />
             {year.amount !== null && <Figure label="Their total value" value={shortRupees(year.amount)} note={year.valued < year.orders ? `${year.valued} of ${year.orders} gave a value` : undefined} />}
             {year.abroad > 0 && <Figure label="From outside India" value={String(year.abroad)} />}
           </TileGrid>

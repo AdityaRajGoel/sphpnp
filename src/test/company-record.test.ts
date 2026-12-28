@@ -19,6 +19,12 @@ describe("formatCompanyRecord", () => {
     expect(text).toContain("**Customers above 10% of sales** (year to March 2026): none");
     expect(text).not.toContain("Research");
   });
+  it("counts orders from the first day collected, not over a year it does not hold", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const orders = { orders: 2, valued: 1, amount: 375e7, since: today };
+    expect(formatCompanyRecord({ ...empty, orders })).toMatch(/^- \*\*Orders announced since \d+ \w+ \d{4}\*\*: 2, ₹375 Cr in all for the 1 with a stated value$/m);
+    expect(formatCompanyRecord({ ...empty, orders: { ...orders, since: "2020-01-01" } })).toContain("**Orders announced in 12 months**: 2");
+  });
   it("reports the promoter holding change against the oldest quarter held", () => {
     const out = formatCompanyRecord({
       ...empty,

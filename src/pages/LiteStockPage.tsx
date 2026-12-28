@@ -211,7 +211,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
 
             {events && events.own.length > 0 && (
               <MobileSection id="orders" title="Orders and deals" summary="Orders won, companies bought and sold, agreements and new plants">
-                <Suspense fallback={null}><OrdersAndDeals events={events.own} findPage={findPage} /></Suspense>
+                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} findPage={findPage} /></Suspense>
               </MobileSection>
             )}
             {showCompany && <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">

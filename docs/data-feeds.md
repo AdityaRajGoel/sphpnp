@@ -368,10 +368,11 @@ Left out on purpose: ICRA (its terms forbid collecting from the site), Zauba Cor
 
 First deploy of orders, deals and directors, in this order: migrations `20261229160000_company_events.sql` (it also marks
 the yearly reports to be read again, for the business sections) and `20261229170000_directors.sql`; copy
-`sync-stock-filings/` and the `_shared` files; run `{"dataset":"directors"}`; then the history with
-`{"dataset":"events","days":60,"back":N,"old":true}`, 60 days at a time over about 18 months. NSE began refusing the
-announcements list (403) after some 700 documents in one evening on 28 Dec 2026, so spread the history over several
-nights. The cron line does the days after that.
+`sync-stock-filings/` and the `_shared` files; run `{"dataset":"directors"}`. The nightly job then fills the history by
+itself: `{"dataset":"events","history":true}` lists the three weeks before the oldest announcement held, about 500
+filings a night, until 400 days are in. NSE began refusing the announcements list (403) after some 700 documents in one
+evening on 28 Dec 2026, so don't rush it. The history must grow without gaps: the site takes the oldest filing's day as
+the first day covered (`_shared/event-coverage.ts`) and says "since" that day until a year is in.
 
 ## Foreign markets, commodities, currencies and crypto (27 Dec 2026)
 
