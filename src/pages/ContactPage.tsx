@@ -51,6 +51,7 @@ const ContactPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Contact" }]} />
+      <main>
 
       {/* Hero banner */}
       <section className="pt-8 pb-14 md:py-20 bg-hero text-primary-foreground relative overflow-hidden">
@@ -212,6 +213,7 @@ const ContactPage = () => {
         subtitle="Helpful info about reaching us"
         items={contactFAQs}
       />
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>

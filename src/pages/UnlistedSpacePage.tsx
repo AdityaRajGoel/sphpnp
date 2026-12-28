@@ -49,6 +49,7 @@ const UnlistedSpacePage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Unlisted Space" }]} />
+      <main>
       <UnlistedShares>
         <UnlistedCompanyIndex />
       </UnlistedShares>
@@ -122,6 +123,7 @@ const UnlistedSpacePage = () => {
         subtitle="Everything you need to know before investing in pre-IPO shares"
         items={unlistedFAQs}
       />
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>

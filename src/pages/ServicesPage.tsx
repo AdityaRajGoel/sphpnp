@@ -137,6 +137,7 @@ const ServicesPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Services" }]} />
+      <main>
       <Services />
       <FeatureStory
         id="how-we-help"
@@ -147,6 +148,7 @@ const ServicesPage = () => {
       />
       <InvestmentTools />
       <SIPCalculator />
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>

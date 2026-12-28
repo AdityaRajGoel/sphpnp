@@ -63,6 +63,7 @@ const AboutPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "About Us" }]} />
+      <main>
       <About />
       <CoinStory />
       <HowItWorks />
@@ -73,6 +74,7 @@ const AboutPage = () => {
         subtitle="Common questions about our firm and services"
         items={aboutFAQs}
       />
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>

@@ -152,12 +152,12 @@ const OpenAccountPage = () => {
         />
         <ScrollProgress />
         <Header />
-        <div className="flex items-center justify-center min-h-[80vh] px-4">
+        <main className="flex items-center justify-center min-h-[80vh] px-4">
           <motion.div className="text-center max-w-md" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
             <motion.div className="w-20 h-20 mx-auto mb-6 bg-secondary/10 rounded-full flex items-center justify-center" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring" }}>
               <CheckCircle2 className="w-10 h-10 text-secondary" />
             </motion.div>
-            <h2 className="text-h2 text-foreground mb-3">Thank You!</h2>
+            <h1 className="text-h2 text-foreground mb-3">Thank You!</h1>
             <p className="text-muted-foreground mb-2">Your account opening request has been submitted successfully.</p>
             <p className="text-sm text-muted-foreground mb-8">Our team will call you within 24 hours. You can also visit our office at <b>Shakuntala Complex, Palika Bazaar, Panipat</b>.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -167,7 +167,7 @@ const OpenAccountPage = () => {
               <Button asChild variant="outline"><Link to="/">Back to Home</Link></Button>
             </div>
           </motion.div>
-        </div>
+        </main>
         <Footer />
         <WhatsAppButton />
         </div>
@@ -238,6 +238,7 @@ const OpenAccountPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Open Demat Account" }]} />
+      <main>
 
       {/* The form sits in the hero: at the old spot, under the illustration and
           four benefit cards, it started ~1,050px down on desktop, 1,300px on a phone. */}
@@ -382,6 +383,7 @@ const OpenAccountPage = () => {
         </div>
       </section>
 
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>

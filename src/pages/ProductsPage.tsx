@@ -87,6 +87,7 @@ const ProductsPage = () => {
         <ScrollProgress />
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Products" }]} />
+        <main>
         
         {/* Hero Section */}
         <SplitHero
@@ -149,6 +150,7 @@ const ProductsPage = () => {
           </div>
         </section>
 
+        </main>
         <Footer />
         <WhatsAppButton />
       </div>

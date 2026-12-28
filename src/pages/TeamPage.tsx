@@ -199,6 +199,7 @@ const TeamPage = () => {
       <ScrollProgress />
       <Header />
       <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Our Team" }]} />
+      <main>
 
       {/* Hero Section */}
       <motion.section ref={heroRef} style={{ opacity: heroOpacity }} className="py-10 md:py-28 bg-background relative overflow-hidden">
@@ -341,6 +342,7 @@ const TeamPage = () => {
         subtitle="Questions about consultations and getting started"
         items={teamFAQs}
       />
+      </main>
       <Footer />
       <WhatsAppButton />
       </div>
