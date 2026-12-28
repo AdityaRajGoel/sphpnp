@@ -50,6 +50,8 @@ describe("cleanFundName casing", () => {
   it.each([
     ["BANK OF INDIA FLEXI CAP FUND - DIRECT PLAN - GROWTH", "Bank of India Flexi Cap Fund"],
     ["SBI FLEXICAP FUND", "SBI Flexicap Fund"],
+    ["BANDHAN Flexi Cap Fund - Direct Plan - Growth", "Bandhan Flexi Cap Fund"],
+    ["Motilal Oswal NASDAQ 100 FOF", "Motilal Oswal NASDAQ 100 FOF"],
     ["ANGEL ONE GOLD ETF FOF", "Angel One Gold ETF FOF"],
     ["BANDHAN CRISIL IBX GILT APRIL 2026 INDEX FUND", "Bandhan CRISIL IBX Gilt April 2026 Index Fund"],
     ["ADITYA BIRLA SUN LIFE BAL BHAVISHYA YOJNA", "Aditya Birla Sun Life Bal Bhavishya Yojna"],

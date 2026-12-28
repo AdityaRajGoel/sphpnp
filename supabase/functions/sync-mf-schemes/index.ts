@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AMFI_NAVALL_URL, parseAmfiNavAll } from "../_shared/amfi.ts";
 import { ANCHORS, amfiDate, anchorWindow, latestOnOrBefore, toScheme, type Anchor } from "../_shared/mf-schemes.ts";
+import { fundFields } from "../_shared/mf-funds.ts";
 import { errorText } from "../_shared/errors.ts";
 
 const cors = {
@@ -42,7 +43,7 @@ Deno.serve(async (req) => {
       // A file we can no longer read must fail loudly, not report zero rows.
       if (!headerFound || rows.length === 0) throw new Error(`NAVAll unreadable (header ${headerFound}, ${rows.length} rows)`);
       const now = new Date().toISOString();
-      const schemes = rows.flatMap((r) => toScheme(r) ?? []).map((s) => ({ ...s, updated_at: now }));
+      const schemes = rows.flatMap((r) => toScheme(r) ?? []).map((s) => ({ ...s, ...fundFields(s), updated_at: now }));
       for (let i = 0; i < schemes.length; i += 500) {
         const { error } = await sb.from("mf_schemes").upsert(schemes.slice(i, i + 500), { onConflict: "scheme_code" });
         if (error) throw new Error(`upsert at ${i}: ${error.message}`);

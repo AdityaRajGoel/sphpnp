@@ -5,6 +5,7 @@ import { fetchStockRoutes, fetchLiteStockRoutes } from './lib/stock-routes.mjs';
 import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
 import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
+import { fetchFunds, fundRoute } from './lib/fund-routes.mjs';
 import { fetchWorldStocks, worldRoutes, worldStockRoute } from './lib/world-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
 import { readLearnArticles } from './lib/learn-articles.mjs';
@@ -36,6 +37,8 @@ const unlistedRoutes = await fetchUnlistedRoutes();
 // One page per foreign index, company, commodity, currency, bond and coin with stored figures.
 const instrumentRoutes = await fetchInstrumentRoutes();
 const worldStockRoutes = (await fetchWorldStocks()).map(worldStockRoute);
+// One page per mutual fund, with its direct and regular plans together.
+const fundRoutes = (await fetchFunds()).map(fundRoute);
 
 // Google uses <lastmod> only while it stays accurate, and ignores priority and
 // changefreq. So only pages whose content really changes daily (market data,
@@ -62,6 +65,7 @@ const urls = [
   // Per-symbol stock pages (the screener's children)
   ...partyRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: route === PARTY_INDEX_ROUTE ? '0.7' : '0.5', lastmod: today })),
   ...instrumentRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
+  ...fundRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
   ...worldStockRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.4', lastmod: today })),
   ...unlistedRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.6', lastmod: today })),
   ...stockRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.6', lastmod: today })),

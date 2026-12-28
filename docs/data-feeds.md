@@ -59,6 +59,24 @@ syncs already call are unaffected. Nifty Indices timed out.
 Re-run after a source breaks: `node --experimental-strip-types scripts/discover-endpoints.mts`
 (or the `discover-endpoints.yml` workflow); `DISCOVERY_TARGETS` takes a JSON list of pages.
 
+## Mutual fund pages
+
+`/mutual-funds/<fund>` puts a fund's direct and regular plans on one page. The address, group and category
+are columns of `mf_schemes` (`slug`, `fund_group`, `fund_category`), written by the daily `sync-mf-schemes`
+`latest` part from `_shared/mf-funds.ts` and `_shared/mf-category.ts`.
+
+First deploy, in this order: migration `20261229100000_mf_fund_pages.sql`; copy `sync-mf-schemes/` and
+`_shared/mf-funds.ts`, `_shared/mf-category.ts`; run `sync-mf-schemes` with `{"part":"latest"}` once; then build
+the site. The sitemap and the page writer stop the build on purpose while no fund has an address.
+
+- `scripts/lib/fund-routes.mjs` writes one small saved page per fund, without a browser.
+- The NAV chart, yearly returns and risk figures come from `fetch-mf-history` (mfapi.in, cached six hours), asked for
+  only on a reader's own visit: never by a crawler or the site build.
+- A plan whose NAV is more than 31 days behind the usual date is wound up, so it gets no page and is left out of medians.
+- AMFI marks ETFs direct or regular at random, so ETFs are compared with every ETF of their kind. Other funds are
+  compared within the same plan, because a direct plan costs less.
+- About 50 funds have several plans of one kind. The page opens on the one with the longest record and lists the rest.
+
 ## Monthly datasets (AMFI, NSDL, CDSL)
 
 `scripts/host-monthly-data.mts` (cron `jobs/host-monthly.sh`, daily 20:40 IST) fetches from the host and

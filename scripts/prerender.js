@@ -12,6 +12,7 @@ import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, scr
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
+import { fetchFunds, writeFundPages } from './lib/fund-routes.mjs';
 import { assetTabRoutes, countryTabRoutes, fetchWorldStocks, worldInvestorRoutes, worldListRoutes, worldRoutes, worldSectorRoutes, writeWorldStockPages } from './lib/world-routes.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -404,6 +405,7 @@ async function prerender() {
       const liteWritten = await writeLiteStockPages(RAW_SHELL, DIST_DIR, new Set(liteRoutes.map((r) => decodeURIComponent(r.slice('/stock/'.length)))));
       console.log(`Wrote ${liteWritten} static lighter stock pages.`);
       console.log(`Wrote ${writeWorldStockPages(RAW_SHELL, DIST_DIR, await fetchWorldStocks())} static pages for foreign companies.`);
+      console.log(`Wrote ${writeFundPages(RAW_SHELL, DIST_DIR, await fetchFunds())} static mutual fund pages.`);
       const forwarded = await writeRenamedStockPages(DIST_DIR, [...stockRoutes, ...(await fetchLiteStockRoutes())]);
       console.log(`Wrote ${forwarded} forwarding pages for renamed stocks.`);
 

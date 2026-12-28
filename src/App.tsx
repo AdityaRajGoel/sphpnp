@@ -142,6 +142,7 @@ const IndiaIndustryPage = lazy(() => import("./pages/IndiaIndustryPage"));
 const IndiaJobsPage = lazy(() => import("./pages/IndiaJobsPage"));
 const MandiPricesPage = lazy(() => import("./pages/MandiPricesPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
+const MutualFundPage = lazy(() => import("./pages/MutualFundPage"));
 const NpsPage = lazy(() => import("./pages/NpsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
 const WatchlistPage = lazy(() => import("./pages/WatchlistPage"));
@@ -316,6 +317,7 @@ const AnimatedRoutes = () => {
         <Route path="/global-markets/:market" element={<MarketPage />} />
         <Route path="/global-markets/:market/:item" element={<InstrumentPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
+        <Route path="/mutual-funds/:slug" element={<MutualFundPage />} />
         <Route path="/nps" element={<NpsPage />} />
         <Route path="/markets/:list" element={<MarketMoversPage />} />
         <Route path="/market-pulse" element={<MarketPulsePage />} />
