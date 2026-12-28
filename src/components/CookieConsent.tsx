@@ -232,7 +232,7 @@ const CookieConsent = () => {
                           <Icon className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
                           <div className="min-w-0 text-[0.8125rem]">
                             <p className="flex flex-wrap items-baseline justify-between gap-x-2 font-medium text-foreground">
-                              {name} <span className="text-[0.6875rem] font-semibold text-muted-foreground">{state}</span>
+                              {name} <span className="text-xs font-semibold text-muted-foreground">{state}</span>
                             </p>
                             <p className="text-muted-foreground">{body}</p>
                           </div>

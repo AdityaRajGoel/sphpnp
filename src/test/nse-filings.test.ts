@@ -71,7 +71,7 @@ describe("parseAnnouncementsJson", () => {
 
   it("carries the symbol and keys on the RSS feed's attachment host", () => {
     expect(rows).toHaveLength(6);
-    expect(rows[0]).toMatchObject({ symbol: "TREL", company: "Transindia Real Estate Limited", subject: "Resignation", published_at: "2026-12-11T19:15:48.000Z" });
+    expect(rows[0]).toMatchObject({ symbol: "TREL", company: "Transindia Real Estate Limited", subject: "Resignation", published_at: "2026-12-11T13:45:48.000Z" });
     expect(rows[0].attachment_url).toMatch(/^https:\/\/nsearchives\.nseindia\.com\/corporate\//);
   });
 });

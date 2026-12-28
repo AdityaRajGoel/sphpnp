@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DomTranslator, translateText } from "@/i18n/dom-translate";
+import { DomTranslator, translateText, translatePattern } from "@/i18n/dom-translate";
 
 const DICT = {
   "Market cap": "बाज़ार पूंजीकरण",
@@ -38,6 +38,13 @@ describe("translateText", () => {
     expect(t.translate("HINDPETRO Hindustan Petroleum: view financials")).toBe("HINDPETRO Hindustan Petroleum: वित्तीय विवरण देखें");
     expect(t.translate("Add NTPC to chart comparison")).toBe("NTPC को चार्ट तुलना में जोड़ें");
     expect(t.translate("Open the door")).toBeNull();
+  });
+
+  it("fills a pattern that begins and ends with a value", () => {
+    const dict = { "{0} last traded at ₹{1} (NSE, as of {2}).": "{0} आखिरी बार ₹{1} पर ट्रेड हुआ (NSE, {2} तक)।", "{0} of {1}": "WRONG" };
+    expect(translatePattern("Syngene International last traded at ₹445.65 (NSE, as of 28 Dec 2026).", dict))
+      .toBe("Syngene International आखिरी बार ₹445.65 पर ट्रेड हुआ (NSE, 28 दिसंबर 2026 तक)।");
+    expect(translatePattern("Bank of India", dict)).toBeNull();
   });
 
   it("takes the most exact pattern, whatever order the dictionary has them in", () => {

@@ -43,7 +43,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
           <span className="max-w-full truncate rounded-pill border px-2 py-0.5 text-xs font-medium text-muted-foreground">Already listed · {listed}</span>
         ) : c.indicative ? (
           <div>
-            <p className="text-[0.6875rem] text-muted-foreground">Estimated price</p>
+            <p className="text-xs text-muted-foreground">Estimated price</p>
             <p className="font-mono text-base font-semibold tabular-nums">{formatSharePrice(c.indicative.price)}</p>
           </div>
         ) : (
@@ -61,7 +61,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
         <div className="relative z-10 space-y-1.5">
           <Link to={href} aria-label={`Open the ${c.name} stock page`}
             className="inline-flex min-h-9 w-full items-center justify-center rounded-md border px-2 text-xs font-semibold hover:border-secondary/60 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Open stock page</Link>
-          <p className="min-h-[2.1rem] text-center text-[0.6875rem] leading-snug text-muted-foreground sm:min-h-0">Now trades on NSE</p>
+          <p className="min-h-[2.1rem] text-center text-xs leading-snug text-muted-foreground sm:min-h-0">Now trades on NSE</p>
         </div>
       )}
       {!listed && (
@@ -72,7 +72,7 @@ export function UnlistedCompanyCard({ company: c }: { company: UnlistedCompany }
             <a href={dealLink(c.name, "sell")} target="_blank" rel="noopener noreferrer" aria-label={`Sell ${c.name} unlisted shares on WhatsApp`}
               className="inline-flex min-h-9 items-center justify-center rounded-md px-2 text-xs font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Sell</a>
           </div>
-          <p className="min-h-[2.1rem] text-center text-[0.6875rem] leading-snug text-muted-foreground sm:min-h-0">Contact for live price and availability</p>
+          <p className="min-h-[2.1rem] text-center text-xs leading-snug text-muted-foreground sm:min-h-0">Contact for live price and availability</p>
         </div>
       )}
     </div>

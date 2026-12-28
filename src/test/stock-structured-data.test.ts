@@ -30,6 +30,15 @@ describe("stockFaqItems", () => {
   it("returns nothing at all without a header", () => {
     expect(stockFaqItems(null)).toEqual([]);
   });
+
+  it("dates a price by its trading session, not by when it was refreshed", () => {
+    // 00:05 IST on Tuesday 29 Dec 2026: the price is Monday's close.
+    const [price] = stockFaqItems({ ...header, updated_at: "2026-12-28T18:35:00Z" });
+    expect(price.answer).toContain("as of 28 Dec 2026");
+    // Sunday 27 Dec: the last session was Thursday 24 Dec, before Christmas.
+    const [weekend] = stockFaqItems({ ...header, updated_at: "2026-12-27T06:00:00Z" });
+    expect(weekend.answer).toContain("as of 24 Dec 2026");
+  });
 });
 
 describe("stockDataset", () => {

@@ -19,7 +19,6 @@
 // what was read, so a changed reader can be tried again without another download. Needs pdftotext,
 // unzip and python3 with PyMuPDF (PYTHON names the interpreter); without PyMuPDF only the text is read.
 import { execFileSync } from "node:child_process";
-import { get as httpsGet } from "node:https";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -29,6 +28,7 @@ import { agreedBoard, agreedCases, type PageTable, parseTables } from "../supaba
 import { parseMoney } from "../supabase/functions/_shared/prospectus-money.ts";
 import { parsePeers } from "../supabase/functions/_shared/prospectus-peers.ts";
 import { documentFor, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
+import { bytesOf, get, MAX_BYTES, pdfText, postTo, reason, sleep } from "./lib/pdf-job.mts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
 const option = (name: string): string | undefined => { const at = process.argv.indexOf(name); return at < 0 ? undefined : process.argv[at + 1]; };
@@ -37,49 +37,11 @@ const dry = option("--dry");
 const again = process.argv.includes("--again");
 const keepText = process.env.KEEP_TEXT;
 const keepPdf = process.env.KEEP_PDF;
-const FETCH_TIMEOUT_MS = 90_000;
 const DELAY_MS = 2_000;
-const MAX_BYTES = 80e6;
 const BUDGET_MS = Number(option("--minutes") ?? 40) * 60_000;
 const PYTHON = process.env.PYTHON ?? "python3";
 const TABLE_READER = join(dirname(fileURLToPath(import.meta.url)), "prospectus-tables.py");
-const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36";
 const NSE = "https://www.nseindia.in";
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-async function get(url: string, headers: Record<string, string>): Promise<Response> {
-  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9", ...headers }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res;
-}
-
-/** The same request without Node's strict check of the answer's headers: BSE's zip files come with a stray space after one. */
-function lenientBytes(url: string, headers: Record<string, string>): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const request = httpsGet(url, { headers: { "User-Agent": USER_AGENT, ...headers }, insecureHTTPParser: true, timeout: FETCH_TIMEOUT_MS }, (res) => {
-      if (res.statusCode !== 200) { res.resume(); reject(new Error(`HTTP ${res.statusCode}`)); return; }
-      const parts: Buffer[] = [];
-      let size = 0;
-      res.on("data", (part: Buffer) => { size += part.length; if (size > MAX_BYTES) request.destroy(new Error("file too large")); else parts.push(part); });
-      res.on("end", () => resolve(Buffer.concat(parts)));
-      res.on("error", reject);
-    });
-    request.on("timeout", () => request.destroy(new Error("timed out")));
-    request.on("error", reject);
-  });
-}
-
-async function bytesOf(url: string, headers: Record<string, string>): Promise<Buffer> {
-  try {
-    return Buffer.from(await (await get(url, headers)).arrayBuffer());
-  } catch (e) {
-    const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
-    if (!/HTTP\/1\.1 protocol/.test(cause)) throw e;
-    return lenientBytes(url, headers);
-  }
-}
 
 async function nseDocuments(): Promise<OfferDocument[]> {
   const home = await get(`${NSE}/companies-listing/corporate-filings-offer-documents`, { Accept: "text/html" });
@@ -93,14 +55,7 @@ async function nseDocuments(): Promise<OfferDocument[]> {
   return lists.flat();
 }
 
-async function post<T>(body: unknown): Promise<T> {
-  const res = await fetch(SYNC_URL, {
-    method: "POST", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`, "x-sync-secret": process.env.MARKET_SYNC_SECRET ?? "" },
-  });
-  if (!res.ok) throw new Error(`sync-ipo-prospectus: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
-  return (await res.json()) as T;
-}
+const post = <T,>(body: unknown): Promise<T> => postTo<T>(SYNC_URL, body);
 
 /** The prospectus in a zip: exchanges pack it with a general information document and newspaper ads. */
 const prospectusIn = (names: string[]): string | undefined => {
@@ -137,12 +92,6 @@ async function pdfOf(url: string, folder: string): Promise<string> {
   return pdf;
 }
 
-function textOf(pdf: string, folder: string): string {
-  const text = join(folder, "document.txt");
-  execFileSync("pdftotext", ["-layout", pdf, text], { stdio: "ignore", timeout: 120_000 });
-  return readFileSync(text, "utf8");
-}
-
 /** The board, case, money and peer tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
 function tablesOf(pdf: string, folder: string): PageTable[] {
   const out = join(folder, "tables.json");
@@ -174,7 +123,7 @@ async function read(slug: string, document: ProspectusDocument) {
     const held = keepPdf ? join(keepPdf, `${slug}.pdf`) : null;
     const pdf = held && existsSync(held) ? held : await pdfOf(document.url, folder);
     if (held && pdf !== held) copyFileSync(pdf, held);
-    const text = textOf(pdf, folder);
+    const text = pdfText(pdf, join(folder, "document.txt"), true);
     if (kept) writeFileSync(kept, text);
     return { slug, document, ...together(text, tablesOf(pdf, folder), slug) };
   } finally {

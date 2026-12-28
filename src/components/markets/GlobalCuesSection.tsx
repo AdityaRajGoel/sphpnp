@@ -64,7 +64,7 @@ export default function GlobalCuesSection() {
                           <div className="truncate text-xs font-semibold text-muted-foreground">{t.name}</div>
                           {s ? (
                             <>
-                              <div className="text-[0.6875rem] text-muted-foreground">Close {shortDate(s.date)}</div>
+                              <div className="text-xs text-muted-foreground">Close {shortDate(s.date)}</div>
                               <div className="mt-0.5 flex items-baseline justify-between gap-2">
                                 <span className="truncate text-base font-bold tabular-nums">{price(s.close, t.unit)}</span>
                                 <span className={`text-xs font-semibold tabular-nums ${tone(s.day)}`}>{pct(s.day)}</span>

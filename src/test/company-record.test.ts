@@ -8,6 +8,17 @@ describe("formatCompanyRecord", () => {
     expect(formatCompanyRecord(empty)).toBe("");
   });
 
+  it("tells business abroad and large customers from the annual report", () => {
+    const CR = 1e7;
+    const text = formatCompanyRecord({ ...empty, annual: {
+      fiscal_year: 2026, research: null, customers: { count: 0 }, foreign_exchange: { earned: [1466 * CR, 1485 * CR], spent: [0, null] },
+      regions: { rows: [{ name: "Outside India", now: 250 * CR }, { name: "India", now: 750 * CR }], total: [1000 * CR, null] },
+    } });
+    expect(text).toContain("- **Sales by region** (year to March 2026): India 75%, Outside India 25%");
+    expect(text).toContain("earned ₹1466 Cr (₹1485 Cr the year before); spent nil");
+    expect(text).toContain("**Customers above 10% of sales** (year to March 2026): none");
+    expect(text).not.toContain("Research");
+  });
   it("reports the promoter holding change against the oldest quarter held", () => {
     const out = formatCompanyRecord({
       ...empty,

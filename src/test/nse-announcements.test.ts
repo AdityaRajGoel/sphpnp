@@ -31,7 +31,12 @@ describe("parseNseDateTime", () => {
     // generic RSS date helper would silently fall back to "now" — which is
     // exactly the bug that made three press feeds claim every story was
     // breaking news.
-    expect(parseNseDateTime("10-Sep-2026 03:09:43")).toBe("2026-09-10T03:09:43.000Z");
+    expect(parseNseDateTime("10-Sep-2026 03:09:43")).toBe("2026-09-09T21:39:43.000Z");
+  });
+
+  it("takes the feed's clock as Indian time, so nothing is dated in the future", () => {
+    // Uploaded 21:38:02 IST by its file name, in the feed by 21:40 IST.
+    expect(parseNseDateTime("28-Dec-2026 21:38:57")).toBe("2026-12-28T16:08:57.000Z");
   });
 
   it("returns null for anything it does not recognise, rather than now", () => {

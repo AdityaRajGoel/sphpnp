@@ -65,6 +65,9 @@ describe("stockMetaDescription", () => {
     expect(d).toBe("Reliance Industries (NSE: RELIANCE) share price ₹1,402.5 (-0.42%) on 18 Dec: market cap, P/E, quarterly results, shareholding and peers.");
     expect(inWindow(d)).toBe(true);
   });
+  it("dates the price by its session when the row was refreshed after midnight", () => {
+    expect(stockMetaDescription({ ...h, updated_at: "2026-12-28T18:35:00Z" })).toContain("on 28 Dec:");
+  });
   it("pads a short name into the window and shortens a long one", () => {
     expect(inWindow(stockMetaDescription({ ...h, name: "TCS", symbol: "TCS" })!)).toBe(true);
     const long = stockMetaDescription({ ...h, name: "Housing Development Finance Corporation Limited Of India" });

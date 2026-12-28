@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown, Activity, Target, BarChart3, RefreshCw, Loader2, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -280,7 +281,9 @@ const FnODashboardPage = () => {
           eyebrow="Futures & options"
           title={t("page.fno")}
           description="Live options chain, Put-Call Ratio and Max Pain, with open interest build-up by strike. Derivatives carry a high risk of loss."
-        />
+        >
+          <Button asChild variant="outline" size="sm"><Link to="/markets/volatility">F&O volatility</Link></Button>
+        </PageHeader>
 
         {/* Controls */}
         <div className="flex flex-wrap items-center gap-3 mb-6">

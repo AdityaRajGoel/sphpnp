@@ -16,16 +16,16 @@ const growth = [
 
 describe("MainBusinesses", () => {
   it("shows a company's only business, which the old list left out", () => {
-    render(<MainBusinesses filing={filing([{ name: "Computer Programming, Consultancy and Related Activities", pct: 100 }])} />);
+    render(<MainBusinesses annual={null} filing={filing([{ name: "Computer Programming, Consultancy and Related Activities", pct: 100 }])} />);
     expect(screen.getByText("Computer Programming, Consultancy and Related Activities")).toBeInTheDocument();
     expect(screen.getByText("100% of turnover")).toBeInTheDocument();
   });
   it("puts the largest first and keeps one with no share given", () => {
-    render(<MainBusinesses filing={filing([{ name: "Small", pct: 10 }, { name: "Unknown", pct: null }, { name: "Large", pct: 65.22 }])} />);
+    render(<MainBusinesses annual={null} filing={filing([{ name: "Small", pct: 10 }, { name: "Unknown", pct: null }, { name: "Large", pct: 65.22 }])} />);
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Large65.2% of turnover", "Small10% of turnover", "Unknown"]);
   });
   it("is absent without products", () => {
-    const { container } = render(<MainBusinesses filing={filing([])} />);
+    const { container } = render(<MainBusinesses annual={null} filing={filing([])} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

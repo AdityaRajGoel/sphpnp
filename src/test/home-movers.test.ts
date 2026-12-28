@@ -40,8 +40,8 @@ describe("capBuckets", () => {
 });
 
 describe("latestSession", () => {
-  it("keeps priced rows from the freshest IST calendar date only", () => {
-    // Arrange: 20:00 UTC on the 10th is 01:30 IST on the 11th
+  it("keeps priced rows from the newest trading session only", () => {
+    // Arrange: LATE was refreshed at 01:30 IST on the 11th, before that day's market opened, so it holds the 10th's move
     const rows = [
       row("LIVE", { updated_at: "2026-12-11T06:00:00Z" }),
       row("LATE", { updated_at: "2026-12-10T20:00:00Z" }),
@@ -54,11 +54,17 @@ describe("latestSession", () => {
     const session = latestSession(rows);
 
     // Assert
-    expect(session.map((r) => r.symbol)).toEqual(["LIVE", "LATE"]);
+    expect(session.map((r) => r.symbol)).toEqual(["LIVE"]);
   });
 
   it("returns nothing for an empty set", () => {
     expect(latestSession([])).toEqual([]);
+  });
+
+  it("keeps the whole list while an overnight refresh is half done", () => {
+    // One row refreshed at 23:50 IST, one at 00:05 IST: both carry the same session's close.
+    const rows = [row("BEFORE", { updated_at: "2026-12-28T18:20:00Z" }), row("AFTER", { updated_at: "2026-12-28T18:35:00Z" })];
+    expect(latestSession(rows).map((r) => r.symbol)).toEqual(["BEFORE", "AFTER"]);
   });
 });
 

@@ -2,7 +2,10 @@ import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import SectionHeader from "@/components/ui/section-header";
 import TileGrid from "@/components/ui/tile-grid";
+import AnnualReportSource from "@/components/stock/AnnualReportSource";
+import { ForeignExchange, SalesByRegion } from "@/components/stock/SalesByRegion";
 import FilingSource from "@/components/stock/FilingSource";
+import { regionShares, type AnnualFacts } from "@/lib/annual-report";
 import { reachOf } from "@/lib/company-business";
 import { countriesOf, type StoredEvent } from "@/lib/company-events";
 import type { Filed } from "@/lib/filing-facts";
@@ -21,11 +24,12 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Where the company sells, how much of it is exports, where its plants and offices are, and which countries its orders came from. */
-export default function WhereItWorks({ filing, events }: { filing: Filed<Sustainability> | null; events: StoredEvent[] }) {
+/** Where the company sells and how much, what it earns and spends abroad, where its plants and offices are, and which countries its orders came from. */
+export default function WhereItWorks({ filing, annual, events }: { filing: Filed<Sustainability> | null; annual: AnnualFacts | null; events: StoredEvent[] }) {
   const reach = reachOf(filing?.data);
   const countries = countriesOf(events);
-  if (!reach && countries.length === 0) return null;
+  const told = annual !== null && (regionShares(annual.regions).length > 1 || annual.foreign_exchange !== null);
+  if (!reach && !told && countries.length === 0) return null;
   const standalone = Boolean(filing?.data.boundary && /standalone/i.test(filing.data.boundary));
   return (
     <motion.section {...revealSection} aria-labelledby="reach-heading">
@@ -43,6 +47,8 @@ export default function WhereItWorks({ filing, events }: { filing: Filed<Sustain
             ])}
           </TileGrid>
         )}
+        {annual && <SalesByRegion report={annual} />}
+        {annual && <ForeignExchange report={annual} />}
         {countries.length > 0 && (
           <div className="border-t border-border pt-4 first:border-0 first:pt-0">
             <h3 className="text-sm font-semibold">Countries its orders came from</h3>
@@ -56,6 +62,7 @@ export default function WhereItWorks({ filing, events }: { filing: Filed<Sustain
         )}
       </Card>
       {filing && reach && <FilingSource filing={filing}>{standalone ? "Covers the parent company only, not its subsidiaries." : null}</FilingSource>}
+      {annual && told && <AnnualReportSource report={annual}>Sales by region and foreign exchange.</AnnualReportSource>}
     </motion.section>
   );
 }

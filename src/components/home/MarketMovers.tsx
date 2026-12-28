@@ -15,8 +15,10 @@ import { liteStock, withLite } from "@/hooks/useScreenerStocks";
 import { toQuotes } from "@/hooks/useScreenerUniverse";
 import { foSymbols, istToday } from "@/lib/market-data";
 import { istDateTime } from "@/lib/market-movers";
+import { shortDay } from "@/lib/ist";
+import { priceSession } from "@/lib/price-session";
 import {
-  breadthCounts, capBuckets, inScope, istDate, latestSession, pickMovers, tradedValueCr,
+  breadthCounts, capBuckets, inScope, latestSession, pickMovers, tradedValueCr,
   type CapBucket, type MoverFilter, type MoverList, type MoverScope,
 } from "@/lib/home-movers";
 
@@ -76,7 +78,7 @@ function Segmented<T extends string>({ label, options, value, onChange }: { labe
 }
 
 function Tag({ children }: { children: string }) {
-  return <span className="rounded-md border border-border px-1.5 py-px font-sans text-[0.6875rem] font-medium leading-4 text-muted-foreground">{children}</span>;
+  return <span className="rounded-md border border-border px-1.5 py-px font-sans text-xs font-medium leading-4 text-muted-foreground">{children}</span>;
 }
 
 /** One proportional bar per count, in one ink: the labels carry the meaning, not the colour. */
@@ -131,7 +133,8 @@ export default function MarketMovers() {
   const failed = movers.isError || fnoFailed;
   const loading = !failed && !view;
   const asOf = movers.data?.asOf ?? "";
-  const today = asOf !== "" && istDate(asOf) === istToday();
+  const session = asOf ? priceSession(asOf) : null;
+  const today = session !== null && session === istToday();
   // Most active ranks by traded value: on phones that column takes the price's place.
   const showValue = filter.list === "active";
 
@@ -143,7 +146,7 @@ export default function MarketMovers() {
         title={asOf && !today ? "The last session's movers" : "Today's movers"}
         description={
           asOf
-            ? `${today ? "As of" : "Close of"} ${istDateTime(asOf)} IST, from ${movers.data!.session.length.toLocaleString("en-IN")} NSE stocks. Gainers rose most, losers fell most.`
+            ? `${today ? `As of ${istDateTime(asOf)} IST` : `Close of ${shortDay(session!)}`}, from ${movers.data!.session.length.toLocaleString("en-IN")} NSE stocks. Gainers rose most, losers fell most.`
             : "Which stocks moved most today, from the NSE stocks our screener tracks."
         }
       />

@@ -14,6 +14,7 @@
 
 import { isoDate, num } from "./market-files.ts";
 import { ipoMatchKey } from "./ipo-parse.ts";
+import { parseNseDateTime } from "./nse-announcements.ts";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => {
@@ -198,19 +199,6 @@ export type SymbolAnnouncement = {
 /** The RSS feed's attachment host. The JSON API serves the same files from nseindia.in. */
 const canonicalAttachment = (url: string) => url.replace("://nsearchives.nseindia.in/", "://nsearchives.nseindia.com/");
 
-const MONTH_DAY_TIME = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/;
-
-/**
- * Same instant convention as nse-announcements.ts parseNseDateTime (the feed's wall clock
- * labelled UTC), so a row first written by the RSS sync and later enriched with its symbol
- * keeps one published_at instead of flipping between two on every run.
- */
-function feedInstant(v: unknown): string | null {
-  const m = MONTH_DAY_TIME.exec(str(v) ?? "");
-  const month = m && MONTHS[m[2].toLowerCase()];
-  return m && month ? `${m[3]}-${month}-${m[1].padStart(2, "0")}T${m[4]}:${m[5]}:${m[6]}.000Z` : null;
-}
-
 /** Rows of /api/corporate-announcements; filings without an attachment have no key and are skipped. */
 export function parseAnnouncementsJson(json: unknown): SymbolAnnouncement[] {
   const seen = new Map<string, SymbolAnnouncement>();
@@ -224,7 +212,8 @@ export function parseAnnouncementsJson(json: unknown): SymbolAnnouncement[] {
       attachment_url, symbol, company,
       subject: str(r.desc),
       detail: str(r.attchmntText),
-      published_at: feedInstant(r.an_dt),
+      // The same reading as the RSS sync, so a row it wrote keeps its time when this one adds the symbol.
+      published_at: parseNseDateTime(str(r.an_dt) ?? ""),
     });
   }
   return [...seen.values()];

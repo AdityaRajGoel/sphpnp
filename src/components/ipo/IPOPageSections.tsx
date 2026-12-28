@@ -127,7 +127,7 @@ function PeerSection({ section, showTable }: { section: IpoPageSection; showTabl
           {peer.stats.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs text-muted-foreground"><AutoTerm context="ipo">{label}</AutoTerm></dt>
-              <dd className="font-mono text-lg font-semibold tabular-nums">{value}</dd>
+              <dd className="font-mono text-lg font-semibold tabular-nums">{withMinus(value)}</dd>
             </div>
           ))}
         </dl>

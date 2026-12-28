@@ -344,7 +344,7 @@ export default function StockPage() {
             )}
             {s.header && showCompany && (
               <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">
-                {(facts || events) && <Suspense fallback={null}><AboutBusiness facts={facts} events={events} findPage={findPage} /></Suspense>}
+                <Suspense fallback={null}><AboutBusiness symbol={s.header.symbol} facts={facts} events={events} findPage={findPage} /></Suspense>
                 <CompanyProfileCard symbol={s.header.symbol} hasBoardCard={Boolean(facts?.governance)} />
                 <Suspense fallback={null}><IpoOrigin symbol={s.header.symbol} /></Suspense>
                 {facts && (

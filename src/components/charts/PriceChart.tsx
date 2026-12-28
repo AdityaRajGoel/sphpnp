@@ -282,7 +282,7 @@ const PriceChart = ({
         : row("Close", d.value);
       tip.replaceChildren();
       const head = document.createElement("div");
-      head.className = "mb-1 text-[0.6875rem] text-muted-foreground";
+      head.className = "mb-1 text-xs text-muted-foreground";
       head.textContent = istDateTime.format(new Date((param.time as number) * 1000));
       const grid = document.createElement("div");
       grid.className = "grid grid-cols-[auto_auto] gap-x-3 font-mono text-xs tabular-nums [&_b]:text-right [&_b]:font-medium [&_span]:text-muted-foreground";

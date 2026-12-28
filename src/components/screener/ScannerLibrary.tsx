@@ -68,7 +68,7 @@ export default function ScannerLibrary({ active, counts, onToggle, onClear }: Pr
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className={`text-sm font-semibold leading-tight ${isActive ? "text-secondary" : "text-foreground"}`}>{scan.name}</span>
-                <span className={`tabular-nums text-xs tabular-nums ${count === 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{count}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{scan.desc}</p>
             </button>

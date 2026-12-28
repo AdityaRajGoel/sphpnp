@@ -43,7 +43,7 @@ function MoverList({ title, note, movers, tracked, mode }: { title: string; note
         <tbody>
           {movers.slice(0, 10).map((m) => (
             <tr key={m.symbol} className="border-t">
-              <td className="px-4 py-2"><SymbolLink symbol={m.symbol} tracked={tracked} />{m.name && <div className="text-xs text-muted-foreground truncate max-w-[7rem] sm:max-w-[180px]">{m.name}</div>}</td>
+              <td className="px-4 py-2"><SymbolLink symbol={m.symbol} tracked={tracked} />{m.name && <div title={m.name} className="text-xs text-muted-foreground truncate max-w-[7rem] sm:max-w-[180px]">{m.name}</div>}</td>
               <td className="px-2 py-2 text-right tabular-nums">{fixed2(m.price)}</td>
               <td className={`px-2 py-2 text-right tabular-nums ${m.change_pct === null ? "" : m.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{pct(m.change_pct)}</td>
               {hasExtra && (

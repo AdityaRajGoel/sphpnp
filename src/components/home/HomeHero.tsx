@@ -103,7 +103,7 @@ export default function HomeHero() {
                   {signedPercent(nifty.change_pct)} on the day
                 </p>
               )}
-              {hi !== null && lo !== null && <p className="mt-2 font-mono text-[0.6875rem] text-white/75">1-year low {fmt(lo, 0)} · high {fmt(hi, 0)}</p>}
+              {hi !== null && lo !== null && <p className="mt-2 font-mono text-xs text-white/75">1-year low {fmt(lo, 0)} · high {fmt(hi, 0)}</p>}
             </div>
             <div className="relative lg:pt-28 [mask-image:linear-gradient(to_right,transparent,#000_14%)]">
               <DrawLine

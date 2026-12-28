@@ -75,7 +75,7 @@ export default function LongRunChart() {
             <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Annualised returns">
               {cagr.map((c) => (
                 <li key={c.years} className="rounded-md px-3 py-2 text-center bg-card">
-                  <span className="block text-[0.6875rem] text-muted-foreground">{c.years === 1 ? "1 year" : `${c.years} years, annualised`}</span>
+                  <span className="block text-xs text-muted-foreground">{c.years === 1 ? "1 year" : `${c.years} years, annualised`}</span>
                   <span className={`block text-sm font-semibold tabular-nums ${tone(c.pct)}`}>{pct(c.pct)}</span>
                 </li>
               ))}

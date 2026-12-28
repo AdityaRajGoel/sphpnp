@@ -279,7 +279,7 @@ export default function HelpPage() {
               <dl className="grid gap-2 sm:grid-cols-2">
                 {QUERY_METRICS.map(([group, names]) => (
                   <div key={group} className="rounded-lg p-3 bg-card">
-                    <dt className="text-[0.6875rem] font-semibold text-muted-foreground"><AutoTerm>{group}</AutoTerm></dt>
+                    <dt className="text-xs font-semibold text-muted-foreground"><AutoTerm>{group}</AutoTerm></dt>
                     <dd className="mt-1 tabular-nums text-xs leading-relaxed">{names}</dd>
                   </div>
                 ))}

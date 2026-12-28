@@ -1,4 +1,5 @@
 import { BRAND as SITE, TITLE_SUFFIX } from "@/config/brand";
+import { priceSession } from "@/lib/price-session";
 
 const SITE_NAME = SITE.name;
 /**
@@ -107,7 +108,7 @@ export function stockMetaDescription(
   h: { name: string; symbol: string; price: number | null; change_pct: number | null; updated_at: string | null } | null,
 ): string | null {
   if (!h || h.price === null) return null;
-  const day = istDay(h.updated_at);
+  const day = h.updated_at ? istDay(priceSession(h.updated_at)) : null;
   const move = h.change_pct != null ? ` (${signedPct(h.change_pct)})` : "";
   const head = `${h.name} (NSE: ${h.symbol.toUpperCase()}) share price ₹${levelNum(h.price)}${move}`;
   const long = `${head}${day ? ` on ${day}` : ""}: market cap, P/E, quarterly results, shareholding and peers.`;

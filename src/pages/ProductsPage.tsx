@@ -95,7 +95,7 @@ const ProductsPage = () => {
           title={<>Diversified Wealth Products</>}
           subtitle="Beyond the stock market: fixed income and protection solutions to round out your portfolio."
           illustration="insurance-family"
-          badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Cover planned with you</span><span className="font-semibold">Health · Home · Vehicle · Life</span></p>}
+          badge={<p className="text-sm"><span className="block text-xs font-semibold text-muted-foreground">Cover planned with you</span><span className="font-semibold">Health · Home · Vehicle · Life</span></p>}
         />
 
         {/* Content Section */}

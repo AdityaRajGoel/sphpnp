@@ -201,7 +201,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                             {r.metrics
                               ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="font-medium text-foreground underline-offset-4 group-hover:text-secondary group-hover:underline">{r.name}</Link>
                               : <span>{r.name}</span>}
-                            <span className="ml-2 tabular-nums text-[0.6875rem] text-muted-foreground">{r.symbol}</span>
+                            <span className="ml-2 tabular-nums text-xs text-muted-foreground">{r.symbol}</span>
                             {r.metrics && <ChevronRight className="ml-1 hidden sm:inline h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary" aria-hidden />}
                           </th>
                           {kind === "index" && <td className="hidden p-3 text-muted-foreground sm:table-cell">{r.industry ?? "—"}</td>}

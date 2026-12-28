@@ -10,14 +10,16 @@
  * reads as current forever, which is the failure mode that matters here.
  */
 import type { StockHeader } from "@/hooks/useStockFundamentals";
+import { priceSession } from "@/lib/price-session";
 
 export type FaqItem = { question: string; answer: string };
 
 const rupees = (value: number, fractionDigits = 2) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: fractionDigits }).format(value);
 
+/** The session a price belongs to. Rows are refreshed overnight and at weekends too, so the refresh time names the wrong day. */
 const onDate = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso)) : null;
+  iso ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${priceSession(iso)}T12:00:00+05:30`)) : null;
 
 /** Crore, as screener_stocks stores it, written the way an Indian reader expects. */
 const crore = (value: number) =>

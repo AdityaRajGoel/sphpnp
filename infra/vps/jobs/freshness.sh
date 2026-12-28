@@ -111,6 +111,7 @@ Securities master (weekly)|select max(updated_at) from nse_securities|10
 FPI sector flows (fortnightly)|select max(fortnight_end) from fpi_sector_fortnightly|30
 NSE IPO board|select max(fetched_at) from nse_ipos|4
 SEBI IPO pipeline|select max(updated_at) from ipo_pipeline|4
+Annual report facts (GitHub job)|select max(tried_at) from annual_report_facts|60
 IPO prospectus facts (GitHub job)|select max(read_at) from ipo_company_facts|21
 NSE corporate actions|select max(fetched_at) from nse_corporate_actions|3
 Mutual fund NAVs|select max(updated_at) from mf_schemes|3

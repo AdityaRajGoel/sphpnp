@@ -15,7 +15,7 @@ import {
   annualPerformance, capitalStructure, cagr, cashflowSeries, dividendsByYear, niceTicks, quarterlyPerformance, roeSeries, shareholdingSlices, shareholdingTrend, shortCrore,
   type PerformancePoint,
 } from "@/lib/stock-charts";
-import { signedPercent } from "@/lib/format-market";
+import { signedPercent, percentTick } from "@/lib/format-market";
 
 type Props = {
   statements: Partial<Record<StatementKind, StatementGrid>>;
@@ -129,7 +129,7 @@ function PerformanceChart({ data }: { data: PerformancePoint[] }) {
         <LineChart data={data} syncId="stock-performance" margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={C.grid} vertical={false} />
           <XAxis dataKey="period" tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
-          <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${v}%`} width={64} tickCount={3} />
+          <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={percentTick} width={64} tickCount={3} />
           <Tooltip {...tooltipStyle} formatter={(v: unknown) => pct(v)} />
           <Line dataKey="margin" name="Operating margin" stroke={C.second} {...LINE} />
         </LineChart>
@@ -233,7 +233,7 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
                 <BarChart data={trend.rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="18%">
                   <CartesianGrid stroke={C.grid} vertical={false} />
                   <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(d: string) => quarterDate(d).replace(" 20", " '")} minTickGap={4} />
-                  <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${v}%`} width={40} />
+                  <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={percentTick} width={40} />
                   <Tooltip {...tooltipStyle} labelFormatter={(d: string) => quarterDate(d)} formatter={(v: unknown) => pct(v)} />
                   <Legend {...legendProps} />
                   {trend.categories.map((c) => (
@@ -280,7 +280,7 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
               <BarChart data={roe} margin={{ top: 8, right: 60, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={C.grid} vertical={false} />
                 <XAxis dataKey="period" tick={axisTick} tickLine={false} axisLine={false} minTickGap={8} />
-                <YAxis {...roundTicks(roe.map((r) => r.roe))} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${v}%`} width={40} />
+                <YAxis {...roundTicks(roe.map((r) => r.roe))} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={percentTick} width={40} />
                 <Tooltip {...tooltipStyle} formatter={(v: unknown) => pct(v)} />
                 <ReferenceLine y={15} stroke={C.axis} strokeDasharray="4 4" label={{ value: "15% screen", fill: C.axis, fontSize: 10, position: "right" }} />
                 <Bar dataKey="roe" name="ROE" fill={C.revenue} {...BAR}>

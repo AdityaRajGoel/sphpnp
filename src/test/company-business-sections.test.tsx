@@ -8,6 +8,7 @@ import MainBusinesses from "@/components/stock/MainBusinesses";
 import OrdersAndDeals from "@/components/stock/OrdersAndDeals";
 import TradingPartners from "@/components/stock/TradingPartners";
 import WhereItWorks from "@/components/stock/WhereItWorks";
+import type { AnnualFacts } from "@/lib/annual-report";
 import type { StoredEvent } from "@/lib/company-events";
 import type { Filed } from "@/lib/filing-facts";
 import type { Governance } from "../../supabase/functions/_shared/filing-governance";
@@ -49,24 +50,58 @@ describe("TradingPartners", () => {
   it("names customers from its orders and the listed companies it ordered from, with links", () => {
     const own = [event({ party: "Oil India Limited", party_symbol: "OIL", amount: 5e9 })];
     const naming = [event({ symbol: "KEC", company: "KEC International Limited", party: "NBCC", party_symbol: "NBCC", amount: 2e9 })];
-    show(<TradingPartners filing={null} events={{ own, naming }} findPage={none} />);
+    show(<TradingPartners filing={null} annual={null} events={{ own, naming }} findPage={none} />);
     expect(within(screen.getByRole("group", { name: "Customers" })).getByRole("link", { name: "Oil India" })).toHaveAttribute("href", "/stock/OIL");
     expect(within(screen.getByRole("group", { name: "Suppliers" })).getByRole("link", { name: "KEC International" })).toHaveAttribute("href", "/stock/KEC");
   });
   it("stays away when the filings say nothing", () => {
-    const { container } = show(<TradingPartners filing={null} events={{ own: [], naming: [] }} findPage={none} />);
+    const { container } = show(<TradingPartners filing={null} annual={null} events={{ own: [], naming: [] }} findPage={none} />);
     expect(container).toBeEmptyDOMElement();
   });
 });
 
 describe("WhereItWorks and MainBusinesses", () => {
   it("counts orders by country, India left out", () => {
-    show(<WhereItWorks filing={null} events={[event({ country: "Nepal", abroad: true }), event({ country: "Nepal", abroad: true }), event({ country: "India", abroad: false })]} />);
+    show(<WhereItWorks filing={null} annual={null} events={[event({ country: "Nepal", abroad: true }), event({ country: "Nepal", abroad: true }), event({ country: "India", abroad: false })]} />);
     expect(screen.getByRole("listitem")).toHaveTextContent("Nepal 2");
   });
   it("puts the largest line of business first", () => {
-    show(<MainBusinesses filing={filed<Sustainability>({ products: [{ name: "Pumps", pct: 20 }, { name: "Motors", pct: 80 }] as Sustainability["products"] })} />);
+    show(<MainBusinesses annual={null} filing={filed<Sustainability>({ products: [{ name: "Pumps", pct: 20 }, { name: "Motors", pct: 80 }] as Sustainability["products"] })} />);
     expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Motors80% of turnover", "Pumps20% of turnover"]);
+  });
+});
+
+describe("what the annual report adds", () => {
+  const CR = 1e7;
+  const annual = (over: Partial<AnnualFacts>): AnnualFacts => ({ fiscal_year: 2026, document_url: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/a.pdf", foreign_exchange: null, regions: null, customers: null, research: null, ...over });
+  it("shows sales by region, largest first and the rest of the world last, with the report", () => {
+    show(<WhereItWorks filing={null} events={[]} annual={annual({ regions: { total: [1000 * CR, 800 * CR], rows: [{ name: "Rest of the World", now: 300 * CR, before: 200 * CR }, { name: "India", now: 200 * CR, before: null }, { name: "Europe", now: 500 * CR, before: 400 * CR }] } })} />);
+    const rows = screen.getAllByRole("listitem").map((l) => l.textContent);
+    expect(rows).toEqual(["Europe50% ₹500 Cr₹400 Cr the year before", "India20% ₹200 Cr", "Rest of the World30% ₹300 Cr₹200 Cr the year before"]);
+    expect(screen.getByRole("link", { name: "FY26 annual report" })).toHaveAttribute("href", expect.stringContaining("bseindia.com"));
+  });
+  it("opens a long list of countries with eight, then all", () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ name: `Country ${i}`, now: (20 - i) * CR, before: null }));
+    show(<WhereItWorks filing={null} events={[]} annual={annual({ regions: { total: [174 * CR, null], rows } })} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(8);
+    fireEvent.click(screen.getByRole("button", { name: "Show all 12" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(12);
+  });
+  it("shows foreign exchange, and says none rather than zero", () => {
+    show(<WhereItWorks filing={null} events={[]} annual={annual({ foreign_exchange: { earned: [0, null], spent: [120 * CR, 90 * CR] } })} />);
+    expect(screen.getByText("Earned").nextSibling).toHaveTextContent("None");
+    expect(screen.getByText("Spent").nextSibling).toHaveTextContent("₹120 Cr");
+  });
+  it("says how many customers bring a tenth of sales, in the company's words", () => {
+    show(<TradingPartners filing={null} events={null} findPage={none} annual={annual({ customers: { count: 2, said: "Two customers contributed more than 10% of revenue." } })} />);
+    expect(screen.getByText("2 customers")).toBeInTheDocument();
+    expect(screen.getByText("Two customers contributed more than 10% of revenue.")).toBeInTheDocument();
+  });
+  it("shows research spending even when nothing else is filed, and nothing for a report without it", () => {
+    const { unmount } = show(<MainBusinesses filing={null} annual={annual({ research: [50 * CR, 40 * CR] })} />);
+    expect(screen.getByText(/Spent on research and development, FY26/).parentElement).toHaveTextContent("₹50.0 Cr₹40.0 Cr the year before");
+    unmount();
+    expect(show(<MainBusinesses filing={null} annual={annual({ research: [0, null] })} />).container).toBeEmptyDOMElement();
   });
 });
 

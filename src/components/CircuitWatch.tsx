@@ -102,7 +102,7 @@ const CircuitWatch = ({ rows, asOf, loading = false }: CircuitWatchProps) => {
             <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
               {list.slice(0, TOP_N).map((s, i) => (
                 <div key={s.symbol} className="flex items-center gap-2 py-1.5 border-b border-border/30 last:border-0">
-                  <span className="w-4 text-xs font-bold text-muted-foreground/60 tabular-nums shrink-0">{i + 1}</span>
+                  <span className="w-4 text-xs font-bold text-muted-foreground tabular-nums shrink-0">{i + 1}</span>
                   <div className="min-w-0 flex-1 text-xs font-semibold text-foreground truncate">{s.symbol}</div>
                   <div className="text-right shrink-0">
                     <div className="text-xs tabular-nums text-foreground">₹{s.close.toLocaleString("en-IN")}</div>

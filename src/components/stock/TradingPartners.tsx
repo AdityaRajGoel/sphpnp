@@ -2,8 +2,10 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import SectionHeader from "@/components/ui/section-header";
+import AnnualReportSource from "@/components/stock/AnnualReportSource";
 import CompanyLink from "@/components/stock/CompanyLink";
 import FilingSource from "@/components/stock/FilingSource";
+import { largeCustomers, type AnnualFacts } from "@/lib/annual-report";
 import { tradeShares, type ShareKey, type TradeShare } from "@/lib/company-business";
 import { linkHref, shortCompanyName, type PageFinder } from "@/lib/company-links";
 import { partiesOf, suppliersOf, type CompanyEvents, type OrderParty } from "@/lib/company-events";
@@ -93,15 +95,25 @@ function InItsWords({ text }: { text: string }) {
   );
 }
 
-type Props = { filing: Filed<Sustainability> | null; events: CompanyEvents | null; findPage: PageFinder };
+/** Whether any one customer brings a tenth of sales, with the sentence the company puts it in. */
+function LargeCustomerNote({ customers }: { customers: NonNullable<AnnualFacts["customers"]> }) {
+  return (
+    <div className="border-t border-border pt-4 text-sm">
+      <p className="flex items-baseline justify-between gap-4"><span>Customers above 10% of sales</span> <span className="shrink-0 font-semibold tabular-nums">{largeCustomers(customers)}</span></p>
+      {customers.said && <p className="mt-1 max-w-prose break-words text-xs text-muted-foreground">{customers.said}</p>}
+    </div>
+  );
+}
+
+type Props = { filing: Filed<Sustainability> | null; annual: AnnualFacts | null; events: CompanyEvents | null; findPage: PageFinder };
 
 /** Who the company sells to and buys from: what it says itself, the customers its orders name, and who reports orders from it. */
-export default function TradingPartners({ filing, events, findPage }: Props) {
+export default function TradingPartners({ filing, annual, events, findPage }: Props) {
   const business = filing?.data.business;
   const { sells, buys } = tradeShares(business);
   const customers = partiesOf(events?.own ?? []);
   const suppliers = suppliersOf(events?.naming ?? []);
-  const hasSells = sells.length > 0 || customers.length > 0 || Boolean(business?.customers);
+  const hasSells = sells.length > 0 || customers.length > 0 || Boolean(business?.customers) || Boolean(annual?.customers);
   const hasBuys = buys.length > 0 || suppliers.length > 0;
   if (!hasSells && !hasBuys) return null;
   return (
@@ -114,6 +126,7 @@ export default function TradingPartners({ filing, events, findPage }: Props) {
             <h3 className="text-base font-semibold">Customers</h3>
             <Parties title="Named in its orders" note="Customers in the orders it has announced since mid-2025, by value." parties={customers} findPage={findPage} />
             {sells.length > 0 && <div className="border-t border-border pt-4"><Shares items={sells} /></div>}
+            {annual?.customers && <LargeCustomerNote customers={annual.customers} />}
             {business?.customers && <InItsWords text={business.customers} />}
           </Card>
         )}
@@ -128,6 +141,7 @@ export default function TradingPartners({ filing, events, findPage }: Props) {
       {filing && business && (sells.length > 0 || buys.length > 0 || business.customers) && (
         <FilingSource filing={filing}>{`Shares are for FY${filing.period_end.slice(2, 4)}. Companies need not name their customers, so the list is not complete.`}</FilingSource>
       )}
+      {annual?.customers && <AnnualReportSource report={annual}>Customers above 10% of sales.</AnnualReportSource>}
     </motion.section>
   );
 }

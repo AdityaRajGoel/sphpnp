@@ -62,7 +62,7 @@ export default function ImageBanner({ slug, eyebrow, title, description, childre
 
       <div className="relative -mt-8 px-5 pb-7 sm:px-8 md:mt-0 md:max-w-[58%] md:px-10 md:py-12 lg:py-14">
         {eyebrow && (
-          <motion.p {...rise(0)} className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-[0.6875rem] font-semibold text-white/85">
+          <motion.p {...rise(0)} className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-white/85">
             {eyebrow}
           </motion.p>
         )}
@@ -84,7 +84,7 @@ export default function ImageBanner({ slug, eyebrow, title, description, childre
 export function BannerStat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="rounded-xl bg-white/[0.06] px-3.5 py-2">
-      <div className="text-[0.625rem] font-semibold text-white/60">{label}</div>
+      <div className="text-xs font-semibold text-white/60">{label}</div>
       <div className="text-sm font-semibold tabular-nums text-white">{value}</div>
     </div>
   );

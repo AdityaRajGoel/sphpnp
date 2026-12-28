@@ -57,7 +57,12 @@ export function translateText(text: string, dict: Dictionary): string | null {
   return lead + hindi.replace(PLACEHOLDER, (m, i) => values[Number(i)] ?? m) + trail;
 }
 
-type Pattern = { regex: RegExp; hindi: string; /** Letters outside the placeholders. */ literal: number };
+type Pattern = { regex: RegExp; hindi: string; /** Letters outside the placeholders. */ literal: number; /** The longest fixed wording, for a quick look before the regex. */ fixed: string };
+
+/** Patterns that begin and end with a value, tried last: "{0} last traded at ₹{1}". */
+const INNER = "M:";
+/** Below this the fixed wording is too short to tell a sentence by ("{0} of {1}"). */
+const MIN_INNER = 12;
 
 /** Template keys indexed by their first or last literal word: "Open {0} stock page" under F:Open. */
 function buildPatternIndex(dict: Dictionary): Map<string, Pattern[]> {
@@ -70,14 +75,16 @@ function buildPatternIndex(dict: Dictionary): Map<string, Pattern[]> {
     const last = words[words.length - 1];
     const key = !first.includes("{") && /[A-Za-z]{2}/.test(first) ? `F:${first}`
       : !last.includes("{") && /[A-Za-z]{2}/.test(last) ? `L:${last}` : null;
-    if (!key) continue; // "{0} of {1}" style keys are left to the number matcher
-    const source = en.split(/\{\d+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const parts = en.split(/\{\d+\}/);
+    const fixed = parts.reduce((a, b) => (b.length > a.length ? b : a), "");
+    if (!key && fixed.length < MIN_INNER) continue; // "{0} of {1}" style keys are left to the number matcher
+    const source = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const order = [...en.matchAll(/\{(\d+)\}/g)].map((m) => m[1]);
     let body = source[0];
     order.forEach((n, i) => { body += `(?<p${n}_${i}>.+?)` + source[i + 1]; });
-    const bucket = index.get(key) ?? [];
-    bucket.push({ regex: new RegExp(`^${body}$`), hindi, literal: en.replace(PLACEHOLDER, "").length });
-    index.set(key, bucket);
+    const bucket = index.get(key ?? INNER) ?? [];
+    bucket.push({ regex: new RegExp(`^${body}$`), hindi, literal: en.replace(PLACEHOLDER, "").length, fixed });
+    index.set(key ?? INNER, bucket);
   }
   // The most exact wording first: "What is the {0} price today?" before "What is {0}".
   index.forEach((bucket) => bucket.sort((a, b) => b.literal - a.literal));
@@ -100,8 +107,9 @@ export function translatePattern(text: string, dict: Dictionary): string | null 
     patternCache.set(dict, index);
   }
   const words = core.split(" ");
-  const candidates = [...(index.get(`F:${words[0]}`) ?? []), ...(index.get(`L:${words[words.length - 1]}`) ?? [])];
-  for (const { regex, hindi } of candidates) {
+  const candidates = [...(index.get(`F:${words[0]}`) ?? []), ...(index.get(`L:${words[words.length - 1]}`) ?? []), ...(index.get(INNER) ?? [])];
+  for (const { regex, hindi, fixed } of candidates) {
+    if (!core.includes(fixed)) continue;
     const m = core.match(regex);
     if (!m?.groups) continue;
     const values: Record<string, string> = {};

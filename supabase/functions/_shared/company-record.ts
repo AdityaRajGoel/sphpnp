@@ -25,11 +25,19 @@ export interface CompanyRecord {
   business?: { period_end: string; activities: { name: string; pct: number | null }[] | null } | null;
   /** The latest governance report's directors. */
   board?: { period_end: string; directors: { name: string; roles: string[]; category: string | null }[] | null } | null;
+  /** What the latest annual report read says about business abroad and large customers, in rupees. */
+  annual?: {
+    fiscal_year: number; research: Pair | null; customers: { count: number } | null;
+    foreign_exchange: { earned: Pair | null; spent: Pair | null } | null;
+    regions: { rows: { name: string; now: number }[]; total: Pair } | null;
+  } | null;
   events?: RecordEvent[];
   /** Orders announced in twelve months; "valued" of them came with an amount. */
   orders?: { orders: number; valued: number; amount: number | null } | null;
 }
 
+/** This year and the year before. */
+type Pair = [number, number | null];
 export type RecordEvent = { symbol?: string; company?: string | null; kind: string; event_date: string; party: string | null; amount: number | null; title: string | null };
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
@@ -43,7 +51,7 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
       return [];
     }
   };
-  const [shareholding, insider, pledge, deals, delivery, filings, score, business, board, events, orders] = await Promise.all([
+  const [shareholding, insider, pledge, deals, delivery, filings, score, business, board, events, orders, annual] = await Promise.all([
     rows(sb.from("nse_shareholding_filings").select("quarter_end, promoter_pct").eq("symbol", symbol).order("quarter_end", { ascending: false }).limit(5)),
     rows(sb.from("nse_insider_trades").select("person, category, transaction, mode, value, traded_to").eq("symbol", symbol).gte("traded_to", daysAgo(90)).in("transaction", ["buy", "sell", "pledge"]).order("value", { ascending: false }).limit(40)),
     rows(sb.from("nse_shareholding_filings").select("shp_date:quarter_end, pledged_pct_of_promoter:promoter_pledged_pct").eq("symbol", symbol).not("promoter_pledged_pct", "is", null).order("quarter_end", { ascending: false }).limit(1)),
@@ -55,9 +63,10 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
     rows(sb.from("stock_filing_facts").select("period_end, directors:data->directors").eq("symbol", symbol).eq("kind", "governance").order("period_end", { ascending: false }).limit(1)),
     rows(sb.from("company_events").select("kind, event_date, party, amount, title").eq("symbol", symbol).order("event_date", { ascending: false }).limit(5)),
     rows(sb.from("company_order_totals").select("orders, valued, amount").eq("symbol", symbol).limit(1)),
+    rows(sb.from("annual_report_facts").select("fiscal_year, research, customers, foreign_exchange, regions").eq("symbol", symbol).not("read_at", "is", null).limit(1)),
   ]);
   return {
-    business: business[0] ?? null, board: board[0] ?? null, events, orders: orders[0] ?? null,
+    business: business[0] ?? null, board: board[0] ?? null, events, orders: orders[0] ?? null, annual: annual[0] ?? null,
     shareholding, insider, deals, delivery, filings,
     pledge: pledge[0] ?? null,
     score: score[0] ?? null,
@@ -78,12 +87,30 @@ export function eventLine(e: RecordEvent): string {
   return `${what} (${e.event_date})`;
 }
 
+const REGIONS_TOLD = 8;
+/** Business abroad, large customers and research, from the annual report. */
+function annualLines(a: CompanyRecord["annual"]): string[] {
+  if (!a) return [];
+  const year = `year to March ${a.fiscal_year}`;
+  const total = a.regions?.total[0] ?? 0;
+  const regions = total > 0 ? [...a.regions!.rows].sort((x, y) => y.now - x.now).slice(0, REGIONS_TOLD).map((r) => `${r.name} ${pct((r.now / total) * 100, 0)}`) : [];
+  const said = (label: string, p: Pair | null | undefined) => (p ? [`${label} ${p[0] === 0 ? "nil" : cr(p[0])}${p[1] ? ` (${cr(p[1])} the year before)` : ""}`] : []);
+  const abroad = [...said("earned", a.foreign_exchange?.earned), ...said("spent", a.foreign_exchange?.spent)];
+  return [
+    ...(regions.length ? [`- **Sales by region** (${year}): ${regions.join(", ")}`] : []),
+    ...(abroad.length ? [`- **Foreign exchange, parent company** (${year}): ${abroad.join("; ")}`] : []),
+    ...(a.customers ? [`- **Customers above 10% of sales** (${year}): ${a.customers.count === 0 ? "none" : a.customers.count}`] : []),
+    ...(a.research?.[0] ? [`- **Research and development** (${year}): ${said("spent", a.research)[0]}`] : []),
+  ];
+}
+
 /** What the company does, who runs it, and what it has won, bought and sold. */
 function businessLines(r: CompanyRecord): string[] {
   const does = (r.business?.activities ?? []).slice(0, ACTIVITIES_TOLD).map((a) => `${a.name.slice(0, TEXT_MAX)}${a.pct === null ? "" : ` (${pct(a.pct, 0)} of turnover)`}`);
   const people = (r.board?.directors ?? []).slice(0, DIRECTORS_TOLD).map((d) => `${d.name} (${[...d.roles, d.category].filter(Boolean).join(", ") || "director"})`);
   return [
     ...(does.length ? [`- **Lines of business** (year to ${r.business!.period_end}): ${does.join("; ")}`] : []),
+    ...annualLines(r.annual),
     ...(people.length ? [`- **Board** (quarter to ${r.board!.period_end}): ${people.join("; ")}`] : []),
     ...(r.orders?.orders ? [`- **Orders announced in 12 months**: ${r.orders.orders}${r.orders.amount ? `, ${cr(r.orders.amount)} in all for the ${r.orders.valued} with a stated value` : ""}`] : []),
     ...(r.events ?? []).map((e) => `- **Announced** ${eventLine(e)}`),

@@ -53,6 +53,9 @@ export const plainNumber = (v: number | null | undefined, digits = 1, unit = "")
 /** An axis in thousands: "15K", "−8.5K". */
 export const thousandsTick = (v: number): string => `${withMinus((v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 }))}K`;
 
+/** An axis in per cent: "50%", "−5%". */
+export const percentTick = (v: number): string => withMinus(`${v}%`);
+
 /** Text that starts with a hyphen for a minus ("-17.58%", as a source wrote it) with a real minus sign. */
 export const withMinus = (text: string): string => text.replace(/^-(?=[₹$]?\d)/, "−");
 

@@ -38,8 +38,9 @@ export function parseNseDate(raw: string): string | null {
  * defect that made three press feeds claim every story was breaking news, so
  * this returns null rather than guessing and lets the caller decide.
  *
- * Treated as UTC deliberately: the feed carries no offset, and inventing IST
- * would shift every timestamp by 5.5 hours on a page that shows relative ages.
+ * The feed carries no offset, and its clock is Indian time: a notice whose file name
+ * says 21:38:02 is stamped 21:38:57 and is in the feed by 21:40 IST. Until 29 Dec 2026
+ * it was stored as UTC, and every NSE item showed five and a half hours late.
  */
 export function parseNseDateTime(raw: string): string | null {
   const match = raw.trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/);
@@ -47,7 +48,7 @@ export function parseNseDateTime(raw: string): string | null {
   const month = MONTHS[match[2].toLowerCase()];
   if (!month) return null;
   const day = match[1].padStart(2, "0");
-  return `${match[3]}-${month}-${day}T${match[4]}:${match[5]}:${match[6]}.000Z`;
+  return new Date(`${match[3]}-${month}-${day}T${match[4]}:${match[5]}:${match[6]}+05:30`).toISOString();
 }
 
 /**

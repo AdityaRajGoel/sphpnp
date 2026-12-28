@@ -195,7 +195,7 @@ export default function CommoditiesPage() {
               <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" aria-label="Returns">
                 {chosenReturns.map((r) => (
                   <li key={r.key} className="rounded-md px-2 py-1.5 text-center bg-card">
-                    <span className="block text-[0.6875rem] text-muted-foreground">{r.label}</span>
+                    <span className="block text-xs text-muted-foreground">{r.label}</span>
                     <span className={`block text-sm font-semibold tabular-nums ${tone(r.pct)}`}>{pct(r.pct)}</span>
                   </li>
                 ))}

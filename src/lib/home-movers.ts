@@ -4,6 +4,8 @@
  * the component loads the rows, these decide what is shown.
  */
 
+import { priceSession } from "@/lib/price-session";
+
 export type MoverRow = {
   symbol: string;
   name: string;
@@ -52,8 +54,14 @@ export function istDate(iso: string): string | null {
  * moves never sit beside today's live ones.
  */
 export function latestSession<T extends MoverRow>(rows: readonly T[]): T[] {
+  // Thousands of rows share a handful of refresh times.
+  const sessions = new Map<string, string | null>();
+  const sessionOf = (stamp: string): string | null => {
+    if (!sessions.has(stamp)) sessions.set(stamp, Number.isFinite(Date.parse(stamp)) ? priceSession(stamp) : null);
+    return sessions.get(stamp) ?? null;
+  };
   const dated = rows.flatMap((r) => {
-    const day = r.price > 0 ? istDate(r.updated_at) : null;
+    const day = r.price > 0 ? sessionOf(r.updated_at) : null;
     return day ? [{ r, day }] : [];
   });
   const latest = dated.reduce((max, d) => (d.day > max ? d.day : max), "");

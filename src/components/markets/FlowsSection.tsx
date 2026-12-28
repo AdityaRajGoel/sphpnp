@@ -7,7 +7,7 @@ import { crore, fpiDaily, fpiEquityNet, fpiSectors, macroSeries, shortDate, type
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import SectorFlows from "./SectorFlows";
 import { AutoTerm } from "@/components/ui/term";
-import { thousandsTick } from "@/lib/format-market";
+import { thousandsTick, percentTick } from "@/lib/format-market";
 
 const signedCr = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : "−"}₹${crore(Math.abs(v))}`);
 const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -114,7 +114,7 @@ function MacroView({ points }: { points: MacroPoint[] }) {
               <ResponsiveContainer width="100%" height={120}>
                 <LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
                   <XAxis dataKey="period" tick={axisTick} tickLine={false} axisLine={false} minTickGap={24} tickFormatter={month} />
-                  <YAxis tick={axisTick} tickLine={false} axisLine={false} width={32} tickFormatter={(v: number) => `${v}%`} />
+                  <YAxis tick={axisTick} tickLine={false} axisLine={false} width={32} tickFormatter={percentTick} />
                   <Tooltip {...tooltipStyle} labelFormatter={(d: string) => month(d)} formatter={(v: unknown) => (typeof v === "number" ? `${v.toFixed(2)}%` : "—")} />
                   <ReferenceLine y={0} stroke={CHART.grid} />
                   <Line dataKey="change" name={m.title} stroke={CHART.accent} strokeWidth={2} dot={false} />

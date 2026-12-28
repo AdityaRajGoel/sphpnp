@@ -128,7 +128,9 @@ export default function UpdatesPage() {
       <StockTicker />
       <VisibleBreadcrumbs items={CRUMBS} />
       <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={!live || query.isPending ? "loading" : "ready"}>
-        <PageHeader eyebrow="Official notices" title="Updates" description="What the exchanges, SEBI and the RBI have published, newest first. Every row names its source and links to the original; links open in a new tab." />
+        <PageHeader eyebrow="Official notices" title="Updates" description="What the exchanges, SEBI and the RBI have published, newest first. Every row names its source and links to the original; links open in a new tab.">
+          <Button asChild variant="outline" size="sm"><Link to="/regulatory-updates">Regulatory updates</Link></Button>
+        </PageHeader>
 
         <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
           <div className="flex min-w-0 flex-col gap-1">

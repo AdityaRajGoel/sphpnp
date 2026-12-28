@@ -55,7 +55,7 @@ function CompanyRow({ company, hidden }: { company: PipelineCompany; hidden: boo
       <CardContent className="p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-heading text-lg font-bold leading-snug">{company.name}</h3>
+            <h2 className="font-heading text-lg font-bold leading-snug">{company.name}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               First filed {formatDate(company.first_filed_on)} · Latest filing {formatDate(company.latest_filed_on)}
               {latest?.detail ? ` (${latest.detail})` : ""}

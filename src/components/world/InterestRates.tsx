@@ -8,6 +8,7 @@ import { useStackTable } from "@/hooks/use-stack-table";
 import { monthTicks } from "@/lib/index-performance";
 import { MARKETS, marketHref, type Market } from "@/lib/market-pages";
 import { currentRate, getInterestRates, plain, signed, type RatePoint } from "@/lib/world-instruments";
+import { percentTick } from "@/lib/format-market";
 
 const DAY = 24 * 60 * 60_000;
 const monthLabel = (iso: string) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -59,7 +60,7 @@ export function CountryRates({ market }: { market: Market }) {
                 <LineChart data={chart} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                   <XAxis dataKey="period" ticks={monthTicks(chart.map((d) => d.period))} tick={axisTick} tickFormatter={monthLabel} tickLine={false} axisLine={false} />
-                  <YAxis tick={axisTick} tickFormatter={(v: number) => `${v}%`} width={40} tickLine={false} axisLine={false} />
+                  <YAxis tick={axisTick} tickFormatter={percentTick} width={40} tickLine={false} axisLine={false} />
                   <Tooltip {...tooltipStyle} labelFormatter={monthLabel} formatter={(v: number, name: string) => [plain(v, "%", 2), name]} />
                   {lines.map((l) => <Line key={l.key} dataKey={l.key} name={l.name} type="monotone" stroke={l.color} strokeDasharray={l.dash} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />)}
                 </LineChart>

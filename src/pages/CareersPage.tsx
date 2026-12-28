@@ -78,7 +78,7 @@ const CareersPage = () => {
           title={<>Build Your Career in Finance</>}
           subtitle="Join the fastest growing brokerage branch in Panipat. Work with a trusted legacy spanning 50+ years and help drive wealth creation."
           illustration="derivatives-desk"
-          badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Learn on the desk</span><span className="font-semibold">Mentored by senior advisors</span></p>}
+          badge={<p className="text-sm"><span className="block text-xs font-semibold text-muted-foreground">Learn on the desk</span><span className="font-semibold">Mentored by senior advisors</span></p>}
         />
 
         {/* Culture Section */}

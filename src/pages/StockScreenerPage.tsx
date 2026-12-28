@@ -780,11 +780,11 @@ const StockScreenerPage = () => {
                           <td className="px-4 py-3 min-w-[148px] sm:min-w-[180px]">
                             {s.high_52 > 0 ? (
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <span>₹{s.low_52.toLocaleString("en-IN")}</span>
+                                <span>₹{s.low_52.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                                 <div className="flex-1 h-1.5 bg-muted rounded-full relative">
                                   <div className="absolute left-0 top-0 h-full bg-muted-foreground/50 rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct52))}%` }} />
                                 </div>
-                                <span>₹{s.high_52.toLocaleString("en-IN")}</span>
+                                <span>₹{s.high_52.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                               </div>
                             ) : <span className="text-muted-foreground text-xs">-</span>}
                           </td>

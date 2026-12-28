@@ -341,7 +341,7 @@ const OpenAccountPage = () => {
               reveal="view"
               sizes="(min-width: 1024px) 55vw, 92vw"
               frameClassName="mx-auto w-full max-w-xl lg:max-w-none lg:col-span-3"
-              badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Guided by our Panipat team</span><span className="font-semibold">₹0 account opening</span></p>}
+              badge={<p className="text-sm"><span className="block text-xs font-semibold text-muted-foreground">Guided by our Panipat team</span><span className="font-semibold">₹0 account opening</span></p>}
             />
 
             <motion.div className="lg:col-span-2" {...revealItemX("right")}>

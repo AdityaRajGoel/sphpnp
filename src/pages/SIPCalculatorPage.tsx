@@ -53,7 +53,7 @@ const SIPCalculatorPage = () => (
               frameClassName="mx-auto w-full max-w-xl"
             />
             <div className="text-center lg:text-left">
-              <p className="mb-4 inline-flex rounded-full bg-secondary/10 px-3 py-1 text-[0.6875rem] font-semibold text-secondary">Goal-based SIPs</p>
+              <p className="mb-4 inline-flex rounded-full bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">Goal-based SIPs</p>
               <h2 id="sip-goals-heading" className="font-heading text-3xl font-bold tracking-tight [text-wrap:balance] md:text-4xl">Give every SIP a job to do</h2>
               <p className="mx-auto mt-4 max-w-xl text-muted-foreground lg:mx-0">
                 A child's education, a home, retirement: each goal has its own date and its own risk. Our Panipat team helps you split one monthly amount across funds that fit each goal, then review it as life changes.

@@ -218,6 +218,29 @@ about 200 issues, and a table still cut short says so and has no chart.
   name and designation leave the reader, and `cleanReading` in the function refuses digits in a name.
 - `sync-ipo-prospectus` stores a later document only when it reads at least as completely as the one before.
 
+## Annual reports (28 Dec 2026)
+
+What a company's annual report says and no structured filing does: foreign exchange earned and spent, sales by region,
+how many customers bring a tenth of sales or more, and research spending. Shown on the stock page under "Company
+profile" (`SalesByRegion`, `TradingPartners`, `MainBusinesses`) and given to Ask AI and the stock report.
+
+- **Documents:** BSE's copies, at the links the stock page already lists (`stock_profiles.screener`), about 2,370
+  companies. Links on NSE's archive and on companies' own sites are not read.
+- **Reading:** `.github/workflows/annual-reports.yml`, nightly, runs `scripts/annual-reports.mts` on a GitHub machine: 120
+  reports a night, largest companies first, each once. `scripts/annual-report-pages.py` (PyMuPDF) finds the pages and reads
+  their columns apart; `_shared/annual-report.ts` reads the figures. `sync-annual-reports` checks them again and stores them in
+  `annual_report_facts`.
+- **Checks:** foreign exchange must read the same in two of three readings of the page. Regions must add up to the total
+  printed under them in both years and come within 12% of the company's own sales, which also settles the unit. Research
+  must be capital and running costs that add up. Anything else is left out.
+- **What to expect:** of 60 reports tried (23 large companies and a random draw), about four in five gave at least one
+  fact. Scanned reports give nothing. The foreign exchange figures are the parent company's alone; sales by region are
+  usually the group's.
+- **After the reader improves:** run the workflow by hand with "again". `KEEP_PDF` and `--dry` try it on this machine.
+
+First deploy: the migration `20261229180000_annual_reports.sql`, copy `sync-annual-reports/` and the `_shared` files, push the
+workflow, then run it by hand once with a limit of 5 and look at the pages before leaving it to the schedule.
+
 ## Pages that need a browser (28 Dec 2026)
 
 `host-mcx.mts` and `ipo-browser-scrape.mts` read their pages with Blood Browser
@@ -244,6 +267,10 @@ parsers in `_shared/nse-filings.ts` and `_shared/nse-etf.ts`, migration `2026121
 | `nse_credit_ratings` | `/api/corporate-credit-rating?index=equities` | latest ~400 rows, one per ISIN; `Symbol` is "NOTLISTED" for nearly all, so the stock is matched by equity ISIN or exact name; `symbol` filter ignored | same pass | stock page: "Credit ratings" (listed issuers only) |
 | `nse_announcements.symbol` | `/api/corporate-announcements?index=equities&from_date=...` | ~360 filings a day; attachment host is `nseindia.in` here and `.com` in the RSS feed, rewritten to `.com` so both feeds share one row; time is IST wall clock, stored with the RSS feed's convention (labelled UTC) so rows do not flip | same pass | stock page: "NSE announcements" |
 | `nse_etfs` | `/api/etf` | price/NAV in rupees a unit, `qty` units, `trdVal` rupees; NAV is the previous day's and is absent for some funds | 17:10 IST weekdays | `/etfs` |
+
+**NSE's clock is Indian time.** The feeds stamp items "28-Dec-2026 21:38:57" with no offset. Until 29 Dec 2026 that was stored as UTC, so every NSE announcement showed five and a half hours late, evening ones on the next day. `parseNseDateTime` now reads it as Indian time, and migration `20261229190000_nse_times_are_indian.sql` moves the stored rows once. Copy `_shared/nse-announcements.ts` and `_shared/nse-filings.ts` with their functions straight after running it; anything the old code writes in between is put right the next time the feed is read.
+
+**A price belongs to a session, not to its refresh time.** Rows are refreshed overnight and at weekends, so `updated_at` can name a day the market was shut. Use `priceSession()` in `src/lib/price-session.ts` for any date shown beside a price.
 
 Already ingested before this pass (no work needed): MWPL (`fo_mwpl`), OI spurts (`fo_oi_spurts`),
 most active by value (`market_snapshots`), index constituents, the event calendar (`corporate_calendar`).

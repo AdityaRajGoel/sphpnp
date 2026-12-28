@@ -1,0 +1,64 @@
+# Reads companies' annual reports for foreign exchange earned and spent, sales by region, customers
+# above a tenth of sales and research spending, and posts those figures to sync-annual-reports.
+#
+# On a GitHub machine because reading a PDF needs poppler and PyMuPDF, and the VPS is kept lean. The
+# documents are BSE's own copies, one at a time with a pause after each, largest companies first, and
+# never one that was read before: about 2,400 at first, so some three weeks of nights, then only the
+# new ones as companies publish them (most between July and September). Run it by hand with "again"
+# to read the oldest readings afresh, for example after the reader improves.
+#
+# Secrets: VPS_ANON_KEY and VPS_SYNC_SECRET, as in blocked-sources-sync.yml.
+name: Annual report facts
+
+on:
+  schedule:
+    - cron: "45 17 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many reports to read (at most 500)"
+        default: "120"
+      minutes:
+        description: "Stop starting new ones after this many minutes (at most 160)"
+        default: "75"
+      again:
+        description: "Also read reports that were read before, oldest reading first"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: annual-reports
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # PyMuPDF is AGPL-3.0, like this repository. It runs here only and is no part of the site.
+      - name: Install the PDF readers
+        run: |
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+          pip install --quiet --only-binary :all: pymupdf==1.28.2
+
+      - name: Read new annual reports
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.VPS_ANON_KEY }}
+          MARKET_SYNC_SECRET: ${{ secrets.VPS_SYNC_SECRET }}
+          LIMIT: ${{ inputs.limit || '120' }}
+          MINUTES: ${{ inputs.minutes || '75' }}
+          AGAIN: ${{ inputs.again && '--again' || '' }}
+        run: node --experimental-strip-types --no-warnings scripts/annual-reports.mts --limit "$LIMIT" --minutes "$MINUTES" $AGAIN

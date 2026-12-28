@@ -51,7 +51,7 @@ const UnlistedShares = ({ children }: { children?: ReactNode }) => {
             priority
             sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 92vw"
             frameClassName="mx-auto w-full max-w-xl lg:max-w-none"
-            badge={<p className="text-sm"><span className="block text-[0.6875rem] font-semibold text-muted-foreground">Before the listing bell</span><span className="font-semibold">Pre-IPO &amp; unlisted shares</span></p>}
+            badge={<p className="text-sm"><span className="block text-xs font-semibold text-muted-foreground">Before the listing bell</span><span className="font-semibold">Pre-IPO &amp; unlisted shares</span></p>}
           />
         </div>
       </section>

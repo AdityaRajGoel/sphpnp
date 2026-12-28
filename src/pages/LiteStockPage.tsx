@@ -215,7 +215,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               </MobileSection>
             )}
             {showCompany && <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">
-              {(facts || events) && <Suspense fallback={null}><AboutBusiness facts={facts} events={events} findPage={findPage} /></Suspense>}
+              <Suspense fallback={null}><AboutBusiness symbol={symbol} facts={facts} events={events} findPage={findPage} /></Suspense>
               <CompanyProfileCard symbol={symbol} hasBoardCard={Boolean(facts?.governance)} />
               {facts && (
                 <Suspense fallback={null}>

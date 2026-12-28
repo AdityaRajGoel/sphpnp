@@ -767,7 +767,7 @@ input[type="range"]::-moz-range-thumb {
     content: attr(data-label);
     display: block;
     font-family: theme("fontFamily.sans");
-    font-size: 12px;
+    font-size: 0.8125rem;
     font-weight: 400;
     line-height: 1.35;
     color: hsl(var(--muted-foreground));
