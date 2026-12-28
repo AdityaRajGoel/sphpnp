@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { deriveIpoStatus, isOrphanIpo, istDate } from "../_shared/ipo-status.ts";
-import { listingFigures, performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink } from "../_shared/ipo-listing.ts";
+import { listingFigures, performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink, withoutLatestClose } from "../_shared/ipo-listing.ts";
 import { listingFields, type ListingFigures } from "../_shared/ipo-listing-day.ts";
 
 const cors = {
@@ -80,6 +80,15 @@ async function companyFactsFor(supabase: ReturnType<typeof client>, slug: string
   return data;
 }
 
+/** The exchange bars behind each listing, asked for twice: a busy server now and then takes longer than the time allowed. */
+async function listingBars(supabase: ReturnType<typeof client>, slugs: string[]): Promise<EodBar[]> {
+  const ask = () => supabase.rpc("ipo_listing_bars", { p_slugs: slugs });
+  const first = await ask();
+  const { data, error } = first.error ? await ask() : first;
+  if (error) throw new Error(error.message);
+  return (data ?? []) as EodBar[];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...cors, "Content-Type": "application/json" } });
@@ -98,13 +107,13 @@ Deno.serve(async (req) => {
     // here leaves those fields null rather than failing the catalogue.
     const needsListing = ipos.filter((ipo) => ipo.listing_date).map((ipo) => ipo.slug);
     let performance = new Map<string, ListingPerformance>();
+    let pricesRead = true;
     if (needsListing.length > 0) {
       try {
         const { data: links } = await supabase.from("nse_ipos").select("symbol,ipo_slug,issue_price,listing_date").in("ipo_slug", needsListing);
-        const { data: bars, error: barsError } = await supabase.rpc("ipo_listing_bars", { p_slugs: needsListing });
-        if (barsError) throw new Error(barsError.message);
-        performance = performanceBySlug((links ?? []) as NseIpoLink[], (bars ?? []) as EodBar[]);
+        performance = performanceBySlug((links ?? []) as NseIpoLink[], await listingBars(supabase, needsListing));
       } catch (e) {
+        pricesRead = false;
         console.error("listing performance skipped:", e instanceof Error ? e.message : e);
       }
     }
@@ -120,7 +129,8 @@ Deno.serve(async (req) => {
     const payload = ipos.map((ipo) => {
       const perf = performance.get(ipo.slug) ?? null;
       // BSE-only listings have no NSE bars: the figures read from the issue pages stand in.
-      const page = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
+      const figures = !perf && ipo.listing_figures ? listingFields(ipo.listing_figures) : null;
+      const page = pricesRead || !records.has(ipo.slug) ? figures : withoutLatestClose(figures);
       const { listing_figures: _figures, ...row } = ipo;
       return {
         ...row,

@@ -60,7 +60,7 @@ export function performanceBySlug(links: readonly NseIpoLink[], bars: readonly E
 }
 
 type StoredListing = { listing_price: number | null; listing_gain_pct: number | null };
-type PageListing = Omit<ListingPerformance, "listing_price" | "listing_gain_pct" | "nse_symbol"> & StoredListing & { listing_exchange: string | null };
+export type PageListing = Omit<ListingPerformance, "listing_price" | "listing_gain_pct" | "nse_symbol"> & StoredListing & { listing_exchange: string | null };
 
 /**
  * The listing figures a page shows, all from one place. NSE's own bars come first: they are read
@@ -81,3 +81,10 @@ export function listingFigures(stored: StoredListing, nse: ListingPerformance | 
     nse_symbol: null,
   };
 }
+
+/**
+ * The issue page's figures when NSE's prices could not be read just now. The listing day does not
+ * change, but the last close copied from the page can be days old, and showed as if it were current.
+ */
+export const withoutLatestClose = <T extends Partial<PageListing>>(page: T | null) =>
+  page && { ...page, latest_close: null, latest_close_date: null, gain_since_issue_pct: null };

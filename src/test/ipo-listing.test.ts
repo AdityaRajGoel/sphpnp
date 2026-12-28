@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { listingPerformance, performanceBySlug, type EodBar, listingFigures } from "../../supabase/functions/_shared/ipo-listing";
+import { listingPerformance, performanceBySlug, type EodBar, listingFigures, withoutLatestClose } from "../../supabase/functions/_shared/ipo-listing";
 
 const link = { symbol: "DEEPA", ipo_slug: "deepa-jewellers", issue_price: 177, listing_date: "2026-09-08" };
 const bars: EodBar[] = [
@@ -46,6 +46,11 @@ describe("the listing figures an IPO page shows", () => {
   });
   it("fall back to the issue page for a listing NSE has no prices for, and keep the catalogue's price", () => {
     expect(listingFigures({ listing_price: 45.2, listing_gain_pct: 5.1 }, null, copied)).toMatchObject({ listing_price: 45.2, listing_gain_pct: 5.1, latest_close: 45.14, listing_exchange: "BSE", nse_symbol: null });
+  });
+  it("leave the last close out, rather than show an old one, when NSE's prices could not be read", () => {
+    const shown = listingFigures({ listing_price: 45.2, listing_gain_pct: 5.1 }, null, withoutLatestClose(copied));
+    expect(shown).toMatchObject({ listing_price: 45.2, listing_day_close: 44, latest_close: null, latest_close_date: null, gain_since_issue_pct: null });
+    expect(withoutLatestClose(null)).toBeNull();
   });
   it("are empty before listing", () => {
     expect(Object.values(listingFigures({ listing_price: null, listing_gain_pct: null }, null, null)).every((v) => v === null)).toBe(true);
