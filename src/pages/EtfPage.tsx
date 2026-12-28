@@ -17,6 +17,7 @@ import { isCrawler } from "@/lib/crawler";
 import { CLOSE_PCT, etfDescription, etfFacts, etfName, etfPath, etfTitle, gapFromNav, gapSummary, liquidity, loadEtf, loadEtfBars, navDay, paysOut, unitPrices, usablePremium, type EtfOverview } from "@/lib/etf-page";
 import { plainNumber, signedPercent } from "@/lib/format-market";
 import { calendarYearReturns, navCloses, navText } from "@/lib/fund-page";
+import { istDay } from "@/lib/ist";
 import { shortDate } from "@/lib/market-data";
 import { getFundHistory } from "@/lib/mutual-funds";
 import { isPrerender } from "@/lib/prerender";
@@ -135,7 +136,7 @@ export default function EtfPage() {
         <Figures label="Key figures" figures={[
           { label: "Price on NSE", value: price(etf.price), note: etf.change_pct === null ? undefined : `${signedPercent(etf.change_pct)} on the day` },
           { label: "NAV", value: etf.nav === null ? null : navText(etf.nav), note: navDate ? shortDate(navDate) : undefined },
-          { label: "Price against NAV", value: gap === null ? null : signedPercent(gap), note: "Includes the day's move since that NAV" },
+          { label: "Price against NAV", value: gap === null ? null : signedPercent(gap), note: etf.as_of && navDate === istDay(etf.as_of) ? "Both from the same day" : "Includes the day's move since that NAV" },
           { label: "Traded in the day", value: rupees(etf.value) },
         ]} />
 

@@ -9,6 +9,8 @@ import { isoDate, num, type EodRow } from "./market-files.ts";
 export type TrustKind = "reit" | "invit";
 export const TRUST_SERIES = new Set(["RR", "IV"]);
 const str = (v: unknown): string | null => { const t = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : ""; return t && t !== "-" ? t : null; };
+/** For a holiday NSE answers with the file of the trading day before, so only rows dated the day asked for count. */
+export const rowsOfDay = <T extends { trade_date: string }>(rows: readonly T[], day: string): T[] => rows.filter((r) => r.trade_date === day);
 export const trustKind = (series: string): TrustKind => (series === "RR" ? "reit" : "invit");
 
 /** What one unit was paid, in rupees, and what it was made of. The parts are null when the filing does not say or they do not add up. */

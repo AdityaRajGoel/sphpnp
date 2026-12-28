@@ -1,7 +1,7 @@
 // The REIT and InvIT feed: today's prices from NSE's daily file, and each trust's payouts from its corporate actions.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ddmmyyyy, parseNseBhavdataFull, weekdaysBack, type EodRow } from "../_shared/market-files.ts";
-import { parseTrustActions, parseTrustHistory, TRUST_SERIES, trustKind, trustPrice, type TrustPrice } from "../_shared/nse-trusts.ts";
+import { parseTrustActions, parseTrustHistory, rowsOfDay, TRUST_SERIES, trustKind, trustPrice, type TrustPrice } from "../_shared/nse-trusts.ts";
 
 type Tools = {
   fetchText: (url: string) => Promise<string>;
@@ -21,13 +21,14 @@ const pause = () => new Promise((r) => setTimeout(r, PAUSE_MS));
 const dashed = (iso: string) => iso.split("-").reverse().join("-");
 const plusDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
-/** The newest daily files there are, newest first: today's is out in the evening, holidays have none, and a day missed is picked up by the next run. */
+/** The newest daily files there are, newest first: today's is out in the evening, holidays have none of their own, and a day missed is picked up by the next run. */
 async function latestDays(today: string, t: Tools): Promise<EodRow[]> {
   const files: EodRow[][] = [];
   for (const date of weekdaysBack(today, LOOK_BACK_DAYS)) {
     if (files.length === FILES_PER_RUN) break;
     try {
-      files.push(parseNseBhavdataFull(await t.fetchText(`${ARCHIVE}/products/content/sec_bhavdata_full_${ddmmyyyy(date)}.csv`), TRUST_SERIES));
+      const rows = rowsOfDay(parseNseBhavdataFull(await t.fetchText(`${ARCHIVE}/products/content/sec_bhavdata_full_${ddmmyyyy(date)}.csv`), TRUST_SERIES), date);
+      if (rows.length > 0) files.push(rows);
     } catch (e) {
       if (!t.isMissing(e)) throw e;
     }

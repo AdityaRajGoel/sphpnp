@@ -111,6 +111,8 @@ build the site.
   does not, because a fall by half cannot be told from one.
 - AMFI writes NAV 0 for a merged fund. Those rows are dropped, not shown as a 100% loss.
 - NSE's board stamps yesterday's date on whatever NAV it has. `navDay()` uses AMFI's own date when the figure is the same.
+- `etf_overview` sets the price beside AMFI's NAV of the same day as soon as AMFI has it (`20261229200000_etf_same_day_nav.sql`);
+  until then it is the NAV of the trading day before.
 
 ## REITs and InvITs
 
@@ -125,6 +127,7 @@ build the site.
 
 - The payout wording is free text. `parsePayout` keeps the total and drops the split when the parts do not add up.
 - "Return on capital" in a filing is counted as other income: some filings mean "of" and others do not.
+- For a market holiday NSE serves the file of the trading day before again, so only rows dated the day asked for are kept.
 - NSE returns the last twenty actions of a trust and at most seventy trading days of prices an answer.
 
 ## NPS schemes

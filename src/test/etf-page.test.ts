@@ -32,6 +32,10 @@ describe("navDay", () => {
     expect(navDay(etf({ nav: 290.1, nav_date: "2026-12-28", fund_nav_date: "2026-12-24" }))).toBe("2026-12-28");
     expect(navDay(etf({ fund_nav: null, fund_nav_date: null }))).toBe("2026-12-24");
   });
+  it("never names a day the market was shut once AMFI has moved on to a newer NAV", () => {
+    // Monday night: the board still has Thursday's NAV as Sunday's, and AMFI has Monday's. Friday was Christmas.
+    expect(navDay(etf({ nav_date: "2026-12-27", fund_nav: 289.7851, fund_nav_date: "2026-12-28" }))).toBe("2026-12-24");
+  });
 });
 
 describe("paysOut", () => {

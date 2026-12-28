@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import raw from "./fixtures/trusts/nse.json";
-import { parsePayout, parseTrustActions, parseTrustHistory, trustPrice, TRUST_SERIES } from "../../supabase/functions/_shared/nse-trusts";
+import { rowsOfDay, parsePayout, parseTrustActions, parseTrustHistory, trustPrice, TRUST_SERIES } from "../../supabase/functions/_shared/nse-trusts";
 import { parseNseBhavdataFull } from "../../supabase/functions/_shared/market-files";
 import { trustFact } from "../../supabase/functions/_shared/assistant-lookup";
 import { arrangeTrusts, paidByYear, paidShare, payoutParts, priceChange, trustDescription, trustFrom, trustTitle, withPayouts, type Trust } from "@/lib/trusts";
@@ -106,5 +106,13 @@ describe("what the trust pages say elsewhere", () => {
     const html = renderTrustPage(shell, trustsFrom([{ ...trust(), price: "426.04" }])[0]);
     expect(html).toContain("Embassy Office Parks REIT (EMBASSY): Price and Payouts");
     expect(html).toContain("₹26.35 a unit paid in the past year in 4 payouts");
+  });
+});
+
+describe("rowsOfDay", () => {
+  it("drops the day before's file that NSE serves again for a holiday", () => {
+    const thursday = [{ symbol: "EMBASSY", trade_date: "2026-12-24" }, { symbol: "ANZEN", trade_date: "2026-12-24" }];
+    expect(rowsOfDay(thursday, "2026-12-24")).toHaveLength(2);
+    expect(rowsOfDay(thursday, "2026-12-25")).toEqual([]);
   });
 });

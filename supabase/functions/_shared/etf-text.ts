@@ -1,4 +1,5 @@
 /** How an ETF is named and described: the page, the static file behind it, the search and Ask AI say it the same way. Pure: no I/O. */
+import { previousTradingDay } from "./market-holidays.ts";
 import { cleanFundName } from "./mf-category.ts";
 
 const TITLE_MAX = 60;
@@ -16,10 +17,13 @@ export function usablePremium(premium: number | null, nav: number | null): numbe
 
 /**
  * The day an ETF's NAV belongs to. NSE's board writes yesterday's date over whatever NAV it has, so
- * a Monday shows Thursday's figure as Sunday's; AMFI's own date is used when the figure is the same.
+ * a Monday shows Friday's figure as Sunday's. AMFI's own date is used when the figure is the same, and
+ * otherwise a day the market was shut becomes the trading day before it.
  */
-export const navDay = (e: { nav: number | null; nav_date: string | null; fund_nav: number | null; fund_nav_date: string | null }): string | null =>
-  e.nav !== null && e.fund_nav !== null && Math.abs(e.nav / e.fund_nav - 1) < 0.0001 ? e.fund_nav_date : e.nav_date;
+export const navDay = (e: { nav: number | null; nav_date: string | null; fund_nav: number | null; fund_nav_date: string | null }): string | null => {
+  if (e.nav !== null && e.fund_nav !== null && Math.abs(e.nav / e.fund_nav - 1) < 0.0001) return e.fund_nav_date;
+  return e.nav_date && previousTradingDay(e.nav_date);
+};
 
 /** A liquid ETF that pays its income out keeps its NAV at one figure, so a change in NAV says nothing about it. */
 export const paysOut = (e: { kind: string | null; fund_nav: number | null; ret_1y: number | null }): boolean =>
