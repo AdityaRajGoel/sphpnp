@@ -33,7 +33,7 @@
   <tr>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-free.svg" width="28" alt=""><br><b>मुफ़्त, बिना लॉगिन</b><br>कोई साइन-अप नहीं और कोई पेवॉल (paywall) नहीं। पेज खोलें और पढ़ें।</td>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-sources.svg" width="28" alt=""><br><b>आधिकारिक स्रोत</b><br>डेटा NSE, BSE, MCX, RBI, MoSPI, SEBI और AMFI से लिया गया है।</td>
-    <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>3,990 प्री-रेंडर पेज (prerendered pages)</b><br>पहली बार लोड होने पर असली HTML, जो लोगों और क्रॉलर दोनों के लिए पढ़ने योग्य है।</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>9,300+ प्री-रेंडर पेज (prerendered pages)</b><br>पहली बार लोड होने पर असली HTML, जो लोगों और क्रॉलर दोनों के लिए पढ़ने योग्य है।</td>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-open.svg" width="28" alt=""><br><b>ओपन सोर्स</b><br>AGPL कोड, CC BY 4.0 दस्तावेज़। इसे फोर्क करें और चलाएँ, बस आपका संस्करण भी खुला रहे।</td>
   </tr>
 </table>
@@ -47,7 +47,7 @@
 
 ## परिचय
 
-[www.sphpnp.com](https://www.sphpnp.com) **Rajat Finance** है, भारतीय निवेशकों के लिए एक मुफ़्त मार्केट रिसर्च (market research) साइट। इसमें NSE और BSE स्टॉक, IPO, F&O, करेंसी और कमोडिटी डेरिवेटिव्स, म्यूचुअल फंड, FII/DII प्रवाह, बल्क और ब्लॉक डील्स, और भारतीय अर्थव्यवस्था शामिल है। हर आंकड़े के साथ सरल भाषा में बताया गया है कि उसका मतलब क्या है।
+[www.sphpnp.com](https://www.sphpnp.com) **Rajat Finance** है, भारतीय निवेशकों के लिए एक मुफ़्त मार्केट रिसर्च (market research) साइट। इसमें NSE और BSE स्टॉक, IPO, F&O, करेंसी और कमोडिटी डेरिवेटिव्स, म्यूचुअल फंड, ETF, बॉन्ड, NPS, REIT और InvIT, FII/DII प्रवाह, बल्क और ब्लॉक डील्स, भारतीय अर्थव्यवस्था और विदेशी बाज़ार शामिल हैं। हर आंकड़े के साथ सरल भाषा में बताया गया है कि उसका मतलब क्या है।
 
 Rajat Finance, **Shri Parasram Holdings Pvt. Ltd.** का प्राधिकृत व्यक्ति (Authorised Person, AP) है, जो SEBI में पंजीकृत स्टॉकब्रोकर (SEBI-registered stockbroker) है। विवरण के लिए [रेगुलेटरी और अनुपालन](README.md#regulatory-and-compliance) देखें।
 
@@ -103,7 +103,7 @@ Rajat Finance, **Shri Parasram Holdings Pvt. Ltd.** का प्राधिक
   </tr>
 </table>
 
-साइट पर और भी है: म्यूचुअल फंड और ETF, रिजल्ट्स कैलेंडर, निगरानी सूचियाँ (surveillance lists), सेक्टर और इंडेक्स पेज, एक शब्दावली (glossary) और लर्निंग सेंटर, SIP, lumpsum, SWP, CAGR, XIRR और टैक्स कैलकुलेटर, ब्रोकरेज और मार्जिन कैलकुलेटर, वॉचलिस्ट और पोर्टफोलियो पेज, PWA इंस्टॉल, और हिन्दी अनुवाद।
+साइट पर और भी है: म्यूचुअल फंड, ETF, बॉन्ड, NPS, REIT और InvIT के अपने-अपने पेज, विदेशी बाज़ार, हर कंपनी का कारोबार, ग्राहक, ऑर्डर और सौदे, हर डायरेक्टर का पेज, पूरी साइट की एक खोज (search), रिजल्ट्स कैलेंडर, निगरानी सूचियाँ (surveillance lists), सेक्टर और इंडेक्स पेज, एक शब्दावली (glossary) और लर्निंग सेंटर, SIP, lumpsum, SWP, CAGR, XIRR और टैक्स कैलकुलेटर, ब्रोकरेज और मार्जिन कैलकुलेटर, वॉचलिस्ट और पोर्टफोलियो पेज, PWA इंस्टॉल, और हिन्दी अनुवाद।
 
 ### फ़ोन पर
 

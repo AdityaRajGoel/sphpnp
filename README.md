@@ -30,8 +30,8 @@
 <table>
   <tr>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-free.svg" width="28" alt=""><br><b>Free, no login</b><br>No sign-up and no paywall. Open a page and read.</td>
-    <td width="25%" valign="top"><img src="docs/images/readme/icon-sources.svg" width="28" alt=""><br><b>Official sources</b><br>Data from NSE, BSE, MCX, RBI, MoSPI, SEBI and AMFI.</td>
-    <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>3,990 prerendered pages</b><br>Real HTML on first load, readable by people and crawlers alike.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-sources.svg" width="28" alt=""><br><b>Official sources</b><br>Data from NSE, BSE, MCX, RBI, MoSPI, SEBI, AMFI and companies' own filings.</td>
+    <td width="25%" valign="top"><img src="docs/images/readme/icon-pages.svg" width="28" alt=""><br><b>9,300+ prerendered pages</b><br>Real HTML on first load, readable by people and crawlers alike.</td>
     <td width="25%" valign="top"><img src="docs/images/readme/icon-open.svg" width="28" alt=""><br><b>Open source</b><br>AGPL code, CC BY 4.0 docs. Fork it and run it, as long as your version stays open too.</td>
   </tr>
 </table>
@@ -52,9 +52,9 @@
 ## About
 
 [www.sphpnp.com](https://www.sphpnp.com) is **Rajat Finance**, a free market-research site for Indian
-investors. It covers NSE and BSE stocks, IPOs, F&O, currency and commodity derivatives, mutual funds,
-FII/DII flows, bulk and block deals, and the Indian economy. Every number is shown with a plain-language
-note on what it means.
+investors. It covers NSE and BSE stocks, IPOs, mutual funds, ETFs, bonds, NPS, REITs and InvITs, F&O,
+currency and commodity derivatives, FII/DII flows, bulk and block deals, the Indian economy and markets
+abroad. Every number is shown with a plain-language note on what it means.
 
 Rajat Finance is an Authorised Person (AP) of **Shri Parasram Holdings Pvt. Ltd.**, a SEBI-registered
 stockbroker (details under [Regulatory and compliance](#regulatory-and-compliance)).
@@ -89,7 +89,17 @@ One page per NSE stock, built to be read top to bottom. Each figure has a short 
 3. **Section tabs.** Jump to price history, peer comparison, news and filings, key metrics, derived metrics and key ratios.
 4. **Range bars.** Where today's price sits between the day's low and high and between the 52-week low and high.
 
-**Data from:** Yahoo Finance (quotes and history), NSE and BSE filings and announcements, screener.in company pages (statements and shareholding), Google News RSS (headlines).
+**Further down the page**, from the company's own filings:
+
+| Section | What it holds |
+|---|---|
+| What it does | Its products and lines of business by share of turnover, and what it spends on research |
+| Customers and suppliers | Named customers and suppliers from announced orders, how it sells and buys, and whether any one customer brings a tenth of sales |
+| Where it does business | Exports, sales by region, foreign exchange earned and spent, plants and offices |
+| Orders and deals | Orders won, companies bought and sold, joint ventures, new plants and licences, as announced. All companies together: [orders and deals](https://www.sphpnp.com/orders-and-deals) |
+| Board and group | Directors with their committees and other boards, promoter holding, related-party deals and subsidiaries. Every director has a page: [directors](https://www.sphpnp.com/directors) |
+
+**Data from:** Yahoo Finance (quotes and history), NSE and BSE filings and announcements, annual reports filed with BSE, screener.in company pages (statements and shareholding), Google News RSS (headlines).
 
 [Open it live: /stock/RELIANCE →](https://www.sphpnp.com/stock/RELIANCE)
 
@@ -136,6 +146,26 @@ Mainboard and SME issues in one calendar: dates, price bands, subscription and i
 **Data from:** InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), Google News RSS.
 
 [Open it live: /ipo →](https://www.sphpnp.com/ipo)
+
+### Funds, bonds and other products
+
+Lists to search and compare, and a page for each fund, ETF, NPS scheme and trust.
+
+| Product | What you'll find |
+|---|---|
+| [Mutual funds](https://www.sphpnp.com/mutual-funds) | Returns over one month to five years, NAV history, the category it belongs to and how it compares there |
+| [ETFs](https://www.sphpnp.com/etfs) | Price against NAV with the premium or discount, other funds on the same index, trading volume, returns |
+| [Bonds](https://www.sphpnp.com/bonds) | Government securities, treasury bills, state loans, listed company bonds and sovereign gold bonds, with yields worked out from traded prices |
+| [NPS](https://www.sphpnp.com/nps) | Every scheme by pension fund and asset class, with returns |
+| [REITs and InvITs](https://www.sphpnp.com/reits) | Unit price, returns, and every payout with what it was made of |
+
+**Data from:** AMFI (NAVs), NSE (ETF, bond and trust trading), NPS Trust, RBI.
+
+### Global markets
+
+[Global markets](https://www.sphpnp.com/global-markets) is a section of its own: companies, indices and sectors abroad, US-listed ETFs, currencies, commodities, bonds, crypto and each country's economy, with a screener, comparisons and results. Figures are shown in the local currency and, where it helps, in rupees.
+
+**Data from:** Yahoo Finance, SEC EDGAR (US company accounts and large investors' holdings), US Treasury, EIA, USDA, CFTC, BIS and the World Bank.
 
 ### Derivatives
 
@@ -221,17 +251,20 @@ A research assistant on every page. It answers from the site's own data, can add
 3. **Suggested questions.** Starters that depend on the page you are on.
 4. **Question box.** Ask in your own words; the Web setting controls whether news headlines are added.
 
+Name a company, fund, bond, ETF, index or commodity and it reads the stored figures on it before it answers, with their dates. The links under an answer come from that lookup, not from the model.
+
 **Data from:** The site's own database, Google News RSS headlines, and model providers (see [AI assistant](#ai-assistant)).
 
 [Open it live: a stock page, then the Ask AI button →](https://www.sphpnp.com/stock/RELIANCE)
 
 ### Also on the site
 
+One search box covers everything with a name: companies in India and abroad, funds, ETFs, bonds, indices, commodities, currencies, IPOs, unlisted companies, directors, tools and guides. Open it with Ctrl or Cmd and K, or with `/`.
+
 | Area | Pages |
 |---|---|
-| Markets | [Market pulse](https://www.sphpnp.com/market-pulse) · [FII and DII data](https://www.sphpnp.com/fii-dii-data) · [GIFT Nifty](https://www.sphpnp.com/markets/gift-nifty) · [Global markets](https://www.sphpnp.com/global-markets) · [Commodities](https://www.sphpnp.com/commodities) · [Currency derivatives](https://www.sphpnp.com/markets/currency) · [Delivery data](https://www.sphpnp.com/markets/delivery) · [52-week tracker](https://www.sphpnp.com/52-week-tracker) · [Holiday calendar](https://www.sphpnp.com/holidays) |
-| Research tools | [Compare stocks](https://www.sphpnp.com/compare) · [Results calendar](https://www.sphpnp.com/results-calendar) · [Surveillance lists](https://www.sphpnp.com/surveillance) · [Regulatory updates](https://www.sphpnp.com/regulatory-updates) · [IPO pipeline](https://www.sphpnp.com/ipo-pipeline) · [Economy rates](https://www.sphpnp.com/economy/rates) · [Economic calendar](https://www.sphpnp.com/economy/calendar) · sector and index pages |
-| Funds | [Mutual funds](https://www.sphpnp.com/mutual-funds) · [ETFs](https://www.sphpnp.com/etfs) |
+| Markets | [Market pulse](https://www.sphpnp.com/market-pulse) · [FII and DII data](https://www.sphpnp.com/fii-dii-data) · [GIFT Nifty](https://www.sphpnp.com/markets/gift-nifty) · [Commodities](https://www.sphpnp.com/commodities) · [Currency derivatives](https://www.sphpnp.com/markets/currency) · [Delivery data](https://www.sphpnp.com/markets/delivery) · [52-week tracker](https://www.sphpnp.com/52-week-tracker) · [Holiday calendar](https://www.sphpnp.com/holidays) |
+| Research tools | [Compare stocks](https://www.sphpnp.com/compare) · [Results calendar](https://www.sphpnp.com/results-calendar) · [Before the results](https://www.sphpnp.com/before-results) · [Surveillance lists](https://www.sphpnp.com/surveillance) · [Regulatory updates](https://www.sphpnp.com/regulatory-updates) · [IPO pipeline](https://www.sphpnp.com/ipo-pipeline) · [Economy rates](https://www.sphpnp.com/economy/rates) · [Economic calendar](https://www.sphpnp.com/economy/calendar) · sector and index pages |
 | Learn | [Learning centre](https://www.sphpnp.com/learn) · [Glossary](https://www.sphpnp.com/learn/glossary) · [Investor corner](https://www.sphpnp.com/investor-corner) |
 | Calculators | [All calculators](https://www.sphpnp.com/calculators) · [SIP](https://www.sphpnp.com/sip-calculator) · [Lumpsum](https://www.sphpnp.com/lumpsum-calculator) · [SWP](https://www.sphpnp.com/swp-calculator) · [CAGR](https://www.sphpnp.com/cagr-calculator) · [XIRR](https://www.sphpnp.com/xirr-calculator) · [Capital gains tax](https://www.sphpnp.com/capital-gains-tax-calculator) · [Income tax](https://www.sphpnp.com/income-tax-calculator) · [Brokerage](https://www.sphpnp.com/brokerage-calculator) · [Margin](https://www.sphpnp.com/margin-calculator) |
 | Your lists | [Watchlist](https://www.sphpnp.com/watchlist) · [Portfolio](https://www.sphpnp.com/portfolio) |
@@ -263,7 +296,9 @@ browser through PostgREST. Pages are prerendered, so crawlers and first paint ge
 
 Why two kinds of fetcher: some sources (BSE, MCX, parts of NSE) refuse requests from Deno's network
 stack. Those are fetched by Node scripts on the host (`scripts/host-*.mts`, run by the shell wrappers
-in `infra/vps/jobs/`) and posted into the same tables. See [docs/data-sources.md](docs/data-sources.md)
+in `infra/vps/jobs/`) and posted into the same tables. PDFs (IPO prospectuses and annual reports) are
+read on GitHub Actions, which has the PDF tools the server goes without; a figure is stored only when two
+readings agree or the rows add up to their printed total. See [docs/data-sources.md](docs/data-sources.md)
 and [docs/data-feeds.md](docs/data-feeds.md).
 
 A stock page loads in two steps: HTML first, data second.
@@ -307,6 +342,9 @@ that is left. That stops slow providers from stacking their timeouts.
     <img src="docs/images/readme/diagram-ai-assistant-light.webp" alt="AI assistant flow. A question and the current page, plus site data and optional news headlines, go to a cascade of six providers: Groq, Cerebras, Gemini, OpenRouter, NVIDIA and Bytez, inside one 52 second deadline. The result is an answer with sources, or a clear error if every step fails." width="900">
   </picture>
 </p>
+
+Before any model is called, [`_shared/assistant-lookup.ts`](supabase/functions/_shared/assistant-lookup.ts)
+works out what the question names and puts the stored figures on it first in the prompt.
 
 Providers without a configured key are skipped. If every step fails, the user gets a clear error, not
 a partial guess.
