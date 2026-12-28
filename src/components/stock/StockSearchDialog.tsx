@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 } from "@/components/ui/command";
-import { supabase } from "@/integrations/supabase/client";
+import { findStocks, loadListed } from "@/lib/stock-search";
 import { listStocks, marketLabel, stockHref } from "@/lib/world-stocks";
-
-type Entry = { symbol: string; name: string };
 
 const TYPING_MS = 250;
 const FOREIGN_SHOWN = 6;
+const HOUR = 60 * 60_000;
+/** Keeps a ticker abroad apart from the same letters on NSE. */
+const ABROAD = "abroad:";
 
 /** Foreign companies matching what is typed, largest first. Asked of the server: there are thousands. */
 function useForeign(text: string) {
@@ -19,54 +20,50 @@ function useForeign(text: string) {
     const timer = setTimeout(() => setSearch(text.trim()), TYPING_MS);
     return () => clearTimeout(timer);
   }, [text]);
-  return useQuery({ queryKey: ["world-find", search, FOREIGN_SHOWN], queryFn: () => listStocks({ search, sort: "cap_usd", count: FOREIGN_SHOWN }), enabled: search.length > 1, staleTime: 60 * 60_000, retry: 1 });
+  return useQuery({ queryKey: ["world-find", search, FOREIGN_SHOWN], queryFn: () => listStocks({ search, sort: "cap_usd", count: FOREIGN_SHOWN }), enabled: search.length > 1, staleTime: HOUR, retry: 1 });
 }
 
-/** Jump to any tracked stock, or a listed company abroad, by symbol or name. Shared by the stock page's switcher and the phone tab bar. */
+/** Jump to any company listed on NSE, or one abroad, by symbol or name. Shared by the stock page's switcher and the phone tab bar. */
 export default function StockSearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [entries, setEntries] = useState<Entry[]>([]);
   const [text, setText] = useState("");
+  const [picked, setPicked] = useState("");
   const navigate = useNavigate();
+  // Loaded on first open, not on mount: most page views never open the search.
+  const listed = useQuery({ queryKey: ["listed-companies"], queryFn: loadListed, enabled: open, staleTime: HOUR });
   const foreign = useForeign(open ? text : "");
+  const found = useMemo(() => findStocks(listed.data ?? [], text), [listed.data, text]);
+  const abroad = text.trim().length > 1 ? foreign.data?.rows ?? [] : [];
+  // Enter opens the first result, whichever list it is in.
+  const first = found[0]?.symbol ?? (abroad[0] ? `${ABROAD}${abroad[0].symbol}` : "");
+  useEffect(() => setPicked(first), [first, text]);
+
   const go = (path: string) => {
     onOpenChange(false);
     setText("");
     navigate(path);
   };
-
-  // Loaded on first open, not on mount: most page views never open the search.
-  useEffect(() => {
-    if (!open || entries.length > 0) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase.from("screener_stocks").select("symbol,name").order("symbol");
-      if (!cancelled && data) setEntries(data);
-    })();
-    return () => { cancelled = true; };
-  }, [open, entries.length]);
+  const nothing = listed.isError ? "The list of stocks could not be loaded. Please try again in a minute."
+    : listed.isLoading ? "Loading stocks…" : foreign.isFetching ? "Searching…" : "No matching stock.";
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Search stocks in India and abroad">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title="Search stocks in India and abroad" commandProps={{ shouldFilter: false, value: picked, onValueChange: setPicked }}>
       <CommandInput placeholder="Search a stock by symbol or name..." value={text} onValueChange={setText} />
       <CommandList>
-        <CommandEmpty>{!entries.length ? "Loading stocks…" : foreign.isFetching ? "Searching…" : "No matching stock."}</CommandEmpty>
-        <CommandGroup heading="Tracked stocks">
-          {entries.map((e) => (
-            <CommandItem
-              key={e.symbol}
-              value={`${e.symbol} ${e.name}`}
-              className="min-h-11"
-              onSelect={() => go(`/stock/${encodeURIComponent(e.symbol)}`)}
-            >
-              <span className="mr-2 font-medium">{e.symbol}</span>
-              <span className="truncate text-muted-foreground">{e.name}</span>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        {(foreign.data?.rows.length ?? 0) > 0 && (
+        <CommandEmpty>{nothing}</CommandEmpty>
+        {found.length > 0 && (
+          <CommandGroup heading="Companies in India">
+            {found.map((s) => (
+              <CommandItem key={s.symbol} value={s.symbol} className="min-h-11" onSelect={() => go(`/stock/${encodeURIComponent(s.symbol)}`)}>
+                <span className="mr-2 font-medium">{s.symbol}</span>
+                <span className="truncate text-muted-foreground">{s.name}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+        {abroad.length > 0 && (
           <CommandGroup heading="Companies abroad">
-            {foreign.data!.rows.map((s) => (
-              <CommandItem key={s.symbol} value={`${s.symbol} ${s.name} ${s.market}`} className="min-h-11" onSelect={() => go(stockHref(s))}>
+            {abroad.map((s) => (
+              <CommandItem key={s.symbol} value={`${ABROAD}${s.symbol}`} className="min-h-11" onSelect={() => go(stockHref(s))}>
                 <span className="mr-2 truncate font-medium">{s.name}</span>
                 <span className="shrink-0 text-muted-foreground">{s.symbol} · {marketLabel(s.market)}</span>
               </CommandItem>

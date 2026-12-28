@@ -76,11 +76,13 @@ const GlobalStockSearch = ({ className }: Props) => {
     setSearching(true);
 
     // Fire DB and Yahoo exchange search in parallel simultaneously
+    // Quoted, because a comma or bracket in what is typed would end the condition.
+    const like = `"%${q.replace(/["\\]/g, "")}%"`;
     const dbPromise = Promise.resolve(
       supabase
         .from("screener_stocks")
         .select("*")
-        .or(`symbol.ilike.%${q}%,name.ilike.%${q}%`)
+        .or(`symbol.ilike.${like},name.ilike.${like}`)
         .order("market_cap", { ascending: false })
         .limit(8)
     ).then(({ data }) => (data as StockResult[]) || []);
