@@ -33,7 +33,7 @@ export default function McxTraders() {
               <th scope="col" className="hidden w-1/4 px-3 py-2.5 text-left font-medium md:table-cell">Split</th>
               <th scope="col" className="px-3 py-2.5 text-right font-medium max-sm:px-1.5">Own<span className="max-sm:sr-only"> account</span></th>
               <th scope="col" className="px-3 py-2.5 text-right font-medium max-sm:hidden">Clients</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium max-sm:pl-1.5">By algo<span className="max-sm:sr-only">rithm</span></th>
+              <th scope="col" className="px-3 py-2.5 text-right font-medium max-sm:pl-1.5"><span aria-hidden="true" className="sm:hidden">By algo</span><span className="max-sm:sr-only">By algorithm</span></th>
             </tr>
           </thead>
           <tbody>
