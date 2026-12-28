@@ -38,7 +38,7 @@ import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size
 /** Recharts loads only on pages that have a price history to draw. */
 const UnlistedPriceChart = lazy(() => import("@/components/unlisted/UnlistedPriceChart"));
 import type { UnlistedCompany } from "@/lib/unlisted";
-import { formatCrore, formatEps, formatSharePrice, formatTableCrore } from "@/lib/unlisted-format";
+import { formatCrore, formatEps, formatPercent, formatSharePrice, formatTableCrore } from "@/lib/unlisted-format";
 import { dealLink } from "@/components/unlisted/unlisted-contact";
 import { priceRange, rangeSummary } from "@/lib/unlisted-chart";
 
@@ -48,7 +48,7 @@ const MIN_CHART_POINTS = 20;
 /** A share price (₹50.40); with digits 0, a whole-rupee amount such as a minimum investment. */
 const inr = (n: number, digits = 2) => (digits === 2 ? formatSharePrice(n) : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: digits })}`);
 const crore = formatCrore;
-const pct = (n: number | null) => (n === null ? "–" : `${n.toFixed(1)}%`);
+const pct = formatPercent;
 const day = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 function faqFor(c: UnlistedCompany): { q: string; a: string }[] {
@@ -198,7 +198,7 @@ function Financials({ details }: { details: UnlistedDetails }) {
       <h2 id="fin-h" className="text-h3">Financials</h2>
       <p className="text-sm text-muted-foreground">Annual figures from the company's filed accounts, financial years ending March.</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-max text-sm">
+        <table aria-labelledby="fin-h" className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">₹ crore</th>{years.map((y) => <th key={y.year} scope="col" className="px-4 py-2.5 text-right font-medium">FY{String(y.year).slice(2)}</th>)}</tr>
           </thead>

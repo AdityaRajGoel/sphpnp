@@ -1,6 +1,6 @@
 import { AutoTerm } from "@/components/ui/term";
 import { formatFounders, formatIndustry, splitLeadIn } from "@/components/unlisted/unlisted-text";
-import { formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
+import { formatEps, formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
 import { statementRatios, statementTitle } from "@/lib/unlisted-margins";
 import { dedupeParagraphs, type Profile, type ProfileFacts, type StatementRow } from "../../../supabase/functions/_shared/unlisted-profile";
 
@@ -11,7 +11,7 @@ export function extraAbout(existing: string[], summary: string[]): string[] {
 
 /** Statement cells: one decimal throughout (₹ crore), two for per-share rows such as EPS. */
 const fmt = (n: number | null, perShare = false) =>
-  n === null ? "–" : perShare ? n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : formatTableCrore(n);
+  n === null ? "–" : perShare ? formatEps(n).replace("₹", "") : formatTableCrore(n);
 
 /** The link's host only: the full URL (path, query) is never shown. */
 export function hostnameOf(url: string): string {
@@ -113,7 +113,7 @@ function StatementTable({ id, title, years, rows, percent = false }: { id: strin
       <h2 id={id} className="text-h3">{title}</h2>
       <p className="text-sm text-muted-foreground">{percent ? "Worked out from the statement above." : "₹ crore, financial years ending March."}</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full min-w-max text-sm">
+        <table aria-labelledby={id} className="w-full min-w-max text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-2.5 text-left font-medium">{percent ? "%" : "₹ crore"}</th>

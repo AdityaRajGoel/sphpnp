@@ -38,7 +38,7 @@ export default function TreasuryCurve({ curve }: { curve: Curve }) {
       </div>
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer py-2 font-medium">All maturities as a table</summary>
-        <table ref={stackRef} className="stack-table mt-2 w-full">
+        <table aria-label="Yield at every maturity" ref={stackRef} className="stack-table mt-2 w-full">
           <thead className="text-muted-foreground">
             <tr>
               <th scope="col" className="py-2 text-left font-medium">Maturity</th>

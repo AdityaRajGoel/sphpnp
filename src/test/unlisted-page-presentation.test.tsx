@@ -307,7 +307,7 @@ describe("what the page adds beside the company's own figures", () => {
     const table = screen.getByRole("heading", { name: "Financials" }).closest("section")!;
     const row = (name: RegExp) => within(table).getByRole("rowheader", { name }).closest("tr")!;
     expect(within(row(/^Revenue growth/)).getAllByRole("cell").map((c) => c.textContent)).toEqual(["100.0%", "–"]);
-    expect(within(row(/^Net margin/)).getAllByRole("cell").map((c) => c.textContent)).toEqual(["10.0%", "-5.0%"]);
+    expect(within(row(/^Net margin/)).getAllByRole("cell").map((c) => c.textContent)).toEqual(["10.0%", "−5.0%"]);
     expect(within(table).queryByRole("rowheader", { name: /^EBITDA/ })).toBeNull();
   });
 

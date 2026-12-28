@@ -26,6 +26,7 @@ export function headingOf(instrument: Instrument): string {
   if (inGroup(instrument, "sectors")) return `US ${item.name.toLowerCase()} shares (${item.symbol})`;
   if (inGroup(instrument, "yields")) return `US ${item.name} yield`;
   if (inGroup(instrument, "rupee")) return `${item.name} to rupee`;
+  if (instrument.market.slug === "etfs") return `${item.name} (${item.symbol})`;
   return item.name;
 }
 
@@ -170,6 +171,7 @@ export function instrumentFaq(instrument: Instrument, stored: StoredInstrument |
     ...(stats ? [priceFaq(instrument, stats)] : []),
     ...(history ? [{ q: `What ${isPlural(instrument) ? "have" : "has"} ${name} returned in rupees?`, a: history }] : []),
     ...(paid && stored?.company?.dividend_currency ? [dividendFaq(name, paid, stored.company.dividend_currency, stats?.as_of ?? null)] : []),
+    ...(typeof stored?.extra?.fund?.cost === "number" ? [{ q: `What does ${name} cost to hold?`, a: `${plain(stored.extra.fund.cost, "%", 2)} of the money invested a year, taken out of the fund's price a little each day. Broker and currency charges come on top.` }] : []),
     ...(kind === "company" ? [{ q: `Can I buy ${name} shares from India?`, a: LRS }] : []),
     ...(KIND_FAQ[kind === "stablecoin" ? "coin" : kind] ?? []),
   ];

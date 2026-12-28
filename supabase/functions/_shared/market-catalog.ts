@@ -54,7 +54,7 @@ export const MARKET_REGIONS: { id: MarketRegion; label: string }[] = [
   { id: "europe", label: "Europe" },
   { id: "americas", label: "Americas" },
   { id: "mea", label: "Middle East & Africa" },
-  { id: "assets", label: "Crypto, currencies, commodities" },
+  { id: "assets", label: "Crypto, currencies, commodities, funds" },
 ];
 export type Market = {
   slug: string;
@@ -457,8 +457,8 @@ export const MARKETS: Market[] = [
     seoTitle: "Currency Rates Today: Dollar, Euro, Pound, Dirham to INR",
     lead: "What one unit of each major currency costs in rupees, the main world pairs and the dollar index.",
     groups: [
-      { id: "rupee", title: "Against the rupee", note: "Rupees for one unit of the currency. A rise means the rupee weakened.", items: items([["INR=X", "US dollar"], ["EURINR=X", "Euro"], ["GBPINR=X", "British pound"], ["AEDINR=X", "UAE dirham"], ["SGDINR=X", "Singapore dollar"], ["AUDINR=X", "Australian dollar"], ["CADINR=X", "Canadian dollar"], ["CHFINR=X", "Swiss franc"], ["HKDINR=X", "Hong Kong dollar"], ["JPYINR=X", "Japanese yen"], ["KRWINR=X", "South Korean won"], ["TWDINR=X", "Taiwan dollar"]], "rate") },
-      { id: "pairs", title: "Major pairs", items: items([["EURUSD=X", "Euro / US dollar"], ["GBPUSD=X", "Pound / US dollar"], ["JPY=X", "US dollar / yen"], ["AUDUSD=X", "Australian dollar / US dollar"], ["CAD=X", "US dollar / Canadian dollar"], ["CHF=X", "US dollar / Swiss franc"], ["CNY=X", "US dollar / Chinese yuan"]], "rate") },
+      { id: "rupee", title: "Against the rupee", note: "Rupees for one unit of the currency. A rise means the rupee weakened.", items: items([["INR=X", "US dollar"], ["EURINR=X", "Euro"], ["GBPINR=X", "British pound"], ["AEDINR=X", "UAE dirham"], ["SGDINR=X", "Singapore dollar"], ["AUDINR=X", "Australian dollar"], ["CADINR=X", "Canadian dollar"], ["CHFINR=X", "Swiss franc"], ["HKDINR=X", "Hong Kong dollar"], ["JPYINR=X", "Japanese yen"], ["KRWINR=X", "South Korean won"], ["TWDINR=X", "Taiwan dollar"], ["NZDINR=X", "New Zealand dollar"], ["MYRINR=X", "Malaysian ringgit"], ["THBINR=X", "Thai baht"], ["ZARINR=X", "South African rand"]], "rate") },
+      { id: "pairs", title: "Major pairs", items: items([["EURUSD=X", "Euro / US dollar"], ["GBPUSD=X", "Pound / US dollar"], ["JPY=X", "US dollar / yen"], ["AUDUSD=X", "Australian dollar / US dollar"], ["CAD=X", "US dollar / Canadian dollar"], ["CHF=X", "US dollar / Swiss franc"], ["CNY=X", "US dollar / Chinese yuan"], ["NZDUSD=X", "New Zealand dollar / US dollar"], ["EURGBP=X", "Euro / pound"], ["EURJPY=X", "Euro / yen"], ["GBPJPY=X", "Pound / yen"]], "rate") },
       { id: "dollar", title: "The dollar", note: "The dollar against six currencies: the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc.", items: items([["DX-Y.NYB", "US Dollar Index (DXY)"]], "gauge") },
     ],
   },
@@ -468,9 +468,9 @@ export const MARKETS: Market[] = [
     seoTitle: "World Commodity Prices: Crude Oil, Gold, Silver, Copper",
     lead: "Front-month futures in New York and Chicago: energy, metals and farm goods, in US dollars.",
     groups: [
-      { id: "energy", title: "Energy", items: perUnit([["BZ=F", "Brent crude", "barrel"], ["CL=F", "WTI crude", "barrel"], ["NG=F", "Natural gas", "mmBtu"], ["RB=F", "Petrol (RBOB)", "gallon"], ["HO=F", "Heating oil", "gallon"]]) },
+      { id: "energy", title: "Energy", items: perUnit([["BZ=F", "Brent crude", "barrel"], ["CL=F", "WTI crude", "barrel"], ["NG=F", "Natural gas", "mmBtu"], ["RB=F", "Petrol (RBOB)", "gallon"], ["HO=F", "Heating oil", "gallon"], ["TTF=F", "European natural gas", "MWh"]]) },
       { id: "metals", title: "Metals", items: perUnit([["GC=F", "Gold", "oz"], ["SI=F", "Silver", "oz"], ["PL=F", "Platinum", "oz"], ["PA=F", "Palladium", "oz"], ["HG=F", "Copper", "lb"], ["ALI=F", "Aluminium", "tonne"]]) },
-      { id: "farm", title: "Farm goods", items: perUnit([["ZW=F", "Wheat", "bushel"], ["ZC=F", "Corn", "bushel"], ["ZS=F", "Soybean", "bushel"], ["SB=F", "Sugar", "lb"], ["KC=F", "Coffee", "lb"], ["CT=F", "Cotton", "lb"]]) },
+      { id: "farm", title: "Farm goods", items: perUnit([["ZW=F", "Wheat", "bushel"], ["ZC=F", "Corn", "bushel"], ["ZS=F", "Soybean", "bushel"], ["SB=F", "Sugar", "lb"], ["KC=F", "Coffee", "lb"], ["CT=F", "Cotton", "lb"], ["ZL=F", "Soybean oil", "lb"], ["ZM=F", "Soybean meal", "short ton"], ["ZR=F", "Rice", "100 lb"], ["CC=F", "Cocoa", "tonne"], ["OJ=F", "Orange juice", "lb"], ["LE=F", "Live cattle", "lb"]]) },
     ],
   },
   {
@@ -480,6 +480,21 @@ export const MARKETS: Market[] = [
     lead: "What the US government pays to borrow, from three months to thirty years, and how the curve has moved.",
     groups: [
       { id: "yields", title: "Treasury yields", note: "Changes are in percentage points. Bond prices fall when yields rise.", items: ([["^IRX", "13-week bill"], ["^FVX", "5-year note"], ["^TNX", "10-year note"], ["^TYX", "30-year bond"]] as [string, string][]).map(([symbol, name]) => ({ symbol, name, kind: "yield" as const })) },
+    ],
+  },
+  {
+    slug: "etfs", name: "ETFs listed in the US", label: "US-listed ETFs", type: "asset", region: "assets",
+    heading: "US-listed ETFs in rupees",
+    seoTitle: "US ETF Prices in Rupees: S&P 500, Nasdaq, Gold, India",
+    lead: "Funds that trade like shares in New York: whole markets, single themes, bonds, gold and India itself, in dollars or rupees.",
+    groups: [
+      { id: "us-funds", title: "US shares", items: items([["SPY", "SPDR S&P 500 ETF"], ["VOO", "Vanguard S&P 500 ETF"], ["VTI", "Vanguard Total Stock Market ETF"], ["QQQ", "Invesco QQQ Trust"], ["DIA", "SPDR Dow Jones Industrial Average ETF"], ["IWM", "iShares Russell 2000 ETF"], ["SCHD", "Schwab US Dividend Equity ETF"], ["VYM", "Vanguard High Dividend Yield ETF"]]) },
+      { id: "world-funds", title: "The world and its regions", items: items([["VT", "Vanguard Total World Stock ETF"], ["VEA", "Vanguard FTSE Developed Markets ETF"], ["VWO", "Vanguard FTSE Emerging Markets ETF"], ["EEM", "iShares MSCI Emerging Markets ETF"]]) },
+      { id: "india-funds", title: "India, seen from New York", note: "Dollar funds that hold Indian shares. Their prices move while the Indian market is closed.", items: items([["INDA", "iShares MSCI India ETF"], ["INDY", "iShares India 50 ETF"], ["SMIN", "iShares MSCI India Small-Cap ETF"], ["EPI", "WisdomTree India Earnings Fund"], ["FLIN", "Franklin FTSE India ETF"]]) },
+      { id: "theme-funds", title: "Themes", note: "The eleven S&P 500 sector funds are on the US page.", items: items([["SMH", "VanEck Semiconductor ETF"], ["VNQ", "Vanguard Real Estate ETF"], ["ICLN", "iShares Global Clean Energy ETF"], ["ARKK", "ARK Innovation ETF"]]) },
+      { id: "bond-funds", title: "Bonds", note: "Prices leave out the interest a fund pays, which is most of a bond fund's return.", items: items([["BND", "Vanguard Total Bond Market ETF"], ["BIL", "SPDR Bloomberg 1-3 Month T-Bill ETF"], ["SHY", "iShares 1-3 Year Treasury Bond ETF"], ["IEF", "iShares 7-10 Year Treasury Bond ETF"], ["TLT", "iShares 20+ Year Treasury Bond ETF"], ["TIP", "iShares TIPS Bond ETF"], ["LQD", "iShares Investment Grade Corporate Bond ETF"], ["HYG", "iShares High Yield Corporate Bond ETF"], ["EMB", "iShares JP Morgan USD Emerging Markets Bond ETF"]]) },
+      { id: "metal-funds", title: "Gold, silver and oil", items: items([["GLD", "SPDR Gold Shares"], ["IAU", "iShares Gold Trust"], ["SLV", "iShares Silver Trust"], ["GDX", "VanEck Gold Miners ETF"], ["USO", "United States Oil Fund"]]) },
+      { id: "coin-funds", title: "Crypto", note: "Shown for information. We do not offer crypto or funds that hold it.", items: items([["IBIT", "iShares Bitcoin Trust"], ["FBTC", "Fidelity Wise Origin Bitcoin Fund"], ["ETHA", "iShares Ethereum Trust"]]) },
     ],
   },
 ];
@@ -506,6 +521,9 @@ for (const market of HOME_ORDER) {
 }
 const BY_PATH = new Map([...HOMES.values()].map((i) => [`${i.market.slug}/${i.slug}`, i]));
 export const INSTRUMENTS: Instrument[] = [...HOMES.values()];
+/** Exchange-traded funds wherever they are listed here: this section's, the sector funds and the country funds. */
+export const isFund = ({ item, market }: Instrument): boolean =>
+  market.slug === "etfs" || FUND.test(item.name) || (market.groups.find((g) => g.id === "sectors")?.items.includes(item) ?? false);
 export const instrumentOf = (symbol: string): Instrument | null => HOMES.get(symbol) ?? null;
 export const instrumentAt = (market: string | undefined, slug: string | undefined): Instrument | null => BY_PATH.get(`${market}/${slug}`) ?? null;
 export const instrumentPath = (symbol: string): string | null => {

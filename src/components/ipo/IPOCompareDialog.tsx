@@ -45,7 +45,7 @@ export default function IPOCompareDialog({ open, onOpenChange, ipos, onRemove }:
         </DialogHeader>
         {chart && <IPOSectionInfographic chart={chart} title={`Comparing ${ipos.length} IPOs`} />}
         <div className="overflow-x-auto -mx-6 px-6">
-          <table className="w-full text-sm min-w-[520px]">
+          <table aria-label="IPOs side by side" className="w-full text-sm min-w-[520px]">
             <thead>
               <tr>
                 <th className="text-left font-medium text-muted-foreground pb-3 pr-4 align-bottom">Field</th>

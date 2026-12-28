@@ -41,7 +41,7 @@ IPO catalogue sync|select max(updated_at) from ipos|3
 NSE announcements|select max(published_at) from nse_announcements|4
 BSE announcements|select max(published_at) from bse_announcements|4
 Company profiles (BSE) - last checked|select max(checked_at) from company_profiles|3
-Company profiles (BSE) - oldest check|select min(checked_at) from company_profiles|10
+Company profiles (BSE) - 98% checked|select percentile_disc(0.02) within group (order by checked_at) from company_profiles|10
 Insider trades - newest disclosure|select max(disclosed_at) from nse_insider_trades|21
 Insider trades - sync|select max(fetched_at) from nse_insider_trades|3
 Shareholding filings - sync|select max(fetched_at) from nse_shareholding_filings|3
@@ -124,6 +124,7 @@ Foreign markets - 95% of instruments current|select percentile_disc(0.05) within
 US company filings (SEC)|select max(filings_at) from sec_companies|3
 US company yearly record (SEC, weekly)|select max(years_at) from sec_companies|9
 US company sales splits (SEC, new yearly reports)|select max(sales_at) from sec_companies|45
+Foreign ETFs - cost and holdings|select max(extra_at) from world_instruments where extra ? 'fund'|4
 Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
 Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
 US government debt (US Treasury)|select max(period) from macro_monthly where series = 'USDEBT'|7

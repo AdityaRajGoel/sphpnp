@@ -83,7 +83,7 @@ export default function TaxSavingInvestmentsPage() {
         <h2 id="compare" className="text-h3">The options side by side</h2>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">Rates for {RATES_QUARTER}. {ALSO_COUNTS}</p>
         <Card className="mt-4 overflow-x-auto p-0">
-          <table className="w-full min-w-[760px] text-sm">
+          <table aria-labelledby="compare" className="w-full min-w-[760px] text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-medium">Investment</th>

@@ -2,12 +2,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { instrumentOf } from "@/lib/market-pages";
 import { isYearBefore, type Company, type Facts, type Statement } from "../../supabase/functions/_shared/world-company";
+import type { Fund } from "../../supabase/functions/_shared/world-fund";
 import type { Profile } from "../../supabase/functions/_shared/world-profile";
 import type { GasStorage, Mood, Positions } from "../../supabase/functions/_shared/world-reports";
 import type { LongReturns, LongStats, StoredStats } from "../../supabase/functions/_shared/world-stats";
 
-export type { Company, Facts, GasStorage, LongReturns, LongStats, Mood, Positions, Profile, Statement, StoredStats };
-export type Extra = { positions?: Positions[]; gas?: GasStorage; mood?: Mood };
+export type { Company, Facts, Fund, GasStorage, LongReturns, LongStats, Mood, Positions, Profile, Statement, StoredStats };
+export type Extra = { positions?: Positions[]; gas?: GasStorage; mood?: Mood; fund?: Fund };
 export type StoredInstrument = { symbol: string; stats: StoredStats | null; company: Company | null; facts: Facts | null; extra: Extra | null; profile: Profile | null };
 /** What a table of several instruments needs, without anyone's accounts. */
 export type LongRow = { symbol: string; name: string; returns: LongReturns | null; inr: LongReturns | null; years: LongStats["years"] | null; risk: LongStats["risk"] | null; facts: Facts | null };

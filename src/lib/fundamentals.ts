@@ -59,7 +59,7 @@ const group = (n: number): string => groupTo(n, 2);
 /** Rupees in, rupees out. Never hand this a crore-denominated column. */
 export function formatINR(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "—";
-  const sign = value < 0 ? "-" : "";
+  const sign = value < 0 ? "−" : "";
   const abs = Math.abs(value);
   if (abs >= CRORE) return `${sign}₹${group(abs / CRORE)} Cr`;
   if (abs >= LAKH) return `${sign}₹${group(abs / LAKH)} L`;
@@ -79,7 +79,7 @@ export function formatINR(value: number | null): string {
  */
 export function formatCrore(valueInCrore: number | null): string {
   if (valueInCrore === null || !Number.isFinite(valueInCrore)) return "—";
-  const sign = valueInCrore < 0 ? "-" : "";
+  const sign = valueInCrore < 0 ? "−" : "";
   const abs = Math.abs(valueInCrore);
   if (abs >= LAKH_CRORE) return `${sign}₹${groupTo(abs / LAKH_CRORE, 2)} L Cr`;
   return `${sign}₹${groupTo(abs, 0)} Cr`;

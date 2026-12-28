@@ -43,7 +43,7 @@ export default function McxBoard() {
       ) : (
         <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_22rem]">
           <Card className="min-w-0 overflow-x-auto p-0">
-            <table className="w-full text-sm">
+            <table aria-label="MCX futures board" className="w-full text-sm">
               <thead className="bg-muted/50 text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-2.5 text-left font-medium">Commodity</th>

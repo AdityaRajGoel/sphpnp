@@ -168,7 +168,7 @@ export default function CommodityResearchSection() {
             <section aria-labelledby="moves" className="mt-10">
               <SectionHeading id="moves" title="What it moves with" subtitle="Correlation of daily returns over the last year: +1 moves in step, 0 unrelated, −1 opposite." />
               <Card className="mt-4 overflow-hidden p-0">
-                <table className="w-full text-sm">
+                <table aria-labelledby="moves" className="w-full text-sm">
                   <tbody>
                     {corr.map((p) => (
                       <tr key={p.ticker} className="border-t first:border-t-0">

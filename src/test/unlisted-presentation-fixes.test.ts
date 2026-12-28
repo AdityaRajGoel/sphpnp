@@ -10,7 +10,7 @@ describe("tables in ₹ crore", () => {
     expect(formatTableCrore(697.1)).toBe("697.1");
     expect(formatTableCrore(65.02)).toBe("65.0");
     expect(formatTableCrore(22624)).toBe("22,624.0");
-    expect(formatTableCrore(-5243.4)).toBe("-5,243.4");
+    expect(formatTableCrore(-5243.4)).toBe("−5,243.4");
     expect(formatTableCrore(0)).toBe("0.0");
     expect(formatTableCrore(null)).toBe("–");
   });

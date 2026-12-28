@@ -53,7 +53,7 @@ export default function MarketListsHubPage() {
             <h2 id="indices" className="text-h3">NSE indices{asOf ? <span className="ml-2 text-sm font-normal text-muted-foreground">close of {shortDate(asOf)}</span> : null}</h2>
             <Card className="mt-3 overflow-hidden p-0">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table aria-labelledby="indices" className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted">
                       <th scope="col" className="sticky left-0 z-10 bg-muted p-3 text-left font-medium">Index</th>

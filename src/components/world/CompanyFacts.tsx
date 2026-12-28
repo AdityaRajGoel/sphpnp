@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { instrumentPath } from "@/lib/market-pages";
@@ -27,14 +28,20 @@ export const LONG_RUN: Column[] = [
   { key: "fall", label: "Deepest fall", title: "From a high to a later low over ten years, by month-end close", value: (r) => r.risk?.worst_decade?.pct, show: (v) => signed(v) },
 ];
 
+/** Rows shown before "Show all": a page of forty funds is otherwise ten phone screens of this table alone. */
+const ROWS_SHOWN = 12;
+
 /** Companies side by side on stored figures; tap a heading to sort. `current` marks the page's own company. */
 export default function CompanyFacts({ caption, rows, columns, current, withMarket = false, first = "Company", companies = [] }: { caption: string; rows: LongRow[]; columns: Column[]; current?: string; withMarket?: boolean; first?: string; /** Where to find companies the catalog does not name. */ companies?: ListedStock[] }) {
   const stackRef = useStackTable();
   const [sort, setSort] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const by = columns.find((c) => c.key === sort);
   const ordered = useMemo(() => (by ? [...rows].sort((a, b) => (by.value(b) ?? -Infinity) - (by.value(a) ?? -Infinity)) : rows), [rows, by]);
+  const listed = all || rows.length <= ROWS_SHOWN + 3 ? ordered : ordered.slice(0, ROWS_SHOWN);
   const shown = columns.filter((c) => rows.some((r) => typeof c.value(r) === "number"));
   return (
+    <>
     <Card className="overflow-x-auto p-0">
       <table ref={stackRef} className="stack-table w-full text-sm">
         <caption className="sr-only">{caption}</caption>
@@ -49,10 +56,10 @@ export default function CompanyFacts({ caption, rows, columns, current, withMark
           </tr>
         </thead>
         <tbody>
-          {ordered.map((r) => {
-            const listed = companies.find((s) => s.symbol === r.symbol);
-            const path = instrumentPath(r.symbol) ?? (listed ? stockHref(listed) : null);
-            const place = withMarket ? marketLabelOf(r.symbol) ?? (listed ? marketLabel(listed.market) : null) : null;
+          {listed.map((r) => {
+            const own = companies.find((s) => s.symbol === r.symbol);
+            const path = instrumentPath(r.symbol) ?? (own ? stockHref(own) : null);
+            const place = withMarket ? marketLabelOf(r.symbol) ?? (own ? marketLabel(own.market) : null) : null;
             return (
               <tr key={r.symbol} className={`border-t ${r.symbol === current ? "bg-secondary/10" : "hover:bg-muted/30"}`}>
                 <td className="px-4 py-2">
@@ -69,5 +76,7 @@ export default function CompanyFacts({ caption, rows, columns, current, withMark
         </tbody>
       </table>
     </Card>
+    {listed.length < rows.length && <Button variant="outline" className="mt-3" onClick={() => setAll(true)}>Show all {rows.length}</Button>}
+    </>
   );
 }

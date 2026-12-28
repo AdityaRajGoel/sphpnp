@@ -146,7 +146,7 @@ export default function FiiDiiPage() {
                 {windows.length > 0 && (
                   <Card className="p-5 md:col-span-2 lg:col-span-1">
                     <p className="text-sm font-medium">Net over recent sessions</p>
-                    <table className="mt-3 w-full text-sm">
+                    <table aria-label="Net over recent sessions" className="mt-3 w-full text-sm">
                       <thead>
                         <tr className="text-left text-xs text-muted-foreground">
                           <th scope="col" className="pb-2 font-medium">Sessions</th>
@@ -193,7 +193,7 @@ export default function FiiDiiPage() {
               <section aria-labelledby="monthly" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
                 <SectionHeading id="monthly" title="By month" subtitle="Net buying or selling in each calendar month." />
                 <Card className="mt-4 overflow-hidden p-0">
-                  <table className="w-full text-sm">
+                  <table aria-labelledby="monthly" className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs text-muted-foreground">
                       <tr>
                         <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">Month</th>
@@ -217,7 +217,7 @@ export default function FiiDiiPage() {
               <section aria-labelledby="daily" className="min-w-0">
                 <SectionHeading id="daily" title="Every session" subtitle="Gross buying and selling, and the net, ₹ crore." />
                 <Card tabIndex={0} className="mt-4 max-h-[34rem] overflow-auto p-0 [contain:paint]">
-                  <table className="w-full text-sm">
+                  <table aria-labelledby="daily" className="w-full text-sm">
                     <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
                       <tr>
                         <th scope="col" className="px-3 py-2.5 text-left font-medium">Date</th>

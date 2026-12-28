@@ -105,7 +105,7 @@ function Detail({ def }: { def: ScreenDef }) {
       </div>
       {q.isLoading ? <Skeleton className="h-64 w-full" /> : q.isError ? <EmptyState text="This list could not be loaded. Please refresh in a moment." /> : rows.length === 0 ? <EmptyState text="No stocks meet this rule right now." /> : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-sm">
+          <table aria-label={def.title} className="w-full text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>

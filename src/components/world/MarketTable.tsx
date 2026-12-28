@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { CHART } from "@/components/markets/chart-kit";
 import { shortDate } from "@/lib/market-data";
-import { changeText, changeTone, instrumentPath, rowFigure, rowRange, rowReturns, type LiveRates, type MarketRow, type ReturnKey } from "@/lib/market-pages";
+import { changeText, changeTone, instrumentOf, instrumentPath, isFund, rowFigure, rowRange, rowReturns, type LiveRates, type MarketRow, type ReturnKey } from "@/lib/market-pages";
 
 const COLUMNS: { key: ReturnKey; label: string; title: string }[] = [
   { key: "day", label: "1D", title: "Change over the last session" },
@@ -31,7 +31,7 @@ function RangeBar({ row }: { row: MarketRow }) {
   const range = rowRange(row);
   if (!range) return <>—</>;
   return (
-    <span className="inline-block w-full max-w-44 align-middle">
+    <span className="inline-block w-full max-w-44 align-middle max-md:max-w-none max-md:pt-1.5">
       <span className="relative block h-1 rounded-full bg-muted" aria-hidden="true">
         <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground" style={{ left: `${range.position}%` }} />
       </span>
@@ -73,10 +73,10 @@ export default function MarketTable({ caption, rows, shown, rates, asOf }: Props
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-muted/40 text-muted-foreground">
           <tr>
-            <th scope="col" className="px-4 py-2.5 text-left font-medium">Name</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">Latest</th>
+            <th scope="col" className="px-4 py-2.5 text-left font-medium md:w-full">Name</th>
+            <th scope="col" className="px-3 py-2.5 text-right font-medium md:min-w-28">Latest</th>
             {columns.map((c) => (
-              <th key={c.key} scope="col" aria-sort={sort === c.key ? "descending" : undefined} className="px-3 py-2.5 text-right font-medium">
+              <th key={c.key} scope="col" aria-sort={sort === c.key ? "descending" : undefined} className="px-3 py-2.5 text-right font-medium md:min-w-[5.25rem]">
                 <button type="button" title={c.title} aria-pressed={sort === c.key} onClick={() => setSort(sort === c.key ? null : c.key)} className={`-my-2 inline-flex min-h-8 min-w-8 items-center justify-end hover:text-foreground ${sort === c.key ? "font-semibold text-foreground underline underline-offset-4" : ""}`}>{c.label}</button>
               </th>
             ))}
@@ -89,10 +89,12 @@ export default function MarketTable({ caption, rows, shown, rates, asOf }: Props
             const figure = rowFigure(r, shown, rates);
             const returns = rowReturns(r, shown);
             const path = instrumentPath(r.symbol);
+            const home = instrumentOf(r.symbol);
             return (
               <tr key={r.symbol} className="border-t hover:bg-muted/30">
                 <td className="px-4 py-2">
                   {path ? <Link to={path} className="font-semibold underline-offset-4 hover:text-secondary hover:underline">{r.name}</Link> : <span className="font-semibold">{r.name}</span>}
+                  {home && isFund(home) && <span className="ml-2 whitespace-nowrap text-xs font-normal text-muted-foreground">{r.symbol}</span>}
                   {r.as_of !== asOf && <span className="ml-2 whitespace-nowrap text-xs font-normal text-muted-foreground">{shortDate(r.as_of)}</span>}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">
@@ -102,7 +104,7 @@ export default function MarketTable({ caption, rows, shown, rates, asOf }: Props
                 {columns.map((c) => (
                   <td key={c.key} className={`whitespace-nowrap px-3 py-2 text-right tabular-nums ${changeTone(returns[c.key], r.kind)} ${returns[c.key] === null ? EMPTY_ON_PHONES : ""}`}>{changeText(returns[c.key], r.kind)}</td>
                 ))}
-                {hasRange && <td className={`min-w-40 px-3 py-2 tabular-nums ${r.high52 === null ? EMPTY_ON_PHONES : ""}`}><RangeBar row={r} /></td>}
+                {hasRange && <td className={`min-w-44 px-3 py-2 tabular-nums max-md:col-span-2 ${r.high52 === null ? EMPTY_ON_PHONES : ""}`}><RangeBar row={r} /></td>}
                 <td className="stack-aside px-4 py-2"><div className="flex justify-end"><Spark values={r.spark} /></div></td>
               </tr>
             );

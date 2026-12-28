@@ -176,6 +176,7 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Currency Converter", href: "/global-markets/currencies", icon: Landmark, description: "Live rates for 40 currencies" },
           { label: "World Commodities", href: "/global-markets/commodities", icon: Gem, description: "Oil, gold and wheat in dollars and rupees" },
           { label: "Crypto", href: "/global-markets/crypto", icon: Activity, description: "Coin prices in rupees, returns and Indian tax" },
+          { label: "US-listed ETFs", href: "/global-markets/etfs", icon: PieChart, description: "S&P 500, Nasdaq, gold and India funds" },
           { label: "US Bonds", href: "/global-markets/bonds", icon: Percent, description: "Treasury yields and the yield curve" },
         ],
       },

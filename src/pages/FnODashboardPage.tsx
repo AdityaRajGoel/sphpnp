@@ -298,7 +298,7 @@ const FnODashboardPage = () => {
               <SelectTrigger className="w-44" aria-label="Select expiry"><SelectValue placeholder="Select expiry" /></SelectTrigger>
               <SelectContent>
                 {data.expiries.map(e => (
-                  <SelectItem key={e.timestamp} value={String(e.timestamp)}>{e.label}</SelectItem>
+                  <SelectItem key={e.timestamp} value={String(e.timestamp)}>{e.label.replace(/-/g, " ")}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -399,7 +399,7 @@ const FnODashboardPage = () => {
                         <p>No options data available for this symbol/expiry.</p>
                       </div>
                     ) : (
-                      <table className="w-full text-xs">
+                      <table aria-label="Option chain" className="w-full text-xs">
                         <thead>
                           <tr className="border-b border-border bg-muted/50">
                             <th colSpan={4} className="text-center px-2 py-2 font-semibold text-destructive border-r border-border">CALLS</th>

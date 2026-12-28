@@ -51,6 +51,7 @@ J=/opt/sphpnp/jobs/sync.sh
 # prices half an hour later, each source no more often than it publishes.
 10 3  * * *     deploy flock -n /tmp/sync-world-stocks.lock $J once sync-world '{"step":"stocks"}' 170
 30 15,22 * * *  deploy flock -n /tmp/sync-world-stocks.lock $J once sync-world '{"step":"stocks"}' 170
+5 1  * * *      deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"funds"}' 170
 20 1  * * *     deploy flock -n /tmp/sync-world.lock $J loop sync-world 26
 40 3  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"prices"}' 170
 50 3  * * *     deploy flock -w 300 /tmp/sync-world.lock $J repeat sync-world 3 170 '{"step":"history"}'

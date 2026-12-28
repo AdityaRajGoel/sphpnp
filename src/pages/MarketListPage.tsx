@@ -181,7 +181,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
             <Card className="mt-3 overflow-hidden p-0">
               {loading ? <Skeleton className="h-96 w-full" /> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm sm:min-w-[760px]">
+                  <table aria-labelledby="constituents" className="w-full text-sm sm:min-w-[760px]">
                     <thead>
                       <tr className="border-b bg-muted/40">
                         <th scope="col" className="hidden p-3 text-left font-medium sm:table-cell">#</th>

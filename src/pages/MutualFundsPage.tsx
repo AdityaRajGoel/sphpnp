@@ -166,7 +166,7 @@ export default function MutualFundsPage() {
                 {SORTS.map((s) => <button key={s.key} type="button" aria-pressed={sort === s.key} className={segmentItem(sort === s.key)} onClick={() => setSort(s.key)}>{s.label}</button>)}
               </div>
               <Card className="overflow-x-auto p-0">
-                <table className="w-full text-sm sm:min-w-[760px]">
+                <table aria-label="Mutual funds" className="w-full text-sm sm:min-w-[760px]">
                   <thead className="bg-muted/40 text-xs text-muted-foreground">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 text-left font-medium">Fund</th>

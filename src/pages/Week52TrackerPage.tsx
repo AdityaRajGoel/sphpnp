@@ -60,7 +60,7 @@ function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
   return (
     <>
     <Card className="overflow-x-auto p-0">
-      <table ref={stackRef} className="stack-table w-full text-sm">
+      <table aria-label={`Stocks near their 52-week ${side}`} ref={stackRef} className="stack-table w-full text-sm">
         <thead className="bg-muted/40 text-muted-foreground">
           <tr>
             <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>

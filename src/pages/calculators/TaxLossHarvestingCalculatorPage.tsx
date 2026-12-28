@@ -73,7 +73,7 @@ export default function TaxLossHarvestingCalculatorPage() {
             </div>
             {/* contain:paint: without it the 640px table still widened the root on phones (scrollWidth 631). */}
             <div className="mt-3 overflow-x-auto [contain:paint]">
-              <table className="w-full min-w-[640px] text-sm">
+              <table aria-label="Your holdings" className="w-full min-w-[640px] text-sm">
                 <thead className="bg-muted/40 text-xs text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-3 py-2 text-left font-medium">Symbol</th>

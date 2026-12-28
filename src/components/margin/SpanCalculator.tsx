@@ -173,7 +173,7 @@ export default function SpanCalculator({ seed }: { seed?: string }) {
           {legs.length === 0 ? (
             <p className="px-4 pb-6 pt-2 text-sm text-muted-foreground sm:px-6">No positions yet. Add one above to see its margin.</p>
           ) : (
-            <table className="w-full text-sm">
+            <table aria-labelledby="span-positions" className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
                   <th scope="col" className="px-4 py-3 font-medium sm:px-6">Contract</th>

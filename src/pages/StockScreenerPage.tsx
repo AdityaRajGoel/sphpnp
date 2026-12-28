@@ -719,7 +719,7 @@ const StockScreenerPage = () => {
               <Card className="max-h-[75vh] overflow-auto max-md:hidden">
                 {/* The card scrolls both ways, so the header row sticks inside it;
                     with overflow-x only it clipped the sticky header and never stuck. */}
-                <table className="w-full text-sm tabular-nums">
+                <table aria-label="Stock screener" className="w-full text-sm tabular-nums">
                   <thead className="sticky top-0 z-10 bg-card">
                     <tr className="border-b border-border bg-muted/50">
                       {([["symbol", "Stock"], ["price", "Price"], ["change_pct", "Change"], ["market_cap", "Market Cap"], ["pe", "P/E"]] as [SortKey, string][]).map(([key, label]) => (

@@ -67,12 +67,12 @@ describe("dealLink", () => {
 });
 
 describe("negative amounts put the sign before the rupee", () => {
-  it("formats losses as -₹5,243 cr and a loss per share as -₹46.30", () => {
-    expect(formatCrore(-5243.4)).toBe("-₹5,243 cr");
-    expect(formatCrore(-1.5)).toBe("-₹1.5 cr");
+  it("formats losses as −₹5,243 cr and a loss per share as −₹46.30", () => {
+    expect(formatCrore(-5243.4)).toBe("−₹5,243 cr");
+    expect(formatCrore(-1.5)).toBe("−₹1.5 cr");
     expect(formatCrore(22624)).toBe("₹22,624 cr");
     expect(formatCrore(null)).toBe("–");
-    expect(formatSharePrice(-46.3)).toBe("-₹46.30");
+    expect(formatSharePrice(-46.3)).toBe("−₹46.30");
     expect(formatSharePrice(-0.001)).toBe("₹0");
   });
 });

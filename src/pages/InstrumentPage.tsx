@@ -22,6 +22,7 @@ import { About, Filings, InsiderDealing, Ownership } from "@/components/world/Co
 import CryptoMood from "@/components/world/CryptoMood";
 import { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
+import FundDetails from "@/components/world/FundDetails";
 import Figures, { riskFigures } from "@/components/world/Figures";
 import WhereFrom from "@/components/world/WhereFrom";
 import FuturesPositions, { GasInStorage } from "@/components/world/FuturesPositions";
@@ -230,6 +231,7 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
                 <div className="mt-4"><Figures label={`Risk of ${name}`} figures={risk} /></div>
               </section>
             )}
+            {stored.data?.extra?.fund && <FundDetails name={name} fund={stored.data.extra.fund} />}
             <WhereFrom symbol={instrument.item.symbol} />
             <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
             {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}

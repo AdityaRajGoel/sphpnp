@@ -104,7 +104,7 @@ export default function FiiDerivativesSection() {
             </div>
           </Card>
           <Card tabIndex={0} className="max-h-[21rem] overflow-auto p-0">
-            <table className="w-full text-sm">
+            <table aria-label="FII net by year" className="w-full text-sm">
               <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
                 <tr><th scope="col" className="px-4 py-2 text-left font-medium">Year</th><th scope="col" className="px-4 py-2 text-right font-medium">FII net</th></tr>
               </thead>

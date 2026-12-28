@@ -38,7 +38,7 @@ export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs,
   return (
     <div className="surface rounded-surface border overflow-hidden bg-card">
       {/* 11 columns: compact cells, and the checkbox + name stay pinned while the figures scroll on phones. */}
-      <Table className="[&_th]:h-10 [&_th]:px-3 [&_th]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5">
+      <Table aria-label="IPOs" className="[&_th]:h-10 [&_th]:px-3 [&_th]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {COLUMNS.map((col) => (

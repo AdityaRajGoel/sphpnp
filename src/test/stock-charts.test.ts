@@ -112,12 +112,12 @@ describe("roeSeries", () => {
 describe("shortCrore", () => {
   it("shortens crore for an axis, sign kept", () => {
     expect(shortCrore(309468)).toBe("3.1L Cr");
-    expect(shortCrore(-64706)).toBe("-64.7K Cr");
+    expect(shortCrore(-64706)).toBe("−64.7K Cr");
     expect(shortCrore(512)).toBe("512 Cr");
   });
 
   it("drops a trailing .0, which made \"-19.0K Cr\" wrap in a 64px axis", () => {
-    expect(shortCrore(-20000)).toBe("-20K Cr");
+    expect(shortCrore(-20000)).toBe("−20K Cr");
     expect(shortCrore(2500)).toBe("2.5K Cr");
   });
 });

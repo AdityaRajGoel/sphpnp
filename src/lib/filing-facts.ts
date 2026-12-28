@@ -149,7 +149,7 @@ export function groupPenalties(penalties: Governance["penalties"]): FiledPenalty
 export function crore(rupees: number): string {
   const cr = rupees / 1e7;
   const digits = Math.abs(cr) >= 100 ? 0 : Math.abs(cr) >= 1 ? 1 : 2;
-  return `${cr < 0 ? "-" : ""}₹${Math.abs(cr).toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits })} Cr`;
+  return `${cr < 0 ? "−" : ""}₹${Math.abs(cr).toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits })} Cr`;
 }
 
 export const signed = (value: number, digits = 1): string => signedPercent(value, digits);

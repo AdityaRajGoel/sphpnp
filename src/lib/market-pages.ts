@@ -6,7 +6,7 @@ import type { MarketBoard, MarketRow, Returns } from "../../supabase/functions/_
 import { MAJOR_UNIT } from "../../supabase/functions/_shared/world-markets";
 import { COUNTRY_INDICATORS, MARKETS, marketBySlug, type Market, type MarketRegion } from "../../supabase/functions/_shared/market-catalog";
 
-export { ASSET_TABS, COUNTRY_INDICATORS, INSTRUMENTS, MARKETS, MARKET_REGIONS, MARKET_TABS, instrumentAt, instrumentOf, instrumentPath, marketBySlug, marketForCountry, marketItems } from "../../supabase/functions/_shared/market-catalog";
+export { ASSET_TABS, COUNTRY_INDICATORS, INSTRUMENTS, MARKETS, MARKET_REGIONS, MARKET_TABS, instrumentAt, instrumentOf, instrumentPath, isFund, marketBySlug, marketForCountry, marketItems } from "../../supabase/functions/_shared/market-catalog";
 export { CURRENCIES } from "../../supabase/functions/_shared/currency-list";
 export type { LiveRates, Market, MarketBoard, MarketRegion, MarketRow, Returns };
 export type { Instrument, MarketItem, MarketTab } from "../../supabase/functions/_shared/market-catalog";

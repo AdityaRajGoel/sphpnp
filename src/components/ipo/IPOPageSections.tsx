@@ -38,7 +38,7 @@ function tidyTable(rows: string[][]): string[][] {
   return dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
 }
 
-function SectionTable({ rows, full = false }: { rows: string[][]; full?: boolean }) {
+function SectionTable({ rows, full = false, name }: { rows: string[][]; full?: boolean; name: string }) {
   const tidy = tidyTable(rows);
   if (tidy.length === 0) return null;
   if (isKeyValueTable(tidy)) return <KeyValueList rows={tidy} full={full} />;
@@ -55,7 +55,7 @@ function SectionTable({ rows, full = false }: { rows: string[][]; full?: boolean
   const pin = header !== null && header.length >= 3 && labelled ? "sticky left-0 z-[1]" : "";
   return (
     <div className="max-w-full overflow-x-auto rounded-lg bg-card">
-      <table className="w-full text-sm">
+      <table aria-label={name} className="w-full text-sm">
         {header && (
           <thead className="bg-muted">
             <tr>
@@ -131,7 +131,7 @@ function PeerSection({ section, showTable }: { section: IpoPageSection; showTabl
           ))}
         </dl>
       )}
-      {showTable && peer.tables.map((rows, i) => <SectionTable key={i} rows={rows} />)}
+      {showTable && peer.tables.map((rows, i) => <SectionTable key={i} rows={rows} name="Peer comparison" />)}
       {peer.pe && <p className="text-sm leading-relaxed"><AutoTerm context="ipo">{tidyCell(peer.pe)}</AutoTerm></p>}
       {peer.note && <p className="text-xs text-muted-foreground leading-relaxed">{peer.note}</p>}
     </>
@@ -212,7 +212,7 @@ function SectionCard({ section, view, full }: { section: IpoPageSection; view: S
         {showChart && chart && <IPOSectionInfographic chart={chart} title={title} />}
         {PEER_WIDGET.test(section.title) && peerSummary(section).stats.length > 0 ? <PeerSection section={section} showTable={showTable} /> : <>
           {intro.length > 0 && <SectionLines lines={intro} full={full} />}
-          {showTable && joinKeyValueTables(section.tables).map((rows, i) => <SectionTable key={i} rows={rows} full={full} />)}
+          {showTable && joinKeyValueTables(section.tables).map((rows, i) => <SectionTable key={i} rows={rows} full={full} name={title} />)}
           {rest.length > 0 && <SectionLines lines={rest} full={full} />}
         </>}
       </CardContent>

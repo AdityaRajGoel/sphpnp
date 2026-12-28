@@ -191,7 +191,7 @@ export function roeSeries(history: RoePoint[] | undefined, statements: Statement
 /** Crore, written short for an axis: 1,23,456 Cr as "1.2L Cr". */
 export function shortCrore(value: number): string {
   const abs = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
+  const sign = value < 0 ? "−" : "";
   const one = (n: number) => n.toFixed(1).replace(/\.0$/, "");
   if (abs >= 100000) return `${sign}${one(abs / 100000)}L Cr`;
   if (abs >= 1000) return `${sign}${one(abs / 1000)}K Cr`;

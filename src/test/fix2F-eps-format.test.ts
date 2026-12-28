@@ -8,7 +8,7 @@ describe("formatEps", () => {
     expect(formatEps(1234.5)).toBe("₹1,234.50");
   });
   it("puts the sign before the rupee", () => {
-    expect(formatEps(-46.3)).toBe("-₹46.30");
+    expect(formatEps(-46.3)).toBe("−₹46.30");
     expect(formatEps(0)).toBe("₹0.00");
   });
 });

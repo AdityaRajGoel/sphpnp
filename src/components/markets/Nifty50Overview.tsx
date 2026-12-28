@@ -103,7 +103,7 @@ export default function Nifty50Overview() {
           <Card className="p-5 lg:col-span-5">
             <h3 id="broad-heading" className="font-semibold">The broader market</h3>
             <p className="text-xs text-muted-foreground">Size indices at the last close.</p>
-            <table className="mt-3 w-full text-sm">
+            <table aria-labelledby="broad-heading" className="mt-3 w-full text-sm">
               <thead className="text-xs text-muted-foreground">
                 <tr><th scope="col" className="py-1.5 text-left font-medium">Index</th><th scope="col" className="py-1.5 text-right font-medium">Day</th><th scope="col" className="py-1.5 text-right font-medium">1 year</th></tr>
               </thead>

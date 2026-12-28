@@ -66,6 +66,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   page("/global-markets/currencies", "Currency converter", "Live rates for 40 currencies", "currency converter, exchange rate, dollar rate, forex"),
   page("/global-markets/commodities", "World commodities", "Oil, gold and wheat in dollars and rupees"),
   page("/global-markets/crypto", "Crypto", "Coin prices in rupees, returns and Indian tax", "crypto, cryptocurrency, crypto tax"),
+  page("/global-markets/etfs", "US-listed ETFs", "S&P 500, Nasdaq, gold and India funds", "us etf, us etfs, s p 500 etf, nasdaq etf, foreign etf, world etf"),
   page("/global-markets/bonds", "US bonds", "Treasury yields and the yield curve", "us treasury, yield curve, us bond yield"),
   page("/brokerage-calculator", "Brokerage calculator", "Charges and net P&L on a trade", "brokerage, stt, charges on a trade"),
   page("/margin-calculator", "Margin calculator", "SPAN margin for F&O and MCX", "span margin, margin required, margin calculator"),

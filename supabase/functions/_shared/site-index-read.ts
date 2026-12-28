@@ -6,7 +6,7 @@ import type { SiteSources } from "./site-index.ts";
 type Sb = any;
 type Instrument = { symbol: string; market: string; slug: string; name: string; kind: string | null };
 /** Markets whose entries are not companies. */
-const ASSET_CLASSES = new Set(["currencies", "crypto", "commodities", "bonds"]);
+const ASSET_CLASSES = new Set(["currencies", "crypto", "commodities", "bonds", "etfs"]);
 const INDEX_DAYS = 10;
 
 export async function readSiteSources(sb: Sb): Promise<SiteSources> {

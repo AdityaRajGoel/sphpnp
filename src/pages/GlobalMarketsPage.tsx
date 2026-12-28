@@ -23,7 +23,7 @@ const LARGE_NOTE = "Companies worth over $10 billion, last session.";
 const RESULTS_DAYS = 7;
 const RESULTS_SHOWN = 8;
 const FAQS = [
-  { q: "Which markets are covered?", a: "The stock markets of 31 countries and regions outside India, with crypto, currencies, commodities and US government bonds. Each country has its own pages for companies, movers, sectors, results dates and the economy. India has its own part of the site." },
+  { q: "Which markets are covered?", a: "The stock markets of 31 countries and regions outside India, with crypto, currencies, commodities, US government bonds and US-listed ETFs. Each country has its own pages for companies, movers, sectors, results dates and the economy. India has its own part of the site." },
   { q: "How many companies are there?", a: "More than 4,000: the 1,000 largest in the United States, 200 in each other large market and up to 100 in the rest. Each has a page with its price in rupees, valuation, accounts, dividends and past returns." },
   { q: "Why look at world markets before the Indian open?", a: "US markets close after India does, and Asian markets open before it, so their moves, the dollar, US yields and oil are the overnight news an Indian session opens on." },
   { q: "Are these prices live?", a: "The index board refreshes through the day, a few minutes behind the exchanges. A country's companies are collected after its exchange has closed. They are for information, not for placing orders." },

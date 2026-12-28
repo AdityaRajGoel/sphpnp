@@ -95,7 +95,7 @@ export default function SurveillancePage() {
         <EmptyState text="No stocks match these filters." />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table ref={stackRef} className="stack-table w-full text-sm">
+          <table aria-label="Stocks under surveillance" ref={stackRef} className="stack-table w-full text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Company</th>

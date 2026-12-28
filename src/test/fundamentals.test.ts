@@ -68,7 +68,7 @@ describe("formatINR", () => {
     expect(formatINR(2500000)).toBe("₹25.00 L");
   });
   it("keeps the sign on negatives", () => {
-    expect(formatINR(-50000000)).toBe("-₹5.00 Cr");
+    expect(formatINR(-50000000)).toBe("−₹5.00 Cr");
   });
   it("returns an em dash for null so callers must use toCell", () => {
     expect(formatINR(null)).toBe("—");
@@ -94,7 +94,7 @@ describe("formatCrore", () => {
     expect(formatCrore(100000)).toBe("₹1.00 L Cr");
   });
   it("keeps the sign on negatives", () => {
-    expect(formatCrore(-500)).toBe("-₹500 Cr");
+    expect(formatCrore(-500)).toBe("−₹500 Cr");
   });
   it("returns an em dash for null", () => {
     expect(formatCrore(null)).toBe("—");

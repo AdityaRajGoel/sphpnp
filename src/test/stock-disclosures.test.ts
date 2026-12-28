@@ -30,7 +30,7 @@ describe("shortRupees", () => {
     expect(shortRupees(2_39_410_00_00_000)).toBe("₹2,39,410 Cr");
     expect(shortRupees(12_50_000)).toBe("₹12.5 L");
     expect(shortRupees(8500)).toBe("₹8,500");
-    expect(shortRupees(-3_00_000)).toBe("-₹3.0 L");
+    expect(shortRupees(-3_00_000)).toBe("−₹3.0 L");
   });
 });
 

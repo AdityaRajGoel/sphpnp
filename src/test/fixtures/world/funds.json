@@ -1,0 +1,774 @@
+{
+ "SPY": {
+  "quoteSummary": {
+   "result": [
+    {
+     "fundProfile": {
+      "family": "State Street Investment Management",
+      "categoryName": "Large Blend",
+      "feesExpensesInvestment": {
+       "annualReportExpenseRatio": {
+        "raw": 0.000945,
+        "fmt": "0.09%"
+       }
+      }
+     },
+     "topHoldings": {
+      "stockPosition": {
+       "raw": 0.9987,
+       "fmt": "99.87%"
+      },
+      "bondPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "otherPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "holdings": [
+       {
+        "symbol": "AAPL",
+        "holdingName": "Apple Inc",
+        "holdingPercent": {
+         "raw": 0.0815136,
+         "fmt": "8.15%"
+        }
+       },
+       {
+        "symbol": "NVDA",
+        "holdingName": "NVIDIA Corp",
+        "holdingPercent": {
+         "raw": 0.0582469,
+         "fmt": "5.82%"
+        }
+       },
+       {
+        "symbol": "MSFT",
+        "holdingName": "Microsoft Corp",
+        "holdingPercent": {
+         "raw": 0.0570794,
+         "fmt": "5.71%"
+        }
+       },
+       {
+        "symbol": "AMZN",
+        "holdingName": "Amazon.com Inc",
+        "holdingPercent": {
+         "raw": 0.040069498,
+         "fmt": "4.01%"
+        }
+       },
+       {
+        "symbol": "GOOGL",
+        "holdingName": "Alphabet Inc Class A",
+        "holdingPercent": {
+         "raw": 0.0273293,
+         "fmt": "2.73%"
+        }
+       },
+       {
+        "symbol": "AVGO",
+        "holdingName": "Broadcom Inc",
+        "holdingPercent": {
+         "raw": 0.0243452,
+         "fmt": "2.43%"
+        }
+       },
+       {
+        "symbol": "META",
+        "holdingName": "Meta Platforms Inc Class A",
+        "holdingPercent": {
+         "raw": 0.0220411,
+         "fmt": "2.20%"
+        }
+       },
+       {
+        "symbol": "GOOG",
+        "holdingName": "Alphabet Inc Class C",
+        "holdingPercent": {
+         "raw": 0.0218834,
+         "fmt": "2.19%"
+        }
+       },
+       {
+        "symbol": "TSLA",
+        "holdingName": "Tesla Inc",
+        "holdingPercent": {
+         "raw": 0.0183976,
+         "fmt": "1.84%"
+        }
+       },
+       {
+        "symbol": "LLY",
+        "holdingName": "Eli Lilly and Co",
+        "holdingPercent": {
+         "raw": 0.0176034,
+         "fmt": "1.76%"
+        }
+       }
+      ],
+      "sectorWeightings": [
+       {
+        "realestate": {
+         "raw": 0.0187,
+         "fmt": "1.87%"
+        }
+       },
+       {
+        "consumer_cyclical": {
+         "raw": 0.0995,
+         "fmt": "9.95%"
+        }
+       },
+       {
+        "basic_materials": {
+         "raw": 0.0162,
+         "fmt": "1.62%"
+        }
+       },
+       {
+        "consumer_defensive": {
+         "raw": 0.0513,
+         "fmt": "5.13%"
+        }
+       },
+       {
+        "technology": {
+         "raw": 0.35790002,
+         "fmt": "35.79%"
+        }
+       },
+       {
+        "communication_services": {
+         "raw": 0.0921,
+         "fmt": "9.21%"
+        }
+       },
+       {
+        "financial_services": {
+         "raw": 0.1245,
+         "fmt": "12.45%"
+        }
+       },
+       {
+        "utilities": {
+         "raw": 0.0215,
+         "fmt": "2.15%"
+        }
+       },
+       {
+        "industrials": {
+         "raw": 0.0779,
+         "fmt": "7.79%"
+        }
+       },
+       {
+        "energy": {
+         "raw": 0.0356,
+         "fmt": "3.56%"
+        }
+       },
+       {
+        "healthcare": {
+         "raw": 0.1047,
+         "fmt": "10.47%"
+        }
+       }
+      ],
+      "bondHoldings": {
+       "maturity": {},
+       "duration": {},
+       "creditQuality": {},
+       "maturityCat": {},
+       "durationCat": {},
+       "creditQualityCat": {}
+      },
+      "equityHoldings": {
+       "priceToEarnings": {
+        "raw": 0.04498,
+        "fmt": "0.04"
+       }
+      }
+     },
+     "summaryDetail": {
+      "totalAssets": {
+       "raw": 783604776960,
+       "fmt": "783.6B",
+       "longFmt": "783,604,776,960"
+      },
+      "yield": {
+       "raw": 0.010299999,
+       "fmt": "1.03%"
+      },
+      "currency": "USD"
+     },
+     "defaultKeyStatistics": {
+      "fundInceptionDate": {
+       "raw": 727660800,
+       "fmt": "1993-01-22"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "INDA": {
+  "quoteSummary": {
+   "result": [
+    {
+     "fundProfile": {
+      "family": "iShares",
+      "categoryName": "India Equity",
+      "feesExpensesInvestment": {
+       "annualReportExpenseRatio": {
+        "raw": 0.0061000003,
+        "fmt": "0.61%"
+       }
+      }
+     },
+     "topHoldings": {
+      "stockPosition": {
+       "raw": 0.9968,
+       "fmt": "99.68%"
+      },
+      "bondPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "otherPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "holdings": [
+       {
+        "symbol": "HDFCBANK.NS",
+        "holdingName": "HDFC Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0698,
+         "fmt": "6.98%"
+        }
+       },
+       {
+        "symbol": "ICICIBANK.NS",
+        "holdingName": "ICICI Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0625384,
+         "fmt": "6.25%"
+        }
+       },
+       {
+        "symbol": "RELIANCE.NS",
+        "holdingName": "Reliance Industries Ltd",
+        "holdingPercent": {
+         "raw": 0.055671703,
+         "fmt": "5.57%"
+        }
+       },
+       {
+        "symbol": "BHARTIARTL.NS",
+        "holdingName": "Bharti Airtel Ltd",
+        "holdingPercent": {
+         "raw": 0.0421736,
+         "fmt": "4.22%"
+        }
+       },
+       {
+        "symbol": "INFY.NS",
+        "holdingName": "Infosys Ltd",
+        "holdingPercent": {
+         "raw": 0.0252243,
+         "fmt": "2.52%"
+        }
+       },
+       {
+        "symbol": "XTSLA",
+        "holdingName": "BlackRock Cash Funds Treasury SL Agency",
+        "holdingPercent": {
+         "raw": 0.024607899,
+         "fmt": "2.46%"
+        }
+       },
+       {
+        "symbol": "M&M.NS",
+        "holdingName": "Mahindra & Mahindra Ltd",
+        "holdingPercent": {
+         "raw": 0.021317698,
+         "fmt": "2.13%"
+        }
+       },
+       {
+        "symbol": "AXISBANK.BO",
+        "holdingName": "Axis Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0204982,
+         "fmt": "2.05%"
+        }
+       },
+       {
+        "symbol": "LT.NS",
+        "holdingName": "Larsen & Toubro Ltd",
+        "holdingPercent": {
+         "raw": 0.0198129,
+         "fmt": "1.98%"
+        }
+       },
+       {
+        "symbol": "KOTAKBANK.NS",
+        "holdingName": "Kotak Mahindra Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0195839,
+         "fmt": "1.96%"
+        }
+       }
+      ],
+      "sectorWeightings": [
+       {
+        "realestate": {
+         "raw": 0.015,
+         "fmt": "1.50%"
+        }
+       },
+       {
+        "consumer_cyclical": {
+         "raw": 0.1223,
+         "fmt": "12.23%"
+        }
+       },
+       {
+        "basic_materials": {
+         "raw": 0.0746,
+         "fmt": "7.46%"
+        }
+       },
+       {
+        "consumer_defensive": {
+         "raw": 0.0497,
+         "fmt": "4.97%"
+        }
+       },
+       {
+        "technology": {
+         "raw": 0.083900005,
+         "fmt": "8.39%"
+        }
+       },
+       {
+        "communication_services": {
+         "raw": 0.0521,
+         "fmt": "5.21%"
+        }
+       },
+       {
+        "financial_services": {
+         "raw": 0.3109,
+         "fmt": "31.09%"
+        }
+       },
+       {
+        "utilities": {
+         "raw": 0.0385,
+         "fmt": "3.85%"
+        }
+       },
+       {
+        "industrials": {
+         "raw": 0.0967,
+         "fmt": "9.67%"
+        }
+       },
+       {
+        "energy": {
+         "raw": 0.081499994,
+         "fmt": "8.15%"
+        }
+       },
+       {
+        "healthcare": {
+         "raw": 0.0747,
+         "fmt": "7.47%"
+        }
+       }
+      ],
+      "bondHoldings": {
+       "maturity": {},
+       "duration": {},
+       "creditQuality": {},
+       "maturityCat": {},
+       "durationCat": {},
+       "creditQualityCat": {}
+      },
+      "equityHoldings": {
+       "priceToEarnings": {
+        "raw": 0.04381,
+        "fmt": "0.04"
+       }
+      }
+     },
+     "summaryDetail": {
+      "totalAssets": {
+       "raw": 7603914240,
+       "fmt": "7.6B",
+       "longFmt": "7,603,914,240"
+      },
+      "yield": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "currency": "USD"
+     },
+     "defaultKeyStatistics": {
+      "fundInceptionDate": {
+       "raw": 1328140800,
+       "fmt": "2012-02-02"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "TLT": {
+  "quoteSummary": {
+   "result": [
+    {
+     "fundProfile": {
+      "family": "iShares",
+      "categoryName": "Long Government",
+      "feesExpensesInvestment": {
+       "annualReportExpenseRatio": {
+        "raw": 0.0015,
+        "fmt": "0.15%"
+       }
+      }
+     },
+     "topHoldings": {
+      "stockPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "bondPosition": {
+       "raw": 0.9956,
+       "fmt": "99.56%"
+      },
+      "otherPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "holdings": [],
+      "sectorWeightings": [],
+      "bondHoldings": {
+       "maturity": {
+        "raw": 7.714,
+        "fmt": "7.71"
+       },
+       "duration": {
+        "raw": 3.67,
+        "fmt": "3.67"
+       },
+       "creditQuality": {},
+       "maturityCat": {},
+       "durationCat": {},
+       "creditQualityCat": {}
+      },
+      "equityHoldings": {
+       "priceToEarnings": {
+        "raw": 0,
+        "fmt": "0"
+       }
+      }
+     },
+     "summaryDetail": {
+      "totalAssets": {
+       "raw": 49064390656,
+       "fmt": "49.06B",
+       "longFmt": "49,064,390,656"
+      },
+      "yield": {
+       "raw": 0.048,
+       "fmt": "4.80%"
+      },
+      "currency": "USD"
+     },
+     "defaultKeyStatistics": {
+      "fundInceptionDate": {
+       "raw": 1027296000,
+       "fmt": "2002-07-22"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "GLD": {
+  "quoteSummary": {
+   "result": [
+    {
+     "fundProfile": {
+      "family": "State Street Investment Management",
+      "categoryName": "Commodities Focused",
+      "feesExpensesInvestment": {
+       "annualReportExpenseRatio": {
+        "raw": 0.004,
+        "fmt": "0.40%"
+       }
+      }
+     },
+     "topHoldings": {
+      "stockPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "bondPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "otherPosition": {
+       "raw": 1,
+       "fmt": "100.00%"
+      },
+      "holdings": [],
+      "sectorWeightings": [],
+      "bondHoldings": {
+       "maturity": {},
+       "duration": {},
+       "creditQuality": {},
+       "maturityCat": {},
+       "durationCat": {},
+       "creditQualityCat": {}
+      },
+      "equityHoldings": {
+       "priceToEarnings": {
+        "raw": 0,
+        "fmt": "0"
+       }
+      }
+     },
+     "summaryDetail": {
+      "totalAssets": {
+       "raw": 121222176768,
+       "fmt": "121.22B",
+       "longFmt": "121,222,176,768"
+      },
+      "yield": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "currency": "USD"
+     },
+     "defaultKeyStatistics": {
+      "fundInceptionDate": {
+       "raw": 1100736000,
+       "fmt": "2004-11-18"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "EPI": {
+  "quoteSummary": {
+   "result": [
+    {
+     "fundProfile": {
+      "family": "WisdomTree",
+      "categoryName": "India Equity",
+      "feesExpensesInvestment": {
+       "annualReportExpenseRatio": {
+        "raw": 0.0084,
+        "fmt": "0.84%"
+       }
+      }
+     },
+     "topHoldings": {
+      "stockPosition": {
+       "raw": 0.2705,
+       "fmt": "27.05%"
+      },
+      "bondPosition": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "otherPosition": {
+       "raw": 0.7274,
+       "fmt": "72.74%"
+      },
+      "holdings": [
+       {
+        "symbol": "RELIANCE.NS",
+        "holdingName": "Reliance Industries Ltd",
+        "holdingPercent": {
+         "raw": 0.0076604,
+         "fmt": "0.77%"
+        }
+       },
+       {
+        "symbol": "INFY.NS",
+        "holdingName": "Infosys Ltd",
+        "holdingPercent": {
+         "raw": 0.0073376,
+         "fmt": "0.73%"
+        }
+       },
+       {
+        "symbol": "ICICIBANK.NS",
+        "holdingName": "ICICI Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0062787,
+         "fmt": "0.63%"
+        }
+       },
+       {
+        "symbol": "HINDPETRO.NS",
+        "holdingName": "Hindustan Petroleum Corp Ltd",
+        "holdingPercent": {
+         "raw": 0.0058947997,
+         "fmt": "0.59%"
+        }
+       },
+       {
+        "symbol": "ITC.NS",
+        "holdingName": "ITC Ltd",
+        "holdingPercent": {
+         "raw": 0.0058871,
+         "fmt": "0.59%"
+        }
+       },
+       {
+        "symbol": "TCS.NS",
+        "holdingName": "Tata Consultancy Services Ltd",
+        "holdingPercent": {
+         "raw": 0.0057817,
+         "fmt": "0.58%"
+        }
+       },
+       {
+        "symbol": "ONGC.BO",
+        "holdingName": "Oil & Natural Gas Corp Ltd",
+        "holdingPercent": {
+         "raw": 0.0056363,
+         "fmt": "0.56%"
+        }
+       },
+       {
+        "symbol": "NTPC.BO",
+        "holdingName": "NTPC Ltd",
+        "holdingPercent": {
+         "raw": 0.0055319,
+         "fmt": "0.55%"
+        }
+       },
+       {
+        "symbol": "IDFCFIRSTB.NS",
+        "holdingName": "IDFC First Bank Ltd",
+        "holdingPercent": {
+         "raw": 0.0050742,
+         "fmt": "0.51%"
+        }
+       }
+      ],
+      "sectorWeightings": [
+       {
+        "realestate": {
+         "raw": 0.0087,
+         "fmt": "0.87%"
+        }
+       },
+       {
+        "consumer_cyclical": {
+         "raw": 0.101,
+         "fmt": "10.10%"
+        }
+       },
+       {
+        "basic_materials": {
+         "raw": 0.1426,
+         "fmt": "14.26%"
+        }
+       },
+       {
+        "consumer_defensive": {
+         "raw": 0.062800005,
+         "fmt": "6.28%"
+        }
+       },
+       {
+        "technology": {
+         "raw": 0.1301,
+         "fmt": "13.01%"
+        }
+       },
+       {
+        "communication_services": {
+         "raw": 0.0174,
+         "fmt": "1.74%"
+        }
+       },
+       {
+        "financial_services": {
+         "raw": 0.1681,
+         "fmt": "16.81%"
+        }
+       },
+       {
+        "utilities": {
+         "raw": 0.0671,
+         "fmt": "6.71%"
+        }
+       },
+       {
+        "industrials": {
+         "raw": 0.113800004,
+         "fmt": "11.38%"
+        }
+       },
+       {
+        "energy": {
+         "raw": 0.1185,
+         "fmt": "11.85%"
+        }
+       },
+       {
+        "healthcare": {
+         "raw": 0.07,
+         "fmt": "7.00%"
+        }
+       }
+      ],
+      "bondHoldings": {
+       "maturity": {},
+       "duration": {},
+       "creditQuality": {},
+       "maturityCat": {},
+       "durationCat": {},
+       "creditQualityCat": {}
+      },
+      "equityHoldings": {
+       "priceToEarnings": {
+        "raw": 0.05791,
+        "fmt": "0.06"
+       }
+      }
+     },
+     "summaryDetail": {
+      "totalAssets": {
+       "raw": 1949688576,
+       "fmt": "1.95B",
+       "longFmt": "1,949,688,576"
+      },
+      "yield": {
+       "raw": 0,
+       "fmt": "0.00%"
+      },
+      "currency": "USD"
+     },
+     "defaultKeyStatistics": {
+      "fundInceptionDate": {
+       "raw": 1203638400,
+       "fmt": "2008-02-22"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

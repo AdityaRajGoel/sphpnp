@@ -103,7 +103,7 @@ export function insiderSummary(trades: InsiderTrade[], now = Date.now(), days = 
 /** Rupees written short: ₹4.3 Cr, ₹12.5 L, ₹8,500. */
 export function shortRupees(value: number): string {
   const abs = Math.abs(value);
-  const sign = value < 0 ? "-" : "";
+  const sign = value < 0 ? "−" : "";
   if (abs >= 1e9) return `${sign}₹${Math.round(abs / 1e7).toLocaleString("en-IN")} Cr`;
   if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(1)} Cr`;
   if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(1)} L`;

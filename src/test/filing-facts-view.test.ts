@@ -78,7 +78,7 @@ describe("figures", () => {
   it("writes crore with Indian grouping", () => {
     expect(crore(2_316_010_000_000)).toBe("₹2,31,601 Cr");
     expect(crore(382_000_000)).toBe("₹38.2 Cr");
-    expect(crore(-5_000_000)).toBe("-₹0.50 Cr");
+    expect(crore(-5_000_000)).toBe("−₹0.50 Cr");
   });
   it("signs a change", () => {
     expect([signed(4.25), signed(-0.6), signed(0)]).toEqual(["+4.3%", "−0.6%", "0.0%"]);

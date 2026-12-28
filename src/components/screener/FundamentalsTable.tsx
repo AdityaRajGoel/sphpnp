@@ -48,7 +48,7 @@ export default function FundamentalsTable({ rows, limit, summaries, onOpen, onAn
   return (
     <div className="space-y-2">
       <Card className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table aria-label="Fundamentals" className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-card/95 ">
             <tr className="border-b border-border bg-muted/50">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground">Stock</th>

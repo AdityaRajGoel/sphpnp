@@ -1,5 +1,5 @@
 import { indiaHoursBySeason, localHours, middayBreak, tradingDays } from "@/lib/market-hours";
-import type { Market } from "@/lib/market-pages";
+import { marketItems, type Market } from "@/lib/market-pages";
 
 export type Faq = { q: string; a: string };
 
@@ -40,6 +40,12 @@ const ASSET_FAQ: Record<string, Faq[]> = {
     { q: "What is a front-month future?", a: "The contract closest to its delivery date, which is usually the most traded. When it expires the price moves on to the next month's contract, which can make a small jump on a chart." },
     { q: "What is the difference between Brent and WTI?", a: "Both are benchmark crude oils. Brent comes from the North Sea and is the reference for most of the oil sold internationally; WTI is priced at Cushing, Oklahoma, in the United States." },
   ],
+  etfs: [
+    { q: "What is an ETF?", a: "A fund that trades on an exchange like a share. Most hold every company or bond in an index, so buying one share buys a small piece of all of them." },
+    { q: "Can I buy these from India?", a: "Yes, through an overseas trading account, under the RBI's Liberalised Remittance Scheme. Its yearly limit and the tax collected when money is sent abroad apply. Our page on investing abroad has the details." },
+    { q: "How do these differ from Indian ETFs?", a: "They are priced in dollars and run under US rules, so a holder in India also carries the change in the rupee. Indian ETFs, including a few that follow US indices, are bought in rupees on NSE and BSE." },
+    { q: "Why can two funds on the same index have different prices?", a: "The price depends on how many shares the fund was cut into, not on which is cheaper. Compare the yearly cost and the returns." },
+  ],
   bonds: [
     { q: "What is the yield curve?", a: "A line through what the US government pays to borrow for different lengths of time on the same day. It usually slopes up, because lenders ask for more to lend for longer." },
     { q: "Why do bond prices fall when yields rise?", a: "A bond's payments are fixed. When new bonds pay more, an older one paying less is worth less, so its price falls until its yield matches." },
@@ -72,6 +78,7 @@ export function marketDescription(market: Market): string {
   if (market.slug === "crypto") return "Bitcoin, Ethereum, Solana and other coin prices in rupees or dollars, ten-year returns, the Fear and Greed index, and how India taxes crypto.";
   if (market.slug === "currencies") return "Live rates for the dollar, euro, pound, dirham and more against the rupee, a converter for 40 currencies, and charts of up to ten years.";
   if (market.slug === "commodities") return "Crude oil, natural gas, gold, silver, copper, wheat and sugar prices on world exchanges, in dollars or rupees, with charts of up to ten years.";
+  if (market.slug === "etfs") return `Prices of ${marketItems(market).length} US-listed ETFs in dollars or rupees: S&P 500, Nasdaq 100, world, India, bond, gold and bitcoin funds, with yearly cost and size.`;
   if (market.slug === "bonds") return "US Treasury yields from one month to thirty years, the yield curve against a month and a year ago, and charts of up to ten years.";
   const index = namesIn(market, "indices", 2).filter((n) => !/\bETF\b/.test(n));
   // Search results cut a description off at about this length; long company names leave room for fewer.

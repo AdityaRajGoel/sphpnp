@@ -144,7 +144,7 @@ const HolidayCalendarPage = () => {
             <h2 id="expiry-heading" className="text-h3 font-heading font-bold mb-1">F&amp;O expiry calendar</h2>
             <p className="text-xs text-muted-foreground mb-3">NSE contracts expire on Tuesday, BSE's on Thursday (SEBI, from September 2025). An expiry on a holiday moves to the previous trading day.</p>
             <Card className="overflow-x-auto p-0">
-              <table className="w-full text-sm">
+              <table aria-labelledby="expiry-heading" className="w-full text-sm">
                 <thead className="bg-muted/40 text-muted-foreground">
                   <tr>
                     <th scope="col" className="px-4 py-2 text-left font-medium">Date</th>

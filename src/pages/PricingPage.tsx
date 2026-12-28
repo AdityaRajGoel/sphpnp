@@ -109,7 +109,7 @@ const ChargesTable = ({ title, rows, cols }: { title: string; rows: { [k: string
     <h2 className="font-heading text-lg font-bold text-foreground px-5 py-4 bg-muted/40 border-b border-border/50">
       {title}
     </h2>
-    <table className="w-full text-sm">
+    <table aria-label={title} className="w-full text-sm">
       <thead>
         <tr className="text-xs text-muted-foreground border-b border-border/40">
           <th className="text-left px-5 py-2.5 font-medium">{cols[0]}</th>

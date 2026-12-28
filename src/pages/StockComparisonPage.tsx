@@ -349,7 +349,7 @@ const StockComparisonPage = () => {
           ) : (
             <motion.div key="table" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
               <Card className="overflow-x-auto rounded-xl bg-card">
-                <table className="w-full text-sm">
+                <table aria-label="Stocks side by side" className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/40">
                       <th className="text-left px-5 py-4 font-semibold text-muted-foreground min-w-[140px]">Metric</th>

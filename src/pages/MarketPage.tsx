@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import CryptoMood from "@/components/world/CryptoMood";
 import CryptoRules, { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
+import FundCosts from "@/components/world/FundCosts";
 import FundsAbroad from "@/components/world/FundsAbroad";
 import MarketChart from "@/components/world/MarketChart";
 import MarketDepth from "@/components/world/MarketDepth";
@@ -152,6 +153,7 @@ export default function MarketPage() {
           </section>
         )}
 
+        {market.slug === "etfs" && <FundCosts market={market} />}
         {wide ? <MarketSummary key={`summary-${market.slug}`} market={market} /> : <MarketDepth key={`depth-${market.slug}`} market={market} />}
 
         {market.hours && (
