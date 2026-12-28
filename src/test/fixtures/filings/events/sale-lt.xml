@@ -1,0 +1,35 @@
+<xbrl>
+<in-capmkt:ScripCode contextRef="OneI">500510</in-capmkt:ScripCode>
+<in-capmkt:NameOfTheCompany contextRef="OneI">Larsen and Toubro Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="OneI">LT</in-capmkt:NSESymbol>
+<in-capmkt:MSEISymbol contextRef="OneI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="OneI">INE018A01030</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">New</in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">Sale or disposal of unit(s)/division(s)/subsidiary</in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="OneD">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="OneI">2026-08-11</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="OneD">15:45:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:DateOfReport contextRef="OneI">2026-08-11</in-capmkt:DateOfReport>
+<in-capmkt:RemarksForWebsiteDissemination contextRef="OneI">Execution of Share Purchase Agreement towards sale of entire stake held in L&amp;T Network Services Private Limited to Vyoma</in-capmkt:RemarksForWebsiteDissemination>
+<in-capmkt:DetailsOfSaleOrDisposalUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="I_UnitOrDivisionOrSubsidiary1">L&amp;T Network Services Private Limited</in-capmkt:DetailsOfSaleOrDisposalUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:TypeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1">Subsidiary</in-capmkt:TypeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:NameOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="I_UnitOrDivisionOrSubsidiary1">L&amp;T Network Services Private Limited</in-capmkt:NameOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="INR" decimals="-5">18600000</in-capmkt:PreviousYearTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="pure" decimals="INF">0</in-capmkt:PreviousYearPercentageOfTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearRevenueOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="INR" decimals="-5">18600000</in-capmkt:PreviousYearRevenueOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfRevenueOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="pure" decimals="INF">0</in-capmkt:PreviousYearPercentageOfRevenueOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearIncomeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="INR" decimals="-5">19600000</in-capmkt:PreviousYearIncomeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfIncomeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="pure" decimals="INF">0</in-capmkt:PreviousYearPercentageOfIncomeOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="INR" decimals="-5">183100000</in-capmkt:PreviousYearNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="D_UnitOrDivisionOrSubsidiary1" unitRef="pure" decimals="INF">0.0003</in-capmkt:PreviousYearPercentageOfNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:DateOnWhichTheAgreementForSaleHasBeenEnteredInto contextRef="OneI">2026-08-11</in-capmkt:DateOnWhichTheAgreementForSaleHasBeenEnteredInto>
+<in-capmkt:TheExpectedDateOfCompletionOfSaleOrDisposal contextRef="OneI">2026-10-31</in-capmkt:TheExpectedDateOfCompletionOfSaleOrDisposal>
+<in-capmkt:NatureOfConsiderationForSaleOrDisposal contextRef="OneD">Shares</in-capmkt:NatureOfConsiderationForSaleOrDisposal>
+<in-capmkt:DetailsOfConsiderationForSaleOrDisposal contextRef="OneI">An amount of Rs. 30 crore shall be discharged by Vyoma.AI Limited through issuance and allotment of fully paid up equity shares of face value of Rs. 100 each to the Company upon completion of the transaction, subject to closing adjustments</in-capmkt:DetailsOfConsiderationForSaleOrDisposal>
+<in-capmkt:BriefDetailsOfBuyers contextRef="OneI">Vyoma.AI Limited is a wholly owned subsidiary of the Company. Vyoma is a newly incorporated public limited company established for the purpose of establishing data centres for providing Infrastructure and Technology enabled Services.</in-capmkt:BriefDetailsOfBuyers>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingSaleOrDisposed contextRef="OneD">false</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingSaleOrDisposed>
+<in-capmkt:WhetherSaleOrDisposalWouldFallWithinRelatedPartyTransactions contextRef="OneD">false</in-capmkt:WhetherSaleOrDisposalWouldFallWithinRelatedPartyTransactions>
+<in-capmkt:WhetherSaleOrDisposalEventIsDoneAtArmsLength contextRef="OneD">true</in-capmkt:WhetherSaleOrDisposalEventIsDoneAtArmsLength>
+<in-capmkt:WhetherTheSaleOrLeaseOrDisposalOfTheUndertakingIsOutsideSchemeOfArrangement contextRef="OneD">false</in-capmkt:WhetherTheSaleOrLeaseOrDisposalOfTheUndertakingIsOutsideSchemeOfArrangement>
+<in-capmkt:AnyOtherBriefSignificantInformationForSaleOrDisposal contextRef="OneI">The Transaction is being undertaken between the Company and its wholly owned subsidiary. Accordingly no related party transaction approval is required as the same is exempted.</in-capmkt:AnyOtherBriefSignificantInformationForSaleOrDisposal>
+</xbrl>

@@ -1,0 +1,29 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">BDL</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">Bharat Dynamics Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">541143</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE171Z01026</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncement contextRef="MainI">New</in-capmkt:TypeOfAnnouncement>
+<in-capmkt:TypeOfEvent contextRef="MainI">Bagging/Receiving of orders/contracts</in-capmkt:TypeOfEvent>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="MainI">2026-06-24</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="MainI">12:00:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:DateOfReport contextRef="MainI">2026-06-24</in-capmkt:DateOfReport>
+<in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContracts">Hindustan Aeronautics Limited</in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts>
+<in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness contextRef="I_BaggingOrReceivingOfOrdersOrContracts">true</in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness>
+<in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity contextRef="I_BaggingOrReceivingOfOrdersOrContracts">Domestic</in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity>
+<in-capmkt:WhetherTheCounterpartyIsIndianListedEntity contextRef="I_BaggingOrReceivingOfOrdersOrContracts">true</in-capmkt:WhetherTheCounterpartyIsIndianListedEntity>
+<in-capmkt:ISINOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContracts">INE066F01020</in-capmkt:ISINOfTheCounterparty>
+<in-capmkt:NSESymbolOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContracts">HAL</in-capmkt:NSESymbolOfTheCounterparty>
+<in-capmkt:ScripCodeOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContracts">541154</in-capmkt:ScripCodeOfTheCounterparty>
+<in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists contextRef="I_BaggingOrReceivingOfOrdersOrContracts">India</in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists>
+<in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContracts">2026-06-24</in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts>
+<in-capmkt:AmountOfTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContracts" unitRef="INR" decimals="-5">13477100000</in-capmkt:AmountOfTheOrdersOrContracts>
+<in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContracts">Confidential in view of National Security
+</in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded>
+<in-capmkt:NatureOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContracts">For Helina Launcher &amp; LRUS and CMDS LRUs</in-capmkt:NatureOfOrdersOrContracts>
+<in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted contextRef="I_BaggingOrReceivingOfOrdersOrContracts">24-60 months</in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted>
+<in-capmkt:BroadConsiderationForTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContracts">1347.71</in-capmkt:BroadConsiderationForTheOrdersOrContracts>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContracts">false</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded>
+<in-capmkt:WhetherTheAgreementWouldFallWithinRelatedPartyTransactions contextRef="I_BaggingOrReceivingOfOrdersOrContracts">false</in-capmkt:WhetherTheAgreementWouldFallWithinRelatedPartyTransactions>
+</xbrl>

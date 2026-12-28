@@ -149,6 +149,8 @@ Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3
 Unlisted company news|select max(updated_at) from unlisted_company_news|3
 Unlisted company registers (weekly)|select max(fetched_at) from unlisted_registers|10
 Company filing facts - sync|select max(fetched_at) from stock_filing_facts|4
+Orders, deals and plants announced (NSE)|select max(filed_at) from company_events|4
+Directors - rebuilt since the last board report|select case when (select max(updated_at) from directors) >= (select max(fetched_at) from stock_filing_facts where kind = 'governance') then current_date else (select max(updated_at)::date from directors) end|3
 Exchange holiday list - last day covered|select date '2027-12-31'|-8
 Company filing facts - votes|select max(period_end) from stock_filing_facts where kind = 'votes'|30
 EOF

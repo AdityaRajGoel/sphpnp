@@ -39,7 +39,7 @@ export default function MobileSection({ id, title, summary, children }: { id: st
         >
           <span className="min-w-0">
             <span className="block font-heading text-base font-semibold text-foreground">{title}</span>
-            <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{summary}</span>
+            <span className="mt-0.5 block text-[13px] font-normal leading-snug text-muted-foreground">{summary}</span>
           </span>
           <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-base ${open ? "rotate-180" : ""}`} aria-hidden />
         </button>

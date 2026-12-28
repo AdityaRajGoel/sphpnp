@@ -1,0 +1,20 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">PGEL</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">PG ELECTROPLAST LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">533581</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE457L01029</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Arrangement/Adoption of new line/Closure of operations (Sub-para 2-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_AdoptionOfNewLinesOfBusiness">Adoption of new line(s) of business</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-12-26</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">13:38:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:RemarksForWebsiteDissemination contextRef="MainI">Commencement of trail prodcution of Compressors.</in-capmkt:RemarksForWebsiteDissemination>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-26</in-capmkt:DateOfReport>
+<in-capmkt:IndustryOrAreaAndDetailsOfNewLineOfBusiness contextRef="MainI">Consumer Appliances / Durables. 
+PG Electroplast Limited (the "Company"), through its step-down wholly owned subsidiary - Next Generation Manufacturers Private Limited (“NGM”), has commenced manufacturing of AC Compressors at its newly established facility at NGM Supa, Maharashtra.</in-capmkt:IndustryOrAreaAndDetailsOfNewLineOfBusiness>
+<in-capmkt:ExpectedBenefitsFromNewLineOfBusiness contextRef="MainI">Backward integration, employment creation, supply chain reliability, support to domestic manufacturing</in-capmkt:ExpectedBenefitsFromNewLineOfBusiness>
+<in-capmkt:EstimatedAmountToBeInvestedInNewLineOfBusiness contextRef="MainI" unitRef="INR" decimals="0">4000000000</in-capmkt:EstimatedAmountToBeInvestedInNewLineOfBusiness>
+<in-capmkt:RemarksForWebsiteDisseminationForAdoptionOfNewLinesOfBusinessAsPerSubPara2OfParaB contextRef="MainI">Commencement of trail prodcution of Compressors.</in-capmkt:RemarksForWebsiteDisseminationForAdoptionOfNewLinesOfBusinessAsPerSubPara2OfParaB>
+</xbrl>

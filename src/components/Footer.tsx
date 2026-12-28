@@ -36,6 +36,8 @@ const toolLinks: FooterLink[] = [
   { label: "REITs and InvITs", href: "/reits" },
   { label: "NPS", href: "/nps" },
   { label: "Stock Screener", href: "/screener" },
+  { label: "Orders & Deals", href: "/orders-and-deals" },
+  { label: "Directors", href: "/directors" },
   { label: "F&O Dashboard", href: "/fno" },
   { label: "52-Week Tracker", href: "/52-week-tracker" },
   { label: "Brokerage Calculator", href: "/brokerage-calculator" },

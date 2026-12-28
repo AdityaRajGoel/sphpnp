@@ -32,10 +32,10 @@ function Group({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
-/** People, reach and footprint, from the yearly sustainability report. */
+/** People and footprint, from the yearly sustainability report. Its markets and plants are in WhereItWorks. */
 export default function SustainabilityFacts({ filing }: { filing: Filed<Sustainability> | null }) {
   if (!filing) return null;
-  const { current, previous, people, reach, boundary } = filing.data;
+  const { current, previous, people, boundary } = filing.data;
   const year = `FY${filing.period_end.slice(2, 4)}`;
   /** A yearly figure with last year's under it. */
   const yearly = (label: string, field: keyof SustainabilityYear, unit = ""): Item | null =>
@@ -56,15 +56,6 @@ export default function SustainabilityFacts({ filing }: { filing: Filed<Sustaina
       plain("Women on the board", current.board_women_pct, "%"),
       yearly("Pay that went to women", "women_wages_pct", "%"),
       yearly("Sexual-harassment complaints", "harassment_complaints"),
-    ]) },
-    { title: "Reach", items: present([
-      plain("Countries served", some(reach.countries)),
-      plain("Indian states served", some(reach.states)),
-      plain("Turnover from exports", reach.exports_pct, "%"),
-      plain("Plants in India", some(reach.plants_india)),
-      plain("Offices in India", some(reach.offices_india)),
-      plain("Plants abroad", some(reach.plants_abroad)),
-      plain("Offices abroad", some(reach.offices_abroad)),
       yearly("Customer data breaches", "data_breaches"),
     ]) },
     { title: "Energy and environment", items: present([
@@ -81,8 +72,8 @@ export default function SustainabilityFacts({ filing }: { filing: Filed<Sustaina
 
   return (
     <motion.section {...revealSection} aria-labelledby="sustainability-heading">
-      <SectionHeader compact id="sustainability-heading" title="People, reach and footprint" className="mb-4"
-        description={<>What the company reported about its workforce, markets and environment for {year}.</>} />
+      <SectionHeader compact id="sustainability-heading" title="People and environment" className="mb-4"
+        description={<>What the company reported about its workforce and environment for {year}.</>} />
       <Card className="space-y-5 p-4 sm:p-5">
         {groups.map((g) => <Group key={g.title} {...g} />)}
       </Card>

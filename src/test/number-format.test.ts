@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execSync } from "node:child_process";
-import { plainNumber, signedNumber, signedPercent } from "@/lib/format-market";
+import { plainNumber, signedNumber, signedPercent, thousandsTick, withMinus } from "@/lib/format-market";
 import { shareCount } from "@/lib/market-data";
 
 describe("how a change reads", () => {
@@ -21,6 +21,15 @@ describe("how a change reads", () => {
     const copies = execSync(`grep -rnE '\\? "\\+" : ""\\}\\$?\\{[^}]*toFixed\\([a-z0-9]+\\)\\}%' src --include='*.ts' --include='*.tsx' || true`, { encoding: "utf8" })
       .split("\n").filter((l) => l && !/src\/test\/|seo-title\.ts/.test(l));
     expect(copies).toEqual([]);
+  });
+});
+
+describe("figures below zero that are not changes", () => {
+  it("writes an axis in thousands with a real minus sign", () => {
+    expect([15000, -8500, 0].map(thousandsTick)).toEqual(["15K", "−8.5K", "0K"]);
+  });
+  it("mends a hyphen only where it stands for a minus", () => {
+    expect(["-17.58%", "-₹2", "16-18 Dec", "- Anchor", "-"].map(withMinus)).toEqual(["−17.58%", "−₹2", "16-18 Dec", "- Anchor", "-"]);
   });
 });
 

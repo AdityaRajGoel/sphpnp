@@ -1,0 +1,41 @@
+<xbrl>
+<in-capmkt:NameOfTheCompany contextRef="MainI">Dixon Technologies (India) Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="MainI">DIXON</in-capmkt:NSESymbol>
+<in-capmkt:TypeOfAnnouncement contextRef="MainI">New</in-capmkt:TypeOfAnnouncement>
+<in-capmkt:TypeOfAgreement contextRef="MainI">Joint venture agreements</in-capmkt:TypeOfAgreement>
+<in-capmkt:StageOfAgreement contextRef="MainI">Execution of agreement</in-capmkt:StageOfAgreement>
+<in-capmkt:AgreementsEnteredIntoBy contextRef="MainD">Listed Entity</in-capmkt:AgreementsEnteredIntoBy>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="MainD">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="MainI">2026-07-09</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="MainD">20:04:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:WhetherTheListedEntityIsPartyToTheAgreement contextRef="MainD">true</in-capmkt:WhetherTheListedEntityIsPartyToTheAgreement>
+<in-capmkt:DateOfReport contextRef="MainI">2026-07-10</in-capmkt:DateOfReport>
+<in-capmkt:DetailsOfExecutionOfAgreement contextRef="MainI">Joint Venture Agreement executed between Dixon Technologies (India) Limited and vivo Mobile India Private Limited to form a JV Company to carry on the the business as original equipment manufacturer (OEM) of electronic devices including smartphones in India.</in-capmkt:DetailsOfExecutionOfAgreement>
+<in-capmkt:DateOfBoardOrCommitteeMeetingApprovingTheAgreement contextRef="MainI">2025-05-01</in-capmkt:DateOfBoardOrCommitteeMeetingApprovingTheAgreement>
+<in-capmkt:WhetherProposedOrExecutedAgreementIsInNormalCourseOfBusiness contextRef="MainI">false</in-capmkt:WhetherProposedOrExecutedAgreementIsInNormalCourseOfBusiness>
+<in-capmkt:ReasonForProposedOrExecutedAgreementIsNotInNormalCourseOfBusiness contextRef="MainI">This association will bolster the Company’s manufacturing excellence and superior execution abilities. This partnership will further strengthen the Company’s foothold in the android smartphone ecosystem in India in line with Dixon’s strategic goals</in-capmkt:ReasonForProposedOrExecutedAgreementIsNotInNormalCourseOfBusiness>
+<in-capmkt:ImpactOfAgreementOnManagementAndControlOfTheListedEntity contextRef="MainI">Nil</in-capmkt:ImpactOfAgreementOnManagementAndControlOfTheListedEntity>
+<in-capmkt:NumberOfPartiesToTheAgreement contextRef="MainI" unitRef="pure" decimals="0">2</in-capmkt:NumberOfPartiesToTheAgreement>
+<in-capmkt:NameOfPartiesOrCounterPartiesOfTheAgreement contextRef="D_PartiesOfTheAgreement1">Dixon Technologies (India) Limited</in-capmkt:NameOfPartiesOrCounterPartiesOfTheAgreement>
+<in-capmkt:NatureOfThePartiesOfTheAgreement contextRef="I_PartiesOfTheAgreement1">Party entering into the agreement</in-capmkt:NatureOfThePartiesOfTheAgreement>
+<in-capmkt:DetailsOfShareholdingInTheEntityWithWhomTheAgreementIsExecuted contextRef="I_PartiesOfTheAgreement1">Nil</in-capmkt:DetailsOfShareholdingInTheEntityWithWhomTheAgreementIsExecuted>
+<in-capmkt:NumberOfSharesOfPartyOfTheAgreement contextRef="I_PartiesOfTheAgreement1" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesOfPartyOfTheAgreement>
+<in-capmkt:PercentageOfShareholdingOfPartyOfTheAgreement contextRef="I_PartiesOfTheAgreement1" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfShareholdingOfPartyOfTheAgreement>
+<in-capmkt:WhetherThePartiesToTheAgreementAreRelatedToPromoterOrPromoterGroupOrAssociateOrHoldingOrSubsidiaryOrGroupCompaniesOrDirectorOrKMPAndItsRelativesInAnyManner contextRef="I_PartiesOfTheAgreement1">false</in-capmkt:WhetherThePartiesToTheAgreementAreRelatedToPromoterOrPromoterGroupOrAssociateOrHoldingOrSubsidiaryOrGroupCompaniesOrDirectorOrKMPAndItsRelativesInAnyManner>
+<in-capmkt:NameOfPartiesOrCounterPartiesOfTheAgreement contextRef="D_PartiesOfTheAgreement2">vivo Mobile India Private Limited</in-capmkt:NameOfPartiesOrCounterPartiesOfTheAgreement>
+<in-capmkt:NatureOfThePartiesOfTheAgreement contextRef="I_PartiesOfTheAgreement2">Counterparties to the agreement</in-capmkt:NatureOfThePartiesOfTheAgreement>
+<in-capmkt:DetailsOfShareholdingInTheEntityWithWhomTheAgreementIsExecuted contextRef="I_PartiesOfTheAgreement2">Nil</in-capmkt:DetailsOfShareholdingInTheEntityWithWhomTheAgreementIsExecuted>
+<in-capmkt:NumberOfSharesOfPartyOfTheAgreement contextRef="I_PartiesOfTheAgreement2" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesOfPartyOfTheAgreement>
+<in-capmkt:PercentageOfShareholdingOfPartyOfTheAgreement contextRef="I_PartiesOfTheAgreement2" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfShareholdingOfPartyOfTheAgreement>
+<in-capmkt:WhetherThePartiesToTheAgreementAreRelatedToPromoterOrPromoterGroupOrAssociateOrHoldingOrSubsidiaryOrGroupCompaniesOrDirectorOrKMPAndItsRelativesInAnyManner contextRef="I_PartiesOfTheAgreement2">false</in-capmkt:WhetherThePartiesToTheAgreementAreRelatedToPromoterOrPromoterGroupOrAssociateOrHoldingOrSubsidiaryOrGroupCompaniesOrDirectorOrKMPAndItsRelativesInAnyManner>
+<in-capmkt:DateOnWhichAgreementWasEntered contextRef="MainI">2026-07-09</in-capmkt:DateOnWhichAgreementWasEntered>
+<in-capmkt:PurposeOfEnteringIntoTheAgreement contextRef="MainI">This association will bolster the Company’s manufacturing excellence and superior execution abilities. This partnership will further strengthen the Company’s foothold in the android smartphone ecosystem in India in line with Dixon’s strategic goals.</in-capmkt:PurposeOfEnteringIntoTheAgreement>
+<in-capmkt:SignificantTermsOfTheAgreementInBriefSpecialRightsLikeRightToAppointDirectorsOrFirstRightToShareSubscriptionInCaseOfIssuanceOfSharesOrRightToRestrictAnyChangeInCapitalStructure contextRef="MainI">The JVA inter alia provides for the following:
+(a) Subject to conditions provided under the Joint Venture Agreement: (i) the Company will hold 51% stake in the JV Company for cash consideration; and
+(ii) vivo Mobile India Private Limited will hold 49% stake in the JV Company for cash
+consideration. The JV Company will procure valuation reports in accordance with applicable law.
+(b) At closing of the Proposed Transaction, the JV Company will (i) purchase certain manufacturing assets by way of an asset purchase agreement, and (ii) enter into a manufacturing and packaging agreement with vivo Mobile India Private Limited to undertake part of OEM orders of vivo Mobile India Private Limited products; and
+(c) Other customary and/or commercially agreed conditions with respect to representations, warranties, indemnities, termination and dispute resolution etc.</in-capmkt:SignificantTermsOfTheAgreementInBriefSpecialRightsLikeRightToAppointDirectorsOrFirstRightToShareSubscriptionInCaseOfIssuanceOfSharesOrRightToRestrictAnyChangeInCapitalStructure>
+<in-capmkt:WhetherThereIsAnyIssuanceOrTransferOfSharesToTheParties contextRef="MainI">false</in-capmkt:WhetherThereIsAnyIssuanceOrTransferOfSharesToTheParties>
+<in-capmkt:DetailsAndQuantificationOfTheRestrictionOrLiabilityImposedUponTheListedEntity contextRef="MainD">Nil</in-capmkt:DetailsAndQuantificationOfTheRestrictionOrLiabilityImposedUponTheListedEntity>
+</xbrl>

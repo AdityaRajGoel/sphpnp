@@ -7,6 +7,7 @@ import { crore, fpiDaily, fpiEquityNet, fpiSectors, macroSeries, shortDate, type
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import SectorFlows from "./SectorFlows";
 import { AutoTerm } from "@/components/ui/term";
+import { thousandsTick } from "@/lib/format-market";
 
 const signedCr = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : "−"}₹${crore(Math.abs(v))}`);
 const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -48,7 +49,7 @@ function FpiView({ rows }: { rows: FpiRow[] }) {
             <BarChart data={history} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid stroke={CHART.grid} vertical={false} />
               <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={false} minTickGap={24} tickFormatter={(d: string) => shortDate(d).replace(/ \d{4}$/, "")} />
-              <YAxis tick={axisTick} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => `${(v / 1000).toFixed(1)}K`} />
+              <YAxis tick={axisTick} tickLine={false} axisLine={false} width={56} tickFormatter={thousandsTick} />
               <Tooltip {...tooltipStyle} labelFormatter={(d: string) => shortDate(d)} formatter={(v: unknown) => (typeof v === "number" ? signedCr(v) : "—")} />
               <ReferenceLine y={0} stroke={CHART.axis} />
               <Bar dataKey="net_cr" name="Net" maxBarSize={18}>{history.map((h) => <Cell key={h.date} fill={h.net_cr >= 0 ? CHART.up : CHART.down} />)}</Bar>

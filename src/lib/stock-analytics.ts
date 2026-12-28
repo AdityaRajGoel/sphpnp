@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { signedPercent } from "@/lib/format-market";
+import { plainNumber, signedPercent } from "@/lib/format-market";
 
 /**
  * The computed per-stock measures: risk and technicals from
@@ -126,10 +126,10 @@ export const formatSignedPct = (value: number | null, digits = 1): string =>
   value === null || !Number.isFinite(value) ? "—" : signedPercent(value, digits);
 
 export const formatPct = (value: number | null, digits = 1): string =>
-  value === null || !Number.isFinite(value) ? "—" : `${value.toFixed(digits)}%`;
+  value === null || !Number.isFinite(value) ? "—" : plainNumber(value, digits, "%");
 
 export const formatNumber = (value: number | null, digits = 2): string =>
-  value === null || !Number.isFinite(value) ? "—" : value.toFixed(digits);
+  value === null || !Number.isFinite(value) ? "—" : plainNumber(value, digits);
 
 /** Where an RSI reading sits against the conventional 30 and 70 lines; a range, not a signal. */
 export const rsiZone = (rsi: number | null): "30 or below" | "neutral" | "70 or above" | null =>

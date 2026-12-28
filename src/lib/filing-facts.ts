@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { loadBoardMembers, type BoardMember } from "@/lib/directors";
 import type { Director, Governance } from "../../supabase/functions/_shared/filing-governance";
 import type { RelatedParties } from "../../supabase/functions/_shared/filing-related-parties";
 import type { SegmentReport } from "../../supabase/functions/_shared/filing-segments";
@@ -11,7 +12,6 @@ import { signedPercent } from "@/lib/format-market";
  * sync-stock-filings): segments, board, related-party deals, sustainability, votes.
  */
 export type Filed<T> = { period_end: string; basis: "consolidated" | "standalone" | null; source_url: string | null; filed_at: string | null; data: T };
-export type BoardSeat = { din: string; symbol: string };
 export type FilingFacts = {
   /** Newest quarter first. */
   segments: Filed<SegmentReport>[];
@@ -19,8 +19,8 @@ export type FilingFacts = {
   relatedParties: Filed<RelatedParties> | null;
   sustainability: Filed<Sustainability> | null;
   votes: Filed<ShareholderVote>[];
-  /** Other listed companies on whose boards this company's directors sit. */
-  seats: BoardSeat[];
+  /** This company's directors: each one's page, and every listed board they sit on. */
+  members: BoardMember[];
 };
 
 type Row = Filed<unknown> & { kind: "segments" | "governance" | "related_parties" | "sustainability" | "votes" };
@@ -42,16 +42,8 @@ export async function loadFilingFacts(symbol: string): Promise<FilingFacts> {
     relatedParties: of<RelatedParties>("related_parties")[0] ?? null,
     sustainability: of<Sustainability>("sustainability")[0] ?? null,
     votes: of<ShareholderVote>("votes"),
-    seats: governance ? await loadSeats(symbol, governance.data.directors) : [],
+    members: governance ? await loadBoardMembers(governance.data.directors.flatMap((d) => (d.din ? [d.din] : []))) : [],
   };
-}
-
-/** The other boards are an extra: without them the board list still shows. */
-async function loadSeats(symbol: string, directors: Director[]): Promise<BoardSeat[]> {
-  const dins = directors.flatMap((d) => (d.din ? [d.din] : []));
-  if (dins.length === 0) return [];
-  const { data, error } = await table("listed_board_seats").select("din,symbol").in("din", dins).neq("symbol", symbol).limit(200);
-  return error ? [] : ((data ?? []) as unknown as BoardSeat[]);
 }
 
 const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");

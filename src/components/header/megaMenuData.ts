@@ -109,6 +109,7 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Stock Screener", href: "/screener", icon: Search, description: "Filter stocks by key metrics" },
           { label: "Stock Screens", href: "/screens", icon: Search, description: "Named lists by metric and disclosure" },
+          { label: "Directors", href: "/directors", icon: Users, description: "Who sits on which listed boards" },
           { label: "Stock Comparison", href: "/compare", icon: GitCompare, description: "Two stocks side by side" },
           { label: "52 Week Tracker", href: "/52-week-tracker", icon: ArrowUpDown, description: "Near 52-week highs and lows" },
           { label: "F&O Dashboard", href: "/fno", icon: Activity, description: "Option chain and OI analysis" },
@@ -122,6 +123,7 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Results Calendar", href: "/results-calendar", icon: Calendar, description: "Results dates and corporate events" },
           { label: "Before the Results", href: "/before-results", icon: BarChart3, description: "Premium, card spending and assets already out" },
+          { label: "Orders & Deals", href: "/orders-and-deals", icon: Briefcase, description: "New orders, acquisitions and plants, as announced" },
           { label: "Economic Calendar", href: "/economy/calendar", icon: Calendar, description: "RBI, MoSPI, AMFI, NSDL dates and expiries" },
           { label: "Economy", href: "/economy", icon: Landmark, description: "Growth, inflation, industry, jobs and RBI rates" },
           { label: "IPO Pipeline", href: "/ipo-pipeline", icon: History, description: "Issues filed with SEBI" },
@@ -289,7 +291,7 @@ const pathOf = (href: string) => href.split("#")[0];
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
   IPO: ["/ipo"],
-  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps"],
+  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps", "/directors"],
   Global: ["/global-markets"],
   Learn: ["/learn"],
 };

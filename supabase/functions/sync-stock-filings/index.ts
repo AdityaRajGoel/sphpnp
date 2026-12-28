@@ -1,12 +1,17 @@
 // Deeper facts from companies' own exchange filings, for every NSE company: business
 // segments, the board and investor complaints, related-party deals, sustainability figures
-// and shareholder votes. Tables: stock_filings (the queue) and stock_filing_facts.
+// and shareholder votes, and what companies announce (orders, deals, new plants). Tables:
+// stock_filings and company_event_filings (the queues), stock_filing_facts, company_events.
 //
 //   {"dataset":"list","days":5}    list new filings for the whole market (a few calls)
 //   {"dataset":"votes","days":10}  shareholder votes filed in the last days (one call a week)
 //   {"dataset":"links"}            which companies deal with each other, from the stored deals (no NSE calls)
-//   {}                             read the next filings in the queue; "wrapped" once it is empty
-//   {"limit":20}                   the same, stopping after that many
+//   {"dataset":"directors"}        one record per director with every board they sit on (no NSE calls)
+//   {"dataset":"events","days":4}  list new announcements: orders won, deals, agreements, new capacity
+//   {"dataset":"events","days":30,"back":60,"old":true}  the 30 days ending 60 days ago, for the first fill
+//   {}                             read the next filings in the queue, then the next announcements;
+//                                  "wrapped" once both are empty
+//   {"limit":20}                   the same, stopping after that many of each
 //
 // NSE's lists cover the whole market, so nothing is asked stock by stock and a night's
 // reading is only what is new. A refusal (403 or 429) ends the run without counting against
@@ -19,6 +24,8 @@ import { parseSegments } from "../_shared/filing-segments.ts";
 import { parseSustainability } from "../_shared/filing-sustainability.ts";
 import { parseVotes } from "../_shared/filing-votes.ts";
 import { fetchNseJsonText, NSE_HEADERS, sleep } from "../_shared/nse.ts";
+import { syncDirectors } from "./directors.ts";
+import { listEvents, readEvents } from "./events.ts";
 import { syncLinks } from "./links.ts";
 
 const cors = {
@@ -32,6 +39,7 @@ const RUN_BUDGET_MS = 125_000;
 const LIST_PAGE = 1000;
 const MAX_LIST_DAYS = 600;
 const MAX_VOTE_DAYS = 400;
+const MAX_EVENT_DAYS = 62;
 /** A fortnight of the September meeting season is 12 MB of JSON; a week at a time keeps the worker small. */
 const VOTE_WINDOW_DAYS = 7;
 const READ_LIMIT = 200;
@@ -122,6 +130,8 @@ async function readDocument(url: string): Promise<string> {
   throw new Error(`HTTP ${res.status}`);
 }
 
+const eventIo = { nseJson, readDocument, isRefusal: (err: unknown) => err instanceof Refused };
+
 async function readQueue(supabase: Client, limit: number, started: number) {
   const { data, error } = await supabase.rpc("next_stock_filings", { p_limit: limit });
   if (error) throw new Error(`next_stock_filings: ${error.message}`);
@@ -152,10 +162,16 @@ async function readQueue(supabase: Client, limit: number, started: number) {
     }
     await sleep(ARCHIVE_DELAY_MS);
   }
-  const body = { queued: queue.length, read, stored, failed: failures.length, failures: failures.slice(0, 10), refused, wrapped: queue.length === 0 };
-  if (refused) return { status: 429, body };
+  const events = refused || queue.length > 0 ? null : await readEvents(supabase, eventIo, limit, started + RUN_BUDGET_MS);
+  const body = {
+    queued: queue.length, read, stored, failed: failures.length, failures: failures.slice(0, 10), refused: refused ?? events?.refused ?? null,
+    ...(events && { events: { ...events, failed: events.failures.length, failures: events.failures.slice(0, 10) } }),
+    wrapped: queue.length === 0 && events?.queued === 0,
+  };
+  if (body.refused) return { status: 429, body };
   // Everything failing is NSE's archive or the format changing, not a few missing documents.
-  return { status: failures.length >= 5 && read === 0 ? 502 : 200, body };
+  const allFailed = (failures.length >= 5 && read === 0) || (events !== null && events.failures.length >= 5 && events.read === 0);
+  return { status: allFailed ? 502 : 200, body };
 }
 
 Deno.serve(async (req) => {
@@ -164,11 +180,21 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-sync-secret") !== secret) return json({ error: "Unauthorized" }, 401);
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const started = Date.now();
-  const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number; limit?: number };
+  const body = (await req.json().catch(() => ({}))) as { dataset?: string; days?: number; back?: number; old?: boolean; force?: boolean; limit?: number };
   try {
     if (body.dataset === "links") {
       const result = await syncLinks(supabase);
       return json({ dataset: "links", ...result }, result.ok ? 200 : 502);
+    }
+    if (body.dataset === "directors") {
+      const result = await syncDirectors(supabase, body.force === true);
+      return json({ dataset: "directors", ...result }, result.ok ? 200 : 502);
+    }
+    if (body.dataset === "events") {
+      const to = started - (body.back ? clamp(body.back, 1, MAX_LIST_DAYS) : 0) * DAY_MS;
+      const window = { from: nseDay(to - clamp(body.days, 4, MAX_EVENT_DAYS) * DAY_MS), to: nseDay(to) };
+      const result = await listEvents(supabase, eventIo, window, body.old === true);
+      return json({ dataset: "events", ...window, ...result }, result.ok ? 200 : 502);
     }
     if (body.dataset === "list" || body.dataset === "votes") {
       const result = body.dataset === "list"

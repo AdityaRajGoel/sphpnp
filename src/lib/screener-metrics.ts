@@ -210,8 +210,8 @@ export function formatMetric(value: number | null, unit: MetricUnit): string {
     case "crore": return formatCrore(value);
     case "percentile": return value.toFixed(0);
     case "rank": return `#${value.toFixed(0)}`;
-    case "number": return value.toFixed(1);
-    default: return value.toFixed(2);
+    case "number": return plainNumber(value, 1);
+    default: return plainNumber(value, 2);
   }
 }
 

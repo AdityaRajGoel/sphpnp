@@ -4,8 +4,12 @@ import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import TileGrid from "@/components/ui/tile-grid";
 import SectionHeader from "@/components/ui/section-header";
+import CompanyLink from "@/components/stock/CompanyLink";
 import FilingSource from "@/components/stock/FilingSource";
-import { boardMix, boardOrder, filedDay, filedMonth, groupPenalties, type BoardSeat, type Filed } from "@/lib/filing-facts";
+import WordList from "@/components/stock/WordList";
+import { useStackTable } from "@/hooks/use-stack-table";
+import { directorPath, type BoardMember } from "@/lib/directors";
+import { boardMix, boardOrder, filedDay, filedMonth, groupPenalties, type Filed } from "@/lib/filing-facts";
 import { revealSection } from "@/lib/motion";
 import { companyName, personName } from "@/lib/names";
 import type { Director, Governance } from "../../../supabase/functions/_shared/filing-governance";
@@ -23,8 +27,8 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
 }
 
 /** Companies this site has a page for, then the count the filing gives when it is higher. */
-function OtherBoards({ director, seats }: { director: Director; seats: BoardSeat[] }) {
-  const own = seats.filter((s) => s.din === director.din).map((s) => s.symbol).sort();
+function OtherBoards({ director, member, symbol: here }: { director: Director; member: BoardMember | undefined; symbol: string }) {
+  const own = (member?.symbols ?? []).filter((s) => s !== here);
   const others = Math.max((director.listed_boards ?? 1) - 1, own.length);
   if (others === 0) return <span className="text-muted-foreground">None</span>;
   if (own.length === 0) return <>{others}</>;
@@ -46,10 +50,12 @@ function Notices({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** Who runs and oversees the company, and how it answered investors, from the quarterly governance filing. */
-export default function BoardGovernance({ filing, seats }: { filing: Filed<Governance> | null; seats: BoardSeat[] }) {
+export default function BoardGovernance({ filing, members, symbol }: { filing: Filed<Governance> | null; members: BoardMember[]; symbol: string }) {
   const [all, setAll] = useState(false);
+  const table = useStackTable();
   if (!filing) return null;
   const g = filing.data;
+  const memberOf = (d: Director) => members.find((m) => m.din === d.din);
   const directors = boardOrder(g.directors);
   const shown = all ? directors : directors.slice(0, DIRECTORS_SHOWN);
   const meetings = g.board_meetings.filter((m) => m.present !== null && m.total);
@@ -69,8 +75,8 @@ export default function BoardGovernance({ filing, seats }: { filing: Filed<Gover
           {g.cyber_incidents !== null && <Figure label="Cyber incidents reported" value={String(g.cyber_incidents)} note="in the quarter" />}
         </TileGrid>
 
-        <div tabIndex={0} className="mt-5 overflow-x-auto border-t border-border pt-2">
-          <table className="data-table w-full min-w-[560px] text-sm">
+        <div className="mt-5 border-t border-border pt-2 max-md:-mx-4">
+          <table ref={table} className="data-table stack-table w-full text-sm">
             <caption className="sr-only">Directors, their role, when they joined and the other listed boards they sit on</caption>
             <thead>
               <tr className="text-left text-muted-foreground">
@@ -83,10 +89,10 @@ export default function BoardGovernance({ filing, seats }: { filing: Filed<Gover
             <tbody>
               {shown.map((d) => (
                 <tr key={d.din ?? d.name} className="border-t border-border align-top">
-                  <th scope="row" className="py-2.5 pr-3 text-left font-medium">{personName(d.name)}</th>
-                  <td className="py-2.5 pr-3">{[...d.roles, d.category].filter(Boolean).join(", ") || "—"}</td>
+                  <th scope="row" className="py-2.5 pr-3 text-left font-medium"><CompanyLink href={memberOf(d) ? directorPath(memberOf(d)!.slug) : null}>{personName(d.name)}</CompanyLink></th>
+                  <td className="py-2.5 pr-3"><WordList words={[...d.roles, d.category]} /></td>
                   <td className="whitespace-nowrap py-2.5 pr-3 tabular-nums">{d.appointed ? filedMonth(d.appointed) : "—"}</td>
-                  <td className="py-2.5"><OtherBoards director={d} seats={seats} /></td>
+                  <td className="py-2.5"><OtherBoards director={d} member={memberOf(d)} symbol={symbol} /></td>
                 </tr>
               ))}
             </tbody>

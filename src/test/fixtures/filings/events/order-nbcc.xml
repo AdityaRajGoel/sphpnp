@@ -1,0 +1,30 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">NBCC</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">NBCC (INDIA) LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">534309</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE095N01031</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Awarding, Bagging/Receiving, Amendment or termination of orders/contracts (Sub-para 4-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_BaggingOrReceivingOfOrdersOrContracts">Bagging/Receiving of orders/contracts</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-08-03</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">12:39:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-19</in-capmkt:DateOfReport>
+<in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Odisha School Education Programme Authority (OSEPA)</in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts>
+<in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">true</in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness>
+<in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Domestic</in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity>
+<in-capmkt:WhetherTheCounterpartyIsIndianListedEntity contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">true</in-capmkt:WhetherTheCounterpartyIsIndianListedEntity>
+<in-capmkt:ISINOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">INE095N01031</in-capmkt:ISINOfTheCounterparty>
+<in-capmkt:NSESymbolOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">NBCC</in-capmkt:NSESymbolOfTheCounterparty>
+<in-capmkt:ScripCodeOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">534309</in-capmkt:ScripCodeOfTheCounterparty>
+<in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">India</in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists>
+<in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">2026-08-03</in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts>
+<in-capmkt:AmountOfTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember" unitRef="INR" decimals="2">20.82</in-capmkt:AmountOfTheOrdersOrContracts>
+<in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Construction of Hostels under DA JGUA Scheme in different districts of Odisha</in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded>
+<in-capmkt:NatureOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Project Management Consultancy</in-capmkt:NatureOfOrdersOrContracts>
+<in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Yet To Be Decided</in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted>
+<in-capmkt:BroadConsiderationForTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Approx. Rs 20.82 Cr. (Excl. GST)</in-capmkt:BroadConsiderationForTheOrdersOrContracts>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded>
+<in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions>
+</xbrl>

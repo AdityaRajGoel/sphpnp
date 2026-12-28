@@ -46,7 +46,9 @@ export function pageFinder(links: readonly RelatedPartyLink[]): PageFinder {
 
 /** "Tata Power Company Limited" -> "Tata Power Company": the legal suffix says nothing in a list of companies. */
 export const shortCompanyName = (name: string): string =>
-  withInitials(companyName(name.replace(/&amp;/g, "&").trim())).replace(/(?:\s+(?:limited|ltd\.?|private|pvt\.?))+$/i, "");
+  withInitials(companyName(name.replace(/&amp;/g, "&").trim())).replace(/(?:\s+(?:limited|ltd\.?|private|pvt\.?))+$/i, "")
+    // "SMP Automotive Interiors (Beijing) Co., Ltd." leaves "Co.," behind.
+    .replace(/\s+co\.?,$/i, "");
 
 /** Parent, subsidiaries, associates and ventures; worked out from the stored deals when the row predates the list. */
 export const groupOf = (filing: Filed<RelatedParties> | null | undefined): GroupMember[] =>

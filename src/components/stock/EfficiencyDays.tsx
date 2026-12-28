@@ -1,4 +1,4 @@
-import { signedNumber } from "@/lib/format-market";
+import { plainNumber, signedNumber } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -39,7 +39,7 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
               <figure key={line.label} className="min-w-0">
                 <figcaption className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="text-muted-foreground">{line.label}</span>
-                  <span className="font-semibold tabular-nums">{last === undefined ? "—" : Math.round(last)}</span>
+                  <span className="font-semibold tabular-nums">{plainNumber(last, 0)}</span>
                 </figcaption>
                 <div className="mt-2 flex h-14 items-end gap-1" role="img" aria-label={`${line.label}: ${periods.map((p, i) => `${p} ${values[i] ?? "not reported"}`).join(", ")}`}>
                   {values.map((v, i) => (

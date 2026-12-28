@@ -62,8 +62,8 @@ Re-run after a source breaks: `node --experimental-strip-types scripts/discover-
 ## Search and Ask AI
 
 `site_index` holds one row for everything on the site that has a name: companies in India and abroad, mutual funds and
-their categories, ETFs, indices, commodities, currencies, coins, gold bonds, IPOs and unlisted companies, each with the
-page it has. `sync-market-data {"dataset":"site_index"}` rebuilds it at 04:15, before the nightly site build, from the
+their categories, ETFs, indices, commodities, currencies, coins, gold bonds, IPOs, unlisted companies and directors,
+each with the page it has. `sync-market-data {"dataset":"site_index"}` rebuilds it at 04:15, before the nightly site build, from the
 tables the other jobs fill (`_shared/site-index-read.ts` reads, `_shared/site-index.ts` makes the rows). It keeps the old
 list when fewer than 5,000 names come back, which would mean a table was read empty.
 
@@ -75,7 +75,9 @@ list when fewer than 5,000 names come back, which would mean a table was read em
   never from the model. A follow-up that names nothing is taken to be about the last question. What people ask is not logged.
 
 First deploy, in this order: the migration `20261229120000_site_index.sql` (after the fund and bond ones), copy the
-functions, run the dataset once, then build the site. Until the table is filled the search lists the site's pages only and
+functions, fill `directors` (`20261229170000_directors.sql`, then `sync-stock-filings {"dataset":"directors"}`, which
+works from filings already stored), run the dataset once, then build the site. Without the `directors` table the dataset
+fails and the old list stays. Until the table is filled the search lists the site's pages only and
 Ask AI answers as it did before.
 
 ## Bonds
@@ -325,11 +327,21 @@ Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only pl
 |---|---|---|---|
 | `stock_filings` (private queue), `stock_filing_facts` (`sync-stock-filings`) | NSE integrated results, governance and sustainability filings (XBRL) and shareholder voting results | Kinds: `segments`, `governance`, `related_parties`, `sustainability`, `votes`. NSE's separate governance and related-party lists stopped at the end of 2024; both are read from the combined filing. Directors' PAN and date of birth are in the governance file and are never read, stored or shown; relatives in related-party deals are not named | 23:10 IST daily. First fill: `list` with 600 days, `votes` with 400 |
 | `listed_board_seats` (view) | the governance rows above | Links a director's seats on other listed companies by DIN | live |
+| `company_event_filings` (private queue), `company_events` (`sync-stock-filings {"dataset":"events"}`) | NSE's structured announcements (`/api/XBRL-announcements`, XBRL): orders won, acquisitions, new companies, sales, mergers, agreements, plants, launches, licences | Types `para-b`, `Reg30` and `agr`; `award` (orders) was folded into `para-b` on 20 Jun 2026 and is read with `"old":true`. Form names differ before May 2026. Amounts are filed in rupees, lakh, crore or a foreign currency under one label, so each is checked against the filing's own text and left out when the two disagree. A private person is never stored as a customer. NSE answered 403 after about 700 documents in one evening: keep the 350 ms gap and let a refusal end the run | 23:10 IST daily, last 4 days. First fill: windows of at most 62 days with `"days":60,"back":N,"old":true` |
+| `company_order_totals` (view) | `company_events` | Orders announced in twelve months, by company | live |
+| `directors` (`sync-stock-filings {"dataset":"directors"}`) | the governance rows above; no call to NSE | One row a person, told apart by director number, never by name: 330 names belong to two or more people. The number is a key and is not shown. An address, once given, stays with its person. `/directors/<name>` is prerendered and in the sitemap only for people on two or more boards | after the filings, when a new board report has been read |
 | `unlisted_registers`, source `lei` (`sync-unlisted-registers`) | Global LEI Index (GLEIF), CC0, no key | Legal name, CIN, registered office, parent companies. Matched on the CIN, else on the exact legal name. 72 of 95 companies matched | Sundays 07:10 IST |
 | `unlisted_registers`, source `mca` | Company Master Data, Ministry of Corporate Affairs, on data.gov.in | Needs the free `DATA_GOV_IN_API_KEY`; skipped without it. The register has no download beyond a 2015 Goa file. Government Open Data License - India: the provider, dataset, address and licence must be credited, which `RegisterFacts` does | with the LEI run |
 | `unlisted_company_news`, kind `filing` | NSE debt-segment announcements (`{"dataset":"filings"}`), BSE through `scripts/host-unlisted-filings.mts` | Only companies with listed bonds file there: seven of ours | 19:05 IST daily |
 
 Left out on purpose: ICRA (its terms forbid collecting from the site), Zauba Corp and Tofler (their terms or robots file refuse it), and the Ministry's own search page (refuses servers).
+
+First deploy of orders, deals and directors, in this order: migrations `20261229160000_company_events.sql` (it also marks
+the yearly reports to be read again, for the business sections) and `20261229170000_directors.sql`; copy
+`sync-stock-filings/` and the `_shared` files; run `{"dataset":"directors"}`; then the history with
+`{"dataset":"events","days":60,"back":N,"old":true}`, 60 days at a time over about 18 months. NSE began refusing the
+announcements list (403) after some 700 documents in one evening on 28 Dec 2026, so spread the history over several
+nights. The cron line does the days after that.
 
 ## Foreign markets, commodities, currencies and crypto (27 Dec 2026)
 

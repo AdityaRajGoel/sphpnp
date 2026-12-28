@@ -1,0 +1,30 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">TCS</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">TATA CONSULTANCY SERVICES LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">532540</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE467B01029</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Awarding, Bagging/Receiving, Amendment or termination of orders/contracts (Sub-para 4-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_BaggingOrReceivingOfOrdersOrContracts">Bagging/Receiving of orders/contracts</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-08-24</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">16:23:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfReport contextRef="MainI">2026-08-24</in-capmkt:DateOfReport>
+<in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Porsche AG</in-capmkt:NameOfTheEntityAwardingTheOrdersOrContracts>
+<in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">true</in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness>
+<in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">International</in-capmkt:WhetherOrdersOrContractsIsAwardedByDomesticOrInternationalEntity>
+<in-capmkt:WhetherTheCounterpartyIsIndianListedEntity contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheCounterpartyIsIndianListedEntity>
+<in-capmkt:LEIOrCINOrRegistrationNumberOfTheCounterparty contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">NA</in-capmkt:LEIOrCINOrRegistrationNumberOfTheCounterparty>
+<in-capmkt:WhetherTheCounterpartyBelongsToGroupCompaniesOfAnyIndianListedEntity contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheCounterpartyBelongsToGroupCompaniesOfAnyIndianListedEntity>
+<in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Germany</in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists>
+<in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">2026-08-24</in-capmkt:DateOfBaggingOrReceivingOfOrdersOrContracts>
+<in-capmkt:AmountOfTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember" unitRef="INR" decimals="0">139719000000</in-capmkt:AmountOfTheOrdersOrContracts>
+<in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Five-year strategic deal between Porsche AG, TCS and MHP, for delivery of AI transformation, next-generation automotive technology services and software-defined mobility platforms. The contract will be effective from the closing date of the acquisition of MHP by TCS.</in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded>
+<in-capmkt:NatureOfOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Five-year agreement for AI transformation, next-generation automotive technology services and software-defined mobility platforms.</in-capmkt:NatureOfOrdersOrContracts>
+<in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Five years from the closing date of MHP acquisition.</in-capmkt:TimePeriodByWhichTheOrdersOrContractsIsToBeExecuted>
+<in-capmkt:BroadConsiderationForTheOrdersOrContracts contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">Delivery of AI transformation, next-generation automotive technology services and software-defined mobility platforms for long-term value creation.</in-capmkt:BroadConsiderationForTheOrdersOrContracts>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded>
+<in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions>
+<in-capmkt:RemarksForWebsiteDisseminationForAwardingOrBaggingOrReceivingOrAmendmentOrTerminationOfOrdersOrContractsAsPerSubPara4OfParaB contextRef="I_BaggingOrReceivingOfOrdersOrContractsMember">The EUR to INR exchange rate has been taken as INR 111.7752 as published by Reserve Bank of India on August 24, 2026.</in-capmkt:RemarksForWebsiteDisseminationForAwardingOrBaggingOrReceivingOrAmendmentOrTerminationOfOrdersOrContractsAsPerSubPara4OfParaB>
+</xbrl>

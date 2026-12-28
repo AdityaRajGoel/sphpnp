@@ -139,7 +139,7 @@ export default function WatchlistPage() {
                 <caption className="sr-only">Stocks in your watchlist</caption>
                 <thead>
                   <tr className="border-b bg-muted/40">
-                    <th scope="col" className="sticky left-0 bg-muted/40 p-3 text-left font-medium">Stock</th>
+                    <th scope="col" className="sticky left-0 bg-muted p-3 text-left font-medium">Stock</th>
                     {metrics.map((m) => <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>)}
                     <th scope="col" className="p-3"><span className="sr-only">Remove</span></th>
                   </tr>

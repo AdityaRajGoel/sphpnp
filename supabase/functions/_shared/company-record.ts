@@ -21,7 +21,16 @@ export interface CompanyRecord {
     net_debt_to_equity: number | null; cash_conversion: number | null; fcf_yield: number | null;
     revenue_cagr_3y: number | null; profit_cagr_3y: number | null;
   } | null;
+  /** What the company does, by share of turnover, from its latest sustainability report. */
+  business?: { period_end: string; activities: { name: string; pct: number | null }[] | null } | null;
+  /** The latest governance report's directors. */
+  board?: { period_end: string; directors: { name: string; roles: string[]; category: string | null }[] | null } | null;
+  events?: RecordEvent[];
+  /** Orders announced in twelve months; "valued" of them came with an amount. */
+  orders?: { orders: number; valued: number; amount: number | null } | null;
 }
+
+export type RecordEvent = { symbol?: string; company?: string | null; kind: string; event_date: string; party: string | null; amount: number | null; title: string | null };
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 
@@ -34,7 +43,7 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
       return [];
     }
   };
-  const [shareholding, insider, pledge, deals, delivery, filings, score] = await Promise.all([
+  const [shareholding, insider, pledge, deals, delivery, filings, score, business, board, events, orders] = await Promise.all([
     rows(sb.from("nse_shareholding_filings").select("quarter_end, promoter_pct").eq("symbol", symbol).order("quarter_end", { ascending: false }).limit(5)),
     rows(sb.from("nse_insider_trades").select("person, category, transaction, mode, value, traded_to").eq("symbol", symbol).gte("traded_to", daysAgo(90)).in("transaction", ["buy", "sell", "pledge"]).order("value", { ascending: false }).limit(40)),
     rows(sb.from("nse_shareholding_filings").select("shp_date:quarter_end, pledged_pct_of_promoter:promoter_pledged_pct").eq("symbol", symbol).not("promoter_pledged_pct", "is", null).order("quarter_end", { ascending: false }).limit(1)),
@@ -42,8 +51,13 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
     rows(sb.from("eq_eod").select("trade_date, deliv_pct").eq("symbol", symbol).eq("exchange", "NSE").order("trade_date", { ascending: false }).limit(20)),
     rows(sb.from("bse_announcements").select("subject, critical, published_at").eq("symbol", symbol).gte("published_at", daysAgo(30)).order("published_at", { ascending: false }).limit(6)),
     rows(sb.from("stock_fundamental_scores").select("period_end, piotroski_score, piotroski_testable, net_debt_to_equity, cash_conversion, fcf_yield, revenue_cagr_3y, profit_cagr_3y").eq("symbol", symbol).order("period_end", { ascending: false }).limit(1)),
+    rows(sb.from("stock_filing_facts").select("period_end, activities:data->business->activities").eq("symbol", symbol).eq("kind", "sustainability").order("period_end", { ascending: false }).limit(1)),
+    rows(sb.from("stock_filing_facts").select("period_end, directors:data->directors").eq("symbol", symbol).eq("kind", "governance").order("period_end", { ascending: false }).limit(1)),
+    rows(sb.from("company_events").select("kind, event_date, party, amount, title").eq("symbol", symbol).order("event_date", { ascending: false }).limit(5)),
+    rows(sb.from("company_order_totals").select("orders, valued, amount").eq("symbol", symbol).limit(1)),
   ]);
   return {
+    business: business[0] ?? null, board: board[0] ?? null, events, orders: orders[0] ?? null,
     shareholding, insider, deals, delivery, filings,
     pledge: pledge[0] ?? null,
     score: score[0] ?? null,
@@ -55,9 +69,30 @@ const pct = (n: number, dp = 1) => `${n.toFixed(dp)}%`;
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const isPromoter = (c: string | null) => /promoter/i.test(c ?? "");
 
+const TEXT_MAX = 120;
+const ACTIVITIES_TOLD = 5;
+const DIRECTORS_TOLD = 16;
+/** "order from NHAI, 4-lane road, ₹684 Cr on 2026-10-19". */
+export function eventLine(e: RecordEvent): string {
+  const what = [`${e.kind.replace(/_/g, " ")}${e.party ? `: ${e.party}` : ""}`, e.title?.slice(0, TEXT_MAX), e.amount ? cr(e.amount) : null].filter(Boolean).join(", ");
+  return `${what} (${e.event_date})`;
+}
+
+/** What the company does, who runs it, and what it has won, bought and sold. */
+function businessLines(r: CompanyRecord): string[] {
+  const does = (r.business?.activities ?? []).slice(0, ACTIVITIES_TOLD).map((a) => `${a.name.slice(0, TEXT_MAX)}${a.pct === null ? "" : ` (${pct(a.pct, 0)} of turnover)`}`);
+  const people = (r.board?.directors ?? []).slice(0, DIRECTORS_TOLD).map((d) => `${d.name} (${[...d.roles, d.category].filter(Boolean).join(", ") || "director"})`);
+  return [
+    ...(does.length ? [`- **Lines of business** (year to ${r.business!.period_end}): ${does.join("; ")}`] : []),
+    ...(people.length ? [`- **Board** (quarter to ${r.board!.period_end}): ${people.join("; ")}`] : []),
+    ...(r.orders?.orders ? [`- **Orders announced in 12 months**: ${r.orders.orders}${r.orders.amount ? `, ${cr(r.orders.amount)} in all for the ${r.orders.valued} with a stated value` : ""}`] : []),
+    ...(r.events ?? []).map((e) => `- **Announced** ${eventLine(e)}`),
+  ];
+}
+
 /** Markdown for the report prompt; "" when we hold nothing on this company. */
 export function formatCompanyRecord(r: CompanyRecord): string {
-  const out: string[] = [];
+  const out: string[] = businessLines(r);
 
   const sh = r.shareholding.filter((s) => s.promoter_pct !== null);
   if (sh.length) {

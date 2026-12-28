@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer,
 import { Card } from "@/components/ui/card";
 import { crore, fpiFortnightTotals, sectorFlowsFor, shortDate, type FpiSector } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle } from "./chart-kit";
+import { plainNumber, thousandsTick } from "@/lib/format-market";
 
 const signedCr = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : "−"}₹${crore(Math.abs(v))}`);
 const short = (iso: string) => shortDate(iso).replace(/ \d{4}$/, "");
@@ -56,7 +57,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
         <ResponsiveContainer width="100%" height={Math.max(320, sectors.length * 28)}>
           <BarChart data={sectors} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={CHART.grid} horizontal={false} />
-            <XAxis type="number" tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}K`} />
+            <XAxis type="number" tick={axisTick} tickLine={false} axisLine={false} tickFormatter={thousandsTick} />
             <YAxis type="category" dataKey="sector" tick={{ ...axisTick, fontSize: 10 }} tickLine={false} axisLine={false} width={150} interval={0} />
             <Tooltip {...tooltipStyle} formatter={(v: unknown) => (typeof v === "number" ? signedCr(v) : "—")} />
             <ReferenceLine x={0} stroke={CHART.axis} />
@@ -116,7 +117,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
                     <td className="py-1 pr-2 whitespace-nowrap">{name}</td>
                     {recent.map((f) => {
                       const v = grid.byKey.get(`${name}|${f}`) ?? null;
-                      return <td key={f} className="py-1 px-1 text-right tabular-nums" style={{ background: heat(v, grid.max) }}>{v === null ? "—" : Math.round(v).toLocaleString("en-IN")}</td>;
+                      return <td key={f} className="py-1 px-1 text-right tabular-nums" style={{ background: heat(v, grid.max) }}>{v === null ? "—" : plainNumber(v, 0)}</td>;
                     })}
                   </tr>
                 ))}
@@ -124,7 +125,7 @@ export default function SectorFlows({ rows }: { rows: FpiSector[] }) {
                   <td className="py-1 pr-2">All sectors</td>
                   {recent.map((f) => {
                     const v = totals.find((t) => t.fortnight === f)?.equity ?? null;
-                    return <td key={f} className={`py-1 px-1 text-right tabular-nums ${v === null ? "" : v >= 0 ? "text-gain" : "text-destructive"}`}>{v === null ? "—" : Math.round(v).toLocaleString("en-IN")}</td>;
+                    return <td key={f} className={`py-1 px-1 text-right tabular-nums ${v === null ? "" : v >= 0 ? "text-gain" : "text-destructive"}`}>{v === null ? "—" : plainNumber(v, 0)}</td>;
                   })}
                 </tr>
               </tbody>

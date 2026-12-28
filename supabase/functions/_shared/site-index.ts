@@ -2,6 +2,7 @@
  * Every name on the site in one list, for the search box and Ask AI: what it is called, what
  * else it is called, and the page it has. Pure: sync-market-data reads the tables and stores the rows.
  */
+import { directorPath, plainCompany } from "./directors.ts";
 import { etfName } from "./etf-text.ts";
 import { marketBySlug } from "./market-catalog.ts";
 import { cleanFundName } from "./mf-category.ts";
@@ -10,7 +11,7 @@ import { npsFunds, npsPath, type NpsRow } from "./nps-text.ts";
 import { KIND_NAME, trustPath } from "./trust-text.ts";
 import { matchKey } from "./unlisted-sources.ts";
 
-export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "pension" | "trust" | "ipo" | "unlisted";
+export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "pension" | "trust" | "ipo" | "unlisted" | "director";
 export type SiteEntry = { kind: SiteKind; code: string; name: string; name_key: string; code_key: string; detail: string | null; path: string; size: number | null };
 
 /** "M&M" -> "m and m", "HDFC Bank Limited" -> "hdfc bank": the plain words two spellings of a name share. */
@@ -32,6 +33,8 @@ export type SiteSources = {
   trusts: { symbol: string; name: string; kind: "reit" | "invit"; turnover_lacs: number | null }[];
   ipos: { slug: string; name: string; board: string | null }[];
   unlisted: string[];
+  /** People on listed boards; company is the first of theirs. */
+  directors: { slug: string; name: string; boards: number; company: string | null }[];
 };
 
 /** A rough rupee value for a dollar one. It only decides which of two like-named companies comes first. */
@@ -73,6 +76,7 @@ export function siteEntries(s: SiteSources): SiteEntry[] {
     ...s.trusts.map((x) => entry("trust", x.symbol, x.name, trustPath(x.symbol), `${KIND_NAME[x.kind]} on NSE`)),
     ...npsFunds(s.pensions).map((f) => entry("pension", f.plans[0].scheme_id, f.name, npsPath(f.slug), "Pension fund scheme")),
     ...s.ipos.map((x) => entry("ipo", x.slug, x.name, `/ipo/${x.slug}`, x.board === "sme" ? "SME IPO" : "IPO")),
+    ...s.directors.map((x) => entry("director", x.slug, x.name, directorPath(x.slug), x.boards > 1 ? `Director, ${x.boards} listed boards` : `Director, ${plainCompany(x.company ?? "a listed company")}`)),
     // A company that has since listed has its own stock page.
     ...s.unlisted.filter((name) => !listed.has(nameKey(name))).flatMap((name) => { const key = matchKey(name); return SLUG.test(key) ? [entry("unlisted", key, name, `/unlisted-space/${key}`, "Unlisted company")] : []; }),
   ];
@@ -134,7 +138,7 @@ const WELL_KNOWN = 5_000;
 const HINTS: [RegExp, SiteKind[]][] = [
   [/\b(mutual )?funds?\b|\bnav\b|\bsip\b|\b(direct|regular) plan\b/i, ["fund", "fund_category"]], [/\betfs?\b/i, ["etf"]], [/\bnps\b|\bpension\b/i, ["pension"]], [/\breits?\b|\binvits?\b/i, ["trust"]], [/\bipos?\b|allotment|listing/i, ["ipo"]], [/\bunlisted\b|pre-?ipo/i, ["unlisted"]], [/\bsgb\b|gold bonds?/i, ["gold_bond"]],
 ];
-const ORDER: SiteKind[] = ["stock", "trust", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "pension", "gold_bond"];
+const ORDER: SiteKind[] = ["stock", "trust", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "pension", "gold_bond", "director"];
 
 /** The things a question names, in the order it names them: the longest names win, and no word is used twice. */
 export function pickMatches(question: string, rows: readonly SiteMatch[], limit = 4): SiteMatch[] {

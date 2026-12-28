@@ -1,0 +1,19 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">GRINFRA</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">G R INFRAPROJECTS LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">543317</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE201P01022</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Awarding, Bagging/Receiving, Amendment or termination of orders/contracts (Sub-para 4-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_AmendmentOrTerminationOfOrdersOrContracts">Amendment or termination of orders/contracts</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-12-21</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">12:35:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-21</in-capmkt:DateOfReport>
+<in-capmkt:NameOfPartiesToTheOrdersOrContracts contextRef="I_AmendmentOrTerminationOfOrdersOrContractsMember">G R Infraprojects Limited and NTPC Limited.</in-capmkt:NameOfPartiesToTheOrdersOrContracts>
+<in-capmkt:NatureOfOrdersOrContracts contextRef="I_AmendmentOrTerminationOfOrdersOrContractsMember">Revival of Agreements for execution of EPC Package for BESS Implementation at NTPC Thermal Power Stations (Lot-1); Mouda Super Thermal Power Station (Mouda).</in-capmkt:NatureOfOrdersOrContracts>
+<in-capmkt:DateOfExecutionOfTheOrdersOrContracts contextRef="I_AmendmentOrTerminationOfOrdersOrContractsMember">2026-04-23</in-capmkt:DateOfExecutionOfTheOrdersOrContracts>
+<in-capmkt:DateOfTerminationOrAmendmentOfTheOrdersOrContracts contextRef="I_AmendmentOrTerminationOfOrdersOrContractsMember">2026-12-21</in-capmkt:DateOfTerminationOrAmendmentOfTheOrdersOrContracts>
+<in-capmkt:DetailsOfAmendmentOrReasonsForTerminationsAndImpactOfTheOrdersOrContracts contextRef="I_AmendmentOrTerminationOfOrdersOrContractsMember">The Company had earlier issued a notice of termination to NTPC Limited, with immediate effect, in respect of the aforesaid Contract Agreements, as intimated to the Stock Exchanges vide disclosure dated 16th September 2026. Subsequently, NTPC Limited, vide its letter dated 21st December 2026, has formally communicated revocation of the termination and revival of the aforesaid EPC Contract Agreements. The Company is taking necessary steps towards compliance with the stipulated conditions and revival of project execution.</in-capmkt:DetailsOfAmendmentOrReasonsForTerminationsAndImpactOfTheOrdersOrContracts>
+</xbrl>

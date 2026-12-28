@@ -1,0 +1,22 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">ULTRACEMCO</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">ULTRATECH CEMENT LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">532538</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE481G01011</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Capacity addition/Product launch (Sub-para 3-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_CapacityAddition">Capacity addition</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">true</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfBoardMeeting contextRef="MainI">2026-12-14</in-capmkt:DateOfBoardMeeting>
+<in-capmkt:StartTimeOfTheMeeting contextRef="MainI">17:30:00</in-capmkt:StartTimeOfTheMeeting>
+<in-capmkt:EndTimeOfTheMeeting contextRef="MainI">18:20:00</in-capmkt:EndTimeOfTheMeeting>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-14</in-capmkt:DateOfReport>
+<in-capmkt:ExistingCapacityOfProjectOrPlant contextRef="MainI">210.1 mtpa</in-capmkt:ExistingCapacityOfProjectOrPlant>
+<in-capmkt:ExistingCapacityUtilizationByProjectOrPlant contextRef="MainI">75.7% during H1FY27</in-capmkt:ExistingCapacityUtilizationByProjectOrPlant>
+<in-capmkt:ProposedCapacityAdditionInProjectOrPlant contextRef="MainI">30 mtpa – by way of 4 greenfield locations with an aggregate capacity of 12.6 mtpa and brownfield expansion of 17.4 mtpa across 9 existing locations.</in-capmkt:ProposedCapacityAdditionInProjectOrPlant>
+<in-capmkt:PeriodWithinWhichCapacityIsToBeAdded contextRef="MainI">The new capacity will be commissioned in phases between FY29 and FY31</in-capmkt:PeriodWithinWhichCapacityIsToBeAdded>
+<in-capmkt:InvestmentRequiredForProposedCapacityAddition contextRef="MainI" unitRef="INR" decimals="0">137790000000</in-capmkt:InvestmentRequiredForProposedCapacityAddition>
+<in-capmkt:ModeOfFinancingForCapacityAddition contextRef="MainI">Combination of Internal Accruals &amp; Debts</in-capmkt:ModeOfFinancingForCapacityAddition>
+<in-capmkt:RationaleForCapacityAddition contextRef="MainI">To cater to future growth</in-capmkt:RationaleForCapacityAddition>
+</xbrl>

@@ -107,6 +107,9 @@ const ResultsCalendarPage = lazy(() => import("./pages/ResultsCalendarPage"));
 const BeforeResultsPage = lazy(() => import("./pages/BeforeResultsPage"));
 const EtfsPage = lazy(() => import("./pages/EtfsPage"));
 const EtfPage = lazy(() => import("./pages/EtfPage"));
+const DirectorsPage = lazy(() => import("./pages/DirectorsPage"));
+const DirectorPage = lazy(() => import("./pages/DirectorPage"));
+const OrdersDealsPage = lazy(() => import("./pages/OrdersDealsPage"));
 const TrustsPage = lazy(() => import("./pages/TrustsPage"));
 const TrustPage = lazy(() => import("./pages/TrustPage"));
 const NpsSchemePage = lazy(() => import("./pages/NpsSchemePage"));
@@ -332,6 +335,9 @@ const AnimatedRoutes = () => {
         <Route path="/global-markets/:market/:item" element={<InstrumentPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
         <Route path="/mutual-funds/:slug" element={<MutualFundPage />} />
+        <Route path="/directors" element={<DirectorsPage />} />
+        <Route path="/directors/:slug" element={<DirectorPage />} />
+        <Route path="/orders-and-deals" element={<OrdersDealsPage />} />
         <Route path="/reits" element={<TrustsPage />} />
         <Route path="/reits/:symbol" element={<TrustPage />} />
         <Route path="/nps" element={<NpsPage />} />

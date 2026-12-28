@@ -29,7 +29,7 @@ export interface NamedCompany { key: string; name: string }
 
 const MAX_DEALS = 5;
 /** "M/s. Tata Steel Ltd." and "Tata Steel Limited (formerly TISCO)" are one company. */
-const partyKey = (name: string): string => companyKey(name.replace(/^\s*(?:m\/s\.?|messrs\.?)\s*/i, "").replace(/\./g, " "));
+export const partyKey = (name: string): string => companyKey(name.replace(/^\s*(?:m\/s\.?|messrs\.?)\s*/i, "").replace(/\./g, " "));
 
 /** Company key -> company, leaving out keys two companies share: a wrong link is worse than none. */
 export function companyIndex(companies: readonly NamedCompany[]): Map<string, NamedCompany> {

@@ -4,7 +4,8 @@
  * Links come from this lookup, never from the model. Every read is optional: one that fails drops out.
  */
 import { paysOut } from "./etf-text.ts";
-import { fetchCompanyRecord, formatCompanyRecord } from "./company-record.ts";
+import { eventLine, fetchCompanyRecord, formatCompanyRecord, type RecordEvent } from "./company-record.ts";
+import { plainCompany, type Seat } from "./directors.ts";
 import type { ChatTurn, SiteLink } from "./chat-assist.ts";
 import { fundBaseName, isCurrent, plansOf, usualNavDate, type PlanRow } from "./mf-funds.ts";
 import { SCHEME_A_CLOSED, npsFunds, type NpsRow } from "./nps-text.ts";
@@ -23,7 +24,7 @@ const MAX_LINKS = 4;
 const MAX_WITH_RECORD = 2;
 const MATCH_COLUMNS = "kind,code,name,detail,path,size";
 /** Pages of one thing, other than a stock's own (that one is read by assistant-context.ts). */
-const ITEM_PAGE = /^\/(?:mutual-funds|ipo|unlisted-space|global-markets\/[^/]+)\/[^/]+$/;
+const ITEM_PAGE = /^\/(?:mutual-funds|etfs|reits|nps|directors|ipo|unlisted-space|global-markets\/[^/]+)\/[^/]+$/;
 
 export async function readRows<T = Row>(query: PromiseLike<{ data: T[] | null }>): Promise<T[]> {
   try {
@@ -131,6 +132,16 @@ export function trustFact(r: Row): string {
   ]);
 }
 
+export function directorFact(r: Row): string {
+  const seats = (r.seats ?? []) as Seat[];
+  const boards = seats.map((s) => `${plainCompany(s.company)} (${[...s.roles, s.category].filter(Boolean).join(", ") || "director"}${s.since ? `, since ${s.since.slice(0, 7)}` : ""})`);
+  return `${r.name}, director of ${seats.length} NSE-listed ${seats.length === 1 ? "company" : "companies"} by their latest governance reports: ${boards.join("; ")}`;
+}
+
+const MARKET_EVENTS_DAYS = 30;
+export const marketEventsFact = (rows: readonly RecordEvent[]): string =>
+  rows.length ? `Largest orders, acquisitions and other deals announced to NSE in the last ${MARKET_EVENTS_DAYS} days: ${rows.map((e) => `${e.company ? plainCompany(e.company) : e.symbol}: ${eventLine(e)}`).join("; ")}` : "";
+
 export function goldBondFact(r: Row): string {
   return line(`Sovereign gold bond ${r.symbol}${r.matures_month ? `, repaid ${String(r.matures_month).slice(0, 7)}` : ""} (last traded ${r.traded_on ?? "N/A"})`, [
     ["price of one gram", r.price, rupees(r.price)], ["issue price", r.issue_price, rupees(r.issue_price)], ["change in a year", r.change_1y_pct, pct(r.change_1y_pct)],
@@ -207,6 +218,7 @@ function readFact(sb: Sb, m: SiteMatch, withRecord: boolean): Promise<string> {
     case "etf": return first(sb.from("etf_overview").select("symbol,name,kind,underlying,price,change_pct,nav,nav_date,fund_nav,premium_pct,ret_1y,ret_3y,ret_5y,value,as_of").eq("symbol", m.code).limit(1), etfFact);
     case "gold_bond": return first(sb.from("nse_gold_bonds").select("symbol,matures_month,issue_price,price,change_1y_pct,traded_on").eq("symbol", m.code).limit(1), goldBondFact);
     case "trust": return first(sb.from("trust_overview").select("*").eq("symbol", m.code).limit(1), trustFact);
+    case "director": return first(sb.from("directors").select("name,seats").eq("slug", m.code).limit(1), directorFact);
     case "pension": return first(sb.from("nps_scheme_returns").select("*").eq("scheme_id", m.code).limit(1), npsFact);
     case "ipo": return first(sb.from("ipos").select("name,board,status,price_band_min,price_band_max,lot_size,issue_size_crore,open_date,close_date,allotment_date,listing_date,subscription_qib,subscription_nii,subscription_retail,listing_price").eq("slug", m.code).limit(1), ipoFact);
     case "unlisted": return Promise.resolve(`${m.name}: an unlisted company, not traded on an exchange. Its page on this site has what is published on it.`);
@@ -217,7 +229,11 @@ function readFact(sb: Sb, m: SiteMatch, withRecord: boolean): Promise<string> {
 async function readTopics(sb: Sb, question: string): Promise<string[]> {
   const movers = /\b(gainers?|losers?|movers?|advances?|declines?|breadth)\b/i.test(question);
   const bonds = /\b(bonds?|g-?secs?|gilts?|treasury bills?|t-bills?|debentures?|ncds?)\b/i.test(question);
+  const deals = /\border (?:wins?|book|inflows?)\b|\borders? (?:won|received|bagged|announced)\b|\b(?:new|big|biggest|large|largest|latest|recent) (?:orders?|contracts?|acquisitions?|mergers?|takeovers?)\b/i.test(question);
+  const since = new Date(Date.now() - MARKET_EVENTS_DAYS * 86_400_000).toISOString().slice(0, 10);
   return Promise.all([
+    deals ? readRows<RecordEvent>(sb.from("company_events").select("symbol,company,kind,event_date,party,amount,title").gte("event_date", since).eq("is_update", false)
+      .not("amount", "is", null).order("amount", { ascending: false }).limit(8)).then(marketEventsFact) : Promise.resolve(""),
     movers ? readRows(sb.from("market_snapshots").select("kind,as_of,payload").in("kind", ["gainers", "losers", "breadth"])).then(moversFact) : Promise.resolve(""),
     bonds ? readRows(sb.from("nse_bond_summary").select("kind,listed,traded_on,traded,value")).then(bondSummaryFact) : Promise.resolve(""),
   ]);

@@ -7,6 +7,7 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { CHART, SectionHeading, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { fiiDerivativesLatest, fiiDerivativesMonthly, shortDate } from "@/lib/market-data";
 import { Term, AutoTerm } from "@/components/ui/term";
+import { thousandsTick } from "@/lib/format-market";
 
 const INSTRUMENTS = [
   { key: "INDEX FUTURES", label: "Index futures" },
@@ -93,7 +94,7 @@ export default function FiiDerivativesSection() {
                 <BarChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
                   <XAxis dataKey="month" ticks={yearTicks} tick={axisTick} tickFormatter={(m: string) => m.slice(0, 4)} tickLine={false} axisLine={false} />
-                  <YAxis tick={axisTick} tickFormatter={(v: number) => `${(v / 1000).toLocaleString("en-IN")}k`} width={48} tickLine={false} axisLine={false} />
+                  <YAxis tick={axisTick} tickFormatter={thousandsTick} width={48} tickLine={false} axisLine={false} />
                   <ReferenceLine y={0} stroke={CHART.axis} />
                   <Tooltip {...tooltipStyle} labelFormatter={(m: string) => monthLabel(m)} formatter={(v: number) => [signed(v), "FII net"]} />
                   <Bar dataKey="net_cr" isAnimationActive={false}>

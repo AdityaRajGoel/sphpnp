@@ -188,6 +188,47 @@ describe("parseSustainability", () => {
   });
 });
 
+describe("parseSustainability: the business itself", () => {
+  const dixon = parseSustainability(filing("brsr-dixon-fy26"))!;
+
+  it("reads what the company does, by share of turnover", () => {
+    expect(dixon.business!.activities.slice(0, 2)).toEqual([
+      { name: "Consumer Electronics", detail: "Manufacturing & Design", pct: 54 },
+      { name: "Home Appliances & Engineering", detail: "Manufacturing & Design", pct: 36 },
+    ]);
+  });
+
+  it("keeps the customers paragraph by paragraph, so a list of clients stays a list", () => {
+    const lines = dixon.business!.customers!.split("\n");
+    expect(lines).toContain("Consumer Electronics: Clients include Xiaomi, Samsung, Hisense, Panasonic, Acer, Toshiba, BPL, Lloyd, VU");
+    expect(lines.every((l) => l === l.trim() && l !== "")).toBe(true);
+  });
+
+  it("reads who it buys from and sells to, this year and last", () => {
+    expect(dixon.business!.buying).toMatchObject({ small_producers_pct: [10, 12], india_pct: [49, 52], group_pct: [3.9, 6.04], payable_days: [61, 57] });
+    expect(dixon.business!.selling).toMatchObject({ group_pct: [3.08, 4.74] });
+  });
+
+  it("treats a pair of zeros as a skipped question", () => {
+    expect(dixon.business!.buying.traders_pct).toBeNull();
+    expect(dixon.business!.selling.dealers_pct).toBeNull();
+  });
+
+  it("lists the companies it holds, with the stake", () => {
+    const held = dixon.business!.holdings;
+    expect(held).toHaveLength(16);
+    expect(held[2]).toEqual({ name: "Dixon Electro Appliances Private Limited", role: "subsidiary", pct: 51 });
+    // A stake filed as 0 is unknown, not nothing.
+    expect(held.at(-1)!.pct).toBeNull();
+    expect(held.filter((h) => h.role === "joint_venture")).toHaveLength(3);
+  });
+
+  it("copes with a report that names companies without saying what they are", () => {
+    const xml = `<in-capmkt:NumberOfStatesWhereMarketServedByTheEntity contextRef="DCYMain">3</in-capmkt:NumberOfStatesWhereMarketServedByTheEntity><in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures1">Acme Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>`;
+    expect(parseSustainability(xml)!.business!.holdings).toEqual([{ name: "Acme Limited", role: null, pct: null }]);
+  });
+});
+
 describe("parseVotes", () => {
   const TODAY = "2026-12-24";
   const meeting = (date: string, agendas: unknown[], broadcast = "10-Jun-2026 10:00:00") =>

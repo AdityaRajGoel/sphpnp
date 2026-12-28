@@ -16,6 +16,8 @@ export const SITE_PAGES: readonly SitePage[] = [
   page("/fii-dii-data", "FII and DII data", "Daily institutional buying and selling", "fii, dii, fpi, foreign investors, institutional flows"),
   page("/bulk-block-deals", "Bulk and block deals", "Large trades and who made them", "bulk deal, bulk deals, block deal, block deals"),
   page("/bulk-block-deals/investors", "Deal investors", "Clients ranked by bulk and block deal value", "big investors"),
+  page("/orders-and-deals", "Orders and deals", "New orders, acquisitions and plants, as announced", "orders, new orders, order wins, order book, acquisitions, mergers, contracts"),
+  page("/directors", "Directors", "Who sits on which listed boards", "directors, board of directors, independent directors, chairman, chairperson"),
   page("/surveillance", "ASM and GSM list", "Stocks under exchange surveillance, by stage", "asm, gsm, surveillance"),
   page("/indices", "Indices", "Nifty and sector index levels, returns, P/E", "indices, sector index, nifty pe, sectoral indices"),
   page("/commodities", "Commodities", "MCX prices and ten-year research", "commodity, commodities, mcx, gold price, silver price, crude oil price, natural gas price"),

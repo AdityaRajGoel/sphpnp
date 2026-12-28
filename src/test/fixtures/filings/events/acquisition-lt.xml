@@ -1,0 +1,58 @@
+<xbrl>
+<in-capmkt:ScripCode contextRef="OneI">500510</in-capmkt:ScripCode>
+<in-capmkt:NameOfTheCompany contextRef="OneI">Larsen &amp; Toubro Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="OneI">LT</in-capmkt:NSESymbol>
+<in-capmkt:MSEISymbol contextRef="OneI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="OneI">INE018A01030</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">New</in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">Acquisition (including agreement to acquire)</in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="OneD">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="OneI">2026-12-22</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="OneD">17:14:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:DateOfReport contextRef="OneI">2026-12-23</in-capmkt:DateOfReport>
+<in-capmkt:RemarksForWebsiteDissemination contextRef="OneI">Acquisition of L&amp;T-MHI Power Boilers Private Limited</in-capmkt:RemarksForWebsiteDissemination>
+<in-capmkt:NameOfAcquirer contextRef="OneI">Larsen &amp; Toubro Limited</in-capmkt:NameOfAcquirer>
+<in-capmkt:RelationshipOfAcquirerWithTheListedEntity contextRef="OneD">Listed Entity (self)</in-capmkt:RelationshipOfAcquirerWithTheListedEntity>
+<in-capmkt:NameOfTheTargetEntity contextRef="OneI">L&amp;T-MHI Power Boilers Private Limited ("LMB")</in-capmkt:NameOfTheTargetEntity>
+<in-capmkt:TurnoverOfTargetEntity contextRef="OneD" unitRef="INR" decimals="-6">13584000000</in-capmkt:TurnoverOfTargetEntity>
+<in-capmkt:ProfitAfterTaxOfTargetEntity contextRef="OneD" unitRef="INR" decimals="-5">-3381500000</in-capmkt:ProfitAfterTaxOfTargetEntity>
+<in-capmkt:NetWorthOfTargetEntity contextRef="OneD" unitRef="INR" decimals="-6">11838000000</in-capmkt:NetWorthOfTargetEntity>
+<in-capmkt:WhetherTheAcquisitionWouldFallWithinRelatedPartyTransactions contextRef="OneD">true</in-capmkt:WhetherTheAcquisitionWouldFallWithinRelatedPartyTransactions>
+<in-capmkt:DateOfBoardMeetingInWhichRPTApprovalTakenForAcquisitionEvent contextRef="OneI">2026-07-27</in-capmkt:DateOfBoardMeetingInWhichRPTApprovalTakenForAcquisitionEvent>
+<in-capmkt:DateOfAuditCommitteeMeetingInWhichRPTApprovalTakenForAcquisitionEvent contextRef="OneI">2026-07-27</in-capmkt:DateOfAuditCommitteeMeetingInWhichRPTApprovalTakenForAcquisitionEvent>
+<in-capmkt:WhetherAcquisitionEventRPTIsMaterial contextRef="OneD">false</in-capmkt:WhetherAcquisitionEventRPTIsMaterial>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingAcquired contextRef="OneD">true</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingAcquired>
+<in-capmkt:NatureOfInterestAndDetailsThereofForAcquisitionEvent contextRef="OneI">LMB is Company's Subsidiary. The transaction is being done on an arm’s length basis</in-capmkt:NatureOfInterestAndDetailsThereofForAcquisitionEvent>
+<in-capmkt:WhetherAcquisitionEventIsDoneAtArmsLength contextRef="OneD">true</in-capmkt:WhetherAcquisitionEventIsDoneAtArmsLength>
+<in-capmkt:IndustryToWhichTheEntityBeingAcquiredBelongs contextRef="OneI">Design, Manufacturing, Erection and Commissioning of Ultra-Supercritical / Supercritical Boilers.</in-capmkt:IndustryToWhichTheEntityBeingAcquiredBelongs>
+<in-capmkt:ObjectsAndImpactOfAcquisitionIncludingButNotLimitedToDisclosureOfReasonsForAcquisitionOfTargetEntityIfItsBusinessIsOutsideTheMainLineOfBusinessOfTheListedEntity contextRef="OneI">LMB would become a wholly owned subsidiary of the Company upon completion of the acquisition. 
+
+The proposed acquisition will enable the Company to consolidate its ownership in LMB and enhance operational flexibility, resource optimization and asset availability for execution of boilers projects, particularly in India. This will help L&amp;T group to strengthen domestic manufacturing capacity and capabilities in India for power generation and meet the objectives envisioned in Atmanirbhar Bharat policy.
+
+LMB operates in the Boiler, Supercritical Boilers and Pulverizers, which is complementary to L&amp;T’s existing engineering and manufacturing businesses.</in-capmkt:ObjectsAndImpactOfAcquisitionIncludingButNotLimitedToDisclosureOfReasonsForAcquisitionOfTargetEntityIfItsBusinessIsOutsideTheMainLineOfBusinessOfTheListedEntity>
+<in-capmkt:WhetherAnyGovernmentalOrRegulatoryApprovalsRequiredForTheAcquisition contextRef="OneD">No</in-capmkt:WhetherAnyGovernmentalOrRegulatoryApprovalsRequiredForTheAcquisition>
+<in-capmkt:WhetherTheAcquisitionTransactionWillBeInTranches contextRef="OneD">false</in-capmkt:WhetherTheAcquisitionTransactionWillBeInTranches>
+<in-capmkt:IndicativeTimePeriodForCompletionOfTheAcquisition contextRef="OneI">The Share Purchase Agreement sets a long stop date of 30 months from signing.  The Company expects to complete the transaction by March 31, 2027, subject to compliance with the customary closing conditions.</in-capmkt:IndicativeTimePeriodForCompletionOfTheAcquisition>
+<in-capmkt:NatureOfConsiderationForAcquisitionEvent contextRef="OneD">Cash</in-capmkt:NatureOfConsiderationForAcquisitionEvent>
+<in-capmkt:AmountOfCashConsiderationForAcquisitionEvent contextRef="OneD" unitRef="INR" decimals="-5">5615500000</in-capmkt:AmountOfCashConsiderationForAcquisitionEvent>
+<in-capmkt:DetailsOfConsiderationForAcquisitionEvent contextRef="OneI">Cash Consideration.  A part of the consideration would be paid on a deferred basis. Subject to applicable laws, the terms of deferment, will be agreed between the Parties prior to Closing.</in-capmkt:DetailsOfConsiderationForAcquisitionEvent>
+<in-capmkt:CostOfAcquisitionOrThePriceAtWhichTheSharesAreAcquired contextRef="OneD" unitRef="INR" decimals="-5">5615500000</in-capmkt:CostOfAcquisitionOrThePriceAtWhichTheSharesAreAcquired>
+<in-capmkt:ExistingPercentageOfShareholdingHeldByAcquirer contextRef="OneI" unitRef="pure" decimals="INF">0.51</in-capmkt:ExistingPercentageOfShareholdingHeldByAcquirer>
+<in-capmkt:PercentageOfControlAcquired contextRef="OneI" unitRef="pure" decimals="INF">0.49</in-capmkt:PercentageOfControlAcquired>
+<in-capmkt:PercentageOfAdditionalSharesAcquiredIfExistingHoldingPersists contextRef="OneI" unitRef="pure" decimals="INF">0.49</in-capmkt:PercentageOfAdditionalSharesAcquiredIfExistingHoldingPersists>
+<in-capmkt:BriefBackgroundAboutTheEntityAcquiredInTermsOfProductsLineOfBusinessAcquired contextRef="OneI">LMB is a 51:49 joint venture in which the Company holds 51% equity stake with Mitsubishi Heavy Industries Limited (“MHI”) holding 49% stake.   
+
+LMB was incorporated in Mumbai on October 9, 2006, and is engaged in Designing, manufacturing, erection and commissioning of ultra-supercritical / supercritical boilers.</in-capmkt:BriefBackgroundAboutTheEntityAcquiredInTermsOfProductsLineOfBusinessAcquired>
+<in-capmkt:DateOfIncorporationForAcquisitionEvent contextRef="OneI">2006-10-09</in-capmkt:DateOfIncorporationForAcquisitionEvent>
+<in-capmkt:DescriptionOfFinancialYear contextRef="I_FinancialYear1">2025-2026</in-capmkt:DescriptionOfFinancialYear>
+<in-capmkt:Turnover contextRef="D_FinancialYear1" unitRef="INR" decimals="-6">13584000000</in-capmkt:Turnover>
+<in-capmkt:DescriptionOfFinancialYear contextRef="I_FinancialYear2">2024-2025</in-capmkt:DescriptionOfFinancialYear>
+<in-capmkt:Turnover contextRef="D_FinancialYear2" unitRef="INR" decimals="-7">9200000000</in-capmkt:Turnover>
+<in-capmkt:DescriptionOfFinancialYear contextRef="I_FinancialYear3">2023-2024</in-capmkt:DescriptionOfFinancialYear>
+<in-capmkt:Turnover contextRef="D_FinancialYear3" unitRef="INR" decimals="-5">11827200000</in-capmkt:Turnover>
+<in-capmkt:CountryInWhichTheAcquiredEntityHasPresence contextRef="OneI">India</in-capmkt:CountryInWhichTheAcquiredEntityHasPresence>
+<in-capmkt:AnyOtherBriefSignificantInformationForTheAcquisition contextRef="OneI">1. Approval of the Board of Directors is not required under the provisions of the Companies Act 2013 or SEBI LODR Regulations. As XBRL does not get validated without providing the date field for Board Meeting Approval, Audit Committee's approval date is provided in the relevant field.
+2. There are no governmental or regulatory approvals required for the transaction including the approval from Competition Commission of India based on the turnover criteria applicable under small target exemption. 
+
+The turnover of LMB for the year ended March 31, 2026, was Rs. 1,358.40 Crore of which intra-group sales to L&amp;T and its subsidiaries amounted to Rs.1082.56 Crore and external sales amounted to Rs. 275.84 Crore.</in-capmkt:AnyOtherBriefSignificantInformationForTheAcquisition>
+</xbrl>

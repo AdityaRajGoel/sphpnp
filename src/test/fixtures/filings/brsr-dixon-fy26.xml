@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xbrl>
+<in-capmkt:DateOfEndOfFinancialYear contextRef="DCYMain">2026-03-31</in-capmkt:DateOfEndOfFinancialYear>
+<in-capmkt:ReportingBoundary contextRef="DCYMain">Standalone basis</in-capmkt:ReportingBoundary>
+<in-capmkt:DescriptionOfMainActivity contextRef="D_BusinessActivities1">Manufacturing &amp; Design</in-capmkt:DescriptionOfMainActivity>
+<in-capmkt:DescriptionOfBusinessActivity contextRef="D_BusinessActivities1">Consumer Electronics</in-capmkt:DescriptionOfBusinessActivity>
+<in-capmkt:PercentageOfTotalTurnoverForBusinessActivities contextRef="D_BusinessActivities1" unitRef="pure" decimals="INF">0.54</in-capmkt:PercentageOfTotalTurnoverForBusinessActivities>
+<in-capmkt:DescriptionOfMainActivity contextRef="D_BusinessActivities2">Manufacturing &amp; Design</in-capmkt:DescriptionOfMainActivity>
+<in-capmkt:DescriptionOfBusinessActivity contextRef="D_BusinessActivities2">Home Appliances &amp; Engineering</in-capmkt:DescriptionOfBusinessActivity>
+<in-capmkt:PercentageOfTotalTurnoverForBusinessActivities contextRef="D_BusinessActivities2" unitRef="pure" decimals="INF">0.36</in-capmkt:PercentageOfTotalTurnoverForBusinessActivities>
+<in-capmkt:DescriptionOfMainActivity contextRef="D_BusinessActivities3">Manufacturing &amp; Design</in-capmkt:DescriptionOfMainActivity>
+<in-capmkt:DescriptionOfBusinessActivity contextRef="D_BusinessActivities3">Lighting</in-capmkt:DescriptionOfBusinessActivity>
+<in-capmkt:PercentageOfTotalTurnoverForBusinessActivities contextRef="D_BusinessActivities3" unitRef="pure" decimals="INF">0.07</in-capmkt:PercentageOfTotalTurnoverForBusinessActivities>
+<in-capmkt:DescriptionOfMainActivity contextRef="D_BusinessActivities4">Manufacturing &amp; Design</in-capmkt:DescriptionOfMainActivity>
+<in-capmkt:DescriptionOfBusinessActivity contextRef="D_BusinessActivities4">Mobile Phones</in-capmkt:DescriptionOfBusinessActivity>
+<in-capmkt:PercentageOfTotalTurnoverForBusinessActivities contextRef="D_BusinessActivities4" unitRef="pure" decimals="INF">0.02</in-capmkt:PercentageOfTotalTurnoverForBusinessActivities>
+<in-capmkt:ProductOrServiceSoldByTheEntity contextRef="D_ProductServiceSold1">Consumer Electronics</in-capmkt:ProductOrServiceSoldByTheEntity>
+<in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold contextRef="D_ProductServiceSold1" unitRef="pure" decimals="INF">0.54</in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold>
+<in-capmkt:ProductOrServiceSoldByTheEntity contextRef="D_ProductServiceSold2">Home Appliances &amp; Engineering</in-capmkt:ProductOrServiceSoldByTheEntity>
+<in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold contextRef="D_ProductServiceSold2" unitRef="pure" decimals="INF">0.36</in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold>
+<in-capmkt:ProductOrServiceSoldByTheEntity contextRef="D_ProductServiceSold3">Lighting Solutions</in-capmkt:ProductOrServiceSoldByTheEntity>
+<in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold contextRef="D_ProductServiceSold3" unitRef="pure" decimals="INF">0.07</in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold>
+<in-capmkt:ProductOrServiceSoldByTheEntity contextRef="D_ProductServiceSold4">Mobile Phones</in-capmkt:ProductOrServiceSoldByTheEntity>
+<in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold contextRef="D_ProductServiceSold4" unitRef="pure" decimals="INF">0.02</in-capmkt:PercentageOfTotalTurnoverForProductOrServiceSold>
+<in-capmkt:NumberOfStatesWhereMarketServedByTheEntity contextRef="DCYMain" unitRef="pure" decimals="0">28</in-capmkt:NumberOfStatesWhereMarketServedByTheEntity>
+<in-capmkt:NumberOfCountriesWhereMarketServedByTheEntity contextRef="DCYMain" unitRef="pure" decimals="0">10</in-capmkt:NumberOfCountriesWhereMarketServedByTheEntity>
+<in-capmkt:PercentageOfContributionOfExportsInTheTotalTurnoverOfTheEntity contextRef="DCYMain" unitRef="pure" decimals="INF">0.0012</in-capmkt:PercentageOfContributionOfExportsInTheTotalTurnoverOfTheEntity>
+<in-capmkt:ABriefOnTypesOfCustomersExplanatoryTextBlock contextRef="DCYMain">Dixon is one of India’s largest home-grown, design-focused, and solutions-driven Company engaged in
+manufacturing across various verticals including Consumer Durables, Home Appliances and Mobile Phones.
+Operating in a B2B market model, Dixon also offers reverse logistics services such as repair and refurbishment of LED TV panels. The Company serves a diverse range of clients across its business segments, as outlined below:
+
+Consumer Electronics:Clients include Xiaomi, Samsung, Hisense, Panasonic, Acer, Toshiba, BPL, Lloyd, VU
+Home Appliances &amp; Engineering:Clients include Samsung, Bosch, Voltas-Beko, Sharp, Reliance, Flipkart, Lloyd
+Mobile Phones:Clients include Samsung.
+Lighting Solutions:Signify, Bajaj Electricals, RR Kabel, Crompton, Havells, Orient [until 31st July, 2025]</in-capmkt:ABriefOnTypesOfCustomersExplanatoryTextBlock>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures1">Dixon Global Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures1">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures1" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures2">Padget Electronics Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures2">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures2" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures3">Dixon Electro Appliances Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures3">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures3" unitRef="pure" decimals="INF">0.51</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures4">Dixon Electro Manufacturing Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures4">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures4" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures5">Rexxam Dixon Electronics Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures5">Joint Venture</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures5" unitRef="pure" decimals="INF">0.4</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures6">Califonix Tech and Manufacturing Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures6">Joint Venture</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures6" unitRef="pure" decimals="INF">0.5</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures7">Dixon Display Technologies Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures7">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures7" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures8">Dixtel Infocom Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures8">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures8" unitRef="pure" decimals="INF">0.74</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures9">Dixon Electroconnect Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures9">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures9" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures10">Dixon IT Devices Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures10">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures10" unitRef="pure" decimals="INF">0.6</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures11">Dixon Teletech Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures11">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures11" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures12">IsmartU India Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures12">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures12" unitRef="pure" decimals="INF">0.501</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures13">Lightanium Technologies Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures13">Joint Venture</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures13" unitRef="pure" decimals="INF">0.5</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures14">Dixon Electrocorp Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures14">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures14" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures15">Kunshan Q Tech Microelectronics (India) Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures15">Subsidiary</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures15" unitRef="pure" decimals="INF">0.51</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures16">Dixon Technologies Solutions Private Limited</in-capmkt:NameOfTheHoldingOrSubsidiaryAssociateCompaniesOrJointVentures>
+<in-capmkt:CategoryOfCompany contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures16">Associate</in-capmkt:CategoryOfCompany>
+<in-capmkt:PercentageOfSharesHeldByListedEntity contextRef="D_HoldingSubsidiaryAssociateCompaniesAndJointVentures16" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesHeldByListedEntity>
+<in-capmkt:NumberOfDaysOfAccountsPayable contextRef="DCYMain">P61D</in-capmkt:NumberOfDaysOfAccountsPayable>
+<in-capmkt:NumberOfDaysOfAccountsPayable contextRef="DPYMain">P57D</in-capmkt:NumberOfDaysOfAccountsPayable>
+<in-capmkt:PercentageOfPurchasesFromTradingHousesInTotalPurchasesForConcentrationOfPurchases contextRef="DCYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfPurchasesFromTradingHousesInTotalPurchasesForConcentrationOfPurchases>
+<in-capmkt:PercentageOfPurchasesFromTradingHousesInTotalPurchasesForConcentrationOfPurchases contextRef="DPYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfPurchasesFromTradingHousesInTotalPurchasesForConcentrationOfPurchases>
+<in-capmkt:NumberOfTradingHousesWherePurchasesAreMade contextRef="DCYMain" unitRef="pure" decimals="0">0</in-capmkt:NumberOfTradingHousesWherePurchasesAreMade>
+<in-capmkt:NumberOfTradingHousesWherePurchasesAreMade contextRef="DPYMain" unitRef="pure" decimals="0">0</in-capmkt:NumberOfTradingHousesWherePurchasesAreMade>
+<in-capmkt:PercentageOfPurchasesFromTopTenTradingHousesInTotalPurchasesFromTradingHouses contextRef="DCYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfPurchasesFromTopTenTradingHousesInTotalPurchasesFromTradingHouses>
+<in-capmkt:PercentageOfPurchasesFromTopTenTradingHousesInTotalPurchasesFromTradingHouses contextRef="DPYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfPurchasesFromTopTenTradingHousesInTotalPurchasesFromTradingHouses>
+<in-capmkt:PercentageOfSalesToDealersOrDistributorsInTotalSales contextRef="DCYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSalesToDealersOrDistributorsInTotalSales>
+<in-capmkt:PercentageOfSalesToDealersOrDistributorsInTotalSales contextRef="DPYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSalesToDealersOrDistributorsInTotalSales>
+<in-capmkt:NumberOfDealersOrDistributorsToWhomSalesAreMade contextRef="DCYMain" unitRef="pure" decimals="0">0</in-capmkt:NumberOfDealersOrDistributorsToWhomSalesAreMade>
+<in-capmkt:NumberOfDealersOrDistributorsToWhomSalesAreMade contextRef="DPYMain" unitRef="pure" decimals="0">0</in-capmkt:NumberOfDealersOrDistributorsToWhomSalesAreMade>
+<in-capmkt:PercentageOfSalesToTopTenDealersOrDistributorsInTotalSalesToDealersOrDistributors contextRef="DCYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSalesToTopTenDealersOrDistributorsInTotalSalesToDealersOrDistributors>
+<in-capmkt:PercentageOfSalesToTopTenDealersOrDistributorsInTotalSalesToDealersOrDistributors contextRef="DPYMain" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSalesToTopTenDealersOrDistributorsInTotalSalesToDealersOrDistributors>
+<in-capmkt:PercentageOfPurchasesFromRelatedPartiesInTotalPurchasesForShareOfRelatedPartyTransactions contextRef="DCYMain" unitRef="pure" decimals="INF">0.039</in-capmkt:PercentageOfPurchasesFromRelatedPartiesInTotalPurchasesForShareOfRelatedPartyTransactions>
+<in-capmkt:PercentageOfPurchasesFromRelatedPartiesInTotalPurchasesForShareOfRelatedPartyTransactions contextRef="DPYMain" unitRef="pure" decimals="INF">0.0604</in-capmkt:PercentageOfPurchasesFromRelatedPartiesInTotalPurchasesForShareOfRelatedPartyTransactions>
+<in-capmkt:PercentageOfSalesToRelatedPartiesInTotalSalesForShareOfRelatedPartyTransactions contextRef="DCYMain" unitRef="pure" decimals="INF">0.0308</in-capmkt:PercentageOfSalesToRelatedPartiesInTotalSalesForShareOfRelatedPartyTransactions>
+<in-capmkt:PercentageOfSalesToRelatedPartiesInTotalSalesForShareOfRelatedPartyTransactions contextRef="DPYMain" unitRef="pure" decimals="INF">0.0474</in-capmkt:PercentageOfSalesToRelatedPartiesInTotalSalesForShareOfRelatedPartyTransactions>
+<in-capmkt:PercentageOfLoansAndAdvancesGivenToRelatedPartiesInTotalLoansAndAdvances contextRef="DCYMain" unitRef="pure" decimals="INF">0.567</in-capmkt:PercentageOfLoansAndAdvancesGivenToRelatedPartiesInTotalLoansAndAdvances>
+<in-capmkt:PercentageOfLoansAndAdvancesGivenToRelatedPartiesInTotalLoansAndAdvances contextRef="DPYMain" unitRef="pure" decimals="INF">0.8895</in-capmkt:PercentageOfLoansAndAdvancesGivenToRelatedPartiesInTotalLoansAndAdvances>
+<in-capmkt:PercentageOfInvestmentsInRelatedPartiesInTotalInvestments contextRef="DCYMain" unitRef="pure" decimals="INF">0.7342</in-capmkt:PercentageOfInvestmentsInRelatedPartiesInTotalInvestments>
+<in-capmkt:PercentageOfInvestmentsInRelatedPartiesInTotalInvestments contextRef="DPYMain" unitRef="pure" decimals="INF">0.5391</in-capmkt:PercentageOfInvestmentsInRelatedPartiesInTotalInvestments>
+<in-capmkt:PercentageOfDirectlySourcedFromMSMEsOrSmallProducers contextRef="DCYMain" unitRef="pure" decimals="INF">0.1</in-capmkt:PercentageOfDirectlySourcedFromMSMEsOrSmallProducers>
+<in-capmkt:PercentageOfDirectlySourcedFromMSMEsOrSmallProducers contextRef="DPYMain" unitRef="pure" decimals="INF">0.12</in-capmkt:PercentageOfDirectlySourcedFromMSMEsOrSmallProducers>
+<in-capmkt:PercentageOfSourcedDirectlyFromWithinTheDistrictAndNeighbouringDistricts contextRef="DCYMain" unitRef="pure" decimals="INF">0.49</in-capmkt:PercentageOfSourcedDirectlyFromWithinTheDistrictAndNeighbouringDistricts>
+<in-capmkt:PercentageOfSourcedDirectlyFromWithinTheDistrictAndNeighbouringDistricts contextRef="DPYMain" unitRef="pure" decimals="INF">0.52</in-capmkt:PercentageOfSourcedDirectlyFromWithinTheDistrictAndNeighbouringDistricts>
+</xbrl>

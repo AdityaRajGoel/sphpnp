@@ -6,6 +6,7 @@ import { fetchIpoRoutes } from './lib/ipo-routes.mjs';
 import { fetchUnlistedRoutes } from './lib/unlisted-routes.mjs';
 import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { etfRoute, fetchEtfs } from './lib/etf-routes.mjs';
+import { directorRoute, fetchDirectors } from './lib/director-routes.mjs';
 import { fetchTrusts, trustRoute } from './lib/trust-routes.mjs';
 import { fetchNpsFunds, npsRoute } from './lib/nps-routes.mjs';
 import { fetchFunds, fundRoute } from './lib/fund-routes.mjs';
@@ -46,6 +47,8 @@ const fundRoutes = (await fetchFunds()).map(fundRoute);
 const etfRoutes = (await fetchEtfs()).map(etfRoute);
 // One page per REIT and InvIT on NSE.
 const trustRoutes = (await fetchTrusts()).map(trustRoute);
+// One page per person on two or more listed boards.
+const directorRoutes = (await fetchDirectors()).map(directorRoute);
 // One page per NPS scheme, with its plans together.
 const npsRoutes = (await fetchNpsFunds()).map(npsRoute);
 
@@ -77,6 +80,7 @@ const urls = [
   ...fundRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
   ...etfRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
   ...trustRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
+  ...directorRoutes.map(route => ({ loc: route, changefreq: 'monthly', priority: '0.4', lastmod: null })),
   ...npsRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.5', lastmod: today })),
   ...worldStockRoutes.map(route => ({ loc: route, changefreq: 'weekly', priority: '0.4', lastmod: today })),
   ...unlistedRoutes.map(route => ({ loc: route, changefreq: 'daily', priority: '0.6', lastmod: today })),
@@ -118,6 +122,8 @@ const urls = [
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   ...worldRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   ...worldMarketRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
+  { loc: '/orders-and-deals',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/directors',           changefreq: 'weekly',  priority: '0.7',  lastmod: null },
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/reits',               changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/nps',                 changefreq: 'daily',   priority: '0.7',  lastmod: today },

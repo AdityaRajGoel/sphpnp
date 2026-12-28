@@ -45,6 +45,7 @@ import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
 import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import AnalystFundView from "@/components/stock/AnalystFundView";
 import { useStockDisclosures } from "@/hooks/useStockDisclosures";
+import { useCompanyEvents } from "@/hooks/useCompanyEvents";
 import { useFilingFacts } from "@/hooks/useFilingFacts";
 import { hasCompanySection, useCompanyProfile } from "@/hooks/use-company-profile";
 import StockProvenance from "@/components/stock/StockProvenance";
@@ -52,7 +53,8 @@ import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
 const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
-const MainBusinesses = lazy(() => import("@/components/stock/MainBusinesses"));
+const AboutBusiness = lazy(() => import("@/components/stock/AboutBusiness"));
+const OrdersAndDeals = lazy(() => import("@/components/stock/OrdersAndDeals"));
 const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
 const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
 const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
@@ -99,6 +101,7 @@ export default function StockPage() {
   const st = useStockStatements(symbol);
   const disclosures = useStockDisclosures(symbol);
   const facts = useFilingFacts(symbol);
+  const events = useCompanyEvents(symbol);
   const companyProfile = useCompanyProfile(symbol);
   const showCompany = hasCompanySection(companyProfile, facts);
   const links = useCompanyLinks("stock", symbol);
@@ -334,15 +337,20 @@ export default function StockPage() {
                 <NewsFilingsTimeline symbol={s.header.symbol} name={s.header.name} />
               </MobileSection>
             )}
+            {s.header && events && events.own.length > 0 && (
+              <MobileSection id="orders" title="Orders and deals" summary="Orders won, companies bought and sold, agreements and new plants">
+                <Suspense fallback={null}><OrdersAndDeals events={events.own} findPage={findPage} /></Suspense>
+              </MobileSection>
+            )}
             {s.header && showCompany && (
-              <MobileSection id="company" title="Company profile" summary="What the company does, its management and contacts">
-                {facts && <Suspense fallback={null}><MainBusinesses filing={facts.sustainability} /></Suspense>}
+              <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">
+                {(facts || events) && <Suspense fallback={null}><AboutBusiness facts={facts} events={events} findPage={findPage} /></Suspense>}
                 <CompanyProfileCard symbol={s.header.symbol} hasBoardCard={Boolean(facts?.governance)} />
                 <Suspense fallback={null}><IpoOrigin symbol={s.header.symbol} /></Suspense>
                 {facts && (
                   <Suspense fallback={null}>
-                    <BoardGovernance filing={facts.governance} seats={facts.seats} />
-                    <GroupCompanies filing={facts.relatedParties} findPage={findPage} />
+                    <BoardGovernance filing={facts.governance} members={facts.members} symbol={s.header.symbol} />
+                    <GroupCompanies filing={facts.relatedParties} report={facts.sustainability} findPage={findPage} />
                     <SustainabilityFacts filing={facts.sustainability} />
                   </Suspense>
                 )}

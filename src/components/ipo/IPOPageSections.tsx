@@ -10,6 +10,7 @@ import { AutoTerm } from "@/components/ui/term";
 import { cleanSectionLines, dropEmptyRows, hideEmptyCategoryApplications, isKeyValueTable, isPriceJourneyTable, joinKeyValueTables, unifyRupeeColumns } from "@/lib/ipo-sections";
 import { CUT_SHORT_NOTE, withCutNote } from "@/lib/ipo-money";
 import { layoutSections } from "@/lib/ipo-section-layout";
+import { withMinus } from "@/lib/format-market";
 
 /** "IPO Open Fri, Sep 18, 2026" -> ["IPO Open", "Fri, Sep 18, 2026"]: the timetable's one-line steps. */
 const DATED_STEP = /^(.+?)\s+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+[A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})$/;
@@ -35,7 +36,7 @@ function KeyValueList({ rows, full = false }: { rows: string[][]; full?: boolean
 /** A table's cells as shown: tidied, with empty rows and unpublished columns dropped. */
 function tidyTable(rows: string[][]): string[][] {
   const cells = rows.map((row) => row.map((cell, i) => tidyCell(cell, i > 0 ? row[0] : undefined, rows[0][i]))).filter((row) => row.some((cell) => cell !== ""));
-  return dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells)));
+  return dropEmptyRows(hideEmptyCategoryApplications(unifyRupeeColumns(cells))).map((row) => row.map(withMinus));
 }
 
 function SectionTable({ rows, full = false, name }: { rows: string[][]; full?: boolean; name: string }) {

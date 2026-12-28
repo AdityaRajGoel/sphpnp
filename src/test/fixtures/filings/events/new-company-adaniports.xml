@@ -1,0 +1,27 @@
+<xbrl>
+<in-capmkt:ScripCode contextRef="OneI">532921</in-capmkt:ScripCode>
+<in-capmkt:NameOfTheCompany contextRef="OneI">ADANI PORTS AND SPECIAL ECONOMIC ZONE LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="OneI">ADANIPORTS</in-capmkt:NSESymbol>
+<in-capmkt:MSEISymbol contextRef="OneI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="OneI">INE742F01042</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">New</in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">Acquisition of “to be incorporated companies”</in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="OneD">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="OneI">2026-11-05</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="OneD">01:55:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:DateOfReport contextRef="OneI">2026-11-06</in-capmkt:DateOfReport>
+<in-capmkt:NameOfHoldingCompany contextRef="OneI">Adani International Port Holdings Pte. Ltd.</in-capmkt:NameOfHoldingCompany>
+<in-capmkt:RelationshipOfHoldingCompanyWithTheListedEntity contextRef="OneD">Subsidiary</in-capmkt:RelationshipOfHoldingCompanyWithTheListedEntity>
+<in-capmkt:NameOfTheIncorporatedEntity contextRef="OneI">Continental Energy Terminals B.V.</in-capmkt:NameOfTheIncorporatedEntity>
+<in-capmkt:IndustryToWhichTheEntityBeingIncorporatedBelongs contextRef="OneI">Ports and logistics</in-capmkt:IndustryToWhichTheEntityBeingIncorporatedBelongs>
+<in-capmkt:BriefBackgroundAboutTheEntityIncorporatedInTermsOfProductsOrLineOfBusiness contextRef="OneI">Continental Energy Terminals B.V. has been incorporated in the Netherlands by Adani International Ports Holdings Pte. Ltd., a wholly owned subsidiary of the Company in relation to the proposed acquisition of Evos B.V.</in-capmkt:BriefBackgroundAboutTheEntityIncorporatedInTermsOfProductsOrLineOfBusiness>
+<in-capmkt:WhetherAnyGovernmentalOrRegulatoryApprovalsRequiredForTheIncorporation contextRef="OneD">NA</in-capmkt:WhetherAnyGovernmentalOrRegulatoryApprovalsRequiredForTheIncorporation>
+<in-capmkt:NatureOfConsiderationForIncorporation contextRef="OneD">Others</in-capmkt:NatureOfConsiderationForIncorporation>
+<in-capmkt:DetailsOfConsiderationForIncorporation contextRef="OneI">Continental Energy Terminals B.V. is incorporated with 1 share of 100 Euro each.</in-capmkt:DetailsOfConsiderationForIncorporation>
+<in-capmkt:CostOfSubscriptionOrThePriceAtWhichTheSharesAreSubscribed contextRef="OneD">Number of Shares</in-capmkt:CostOfSubscriptionOrThePriceAtWhichTheSharesAreSubscribed>
+<in-capmkt:DetailsOfCostOfSubscriptionOrThePriceAtWhichTheSharesAreSubscribed contextRef="OneI">Continental Energy Terminals B.V. is incorporated with 1 share of 100 Euro each.</in-capmkt:DetailsOfCostOfSubscriptionOrThePriceAtWhichTheSharesAreSubscribed>
+<in-capmkt:PercentageOfShareholdingOrControl contextRef="OneI" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfShareholdingOrControl>
+<in-capmkt:DateOfIncorporation contextRef="OneI">2026-11-05</in-capmkt:DateOfIncorporation>
+<in-capmkt:CountryInWhichTheEntityIsIncorporated contextRef="OneI">Netherlands</in-capmkt:CountryInWhichTheEntityIsIncorporated>
+<in-capmkt:AnyOtherBriefSignificantInformationForIncorporationEvent contextRef="OneI">Adani International Ports Holdings Pte Ltd., a wholly owned subsidiary of the Company, holds 100% shares of Continental Energy Terminals B.V.</in-capmkt:AnyOtherBriefSignificantInformationForIncorporationEvent>
+</xbrl>

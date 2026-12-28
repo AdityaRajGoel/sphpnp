@@ -1,0 +1,24 @@
+<xbrl>
+<in-capmkt:ScripCode contextRef="OneI">544277</in-capmkt:ScripCode>
+<in-capmkt:NameOfTheCompany contextRef="OneI">Waaree Energies Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="OneI">WAAREEENER</in-capmkt:NSESymbol>
+<in-capmkt:MSEISymbol contextRef="OneI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="OneI">INE377N01017</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">Update</in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="OneD">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEvent contextRef="OneI">2026-10-30</in-capmkt:DateOfOccurrenceOfEvent>
+<in-capmkt:TimeOfOccurrenceOfEvent contextRef="OneD">20:09:00</in-capmkt:TimeOfOccurrenceOfEvent>
+<in-capmkt:DateOfInitialAnnouncement contextRef="OneI">2026-10-27</in-capmkt:DateOfInitialAnnouncement>
+<in-capmkt:DateOfLatestAnnouncement contextRef="OneI">2026-10-30</in-capmkt:DateOfLatestAnnouncement>
+<in-capmkt:DateOfReport contextRef="OneI">2026-10-31</in-capmkt:DateOfReport>
+<in-capmkt:UpdateForTheEvent contextRef="OneD">Acquisition (including agreement to acquire)</in-capmkt:UpdateForTheEvent>
+<in-capmkt:BriefDetailsOfInitialAnnouncement contextRef="OneI">Acquisition of 100% shareholding of Waaree Green Data Centers Private Limited ("WGDCPL")
+(formerly known as Sunsantional Energy Private Limited) along with its two wholly-owned
+subsidiaries, namely, Aurovault Data Centers Private Limited and Sunstar Data Centers Private
+Limited.</in-capmkt:BriefDetailsOfInitialAnnouncement>
+<in-capmkt:ReasonForUpdate contextRef="OneD">Transaction Completed</in-capmkt:ReasonForUpdate>
+<in-capmkt:TransactionCompleted contextRef="OneI">Yes</in-capmkt:TransactionCompleted>
+<in-capmkt:AmountOfTransactionCompleted contextRef="OneD" unitRef="INR" decimals="-5">100000</in-capmkt:AmountOfTransactionCompleted>
+<in-capmkt:DateOfTransactionCompleted contextRef="OneI">2026-10-30</in-capmkt:DateOfTransactionCompleted>
+<in-capmkt:PercentageOfTransactionCompleted contextRef="OneI" unitRef="pure" decimals="INF">1</in-capmkt:PercentageOfTransactionCompleted>
+</xbrl>

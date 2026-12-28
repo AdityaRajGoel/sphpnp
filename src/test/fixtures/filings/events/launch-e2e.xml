@@ -1,0 +1,19 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">E2E</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">E2E Networks Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">544783</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE255Z01027</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Capacity addition/Product launch (Sub-para 3-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_ProductLaunch">Product launch</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-12-17</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">15:50:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-17</in-capmkt:DateOfReport>
+<in-capmkt:NameOfProductLaunched contextRef="MainI">BlazeBox</in-capmkt:NameOfProductLaunched>
+<in-capmkt:DateOfProductLaunch contextRef="MainI">2026-12-16</in-capmkt:DateOfProductLaunch>
+<in-capmkt:CategoryOfProductLaunched contextRef="MainI">Fast isolated computers for AI agents</in-capmkt:CategoryOfProductLaunched>
+<in-capmkt:MarketTypeForProductLaunch contextRef="MainI">Domestic and International Market</in-capmkt:MarketTypeForProductLaunch>
+<in-capmkt:NameOfCountriesWhereProductIsLaunched contextRef="MainI">Globally</in-capmkt:NameOfCountriesWhereProductIsLaunched>
+</xbrl>

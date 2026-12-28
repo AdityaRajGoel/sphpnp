@@ -7,9 +7,9 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { CHART, SectionHeading, axisTick, tooltipStyle } from "./chart-kit";
 import { FPI_CLASSES, fpiClassSeries, loadFpiMonthly, monthLabel, monthTick, signedCrore, type FpiClassKey } from "@/lib/monthly-datasets";
 import { AutoTerm } from "@/components/ui/term";
+import { thousandsTick } from "@/lib/format-market";
 
 const TABLE_MONTHS = 12;
-const crTick = (v: number) => `${(v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 0 })}K`;
 
 /**
  * NSDL's monthly FPI net investment by asset class (equity, debt, hybrid, mutual
@@ -44,7 +44,7 @@ export default function FpiAssetClassSection() {
           <BarChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={CHART.grid} vertical={false} />
             <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={false} minTickGap={20} tickFormatter={monthTick} />
-            <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} tickFormatter={crTick} />
+            <YAxis tick={axisTick} tickLine={false} axisLine={false} width={48} tickFormatter={thousandsTick} />
             <Tooltip {...tooltipStyle} labelFormatter={monthLabel} formatter={(v: unknown) => [typeof v === "number" ? signedCrore(v) : "—", label]} />
             <ReferenceLine y={0} stroke={CHART.axis} />
             <Bar dataKey="net_cr" name={label} fill={CHART.primary} maxBarSize={22} isAnimationActive={false} />

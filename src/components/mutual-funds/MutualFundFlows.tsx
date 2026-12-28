@@ -10,6 +10,7 @@ import {
   type MfGroupName,
 } from "@/lib/monthly-datasets";
 import { AutoTerm } from "@/components/ui/term";
+import { thousandsTick, withMinus } from "@/lib/format-market";
 
 const STALE_MS = 6 * 60 * 60_000;
 const GROUP_NOTE: Partial<Record<MfGroupName, string>> = {
@@ -17,7 +18,7 @@ const GROUP_NOTE: Partial<Record<MfGroupName, string>> = {
   Other: "Overseas fund of funds.",
   Solution: "Retirement, children's and life-cycle funds.",
 };
-const crTick = (v: number) => `${Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 0 })}K` : v}`;
+const crTick = (v: number) => (Math.abs(v) >= 1000 ? thousandsTick(v) : withMinus(String(v)));
 
 /**
  * Monthly industry flows from AMFI's monthly report and SIP page: net flows by

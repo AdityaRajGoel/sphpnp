@@ -1,0 +1,93 @@
+<xbrl>
+<in-capmkt:ScripCode contextRef="OneI">544277</in-capmkt:ScripCode>
+<in-capmkt:NameOfTheCompany contextRef="OneI">WAAREE ENERGIES LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:NSESymbol contextRef="OneI">WAAREEENER</in-capmkt:NSESymbol>
+<in-capmkt:MSEISymbol contextRef="OneI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="OneI">INE377N01017</in-capmkt:ISIN>
+<in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">New</in-capmkt:TypeOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring contextRef="OneD">Amalgamation/ Merger</in-capmkt:TypeOfEventOfAnnouncementPertainingToRegulation30Restructuring>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting contextRef="OneD">true</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfBoardMeeting>
+<in-capmkt:DateOfBoardMeeting contextRef="OneI">2026-09-23</in-capmkt:DateOfBoardMeeting>
+<in-capmkt:EndTimeOfBoardMeeting contextRef="OneD">17:45:00</in-capmkt:EndTimeOfBoardMeeting>
+<in-capmkt:DateOfReport contextRef="OneI">2026-09-24</in-capmkt:DateOfReport>
+<in-capmkt:NameOfTheAmalgamatedEntity contextRef="I_AmalgamatedEntity1">WAAREE ENERGIES LIMITED</in-capmkt:NameOfTheAmalgamatedEntity>
+<in-capmkt:TypeOfAmalgamatedEntity contextRef="D_AmalgamatedEntity1">Transferee</in-capmkt:TypeOfAmalgamatedEntity>
+<in-capmkt:RelationshipOfAmalgamatedEntityWithListedEntities contextRef="D_AmalgamatedEntity1">Listed Entity (self)</in-capmkt:RelationshipOfAmalgamatedEntityWithListedEntities>
+<in-capmkt:BriefDetailsOfTurnoverOrSizeOrOtherDetailsOfAmalgamatedEntity contextRef="I_AmalgamatedEntity1">Total assets - 23,798.16 CR, Net worth - 13,869.90 CR Turnover - 6,221.67 CR</in-capmkt:BriefDetailsOfTurnoverOrSizeOrOtherDetailsOfAmalgamatedEntity>
+<in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">184442013</in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0.6412</in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent>
+<in-capmkt:NumberOfSharesUnderPublicCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">103209322</in-capmkt:NumberOfSharesUnderPublicCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderPublicCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0.3588</in-capmkt:PercentageOfSharesUnderPublicCategoryPreEvent>
+<in-capmkt:NumberOfSharesUnderOtherCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderOtherCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderOtherCategoryPreEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderOtherCategoryPreEvent>
+<in-capmkt:TotalNumberOfSharesPreEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">287651335</in-capmkt:TotalNumberOfSharesPreEvent>
+<in-capmkt:TotalPercentageOfSharesPreEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">1</in-capmkt:TotalPercentageOfSharesPreEvent>
+<in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">184442013</in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0.6391</in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent>
+<in-capmkt:NumberOfSharesUnderPublicCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">104157521</in-capmkt:NumberOfSharesUnderPublicCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderPublicCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0.3609</in-capmkt:PercentageOfSharesUnderPublicCategoryPostEvent>
+<in-capmkt:NumberOfSharesUnderOtherCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderOtherCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderOtherCategoryPostEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderOtherCategoryPostEvent>
+<in-capmkt:TotalNumberOfSharesPostEvent contextRef="I_AmalgamatedEntity1" unitRef="shares" decimals="INF">288599534</in-capmkt:TotalNumberOfSharesPostEvent>
+<in-capmkt:TotalPercentageOfSharesPostEvent contextRef="I_AmalgamatedEntity1" unitRef="pure" decimals="INF">1</in-capmkt:TotalPercentageOfSharesPostEvent>
+<in-capmkt:NameOfTheAmalgamatedEntity contextRef="I_AmalgamatedEntity2">INDOSOLAR LIMITED</in-capmkt:NameOfTheAmalgamatedEntity>
+<in-capmkt:TypeOfAmalgamatedEntity contextRef="D_AmalgamatedEntity2">Transferor</in-capmkt:TypeOfAmalgamatedEntity>
+<in-capmkt:RelationshipOfAmalgamatedEntityWithListedEntities contextRef="D_AmalgamatedEntity2">Subsidiary</in-capmkt:RelationshipOfAmalgamatedEntityWithListedEntities>
+<in-capmkt:BriefDetailsOfTurnoverOrSizeOrOtherDetailsOfAmalgamatedEntity contextRef="I_AmalgamatedEntity2">Total assets - 404.92 CR, Net worth - 323.63 CR Turnover - 68.36 CR
+</in-capmkt:BriefDetailsOfTurnoverOrSizeOrOtherDetailsOfAmalgamatedEntity>
+<in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">31173505</in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0.7493</in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPreEvent>
+<in-capmkt:NumberOfSharesUnderPublicCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">10430186</in-capmkt:NumberOfSharesUnderPublicCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderPublicCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0.2507</in-capmkt:PercentageOfSharesUnderPublicCategoryPreEvent>
+<in-capmkt:NumberOfSharesUnderOtherCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderOtherCategoryPreEvent>
+<in-capmkt:PercentageOfSharesUnderOtherCategoryPreEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderOtherCategoryPreEvent>
+<in-capmkt:TotalNumberOfSharesPreEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">41603691</in-capmkt:TotalNumberOfSharesPreEvent>
+<in-capmkt:TotalPercentageOfSharesPreEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">1</in-capmkt:TotalPercentageOfSharesPreEvent>
+<in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderPromoterAndPromoterGroupCategoryPostEvent>
+<in-capmkt:NumberOfSharesUnderPublicCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderPublicCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderPublicCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderPublicCategoryPostEvent>
+<in-capmkt:NumberOfSharesUnderOtherCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">0</in-capmkt:NumberOfSharesUnderOtherCategoryPostEvent>
+<in-capmkt:PercentageOfSharesUnderOtherCategoryPostEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0</in-capmkt:PercentageOfSharesUnderOtherCategoryPostEvent>
+<in-capmkt:TotalNumberOfSharesPostEvent contextRef="I_AmalgamatedEntity2" unitRef="shares" decimals="INF">0</in-capmkt:TotalNumberOfSharesPostEvent>
+<in-capmkt:TotalPercentageOfSharesPostEvent contextRef="I_AmalgamatedEntity2" unitRef="pure" decimals="INF">0</in-capmkt:TotalPercentageOfSharesPostEvent>
+<in-capmkt:WhetherTheAmalgamationOrMergerWouldFallWithinRelatedPartyTransactions contextRef="OneD">true</in-capmkt:WhetherTheAmalgamationOrMergerWouldFallWithinRelatedPartyTransactions>
+<in-capmkt:DateOfBoardMeetingForAmalgamationInWhichRPTApprovalTaken contextRef="OneI">2026-09-23</in-capmkt:DateOfBoardMeetingForAmalgamationInWhichRPTApprovalTaken>
+<in-capmkt:DateOfAuditCommitteeMeetingForAmalgamationInWhichRPTApprovalTaken contextRef="OneI">2026-09-23</in-capmkt:DateOfAuditCommitteeMeetingForAmalgamationInWhichRPTApprovalTaken>
+<in-capmkt:WhetherAmalgamationOrMergerEventRPTIsMaterial contextRef="OneD">false</in-capmkt:WhetherAmalgamationOrMergerEventRPTIsMaterial>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingAmalgamated contextRef="OneD">true</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesIncludingAssociateOrHoldingOrSubsidiaryOrDirectorOrKMPOrSMPAndItsRelativesHaveAnyInterestInTheEntityBeingAmalgamated>
+<in-capmkt:NatureOfInterestAndDetailsThereofForAmalgamationOrMergerEvent contextRef="OneI">Waaree Energies Limited is the holding company of Indosolar Limited.</in-capmkt:NatureOfInterestAndDetailsThereofForAmalgamationOrMergerEvent>
+<in-capmkt:WhetherAmalgamationOrMergerIsDoneAtArmsLength contextRef="OneD">true</in-capmkt:WhetherAmalgamationOrMergerIsDoneAtArmsLength>
+<in-capmkt:AreaOfBusinessOfTheEntitiesForAmalgamationOrMergerEvent contextRef="OneI">The Transferor Company is inter alia engaged in the business of manufacturing of solar photo-voltaic modules.
+
+The Transferee Company is primarily engaged in the business of manufacturing of solar photo-voltaic modules and solar cells, setting up of projects in solar space and sale of electricity.</in-capmkt:AreaOfBusinessOfTheEntitiesForAmalgamationOrMergerEvent>
+<in-capmkt:RationaleForAmalgamationOrMerger contextRef="OneI">The Transferor Company and the Transferee Company form part of the same group. With the objective of simplifying the group structure, it is proposed to consolidate the assets and liabilities of the Parties. The rationale and the benefits of the Scheme, are as follows:
+
+(i)	The Transferor Company and the Transferee Company are both engaged in manufacturing solar photovoltaic modules. The Transferor Company does not have a cell manufacturing capacity and depends on the Transferee Company or other external third parties for its principal raw materials. Consequently, the Transferor Company’s dependence on others for its principal raw materials may hinder its progress to operate as a profitable independent unit. Thus, its production volumes, cost structures, and margins are substantially determined by the terms of such supply arrangement. The amalgamation of the Transferor Company with the Transferee Company places cell and module manufacturing into one entity, creating a backward-integrated undertaking with integrated production planning, optimised inventory and improved domestic content traceability. It will further eliminate the continuing related party transactions arising from cell supply and resolve the conflict inherent in allocating cell output between the two shareholder groups.
+
+(ii)	The amalgamation will result in simplification of the group structure and the cessation of the separate listed entity obligations in relation to the Transferor Company.
+
+(iii)	The public shareholders of the Transferor Company will, pursuant to the Scheme, receive shares in the Transferee Company, which is a larger and more liquid listed entity, thereby allowing such shareholders enhanced liquidity, broader market participation, and the benefit of a diversified business platform.
+
+(iv)	Unified governance and consolidated procurement and borrowing at the Transferee Company’s cost of funds will enable operational synergies and flexible capital deployment.
+
+(v)	The Scheme eliminates duplicated compliance layers, including separate audits, board meetings, statutory filings, and related-party disclosures, resulting in cleaner group reporting.
+
+(vi)	streamlining of the group corporate structure and consolidation of assets and liabilities, leading to synergies of operations and resulting in the expansion and long-term sustainable growth, which will enhance value for various stakeholders of the Parties;
+
+(vii)	simplification of corporate structure by reducing the multiplicity of legal and regulatory compliances through rationalization;
+
+(viii)	reduction of administrative responsibilities, multiplicity of records and legal and regulatory compliances, cost savings and elimination of duplicate expenses; and
+
+(ix)	achieve optimal and efficient utilization of capital, enhance operational and management efficiencies.
+
+Accordingly, the Scheme is in the interest of the Parties involved and their respective stakeholders.
+</in-capmkt:RationaleForAmalgamationOrMerger>
+<in-capmkt:NatureOfConsiderationForAmalgamationOrMerger contextRef="OneD">Shares</in-capmkt:NatureOfConsiderationForAmalgamationOrMerger>
+<in-capmkt:ShareExchangeRatioForAmalgamationOrMerger contextRef="OneD">1:11</in-capmkt:ShareExchangeRatioForAmalgamationOrMerger>
+<in-capmkt:DetailsOfConsiderationForAmalgamationOrMerger contextRef="OneI">“1 (one) equity share of INR 10 each fully paid up of the Transferee Company for every 11 (Eleven) equity shares of INR 10 each fully paid up of the Transferor Company” (“Share Exchange Ratio”)”
+</in-capmkt:DetailsOfConsiderationForAmalgamationOrMerger>
+<in-capmkt:BriefDetailsOfChangeInShareholdingPatternOfListedEntityForAmalgamationOrMerger contextRef="OneI">Pursuant to the Scheme, the pre-Scheme shareholding pattern of Indosolar Limited (Transferor Company) as on June 30, 2026 is: Promoters holding 3,11,73,505 equity shares (74.93%) and Public holding 1,04,30,186 equity shares (25.07%), aggregating to 4,16,03,691 equity shares (100.00%). Upon the Scheme becoming effective, the Transferor Company shall be dissolved without being wound up, and hence there will be no post-Scheme shareholding pattern of the Transferor Company. The pre-Scheme shareholding pattern of Waaree Energies Limited (Transferee Company) as on June 30, 2026 is: Promoters holding 18,44,42,013 equity shares (64.12%) and Public holding 10,32,09,322 equity shares (35.88%), aggregating to 28,76,51,335 equity shares (100.00%). Post-Scheme, the shareholding pattern of the Transferee Company will be: Promoters holding 18,44,42,013 equity shares (63.91%) and Public holding 10,41,57,521 equity shares (36.09%), aggregating to 28,85,99,534 equity shares (100.00%), pursuant to the issue of 1 (one) equity share of INR 10 each fully paid up of the Transferee Company for every 11 (eleven) equity shares of INR 10 each fully paid up held in the Transferor Company by its shareholders (other than the Transferee Company) as on the Record Date.
+</in-capmkt:BriefDetailsOfChangeInShareholdingPatternOfListedEntityForAmalgamationOrMerger>
+<in-capmkt:AnyOtherBriefSignificantInformationForAmalgamationOrMerger contextRef="OneI">The Scheme is, inter alia, subject to receipt of requisite statutory, regulatory and customary approvals, including approvals of BSE Limited and National Stock Exchange of India Limited, the jurisdictional National Company Law Tribunal, and the shareholders and creditors (as applicable) of the companies involved in the Scheme. </in-capmkt:AnyOtherBriefSignificantInformationForAmalgamationOrMerger>
+</xbrl>

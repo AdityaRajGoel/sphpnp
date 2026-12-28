@@ -50,6 +50,12 @@ export const signedPercent = (v: number | null | undefined, digits = 2): string 
 /** A figure that is signed only when it is below zero: "4.4%", "−4.4%". */
 export const plainNumber = (v: number | null | undefined, digits = 1, unit = ""): string => signedNumber(v, digits, unit).replace(/^\+/, "");
 
+/** An axis in thousands: "15K", "−8.5K". */
+export const thousandsTick = (v: number): string => `${withMinus((v / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 }))}K`;
+
+/** Text that starts with a hyphen for a minus ("-17.58%", as a source wrote it) with a real minus sign. */
+export const withMinus = (text: string): string => text.replace(/^-(?=[₹$]?\d)/, "−");
+
 /** "1 symbol did not answer." / "3 symbols did not answer." */
 export const symbolsDidNotAnswer = (n: number): string => `${n} ${n === 1 ? "symbol" : "symbols"} did not answer.`;
 

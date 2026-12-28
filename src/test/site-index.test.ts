@@ -21,6 +21,7 @@ const SOURCES: SiteSources = {
   pensions: [{ scheme_id: "SM008001", scheme_name: "HDFC PENSION SCHEME E - TIER I", pfm: "HDFC", pfm_short: "HDFC", scheme_group: "Tier I", asset_class: "E", plan: "regular", nav_date: "2026-12-24", nav: 52, history_from: "2016-12-09", ret_1d: null, ret_1m: null, ret_3m: null, ret_6m: null, ret_1y: null, ret_3y: null, ret_5y: null }],
   etfs: [{ symbol: "GOLDBEES", name: "Nippon India ETF Gold BeES", tracks: "Gold", value: 1e9 }], goldBonds: [{ symbol: "SGBAUG28V" }],
   ipos: [{ slug: "acme-solar", name: "Acme Solar IPO", board: "mainboard" }], unlisted: ["National Stock Exchange of India Ltd", "HDFC Bank Limited"],
+  directors: [{ slug: "natarajan-chandrasekaran", name: "Natarajan Chandrasekaran", boards: 7, company: "Tata Steel Limited" }, { slug: "asha-rao", name: "Asha Rao", boards: 1, company: "TATA STEEL LIMITED" }],
 };
 const entries = siteEntries(SOURCES);
 /** What match_site_names answers, worked out the same way. */

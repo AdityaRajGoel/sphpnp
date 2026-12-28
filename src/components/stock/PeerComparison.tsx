@@ -41,7 +41,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
             <caption className="sr-only">Largest {peers.sector} companies tracked, with sector medians</caption>
             <thead>
               <tr className="border-b bg-muted/40">
-                <th scope="col" className="sticky left-0 bg-muted/40 p-3 text-left font-medium">Company</th>
+                <th scope="col" className="sticky left-0 bg-muted p-3 text-left font-medium">Company</th>
                 {columns.map((m) => (
                   <th key={m.id} scope="col" title={m.title} className="whitespace-nowrap p-3 text-right font-medium"><AutoTerm>{m.label}</AutoTerm></th>
                 ))}
@@ -73,7 +73,7 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
             </tbody>
             <tfoot>
               <tr className="border-t-2 bg-muted/30 text-muted-foreground">
-                <th scope="row" className="sticky left-0 bg-muted/30 p-3 text-left font-medium">Sector median</th>
+                <th scope="row" className="sticky left-0 bg-muted p-3 text-left font-medium">Sector median</th>
                 {columns.map((m) => (
                   <td key={m.id} className="p-3 text-right tabular-nums">{formatMetric(peers.median[m.id], m.unit)}</td>
                 ))}

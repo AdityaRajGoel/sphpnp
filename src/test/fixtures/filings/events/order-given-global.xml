@@ -1,0 +1,30 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">GLOBAL</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">GLOBAL EDUCATION LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">000000</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE291W01037</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Awarding, Bagging/Receiving, Amendment or termination of orders/contracts (Sub-para 4-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_AwardingOfOrdersOrContracts">Awarding of order(s)/contract(s)</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Revision</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-12-26</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">11:00:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfInitialAnnouncement contextRef="MainI">2026-12-26</in-capmkt:DateOfInitialAnnouncement>
+<in-capmkt:DateOfLatestAnnouncement contextRef="MainI">2026-12-26</in-capmkt:DateOfLatestAnnouncement>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-26</in-capmkt:DateOfReport>
+<in-capmkt:NameOfTheEntityToWhichOrdersOrContractsIsAwarded contextRef="I_AwardingOfOrdersOrContractsMember">Candour India Services, Maharashtra.</in-capmkt:NameOfTheEntityToWhichOrdersOrContractsIsAwarded>
+<in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness contextRef="I_AwardingOfOrdersOrContractsMember">true</in-capmkt:WhetherTheOrdersOrContractsIsOrdinaryCourseOfBusiness>
+<in-capmkt:WhetherOrdersOrContractsIsAwardedToDomesticOrInternationalEntity contextRef="I_AwardingOfOrdersOrContractsMember">Domestic</in-capmkt:WhetherOrdersOrContractsIsAwardedToDomesticOrInternationalEntity>
+<in-capmkt:WhetherTheCounterpartyIsIndianListedEntity contextRef="I_AwardingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheCounterpartyIsIndianListedEntity>
+<in-capmkt:WhetherTheCounterpartyBelongsToGroupCompaniesOfAnyIndianListedEntity contextRef="I_AwardingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheCounterpartyBelongsToGroupCompaniesOfAnyIndianListedEntity>
+<in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists contextRef="I_AwardingOfOrdersOrContractsMember">India</in-capmkt:NameOfTheCountryInWhichCounterpartyIsExists>
+<in-capmkt:DateOfAwardOfOrdersOrContracts contextRef="I_AwardingOfOrdersOrContractsMember">2026-12-26</in-capmkt:DateOfAwardOfOrdersOrContracts>
+<in-capmkt:AmountOfTheOrdersOrContracts contextRef="I_AwardingOfOrdersOrContractsMember" unitRef="INR" decimals="0">13894500</in-capmkt:AmountOfTheOrdersOrContracts>
+<in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded contextRef="I_AwardingOfOrdersOrContractsMember">Procurement of Interactive Flat Panels and allied installation and training services</in-capmkt:SignificantTermsAndConditionsOfOrdersOrContractsIsAwarded>
+<in-capmkt:TimePeriodToWhichOrdersOrContractsIsAssociated contextRef="I_AwardingOfOrdersOrContractsMember">The order is to be executed within 30 days in accordance with the agreed terms of the Purchase Order.</in-capmkt:TimePeriodToWhichOrdersOrContractsIsAssociated>
+<in-capmkt:BroadCommercialConsiderationOrSizeOfTheOrdersOrContracts contextRef="I_AwardingOfOrdersOrContractsMember">revised aggregate value of the Purchase Order stands at Rs. 1,17,75,000/- excluding GST and Rs. 1,38,94,500/- including GST.</in-capmkt:BroadCommercialConsiderationOrSizeOfTheOrdersOrContracts>
+<in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded contextRef="I_AwardingOfOrdersOrContractsMember">false</in-capmkt:WhetherThePromoterOrPromoterGroupOrGroupCompaniesHaveAnyInterestInThatEntityToWhomTheOrdersOrContractsIsAwarded>
+<in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions contextRef="I_AwardingOfOrdersOrContractsMember">false</in-capmkt:WhetherTheOrderOrContractWouldFallWithinRelatedPartyTransactions>
+<in-capmkt:RemarksForWebsiteDisseminationForAwardingOrBaggingOrReceivingOrAmendmentOrTerminationOfOrdersOrContractsAsPerSubPara4OfParaB contextRef="I_AwardingOfOrdersOrContractsMember">In continuation of the earlier disclosure dated 26 December 2026, the Company hereby informs that the Purchase Order quantity for Teachmint X 75-inch ED Series AI-enabled Interactive Flat Panels has been increased from 140 units to 150 units. The revised aggregate order value is Rs. 1,17,75,000 excluding GST and Rs. 1,38,94,500 including GST.</in-capmkt:RemarksForWebsiteDisseminationForAwardingOrBaggingOrReceivingOrAmendmentOrTerminationOfOrdersOrContractsAsPerSubPara4OfParaB>
+</xbrl>

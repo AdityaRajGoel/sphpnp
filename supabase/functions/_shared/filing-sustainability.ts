@@ -5,6 +5,7 @@
  * Companies file in whatever unit they like (megajoules or gigajoules, tonnes or kilos), so
  * every figure is converted through its unit, and dropped when the unit is not one listed here.
  */
+import { BUSINESS_FACTS, parseBusiness, type Business } from "./filing-business.ts";
 import { clip, factGroups, readFacts, round, rowsOf, toDate, toNumber, toPercent, type Fact } from "./xbrl-facts.ts";
 
 export type SustainabilityYear = {
@@ -34,6 +35,8 @@ export type Sustainability = {
     plants_india: number | null; offices_india: number | null; plants_abroad: number | null; offices_abroad: number | null;
   };
   products: { name: string; pct: number | null }[];
+  /** The business, its customers, its buying and the companies it holds. Rows stored before 29 Dec 2026 lack it. */
+  business?: Business;
 };
 
 const JOULES_TO_GJ: Record<string, number> = { joule: 1e-9, kilojoule: 1e-6, megajoule: 1e-3, gigajoule: 1, terajoule: 1e3, petajoule: 1e6, kwh: 0.0036, kilowatthour: 0.0036, mwh: 3.6, megawatthour: 3.6 };
@@ -80,7 +83,7 @@ function year(read: Read, main: "DCYMain" | "DPYMain", suffix: "CY" | "PY", hasW
 }
 
 export function parseSustainability(xml: string): Sustainability | null {
-  const facts = readFacts(xml, (name) => WANTED.test(name));
+  const facts = readFacts(xml, (name) => WANTED.test(name) || BUSINESS_FACTS.has(name));
   const index = new Map(facts.map((f) => [`${f.name}|${f.context}`, f]));
   const read: Read = (name, context) => index.get(`${name}|${context}`);
   const main = (name: string) => toNumber(read(name, "DCYMain")?.value);
@@ -111,5 +114,6 @@ export function parseSustainability(xml: string): Sustainability | null {
       const name = row.get("ProductOrServiceSoldByTheEntity");
       return name ? [{ name: clip(name, 140), pct: toPercent(toNumber(row.get("PercentageOfTotalTurnoverForProductOrServiceSold"))) }] : [];
     }),
+    business: parseBusiness(xml, facts),
   };
 }

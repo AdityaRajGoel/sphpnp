@@ -12,7 +12,7 @@ import { annualised, monthTicks, yearRange } from "@/lib/index-performance";
 import { correlation, maxDrawdown, seasonality, volatility } from "@/lib/commodity-research";
 import { heatStep } from "@/lib/sector-heatmap";
 import { AutoTerm } from "@/components/ui/term";
-import { signedPercent } from "@/lib/format-market";
+import { plainNumber, signedPercent } from "@/lib/format-market";
 
 const COMMODITIES = [
   { ticker: "GOLD.FUT", label: "Gold", unit: "$/oz", note: "COMEX front-month gold futures.", mcx: "GOLD", mcxUnit: "₹/10 g" },
@@ -179,7 +179,7 @@ export default function CommodityResearchSection() {
                               <span className="absolute top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-foreground/70" style={{ left: `${p.v === null ? 50 : ((p.v + 1) / 2) * 100}%` }} />
                               <span className="absolute left-1/2 top-0 h-full w-px bg-border" />
                             </div>
-                            <span className="w-12 text-right font-semibold tabular-nums">{p.v === null ? "—" : p.v.toFixed(2)}</span>
+                            <span className="w-12 text-right font-semibold tabular-nums">{plainNumber(p.v, 2)}</span>
                           </div>
                         </td>
                       </tr>

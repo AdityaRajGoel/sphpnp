@@ -13,6 +13,7 @@ import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
 import { fetchEtfs, writeEtfPages } from './lib/etf-routes.mjs';
+import { fetchDirectors, writeDirectorPages } from './lib/director-routes.mjs';
 import { fetchTrusts, writeTrustPages } from './lib/trust-routes.mjs';
 import { fetchNpsFunds, writeNpsPages } from './lib/nps-routes.mjs';
 import { fetchFunds, writeFundPages } from './lib/fund-routes.mjs';
@@ -77,6 +78,8 @@ const routes = [
   '/global-markets',
   ...worldRoutes(),
   ...worldMarketRoutes(),
+  '/orders-and-deals',
+  '/directors',
   '/mutual-funds',
   '/nps',
   '/reits',
@@ -236,7 +239,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/reits' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/reits' || route === '/orders-and-deals' || route === '/directors' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Foreign prices come from a source that can be down. The page then says so and the
@@ -419,6 +422,7 @@ async function prerender() {
       console.log(`Wrote ${writeEtfPages(RAW_SHELL, DIST_DIR, await fetchEtfs())} static ETF pages.`);
       console.log(`Wrote ${writeNpsPages(RAW_SHELL, DIST_DIR, await fetchNpsFunds())} static NPS scheme pages.`);
       console.log(`Wrote ${writeTrustPages(RAW_SHELL, DIST_DIR, await fetchTrusts())} static REIT and InvIT pages.`);
+      console.log(`Wrote ${writeDirectorPages(RAW_SHELL, DIST_DIR, await fetchDirectors())} static director pages.`);
       const forwarded = await writeRenamedStockPages(DIST_DIR, [...stockRoutes, ...(await fetchLiteStockRoutes())]);
       console.log(`Wrote ${forwarded} forwarding pages for renamed stocks.`);
 

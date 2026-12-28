@@ -1,0 +1,22 @@
+<xbrl>
+<in-capmkt:NSESymbol contextRef="MainI">PRAXIS</in-capmkt:NSESymbol>
+<in-capmkt:NameOfTheCompany contextRef="MainI">PRAXIS HOME RETAIL LIMITED</in-capmkt:NameOfTheCompany>
+<in-capmkt:ScripCode contextRef="MainI">540901</in-capmkt:ScripCode>
+<in-capmkt:MSEISymbol contextRef="MainI">NOTLISTED</in-capmkt:MSEISymbol>
+<in-capmkt:ISIN contextRef="MainI">INE546Y01022</in-capmkt:ISIN>
+<in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">Arrangement/Adoption of new line/Closure of operations (Sub-para 2-Para B)</in-capmkt:TypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="I_ClosureOfOperationsOfAnyUnitOrDivisionOrSubsidiary">Closure of operations of any unit, division or subsidiary (in entirety or in piecemeal)</in-capmkt:SubTypeOfEventAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII contextRef="MainI">New</in-capmkt:TypeOfAnnouncementAsPerRegulation30ParaBOfPartAOfScheduleIII>
+<in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting contextRef="MainI">false</in-capmkt:WhetherEventOrInformationDisclosedIsAnOutcomeOfTheBoardMeeting>
+<in-capmkt:DateOfOccurrenceOfEventOrInformation contextRef="MainI">2026-12-22</in-capmkt:DateOfOccurrenceOfEventOrInformation>
+<in-capmkt:TimeOfOccurrenceOfEventOrInformation contextRef="MainI">17:10:00</in-capmkt:TimeOfOccurrenceOfEventOrInformation>
+<in-capmkt:DateOfReport contextRef="MainI">2026-12-22</in-capmkt:DateOfReport>
+<in-capmkt:DateOfBindingAgreementEnteredForSaleOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainI">2021-04-30</in-capmkt:DateOfBindingAgreementEnteredForSaleOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:DetailsOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainI">Retail Store at Lucknow, Uttar Pradesh</in-capmkt:DetailsOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainD" unitRef="INR" decimals="0">42170203</in-capmkt:PreviousYearTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainD" unitRef="pure" decimals="INF">0.0441</in-capmkt:PreviousYearPercentageOfTurnoverOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainD" unitRef="INR" decimals="0">0</in-capmkt:PreviousYearNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:PreviousYearPercentageOfNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity contextRef="MainD" unitRef="pure" decimals="INF">0</in-capmkt:PreviousYearPercentageOfNetWorthOfUnitOrDivisionOrSubsidiaryOfTheListedEntity>
+<in-capmkt:DateOfClosureOfOperations contextRef="MainI">2026-12-22</in-capmkt:DateOfClosureOfOperations>
+<in-capmkt:ReasonForClosureOfOperations contextRef="MainI">The store was operationally unviable and was incurring significant EBITDA losses, making its continued operations financially unsustainable for the Company.</in-capmkt:ReasonForClosureOfOperations>
+</xbrl>
