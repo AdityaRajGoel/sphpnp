@@ -9,11 +9,11 @@ const SITE_NAME = SITE.name;
  * 74 for Reliance alone. The symbol and the name are what a reader scans for, so the
  * brand gives way first and the end of a long name second.
  */
-const MAX = 60;
+export const MAX_TITLE = 60;
 const BRAND = SITE_NAME;
 
 /** "Housing Development Finance Corporation" in 30 characters -> "Housing Development Finance…". */
-const cutAtWord = (text: string, room: number): string => {
+export const cutAtWord = (text: string, room: number): string => {
   const cut = text.slice(0, Math.max(1, room - 1));
   return `${(/\s/.test(cut) ? cut.replace(/[\s,&-]+\S*$/, "").replace(/(?:[\s,&-]+(?:of|and|the|for|in))+$/i, "") : cut).trimEnd()}…`;
 };
@@ -26,8 +26,8 @@ export function stockPageTitle(name: string | null | undefined, symbol: string):
   const short = name.replace(/\s+(?:limited|ltd\.?)$/i, "");
   // The brand goes first, then the end of the name, cut at a word: "Tata Motors Passenger Ve…"
   // read as broken, and Google prints the site's name above the title anyway.
-  const whole = [`${short}${tail} | ${BRAND}`, `${short}${tail}`].find((t) => t.length <= MAX);
-  return whole ?? `${cutAtWord(short, MAX - tail.length)}${tail}`;
+  const whole = [`${short}${tail} | ${BRAND}`, `${short}${tail}`].find((t) => t.length <= MAX_TITLE);
+  return whole ?? `${cutAtWord(short, MAX_TITLE - tail.length)}${tail}`;
 }
 
 const SITE_SUFFIX = TITLE_SUFFIX;
@@ -40,7 +40,7 @@ const SITE_SUFFIX = TITLE_SUFFIX;
  */
 export function pageTitle(title: string): string {
   if (title.includes(SITE_NAME)) return title;
-  return title.length + SITE_SUFFIX.length <= MAX ? `${title}${SITE_SUFFIX}` : title;
+  return title.length + SITE_SUFFIX.length <= MAX_TITLE ? `${title}${SITE_SUFFIX}` : title;
 }
 
 const IST = "Asia/Kolkata";
@@ -122,7 +122,7 @@ export function indexPageTitle(f: IndexFacts): string {
   const n = f.count || "";
   if (f.close) {
     return [`${f.title} Stocks List: All ${n} Companies, Level and P/E`, `${f.title} Stocks List: ${n} Companies, Level, P/E`]
-      .find((t) => t.length <= MAX) ?? `${f.title} Stocks List: ${n} Companies`;
+      .find((t) => t.length <= MAX_TITLE) ?? `${f.title} Stocks List: ${n} Companies`;
   }
   const year = f.tradeDate?.slice(0, 4);
   return `${f.title} Stocks List${year ? ` ${year}` : ""}${n ? `: ${n} Companies` : ""}`;

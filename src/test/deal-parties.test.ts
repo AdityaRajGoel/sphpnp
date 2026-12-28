@@ -80,10 +80,13 @@ describe("partyTitle and partyDescription", () => {
     expect(partyTitle("SBI Mutual Fund")).toBe("SBI Mutual Fund: Bulk and Block Deals | Rajat Finance");
   });
 
-  it("trims a long name so the title stays within 60 characters", () => {
-    const t = partyTitle("CULLINAN OPPRTS FUND VCC CULLINAN OPPORTUNITIES INCORPORATED VCC SUB FUND 1");
-    expect(t.length).toBeLessThanOrEqual(60);
-    expect(t).toMatch(/…: Bulk and Block Deals \| Rajat Finance$/);
+  it("gives up the brand, then a word, before it cuts the name", () => {
+    expect(partyTitle("GRAVITON RESEARCH CAPITAL LLP")).toBe("GRAVITON RESEARCH CAPITAL LLP: Bulk and Block Deals");
+    expect(partyTitle("GOLDMAN SACHS BANK EUROPE SE - ODI OFFSHORE")).toBe("GOLDMAN SACHS BANK EUROPE SE - ODI OFFSHORE: Bulk Deals");
+  });
+
+  it("cuts a very long name at a word, within 60 characters", () => {
+    expect(partyTitle("CULLINAN OPPRTS FUND VCC CULLINAN OPPORTUNITIES INCORPORATED VCC SUB FUND 1")).toBe("CULLINAN OPPRTS FUND VCC CULLINAN…: Bulk Deals");
   });
 
   it("keeps the description in the 110-160 range for short and long names", () => {

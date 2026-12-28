@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { allPages } from "../../supabase/functions/_shared/paging";
-import { TITLE_SUFFIX } from "@/config/brand";
 import { dealValueCr } from "@/lib/deals";
+import { MAX_TITLE, cutAtWord, pageTitle } from "@/lib/seo-title";
 import type { Deal } from "@/lib/market-data";
 
 /**
@@ -122,14 +122,14 @@ export const croreText = (cr: number) => fixed(cr);
 /** Rupees (not crore) as crore text, for the DB's rupee sums. */
 export const rupeesAsCrore = (rupees: number) => fixed(rupees / CRORE);
 
-const TITLE_MAX = 60;
-const TITLE_TAIL = `: Bulk and Block Deals${TITLE_SUFFIX}`;
+const SHORT_TAIL = ": Bulk Deals";
 const DESCRIPTION_NAME_MAX = 32;
 
 const trimTo = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…`);
 
-/** "<Name>: Bulk and Block Deals | Rajat Finance", the name trimmed so the whole stays within 60 characters. */
-export const partyTitle = (name: string): string => `${trimTo(name, TITLE_MAX - TITLE_TAIL.length)}${TITLE_TAIL}`;
+/** "<Name>: Bulk and Block Deals | Rajat Finance" within what search results show: the brand goes first, then "and Block", then the end of the name. */
+export const partyTitle = (name: string): string =>
+  [pageTitle(`${name}: Bulk and Block Deals`), `${name}${SHORT_TAIL}`].find((t) => t.length <= MAX_TITLE) ?? `${cutAtWord(name, MAX_TITLE - SHORT_TAIL.length)}${SHORT_TAIL}`;
 
 /** A 110-160 character meta description; the name is trimmed, and figures are left out so it is right before the data loads. */
 export const partyDescription = (name: string): string =>
