@@ -11,7 +11,6 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { COMPANY_MAIN, FOLDED_STACK } from "@/lib/page-layout";
 import VisibleBreadcrumbs from "@/components/VisibleBreadcrumbs";
 import FAQ from "@/components/FAQ";
-import NotFound from "@/pages/NotFound";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,6 +41,7 @@ import KeyMetricsGrid from "@/components/stock/KeyMetricsGrid";
 import LatestResults from "@/components/stock/LatestResults";
 import LegalWatch from "@/components/stock/LegalWatch";
 import NewsFilingsTimeline from "@/components/stock/NewsFilingsTimeline";
+import OffListStock from "@/components/stock/OffListStock";
 import PledgeTrend from "@/components/stock/PledgeTrend";
 import RedFlagsCard from "@/components/stock/RedFlagsCard";
 import SebiActionsList from "@/components/stock/SebiActionsList";
@@ -112,7 +112,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
   });
 
   const loading = security.isLoading || history.isLoading || actionsQuery.isLoading || st.loading;
-  if (!loading && (!security.data || !s)) return <NotFound />;
+  if (!loading && (!security.data || !s)) return <OffListStock symbol={symbol} last={bars.at(-1) ?? null} />;
 
   const sec = security.data;
   const name = sec?.name ?? symbol;

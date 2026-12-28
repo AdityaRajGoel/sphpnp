@@ -379,7 +379,6 @@ const ASIA: Record<string, string> = {
   "8869.KL": "Southeast Asia's largest aluminium maker. Based in Selangor.",
   "6947.KL": "Malaysia's largest mobile operator, formed when Celcom and Digi merged in 2022.",
   "3182.KL": "Runs casinos and resorts in Malaysia, Singapore and the United States, and owns palm oil estates.",
-  "^SET.BK": "Follows every share on the Stock Exchange of Thailand.",
   THD: "A fund listed in New York that holds large and medium-sized Thai companies, priced in dollars.",
   "DELTA.BK": "Makes power supplies and electric car parts. A subsidiary of Delta Electronics of Taiwan.",
   "PTT.BK": "Thailand's state-controlled oil and gas company, with fuel stations and refineries. Based in Bangkok.",

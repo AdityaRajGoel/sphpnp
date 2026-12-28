@@ -122,3 +122,14 @@ describe("instrument pages", () => {
     for (const m of MARKETS) for (const i of m.groups.find((g) => g.id === "companies")?.items ?? []) expect(i.sector, i.symbol).toBeTruthy();
   });
 });
+
+describe("indices that come with the latest day only", () => {
+  // The Thai one had a link on eleven pages and no page behind it (28 Dec 2026).
+  it("are listed on their market's page, and nothing links to a page of their own", () => {
+    const noted = MARKETS.flatMap((m) => m.groups).filter((g) => /latest day only/.test(g.note ?? ""));
+    expect(noted.length).toBeGreaterThanOrEqual(3);
+    const indices = noted.flatMap((g) => g.items).filter((i) => i.kind === "index");
+    expect(indices.map((i) => i.symbol)).toContain("^SET.BK");
+    expect(indices.filter((i) => instrumentPath(i.symbol)).map((i) => i.symbol)).toEqual([]);
+  });
+});

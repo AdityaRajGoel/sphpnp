@@ -13,6 +13,7 @@ import { isPrerender } from "@/lib/prerender";
 import { MAX_ROWS, SCREENS, SCREEN_GROUPS, screenById, type ScreenDef, type ScreenRow } from "@/lib/screens";
 import NotFound from "@/pages/NotFound";
 import { AutoTerm } from "@/components/ui/term";
+import { INDEX_SYMBOLS } from "@/lib/fo-contracts";
 
 const STALE_MS = 10 * 60_000;
 const PREVIEW_ROWS = 5;
@@ -24,7 +25,8 @@ function useScreen(def: ScreenDef, capture = false) {
   return useQuery({ queryKey: ["screen", def.id], queryFn: () => def.load(qc), staleTime: STALE_MS, enabled: capture || !isPrerender() });
 }
 
-const stockLink = (r: ScreenRow, className: string) => (r.symbol ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className={className}>{r.symbol}</Link> : <span className={className}>{r.name}</span>);
+/** An index future is a row in the open-interest screens too, and has no stock page. */
+const stockLink = (r: ScreenRow, className: string) => (r.symbol && !INDEX_SYMBOLS.has(r.symbol) ? <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className={className}>{r.symbol}</Link> : <span className={className}>{r.name ?? r.symbol}</span>);
 
 function ScreenCard({ def }: { def: ScreenDef }) {
   const q = useScreen(def);

@@ -83,8 +83,8 @@ const items = (rows: [string, string][], kind?: ItemKind): MarketItem[] => rows.
 const perUnit = (rows: [string, string, string][]): MarketItem[] => rows.map(([symbol, name, unit]) => ({ symbol, name, unit }));
 /** Funds sit among the indices but are priced in money. */
 const FUND = /\bETF\b/;
-/** Yahoo gives these three the latest day and no history, which is a row in a table and not enough for a page. */
-const LATEST_ONLY = new Set(["DFMGI.AE", "FADGI.FGI", "^TASI.SR"]);
+/** Yahoo gives these four the latest day and no history, which is a row in a table and not enough for a page. */
+const LATEST_ONLY = new Set(["DFMGI.AE", "FADGI.FGI", "^TASI.SR", "^SET.BK"]);
 const indices = (rows: MarketItem[]): MarketGroup => ({
   id: "indices", title: "Indices", items: rows.map((r) => (r.kind || FUND.test(r.name) ? r : { ...r, kind: "index" })),
 });
