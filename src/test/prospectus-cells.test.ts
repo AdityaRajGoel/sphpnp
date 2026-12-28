@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { agreedBoard, agreedCases, type PageTable, parseTables, type TableCell } from "../../supabase/functions/_shared/prospectus-cells";
-import type { ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
+import { cellValue, type ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
 
 /* Ruled tables as scripts/prospectus-tables.py writes them. Every company, person and number here is invented. */
 
@@ -12,6 +12,17 @@ const KIRAN = boardRow("Kiran Mehta", "Whole-Time Director", "02345678", "34, Hi
 const SUNIL = boardRow("Sunil Rao", "Independent Director", "03456789", "56, Park Lane");
 const MEERA = boardRow("Meera", "Independent", "04567890", "78, Garden Row");
 const names = (tables: PageTable[]) => parseTables(tables).directors.map((d) => `${d.name}: ${d.designation}`);
+
+describe("a cell of the cases table", () => {
+  it("reads a figure through its footnote marks", () => {
+    expect(["12*^", "3(1)", "Nil#", "1,234.50(ii)*", "N.A.", "Pending"].map(cellValue)).toEqual([12, 3, 0, 1234.5, null, undefined]);
+  });
+  it("gets past a long rule of marks at once", () => {
+    const start = performance.now();
+    expect(cellValue(`${"*".repeat(28)}a`)).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(50);
+  });
+});
 
 describe("the board table", () => {
   it("carries on over the page, joining a name cut in two", () => {

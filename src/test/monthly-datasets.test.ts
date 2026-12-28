@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { aumMix, categoriesOfMonth, fpiClassSeries, lakhCrore, netFlowByMonth, type MfCategoryRow, type FpiMonthlyRow } from "@/lib/monthly-datasets";
-import { amfiGroup, amfiReportUrl, num, parseAmfiMonthlyGrid, parseAmfiSip, parseCdslAccounts, parseFpiMonthly } from "../../supabase/functions/_shared/monthly-datasets";
+import { amfiGroup, amfiReportUrl, num, parseAmfiMonthlyGrid, parseAmfiSip, parseCdslAccounts, parseFpiMonthly, tableRows } from "../../supabase/functions/_shared/monthly-datasets";
 
 const dir = "src/test/fixtures/monthly/";
 const grid = (name: string) => JSON.parse(readFileSync(`${dir}${name}`, "utf-8"));
@@ -149,7 +149,17 @@ describe("parseFpiMonthly", () => {
   });
 });
 
+describe("tableRows", () => {
+  it("decodes an entity once, so a written-out &lt; stays as written", () => {
+    expect(tableRows("<table><tr><td>A &amp;lt; B</td><td>C &amp; D</td></tr></table>")).toEqual([["A &lt; B", "C & D"]]);
+  });
+});
+
 describe("parseCdslAccounts", () => {
+  it("does not read a figure out of a script, however its end tag is spaced", () => {
+    const update = "CDSL Update Date : 30-Nov-2026", accounts = (n: string) => `Investor accounts (Excluding closed accounts) ${n}`;
+    expect(parseCdslAccounts(`${update} <script>${accounts("11,11,11,111")}</script > ${accounts("19,84,25,004")}`)?.accounts).toBe(198425004);
+  });
   it("reads the update date and investor accounts", () => {
     expect(parseCdslAccounts(html("cdsl-our-business-2026-11.html"))).toEqual({ depository: "CDSL", as_of: "2026-11-30", accounts: 198425004 });
   });

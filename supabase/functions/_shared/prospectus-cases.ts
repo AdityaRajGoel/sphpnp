@@ -34,7 +34,7 @@ const HEADINGS: Array<[Measure, RegExp]> = [
   ["criminal", /Criminal/i], ["tax", /\bTax(?:ation)?\b/i], ["regulatory", /Statutory|Regulatory/i], ["disciplinary", /Discipli/gi],
   ["civil", /\bCivil\b|Other material/i], ["other", /\bOther\b(?! material)/gi], ["amount", /Aggregate|Amount/gi],
 ];
-const FOOTNOTE = /(?:[*^#@$&~!%\u2020]+|\(\w{1,3}\))+$/;
+const FOOTNOTE = /(?:[*^#@$&~!%\u2020]|\(\w{1,3}\))+$/;
 const NOTHING = /^(?:nil|-+|\u2013|\u2014)$/i;
 const UNKNOWN = /^(?:n\.?\/?a\.?|\[\u25cf\]|unascertainable|unquantifiable)$/i;
 const NUMBER = /^\d[\d,]*(?:\.\d+)?$/;

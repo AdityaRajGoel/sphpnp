@@ -88,7 +88,7 @@ export const columnsWithData = (columns: MoverColumn[], movers: MoverFigures[]):
 /** The list's intro, without the volume and value promise when the data carries none. */
 export const moverDescription = (list: Pick<MoverListConfig, "description" | "columns">, movers: MoverFigures[]): string =>
   movers.length > 0 && columnsWithData(list.columns, movers).length === 0
-    ? list.description.replace(/ and traded value\./, ".").replace(/price, volume/, "price and change").replace(/price and change\./, "price and change.")
+    ? list.description.replace(/ and traded value\./, ".").replace(/price, volume/, "price and change")
     : list.description;
 
 /** "28 Sep 2026, 4:00 pm" in IST, whatever the visitor's clock. */

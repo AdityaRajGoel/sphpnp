@@ -113,10 +113,10 @@ export function parseAmfiMonthlyGrid(grid: Grid): AmfiMfRow[] {
 // ---------------------------------------------------------------------------
 
 const decode = (s: string) =>
-  s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&#x20B9;|&#8377;/g, "₹");
+  s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&#x20B9;|&#8377;/g, "₹").replace(/&amp;/g, "&");
 const cellText = (html: string) => clean(decode(html.replace(/<[^>]+>/g, " ")));
 const textOf = (html: string) =>
-  clean(decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")));
+  clean(decode(html.replace(/<script[\s\S]*?<\/script[^>]*>|<style[\s\S]*?<\/style[^>]*>/gi, " ").replace(/<[^>]+>/g, " ")));
 
 export function tableRows(tableHtml: string): string[][] {
   return (tableHtml.match(/<tr[\s\S]*?(?=<tr|<\/table)/gi) ?? [])
