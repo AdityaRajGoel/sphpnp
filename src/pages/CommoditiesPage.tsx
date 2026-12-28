@@ -233,6 +233,8 @@ export default function CommoditiesPage() {
         <p className="mt-8 text-xs text-muted-foreground">
           MCX quotes from MCX's market watch (Economic Times if that is unavailable); international closes from EODHD and Yahoo Finance; energy spot prices from the US EIA via FRED. Market data, not investment advice. See also{" "}
           <a href="#research" className="underline underline-offset-4 hover:text-secondary">ten-year commodity research</a>,{" "}
+          <Link to="/commodities/mandi-prices" className="underline underline-offset-4 hover:text-secondary">mandi prices</Link>,{" "}
+          <Link to="/global-markets/commodities/oil-supply" className="underline underline-offset-4 hover:text-secondary">world oil supply</Link>,{" "}
           <Link to="/indices" className="underline underline-offset-4 hover:text-secondary">NSE indices</Link> and{" "}
           <Link to="/global-markets" className="underline underline-offset-4 hover:text-secondary">global markets</Link>.
         </p>

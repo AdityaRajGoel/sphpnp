@@ -12,7 +12,7 @@ import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, scr
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
-import { countryTabRoutes, fetchWorldStocks, worldListRoutes, worldRoutes, worldSectorRoutes, writeWorldStockPages } from './lib/world-routes.mjs';
+import { assetTabRoutes, countryTabRoutes, fetchWorldStocks, worldInvestorRoutes, worldListRoutes, worldRoutes, worldSectorRoutes, writeWorldStockPages } from './lib/world-routes.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -42,6 +42,7 @@ const routes = [
   ...MARKET_MOVER_ROUTES,
   '/market-pulse',
   '/commodities',
+  '/commodities/mandi-prices',
   '/fii-dii-data',
   '/bulk-block-deals',
   '/surveillance',
@@ -50,6 +51,11 @@ const routes = [
   '/economy',
   '/economy/rates',
   '/economy/calendar',
+  '/economy/reserves',
+  '/economy/growth',
+  '/economy/inflation',
+  '/economy/industry',
+  '/economy/jobs',
   '/regulatory-updates',
   '/updates',
   '/results-calendar',
@@ -109,7 +115,7 @@ const routes = [
 const ERROR_ROUTE = '/404';
 
 // Two levels deep like a company's page, but lists: an empty results week is a page, not a failure.
-const WORLD_LIST_PAGES = new Set([...worldSectorRoutes(), ...worldListRoutes(), ...countryTabRoutes()]);
+const WORLD_LIST_PAGES = new Set([...worldSectorRoutes(), ...worldListRoutes(), ...countryTabRoutes(), ...assetTabRoutes(), ...worldInvestorRoutes()]);
 
 // Bounded on purpose. Two flakes in four back-to-back 169-route runs - a
 // capture in neither state on ABB, a `ProtocolError: Runtime.callFunctionOn

@@ -7,6 +7,7 @@
 //   {"step":"history"}      the same for the other companies in world_stocks: the stalest batch
 //   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed, US debt,
 //                           and ships through the sea routes once SHIPPING_FEED=on
+//   {"step":"supply"}       oil (EIA), crops (USDA), the Bitcoin network, India's reserves (RBI) and mandi prices (Agmarknet)
 //
 // Protected by SYNC_SECRET; writes use the service-role key. What each step stores is
 // worked out in _shared/world-stats.ts, world-company.ts and world-reports.ts.
@@ -23,8 +24,9 @@ import { parseShipping, SHIPPING_SOURCE, shippingUrl } from "../_shared/shipping
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES, type MonthlyRate } from "../_shared/world-reports.ts";
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
+import { syncSupply } from "./supply.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
-import { longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
+import { fillMonths, hasMissingMonth, longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
 import { fetchQuoteSummary, fetchTimeseries, getYahooCrumb } from "../_shared/yahoo.ts";
 import { chunks, fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
 
@@ -60,9 +62,13 @@ const isoDaysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).to
 type Series = { raw: unknown; daily: DailyPoint[]; monthly: DailyPoint[]; currency: string | null };
 async function fetchSeries(symbols: string[]): Promise<Map<string, Series>> {
   const [daily, monthly] = [await fetchCharts(symbols, "1y", "1d"), await fetchCharts(symbols, "10y", "1mo")];
+  const months = new Map(symbols.map((symbol) => [symbol, chartPoints(monthly.get(symbol)).points]));
+  const gappy = symbols.filter((symbol) => hasMissingMonth(months.get(symbol)!));
+  const long = gappy.length > 0 ? await fetchCharts(gappy, "10y", "1d") : new Map<string, unknown>();
   return new Map(symbols.map((symbol) => {
     const year = chartPoints(daily.get(symbol));
-    return [symbol, { raw: daily.get(symbol), daily: year.points, monthly: chartPoints(monthly.get(symbol)).points, currency: year.currency }];
+    const bars = long.has(symbol) ? fillMonths(months.get(symbol)!, chartPoints(long.get(symbol)).points) : months.get(symbol)!;
+    return [symbol, { raw: daily.get(symbol), daily: year.points, monthly: bars, currency: year.currency }];
   }));
 }
 
@@ -270,24 +276,31 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
       observation.recordFailure(name, 1);
     }
   };
+  // Several reports share an instrument's row (Bitcoin has positions and a mood), so each is laid over what the row holds.
+  const { data: rowsHeld, error: heldError } = await db.from(TABLE).select("symbol,extra").not("extra", "is", null);
+  if (heldError) throw new Error(heldError.message);
+  const extras = new Map(((rowsHeld ?? []) as { symbol: string; extra: object }[]).map((r) => [r.symbol, r.extra]));
   const extra = (symbol: string, reports: object) => {
     const instrument = bySymbol.get(symbol);
-    return instrument ? [{ ...identity(instrument), extra: reports, extra_at: new Date().toISOString() }] : [];
+    if (!instrument) return [];
+    extras.set(symbol, { ...extras.get(symbol), ...reports });
+    return [{ ...identity(instrument), extra: extras.get(symbol), extra_at: new Date().toISOString() }];
   };
 
   await attempt("futures positions", async () => {
     const weeks = parsePositions(JSON.parse(await readReport(positionsUrl(isoDaysAgo(POSITION_WEEKS * 7)))));
-    // Gas in storage sits on the same row as natural gas's positions, so the two are written together.
-    const gas = await readReport("https://ir.eia.gov/ngs/wngsr.json").then(parseGasStorage).catch(() => null);
-    if (!gas) failed.push("gas storage");
-    return { table: TABLE, key: "symbol", rows: Object.entries(CFTC_CONTRACTS).flatMap(([symbol, code]) => (weeks.has(code) ? extra(symbol, { positions: weeks.get(code), ...(symbol === "NG=F" && gas ? { gas } : {}) }) : [])) };
+    return { table: TABLE, key: "symbol", rows: Object.entries(CFTC_CONTRACTS).flatMap(([symbol, code]) => (weeks.has(code) ? extra(symbol, { positions: weeks.get(code) }) : [])) };
+  });
+  await attempt("gas storage", async () => {
+    const gas = parseGasStorage(await readReport("https://ir.eia.gov/ngs/wngsr.json"));
+    return { table: TABLE, key: "symbol", rows: gas ? extra("NG=F", { gas }) : [] };
   });
   await attempt("fear and greed", async () => {
     const mood = parseMood(JSON.parse(await readReport("https://api.alternative.me/fng/?limit=400")));
     return { table: TABLE, key: "symbol", rows: mood.length > 0 ? extra("BTC-USD", { mood }) : [] };
   });
   for (const measure of Object.keys(RATE_SERIES) as (keyof typeof RATE_SERIES)[]) {
-    await attempt(`interest rates ${measure}`, async () => {
+    await attempt(`OECD ${RATE_SERIES[measure]}`, async () => {
       const since = `${new Date().getUTCFullYear() - RATE_YEARS}-01`;
       const rows = parseOecdRates(await readReport(oecdRatesUrl(measure, ["IND", ...WORLD_BANK_COUNTRIES], since)));
       return { table: "macro_monthly", key: "series,period,source", rows: rows.map((r) => ({ ...r, source: "oecd", fetched_at: new Date().toISOString() })) };
@@ -312,7 +325,7 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
   return { written, failed, blocked: written === 0 };
 }
 
-const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { stocks: syncStocks, prices: syncPrices, history: syncHistory, companies: syncCompanies, reports: syncReports };
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { stocks: syncStocks, prices: syncPrices, history: syncHistory, companies: syncCompanies, reports: syncReports, supply: syncSupply };
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {

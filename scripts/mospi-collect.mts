@@ -1,48 +1,15 @@
-// MoSPI's macro API (api.mospi.gov.in) only negotiates legacy TLS
-// renegotiation, which Deno's TLS stack on Supabase refuses - so this runs in
-// GitHub Actions (Node allows it with SSL_OP_LEGACY_SERVER_CONNECT; the
-// certificate is still verified) and posts the headline series to
-// sync-market-data as `macro_ingest`.
+// Headline CPI, IIP and WPI by month from MoSPI's API, posted to sync-market-data as
+// `macro_ingest`. Runs in Node (see lib/mospi.mts for why Deno cannot connect).
 //
 // Run: node --experimental-strip-types scripts/mospi-collect.mts
 // Env: SUPABASE_ANON_KEY, SYNC_SECRET (as in the other sync workflows).
 
-import https from "node:https";
-import crypto from "node:crypto";
 import { parseMospi, withYoy, type MacroMonthly } from "../supabase/functions/_shared/market-extra.ts";
+import { getJson as get, rowsOf } from "./lib/mospi.mts";
 
 // Overridable so the same collector can feed the self-hosted stack (infra/vps/jobs/mospi.sh).
 const FUNCTION_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-market-data";
-const agent = new https.Agent({ secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT });
-
-function get(url: string): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const req = https.get(url, { agent, headers: { "User-Agent": "Mozilla/5.0 (sphpnp macro collector)", Accept: "application/json" }, timeout: 30_000 }, (res) => {
-      let body = "";
-      res.on("data", (c) => (body += c));
-      res.on("end", () => {
-        if ((res.statusCode ?? 500) >= 400) return reject(new Error(`HTTP ${res.statusCode} for ${url}`));
-        try { resolve(JSON.parse(body)); } catch { reject(new Error(`not JSON from ${url}`)); }
-      });
-    });
-    req.on("timeout", () => req.destroy(new Error(`timeout for ${url}`)));
-    req.on("error", reject);
-  });
-}
-
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Every page of one query. */
-async function allPages(base: string): Promise<{ data: unknown[] }> {
-  const data: unknown[] = [];
-  for (let page = 1; page <= 30; page++) {
-    const res = await get(`${base}&limit=100&page=${page}`) as { data?: unknown[]; meta_data?: { totalPages?: number } };
-    data.push(...(res.data ?? []));
-    if (!res.meta_data?.totalPages || page >= res.meta_data.totalPages) break;
-    await sleep(800);
-  }
-  return { data };
-}
 
 const year = new Date().getUTCFullYear();
 const years = [year - 2, year - 1, year];
@@ -57,10 +24,10 @@ const report: Record<string, number | string> = {};
 // CPI 2024 lives at getCPIData (not getCPIIndex) and rejects a limit under 10.
 for (const y of years) {
   for (const [kind, url] of [
-    ["iip", `https://api.mospi.gov.in/api/iip/getIIPMonthly?base_year=2022-23&year=${y}&type=General&Format=JSON`],
+    ["iip", `iip/getIIPMonthly?base_year=2022-23&year=${y}&type=General`],
   ] as const) {
     try {
-      const parsed = parseMospi(await allPages(url), kind);
+      const parsed = parseMospi({ data: await rowsOf(url) }, kind);
       rows.push(...parsed);
       report[`${kind} ${y}`] = parsed.length;
     } catch (e) {

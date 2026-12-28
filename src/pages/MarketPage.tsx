@@ -16,7 +16,6 @@ import CryptoMood from "@/components/world/CryptoMood";
 import CryptoRules, { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
 import FundsAbroad from "@/components/world/FundsAbroad";
-import { WorldYields } from "@/components/world/InterestRates";
 import MarketChart from "@/components/world/MarketChart";
 import MarketDepth from "@/components/world/MarketDepth";
 import MarketHours, { MarketStatusLine } from "@/components/world/MarketHours";
@@ -171,7 +170,6 @@ export default function MarketPage() {
         )}
 
         <FundsAbroad market={market} />
-        {market.slug === "bonds" && <WorldYields />}
         {market.slug === "crypto" && <CryptoSections />}
         {market.slug === "commodities" && <Shipping />}
 

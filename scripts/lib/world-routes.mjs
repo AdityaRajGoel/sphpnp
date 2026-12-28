@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { MARKETS, instrumentPath } from '../../supabase/functions/_shared/market-catalog.ts';
+import { ASSET_TABS, MARKETS, instrumentPath } from '../../supabase/functions/_shared/market-catalog.ts';
+import { INVESTORS } from '../../supabase/functions/_shared/investors.ts';
 import { STOCK_SOURCES, WORLD_SECTORS } from '../../supabase/functions/_shared/world-stocks.ts';
 import { escapeHtml, fillShell, pages } from './lite-stock-page.mjs';
 import { routeToFilePath } from './route-paths.mjs';
@@ -14,7 +15,7 @@ const TITLE_MAX = 60;
 const HOME = '/global-markets';
 
 /** The pages under /global-markets that are about the whole world. */
-export const WORLD_PAGES = ['screener', 'movers', 'sectors', 'results', 'compare', 'compare-companies', 'invest'].map((p) => `${HOME}/${p}`);
+export const WORLD_PAGES = ['screener', 'movers', 'sectors', 'results', 'investors', 'economy', 'compare', 'compare-companies', 'invest'].map((p) => `${HOME}/${p}`);
 export const worldSectorRoutes = () => WORLD_SECTORS.map((s) => `${HOME}/sectors/${s.slug}`);
 
 /** The slugs of LISTS in src/lib/world-stocks.ts, read as text; a test holds them together. */
@@ -31,7 +32,11 @@ export const countryTabRoutes = () => MARKETS.flatMap((m) => [
   ...(m.worldBank ? ['economy'] : []),
 ].map((tab) => `${HOME}/${m.slug}/${tab}`));
 
-export const worldRoutes = () => [...WORLD_PAGES, ...worldSectorRoutes(), ...worldListRoutes(), ...countryTabRoutes()];
+/** /global-markets/commodities/oil-supply and so on: the pages beside an asset class's overview. */
+export const assetTabRoutes = () => Object.entries(ASSET_TABS).flatMap(([market, tabs]) => tabs.map((t) => `${HOME}/${market}/${t.slug}`));
+export const worldInvestorRoutes = () => INVESTORS.map((i) => `${HOME}/investors/${i.slug}`);
+
+export const worldRoutes = () => [...WORLD_PAGES, ...assetTabRoutes(), ...worldInvestorRoutes(), ...worldSectorRoutes(), ...worldListRoutes(), ...countryTabRoutes()];
 
 const COLUMNS = 'symbol,market,slug,name,sector,price,currency,price_inr,day,as_of,cap_inr,pe';
 const MARKET_OF = new Map(MARKETS.map((m) => [m.slug, m]));

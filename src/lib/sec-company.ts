@@ -2,13 +2,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { RecordYear } from "../../supabase/functions/_shared/sec-accounts";
 import type { SecFiling } from "../../supabase/functions/_shared/sec-filings";
+import type { SalesPart, SalesSplit } from "../../supabase/functions/_shared/sec-sales";
 
-export type { RecordYear, SecFiling };
-export type SecCompany = { years: RecordYear[] | null; filings: SecFiling[] | null };
+export type { RecordYear, SalesPart, SalesSplit, SecFiling };
+export type SecCompany = { years: RecordYear[] | null; filings: SecFiling[] | null; sales: SalesSplit | null };
 
 /** Null before the first run has reached the company. */
 export async function getSecCompany(symbol: string): Promise<SecCompany | null> {
-  const { data, error } = await supabase.from("sec_companies" as never).select("years,filings").eq("symbol", symbol).maybeSingle();
+  const { data, error } = await supabase.from("sec_companies" as never).select("years,filings,sales").eq("symbol", symbol).maybeSingle();
   if (error) throw new Error(error.message);
   return data as SecCompany | null;
 }

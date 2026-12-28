@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MARKETS, MARKET_TABS } from "@/lib/market-pages";
+import { ASSET_TABS, MARKETS, MARKET_TABS } from "@/lib/market-pages";
 import { SCREENS } from "@/lib/screens";
 import { LISTS, hasStocks, listHref, sectorHref } from "@/lib/world-stocks";
 import { PARTY_INDEX_ROUTE } from "../../scripts/lib/deal-party-routes.mjs";
 import { MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from "../../scripts/lib/market-list-routes.mjs";
-import { countryTabRoutes, worldListRoutes, worldRoutes, worldSectorRoutes } from "../../scripts/lib/world-routes.mjs";
+import { assetTabRoutes, countryTabRoutes, worldInvestorRoutes, worldListRoutes, worldRoutes, worldSectorRoutes } from "../../scripts/lib/world-routes.mjs";
+import { INVESTORS } from "../../supabase/functions/_shared/investors";
 import { WORLD_SECTORS } from "../../supabase/functions/_shared/world-stocks";
 
 /*
@@ -50,12 +51,20 @@ describe("routes and the files behind them", () => {
     expect(new Set(worldRoutes()).size).toBe(worldRoutes().length);
   });
 
+  it("gives every page beside an asset class, and every investor, a route and a file", () => {
+    const app = read("src/App.tsx");
+    const routes = assetTabRoutes();
+    expect(routes).toEqual(Object.entries(ASSET_TABS).flatMap(([market, tabs]) => tabs.map((t) => `/global-markets/${market}/${t.slug}`)));
+    for (const route of routes) expect(app).toContain(`path="${route}"`);
+    expect(worldInvestorRoutes()).toEqual(INVESTORS.map((i) => `/global-markets/investors/${i.slug}`));
+  });
+
   // A new kind of page ("/screens/:id") has to be added to the prerender script and the
   // sitemap by hand; this fails until someone says where its files come from.
   it("knows where the files for every kind of page come from", () => {
     const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/:-]*\/):[a-z]+"/g);
     const built: Record<string, string> = {
-      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/global-markets/sectors/": "worldSectorRoutes", "/global-markets/lists/": "worldListRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
+      "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/global-markets/sectors/": "worldSectorRoutes", "/global-markets/investors/": "worldInvestorRoutes", "/global-markets/lists/": "worldListRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
       "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/screens/": "screenRoutes",
       "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
     };

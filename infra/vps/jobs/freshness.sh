@@ -118,10 +118,23 @@ Foreign markets - company accounts|select max(company_at) from world_instruments
 Foreign markets - 95% of instruments current|select percentile_disc(0.05) within group (order by (stats->>'as_of')::date) from world_instruments where stats is not null|12
 US company filings (SEC)|select max(filings_at) from sec_companies|3
 US company yearly record (SEC, weekly)|select max(years_at) from sec_companies|9
+US company sales splits (SEC, new yearly reports)|select max(sales_at) from sec_companies|45
 Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
 Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
 US government debt (US Treasury)|select max(period) from macro_monthly where series = 'USDEBT'|7
 US bonds held abroad (US Treasury, monthly)|select max(period) from macro_monthly where series = 'USHOLDER:Grand Total'|110
+Real exchange rates (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDREER:%'|100
+World oil balance (US EIA, monthly, four months behind)|select max(as_of) from market_reports where key = 'oil-supply'|165
+World crops (USDA, monthly)|select max(as_of) from market_reports where key = 'farm-supply'|45
+Bitcoin network|select max(as_of) from market_reports where key = 'bitcoin-network'|3
+Companies that hold crypto (SEC, quarterly)|select max(as_of) from market_reports where key = 'crypto-holders'|170
+Large investors' forms (SEC, quarterly)|select percentile_disc(0.25) within group (order by as_of) from market_reports where key like 'investor:%'|145
+India's foreign exchange reserves (RBI, weekly)|select max(period) from macro_monthly where series = 'RBIFX:TOTAL'|21
+India's GDP in detail (MoSPI, quarterly)|select max(as_of) from market_reports where key = 'india-growth'|260
+India's prices in detail (MoSPI, monthly)|select max(as_of) from market_reports where key = 'india-prices'|85
+India's industrial output in detail (MoSPI, monthly)|select max(as_of) from market_reports where key = 'india-industry'|105
+India's unemployment (MoSPI, monthly)|select max(as_of) from market_reports where key = 'india-jobs'|90
+Mandi prices (Agmarknet)|select max(price_date) from mandi_prices|7
 Ships through the sea routes (IMF, weekly)|select coalesce(max(period), current_date) from macro_monthly where source = 'portwatch'|21
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165

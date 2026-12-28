@@ -5,7 +5,8 @@
 // src/test/economy-feeds.test.ts.
 //
 // Body: { dataset: "rbi-press" | "rbi-notifications" | "sebi" | "nse-circulars" | "rbi-reference-rates"
-//   | "fbil-tbill" | "fbil-mibor", body: string }
+//   | "fbil-tbill" | "fbil-mibor" | "india-economy", body: string }
+// "india-economy" carries the finished reports of scripts/india-economy.mts (-> market_reports).
 // Protected by SYNC_SECRET; writes use the service-role key.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -13,6 +14,7 @@ import {
   isMonetaryPolicyStatement, parseFbilMibor, parseFbilTbill, parseNseCirculars, parseRbiRss, parseReferenceRates, parseSebiRss,
   type RegulatoryUpdate,
 } from "../_shared/economy-feeds.ts";
+import { reportRow } from "../_shared/india-economy.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -57,6 +59,15 @@ Deno.serve(async (req) => {
       const { error } = await supabase.from(name).upsert(rows, { onConflict: key });
       if (error) throw new Error(error.message);
       return json({ ok: true, dataset, rows: rows.length });
+    }
+
+    if (dataset === "india-economy") {
+      const posted: unknown = JSON.parse(body);
+      const rows = (Array.isArray(posted) ? posted : []).flatMap((r: { key?: unknown; data?: unknown }) => reportRow(r?.key, r?.data) ?? []);
+      if (rows.length === 0) return json({ error: "india-economy: no whole report in the body" }, 502);
+      const { error } = await supabase.from("market_reports").upsert(rows.map((r) => ({ ...r, fetched_at: new Date().toISOString() })), { onConflict: "key" });
+      if (error) throw new Error(error.message);
+      return json({ ok: true, dataset, stored: rows.map((r) => `${r.key} ${r.as_of}`) });
     }
 
     const parse = FEEDS[dataset];

@@ -28,14 +28,16 @@ const VisibleBreadcrumbs = ({ items, className = "", inset = false }: VisibleBre
       {/* One line, never wrapped: the last crumb is often a name that loads late
           (a stock page shows "TCS" until "Tata Consultancy Services (TCS)"
           arrives), and wrapping it onto a second line shifted the whole page
-          down on phones. The last crumb truncates instead. */}
+          down on phones. The last crumb truncates instead, down to a few letters;
+          only then do the ones in the middle give way, so a long trail still
+          ends inside a 320 px screen. */}
       <ol className="flex items-center gap-1 text-sm text-muted-foreground">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           const isHome = index === 0 && item.name === "Home";
 
           return (
-            <li key={index} className={`flex items-center gap-1 ${isLast ? "min-w-0" : "shrink-0"}`}>
+            <li key={index} className={`flex items-center gap-1 ${isLast ? "min-w-14 shrink-[999]" : isHome ? "shrink-0" : "min-w-0"}`}>
               {index > 0 && (
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
               )}
@@ -50,7 +52,7 @@ const VisibleBreadcrumbs = ({ items, className = "", inset = false }: VisibleBre
               ) : (
                 <Link
                   to={item.url}
-                  className="tap-area hover:text-secondary transition-colors truncate max-w-[200px] inline-flex items-center gap-1"
+                  className={`tap-area hover:text-secondary transition-colors truncate max-w-[200px] ${isHome ? "inline-flex items-center gap-1" : "min-w-0"}`}
                 >
                   {isHome && <Home className="w-3.5 h-3.5 flex-shrink-0" />}
                   {item.name}

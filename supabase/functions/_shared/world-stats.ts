@@ -63,6 +63,18 @@ const monthName = (n: number) => `${Math.floor(n / 12)}-${String((n % 12) + 1).p
 /** The last day of a month as a timestamp: what a month's close is dated. */
 const monthEnd = (month: string) => Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0);
 
+/** Whether a month is absent between two others. Yahoo leaves out of a futures contract's history every month that begins on a Sunday. */
+export function hasMissingMonth(monthly: DailyPoint[]): boolean {
+  const numbers = monthly.map((p) => monthNumber(monthOf(p.date)));
+  return numbers.some((n, i) => i > 0 && n - numbers[i - 1] > 1);
+}
+
+/** The same monthly bars with each absent month taken from its last daily close. Months it already had are kept as they were. */
+export function fillMonths(monthly: DailyPoint[], daily: DailyPoint[]): DailyPoint[] {
+  const months = new Map([...daily, ...monthly].map((p) => [monthOf(p.date), { ...p, date: `${monthOf(p.date)}-01` }]));
+  return [...months.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Monthly bars as closes by month, with the current month taken from the newest daily close. */
 export function monthCloses(monthly: DailyPoint[], daily: DailyPoint[]): Map<string, number> {
   const months = new Map(inOneUnit(monthly).map((p) => [monthOf(p.date), p.close]));

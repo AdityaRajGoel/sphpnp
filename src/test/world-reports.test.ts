@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl } from "../../supabase/functions/_shared/world-reports";
+import { CFTC_CONTRACTS, FUTURES_NAMES, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl } from "../../supabase/functions/_shared/world-reports";
 import { instrumentOf } from "../../supabase/functions/_shared/market-catalog";
 
 const week = (code: string, date: string, open = "100") => ({
@@ -14,8 +14,9 @@ describe("futures positions", () => {
     expect(parsed.has("084691")).toBe(false);
     expect(parsePositions({ error: true }).size).toBe(0);
   });
-  it("asks for commodities the site lists", () => {
-    for (const symbol of Object.keys(CFTC_CONTRACTS)) expect(instrumentOf(symbol)?.market.slug, symbol).toBe("commodities");
+  it("asks only for what the site has a page for, and names a contract that differs from its page", () => {
+    for (const symbol of [...Object.keys(CFTC_CONTRACTS), ...Object.keys(FUTURES_NAMES)]) expect(instrumentOf(symbol), symbol).not.toBeNull();
+    for (const [symbol] of Object.entries(CFTC_CONTRACTS).filter(([s]) => instrumentOf(s)?.market.slug === "currencies")) expect(FUTURES_NAMES[symbol], symbol).toBeTruthy();
     expect(decodeURIComponent(positionsUrl("2024-12-20"))).toContain("'088691'");
   });
 });
@@ -43,6 +44,10 @@ describe("interest rates", () => {
   it("reads each country's months, with the euro area under our code for it", () => {
     const rows = parseOecdRates([head, "X,EA20,M,IRLT,PA,2026-11,3.5591,A", "X,IND,M,IRSTCI,PA,2026-11,5.75,A", "X,TUR,M,IRLT,PA,2026-11,,M", "X,TUR,M,OTHER,PA,2026-11,1,A"].join("\n"));
     expect(rows).toEqual([{ series: "OECD10Y:EMU", period: "2026-11-01", value: 3.559 }, { series: "OECDON:IND", period: "2026-11-01", value: 5.75 }]);
+  });
+  it("reads the real exchange rate, which is an index and not a percentage", () => {
+    expect(parseOecdRates([head, "X,IND,M,CCRE,IX,2026-11,97.123,A"].join("\n"))).toEqual([{ series: "OECDREER:IND", period: "2026-11-01", value: 97.123 }]);
+    expect(oecdRatesUrl("CCRE", ["IND"], "2016-01")).toContain("/IND.M.CCRE.IX.....?");
   });
   it("finds nothing in an error page", () => {
     expect(parseOecdRates("Internal server error")).toEqual([]);

@@ -8,6 +8,7 @@ import { DataCard, Figure, Loaded, Section, monthLabel, monthYear, pct, shortDat
 import { CHART } from "@/components/markets/chart-kit";
 import { crore, fpiDaily, fpiEquityNet, macroSeries, type MacroPoint } from "@/lib/market-data";
 import { SOURCE_LABEL, currentPolicy, policyRates, regulatoryUpdates, worldBankIndia, type WorldBankPoint } from "@/lib/economy";
+import { getReport, monthName, quarterName } from "@/lib/market-reports";
 import { isPrerender } from "@/lib/prerender";
 import { stripTags } from "../../supabase/functions/_shared/html-entities";
 
@@ -18,8 +19,8 @@ const LATEST_UPDATES = 5;
 const WB = { cpi: "FP.CPI.TOTL.ZG", growth: "NY.GDP.MKTP.KD.ZG" } as const;
 
 const FAQ_ITEMS: FaqEntry[] = [
-  { q: "Where do these figures come from?", a: "Retail (CPI), wholesale (WPI) and industrial output (IIP) come from MoSPI's data service. Annual GDP growth is the World Bank's series for India. Policy rates are from the Reserve Bank of India's Monetary Policy Committee resolutions, and foreign flows are NSDL's FPI reports. Each chart names its source and the month it runs to." },
-  { q: "Why is GDP shown by year and not by quarter?", a: "Only the World Bank's annual series is loaded so far. Quarterly GDP from the National Statistical Office is not yet part of this page." },
+  { q: "Where do these figures come from?", a: "Retail (CPI), wholesale (WPI) and industrial output (IIP) come from MoSPI's data service, as do quarterly GDP and the monthly unemployment rate. Annual GDP growth is the World Bank's series for India. Policy rates are from the Reserve Bank of India's Monetary Policy Committee resolutions, and foreign flows are NSDL's FPI reports. Each chart names its source and the month it runs to." },
+  { q: "How often is GDP published?", a: "Every quarter, about two months after it ends. The growth page shows each quarter by industry and by kind of spending." },
   { q: "Why does the latest inflation figure lag the calendar?", a: "MoSPI publishes CPI around the 12th of the following month and IIP about six weeks after the month ends. The newest month is the latest MoSPI has released, not the current month." },
   { q: "What does year-on-year change mean?", a: "The index for a month compared with the same month a year earlier. It removes seasonal swings, so a month is read against the same month of the previous year." },
   { q: "Is this investment advice?", a: "No. The page reports published statistics. It does not say whether a figure is good or bad for any investment." },
@@ -52,7 +53,11 @@ export default function EconomyPage() {
   const fpi = useQuery({ queryKey: ["fpi-daily", 45], queryFn: () => fpiDaily(45), staleTime: 10 * 60_000, enabled: live });
   const updates = useQuery({ queryKey: ["regulatory-updates", "all", "", 0, LATEST_UPDATES], queryFn: () => regulatoryUpdates({ size: LATEST_UPDATES }), staleTime: 10 * 60_000, enabled: live });
 
+  const gdp = useQuery({ queryKey: ["market-report", "india-growth"], queryFn: () => getReport("india-growth"), staleTime: STALE_MS, enabled: live });
+  const jobs = useQuery({ queryKey: ["market-report", "india-jobs"], queryFn: () => getReport("india-jobs"), staleTime: STALE_MS, enabled: live });
+
   const points = macro.data ?? [];
+  const quarters = (gdp.data?.quarters ?? []).flatMap((q) => (q.real === null ? [] : [{ x: q.period, real: q.real }]));
   const growth = useMemo(() => worldBank(wb.data ?? [], WB.growth), [wb.data]);
   const annualCpi = useMemo(() => worldBank(wb.data ?? [], WB.cpi), [wb.data]);
   const policy = currentPolicy(rates.data ?? []);
@@ -63,28 +68,33 @@ export default function EconomyPage() {
   return (
     <EconomyShell
       seoTitle="India Economy: Inflation, GDP, IIP and RBI Rates"
-      seoDescription="India's economy in one place: CPI and WPI inflation, industrial output, GDP growth, RBI policy rates and foreign investor flows, with the source and date of every chart."
+      seoDescription="India's economy in one place: CPI and WPI inflation, industrial output, quarterly GDP growth, unemployment, RBI policy rates and foreign investor flows, with the source and date of every chart."
       title="India's economy, in the published numbers"
-      description="Inflation, industrial output and growth from MoSPI and the World Bank, the RBI's policy rates, and foreign investor flows. Every chart names its source and the date it runs to."
+      description="Growth, inflation, industrial output and jobs from MoSPI and the World Bank, the RBI's policy rates, and foreign investor flows. Every chart names its source and the date it runs to."
       crumbs={crumbs}
       faq={FAQ_ITEMS}
       faqTitle="India economy data: common questions"
       dataset={{ name: "India economy indicators", description: "Monthly CPI, WPI and IIP from MoSPI, annual GDP growth from the World Bank, RBI policy rates and NSDL FPI flows.", url: "https://www.sphpnp.com/economy", isBasedOn: ["https://www.mospi.gov.in", "https://data.worldbank.org/country/india", "https://www.rbi.org.in"] }}
     >
-      <Section id="inflation" title="Inflation" subtitle="Year-on-year change in retail and wholesale prices, last three years.">
+      <Section id="inflation" title="Inflation" subtitle="Year-on-year change in retail and wholesale prices, last three years." link={{ to: "/economy/inflation", label: "By item and state" }}>
         <div className="grid gap-4 md:grid-cols-2">
           <MonthlyCard title="Retail inflation (CPI, combined)" measure="Year-on-year change in the consumer price index" series="CPI (Combined)" points={points} live={live} pending={macro.isPending} isError={macro.isError} />
           <MonthlyCard title="Wholesale inflation (WPI, all commodities)" measure="Year-on-year change in the wholesale price index" series="WPI (All commodities)" points={points} live={live} pending={macro.isPending} isError={macro.isError} />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Food and core CPI are not yet loaded; the headline combined index is.</p>
       </Section>
 
-      <Section id="industry" title="Industry" subtitle="Growth in the index of industrial production against the same month a year earlier.">
+      <Section id="industry" title="Industry" subtitle="Growth in the index of industrial production against the same month a year earlier." link={{ to: "/economy/industry", label: "By industry" }}>
         <MonthlyCard title="Industrial output (IIP, general)" measure="Year-on-year growth in industrial production" series="IIP (General)" points={points} live={live} pending={macro.isPending} isError={macro.isError} />
       </Section>
 
-      <Section id="growth" title="Growth" subtitle="Annual figures from the World Bank. Quarterly GDP from the National Statistical Office is not yet loaded.">
+      <Section id="growth" title="Growth" subtitle="After removing price rises: each quarter from the statistics ministry, each year from the World Bank." link={{ to: "/economy/growth", label: "Quarter by quarter" }}>
         <div className="grid gap-4 md:grid-cols-2">
+          <DataCard title="GDP growth by quarter" measure="Per cent, against the same quarter a year earlier" source="MoSPI" asOf={quarters.length ? quarterName(quarters[quarters.length - 1].x) : null} className="md:col-span-2">
+            <Loaded live={live} query={gdp} empty={quarters.length === 0} emptyText="Quarterly growth appears after the first collection.">
+              <p className="mb-2 font-heading text-2xl font-semibold tabular-nums">{pct(quarters[quarters.length - 1]?.real, 1)}</p>
+              <TrendChart kind="bar" label="India GDP growth by quarter" data={quarters} series={[{ key: "real", name: "GDP growth", color: CHART.primary }]} formatX={quarterName} formatY={(v) => `${v}%`} height={180} zeroLine />
+            </Loaded>
+          </DataCard>
           <DataCard title="Real GDP growth" measure="Annual, per cent" source="World Bank" asOf={growth.length ? growth[growth.length - 1].x : null}>
             <Loaded live={live} query={wb} empty={growth.length === 0} emptyText="Annual GDP growth appears after the first World Bank collection.">
               <TrendChart kind="bar" label="India real GDP growth by year" data={growth} series={[{ key: "value", name: "GDP growth", color: CHART.primary }]} formatX={(x) => x} formatY={(v) => `${v}%`} height={180} zeroLine />
@@ -96,6 +106,15 @@ export default function EconomyPage() {
             </Loaded>
           </DataCard>
         </div>
+      </Section>
+
+      <Section id="jobs" title="Jobs" subtitle="People aged 15 and over who want work and have none, from the ministry's monthly survey." link={{ to: "/economy/jobs", label: "By state and age" }}>
+        <DataCard title="Unemployment" measure="Share of those working or looking for work" source="MoSPI" asOf={jobs.data ? monthName(jobs.data.period) : null}>
+          <Loaded live={live} query={jobs} empty={!jobs.data} emptyText="Unemployment appears after the first collection.">
+            <p className="mb-2 font-heading text-2xl font-semibold tabular-nums">{pct(jobs.data?.unemployment.at(-1)?.all, 1)}</p>
+            <TrendChart label="Unemployment in India by month" data={(jobs.data?.unemployment ?? []).map((m) => ({ x: m.period, all: m.all }))} series={[{ key: "all", name: "Unemployment" }]} formatX={monthName} formatY={(v) => pct(v, 1)} domain={["auto", "auto"]} height={180} />
+          </Loaded>
+        </DataCard>
       </Section>
 
       <Section id="rates" title="Money and rates" subtitle="Where the RBI's policy rates stand." link={{ to: "/economy/rates", label: "Rates and currency" }}>
@@ -135,7 +154,7 @@ export default function EconomyPage() {
           </ul>
         </Loaded>
       </Section>
-      <p className="mt-8 text-xs text-muted-foreground">Rajat Finance reports published statistics only. See <Link to="/economy/rates" className="underline underline-offset-2">rates and currency</Link> for the rupee and US yields, and the <Link to="/economy/calendar" className="underline underline-offset-2">release calendar</Link> for upcoming dates.</p>
+      <p className="mt-8 text-xs text-muted-foreground">Rajat Finance reports published statistics only. See <Link to="/economy/rates" className="underline underline-offset-2">rates and currency</Link> for the rupee and US yields, <Link to="/economy/reserves" className="underline underline-offset-2">foreign exchange reserves</Link> for what the RBI holds, and the <Link to="/economy/calendar" className="underline underline-offset-2">release calendar</Link> for upcoming dates.</p>
     </EconomyShell>
   );
 }

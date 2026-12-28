@@ -44,18 +44,25 @@ J=/opt/sphpnp/jobs/sync.sh
 # the time keeps its rows, so what is stored is always a full day. Company accounts through the night,
 # hand-picked ones every three days and the rest every fortnight (24 a call); then long-run prices for the ~530
 # hand-picked instruments, and a week's turn of the other companies. Public reports (CFTC, EIA, OECD, Fear &
-# Greed) after they have published for the day.
+# Greed) after they have published for the day; oil, crops, the Bitcoin network, India's reserves and mandi
+# prices half an hour later, each source no more often than it publishes.
 10 3  * * *     deploy flock -n /tmp/sync-world-stocks.lock $J once sync-world '{"step":"stocks"}' 170
 30 15,22 * * *  deploy flock -n /tmp/sync-world-stocks.lock $J once sync-world '{"step":"stocks"}' 170
 20 1  * * *     deploy flock -n /tmp/sync-world.lock $J loop sync-world 26
 40 3  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"prices"}' 170
 50 3  * * *     deploy flock -w 300 /tmp/sync-world.lock $J repeat sync-world 3 170 '{"step":"history"}'
 50 9  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"reports"}' 170
+20 10 * * *     deploy flock -w 300 /tmp/sync-world.lock $J once sync-world '{"step":"supply"}' 170
 # US companies at their regulator (SEC): the filings of a week's turn of them each night, and the yearly
 # accounts back to 2008 on Sundays. The SEC asks for a contact address, which SEC_USER_AGENT holds.
 10 1  * * *     deploy flock -n /tmp/sync-sec.lock $J once sync-sec '{}' 170
 40 0  * * 0     deploy flock -n /tmp/sync-sec.lock $J once sync-sec '{"step":"accounts"}' 170
-0  10 * * 1-5   deploy flock -n /tmp/mospi.lock /opt/sphpnp/jobs/mospi.sh
+# Sales by product, segment and region from each new yearly report: up to 120 a night, none most nights.
+30 1  * * *     deploy flock -w 300 /tmp/sync-sec.lock $J repeat sync-sec 2 170 '{"step":"sales"}'
+# Who holds crypto, and large investors' quarterly forms: a form already held is not read again.
+45 1  * * *     deploy flock -w 600 /tmp/sync-sec.lock $J once sync-sec '{"step":"holders"}' 170
+# The ministry publishes at 12:00 and 16:00; the morning run picks up what the evening one missed.
+0  10,18 * * 1-5 deploy flock -n /tmp/mospi.lock /opt/sphpnp/jobs/mospi.sh
 0  1  * * 2-6   deploy flock -n /tmp/sync-market-backfill.lock $J market-backfill
 
 # --- Company data and fundamentals ---

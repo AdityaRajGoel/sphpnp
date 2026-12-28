@@ -6,7 +6,7 @@ export const filingsUrl = (cik: number): string => `https://data.sec.gov/submiss
 
 /** Reports, announcements, meeting papers, offers and stakes above 5% taken to influence the company. Not the daily flow of insider forms and funding notes. */
 const KEPT = /^(?:10-K|10-Q|8-K|20-F|40-F|6-K|DEF 14A|S-1|S-4|F-1|F-4|SC TO-T|SCHEDULE 13D|SC 13D)(?:\/A)?$/;
-const YEARLY = /^(?:10-K|20-F|40-F)$/;
+export const YEARLY = /^(?:10-K|20-F|40-F)$/;
 const NEWEST = 30;
 const YEARLY_KEPT = 10;
 

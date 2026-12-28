@@ -23,6 +23,7 @@ import CryptoMood from "@/components/world/CryptoMood";
 import { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
 import Figures, { riskFigures } from "@/components/world/Figures";
+import WhereFrom from "@/components/world/WhereFrom";
 import FuturesPositions, { GasInStorage } from "@/components/world/FuturesPositions";
 import InstrumentLinks from "@/components/world/InstrumentLinks";
 import KeyFigures from "@/components/world/KeyFigures";
@@ -30,6 +31,7 @@ import MarketChart from "@/components/world/MarketChart";
 import { MarketStatusLine } from "@/components/world/MarketHours";
 import Peers from "@/components/world/Peers";
 import Performance from "@/components/world/Performance";
+import SalesBreakdown from "@/components/world/SalesBreakdown";
 import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
 import { inIndianUnits } from "@/lib/commodity-units";
@@ -41,6 +43,7 @@ import { getSecCompany, type SecCompany } from "@/lib/sec-company";
 import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
 import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
+import { FUTURES_NAMES } from "../../supabase/functions/_shared/world-reports";
 import NotFound from "@/pages/NotFound";
 
 const REFRESH_MS = 5 * 60_000;
@@ -78,6 +81,12 @@ function CompanySections({ name, market, stock, stored, sec }: CompanyProps) {
   return (
     <>
       {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
+      {sec?.sales && (
+        <section aria-labelledby="sales" className="mt-12 scroll-mt-28">
+          <SectionHeading id="sales" title="Where the sales come from" subtitle="What it sells and where, from its newest yearly report." />
+          <div className="mt-4"><SalesBreakdown name={name} sales={sec.sales} /></div>
+        </section>
+      )}
       {hasAccounts && (
         <section aria-labelledby="accounts" className="mt-12 scroll-mt-28">
           <SectionHeading id="accounts" title="Accounts" subtitle="Profit, margins, balance sheet and cash flow, newest first." />
@@ -221,7 +230,8 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
                 <div className="mt-4"><Figures label={`Risk of ${name}`} figures={risk} /></div>
               </section>
             )}
-            <ReportSections name={name} extra={stored.data?.extra ?? null} />
+            <WhereFrom symbol={instrument.item.symbol} />
+            <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
             {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>
         )}

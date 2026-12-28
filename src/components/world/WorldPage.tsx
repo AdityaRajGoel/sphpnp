@@ -31,11 +31,13 @@ type Props = {
   updatedAt?: string;
   faq?: Faq[];
   noindex?: boolean;
+  /** Where the figures come from, as a sentence; Yahoo Finance's prices when left out. */
+  source?: string;
   children: ReactNode;
 };
 
 /** The frame of the pages under /global-markets: title, section bar, content, sources. */
-export default function WorldPage({ title, seoTitle, description, lead, market = null, crumb, parent, state, stats, updatedAt, faq = [], noindex, children }: Props) {
+export default function WorldPage({ title, seoTitle, description, lead, market = null, crumb, parent, state, stats, updatedAt, faq = [], noindex, source = "Prices, company figures and results dates from Yahoo Finance, collected after each market closes.", children }: Props) {
   const crumbs = [
     { name: "Home", url: "/" },
     { name: "Global markets", url: WORLD_HREF },
@@ -53,7 +55,7 @@ export default function WorldPage({ title, seoTitle, description, lead, market =
         <WorldNav market={market} />
         {children}
         <p className="mt-10 text-xs text-muted-foreground">
-          Prices, company figures and results dates from Yahoo Finance, collected after each market closes. Market data, not investment advice. See also{" "}
+          <span>{source}</span> Market data, not investment advice. See also{" "}
           <Link to={`${WORLD_HREF}/invest`} className="underline underline-offset-4 hover:text-secondary">how to invest abroad from India</Link>.
         </p>
       </main>

@@ -516,7 +516,14 @@ export const instrumentPath = (symbol: string): string | null => {
 /** The pages every country has beside its overview. No company may take one of these as its address. */
 export const MARKET_TABS = ["stocks", "movers", "sectors", "results", "economy"] as const;
 export type MarketTab = (typeof MARKET_TABS)[number];
-export const RESERVED_SLUGS: ReadonlySet<string> = new Set<string>([...MARKET_TABS, ...INSTRUMENTS.map((i) => i.slug)]);
+/** The pages an asset class has beside its overview. A page of the site for each is in src/pages/world. */
+export const ASSET_TABS: Record<string, readonly { slug: string; label: string }[]> = {
+  commodities: [{ slug: "oil-supply", label: "Oil supply" }, { slug: "farm-supply", label: "World crops" }, { slug: "mining", label: "Mining" }, { slug: "positions", label: "Futures positions" }],
+  currencies: [{ slug: "cross-rates", label: "Cross rates" }, { slug: "real-value", label: "Real value" }, { slug: "positions", label: "Futures positions" }],
+  bonds: [{ slug: "world-yields", label: "World yields" }, { slug: "us-debt", label: "US debt" }],
+  crypto: [{ slug: "bitcoin-network", label: "Bitcoin network" }, { slug: "holders", label: "Who holds it" }],
+};
+export const RESERVED_SLUGS: ReadonlySet<string> = new Set<string>([...MARKET_TABS, ...Object.values(ASSET_TABS).flatMap((tabs) => tabs.map((t) => t.slug)), ...INSTRUMENTS.map((i) => i.slug)]);
 
 /** The page for a world-board country code ("US"), or null when it has none. */
 export const marketForCountry = (country: string | undefined): Market | null =>

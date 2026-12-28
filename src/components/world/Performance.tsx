@@ -6,7 +6,9 @@ import type { Instrument } from "@/lib/market-pages";
 import { headingOf } from "@/lib/instrument-copy";
 import { NIFTY, type Benchmark, type GrowthLine, type LongStats } from "@/lib/world-instruments";
 
-const inWords = (currency: string | null) => (currency && currency !== "INR" ? ` in ${currency === "GBp" ? "GBP" : currency.toUpperCase()}` : "");
+/** What Yahoo calls hundredths of a currency, in words. */
+const HUNDREDTHS: Record<string, string> = { GBp: "GBP", USX: "US cents" };
+const inWords = (currency: string | null) => (currency && currency !== "INR" ? ` in ${HUNDREDTHS[currency] ?? currency.toUpperCase()}` : "");
 
 /** Returns, calendar years and what ₹1 lakh became, beside the market's own index and the Nifty 50. */
 export default function Performance({ instrument, stats, benchmarks }: { instrument: Instrument; stats: LongStats; benchmarks: Benchmark[] }) {

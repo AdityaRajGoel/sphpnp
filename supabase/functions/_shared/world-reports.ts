@@ -1,8 +1,8 @@
 /**
  * Public reports shown beside the prices on the global pages: who holds US
- * commodity futures (CFTC), US gas in storage (EIA), ten-year and overnight
- * interest rates by country (OECD) and the crypto Fear & Greed index
- * (alternative.me). Pure parsing; sync-world does the network.
+ * futures (CFTC), US gas in storage (EIA), interest rates and real exchange
+ * rates by country (OECD) and the crypto Fear & Greed index (alternative.me).
+ * Pure parsing; sync-world does the network.
  */
 
 /** Yahoo symbol to the CFTC's contract code. */
@@ -10,6 +10,13 @@ export const CFTC_CONTRACTS: Record<string, string> = {
   "GC=F": "088691", "SI=F": "084691", "PL=F": "076651", "PA=F": "075651", "HG=F": "085692",
   "CL=F": "067651", "BZ=F": "06765T", "NG=F": "023651", "RB=F": "111659", "HO=F": "022651",
   "ZW=F": "001602", "ZC=F": "002602", "ZS=F": "005602", "SB=F": "080732", "KC=F": "083731", "CT=F": "033661",
+  "EURUSD=X": "099741", "GBPUSD=X": "096742", "JPY=X": "097741", "AUDUSD=X": "232741", "CAD=X": "090741", "CHF=X": "092741", "DX-Y.NYB": "098662",
+  "BTC-USD": "133741", "ETH-USD": "146021", "^GSPC": "13874A", "^NDX": "209742", "^TNX": "043602",
+};
+/** What the contract is on, where the page's own name says it another way: the yen future is on the yen, though the pair counts yen to the dollar. */
+export const FUTURES_NAMES: Record<string, string> = {
+  "EURUSD=X": "Euro", "GBPUSD=X": "British pound", "JPY=X": "Japanese yen", "AUDUSD=X": "Australian dollar", "CAD=X": "Canadian dollar", "CHF=X": "Swiss franc",
+  "DX-Y.NYB": "US Dollar Index", "^GSPC": "S&P 500", "^NDX": "Nasdaq 100", "^TNX": "US 10-year note",
 };
 
 /** A week's contracts held: all of them, then funds and other speculators, then producers and users. */
@@ -34,7 +41,7 @@ export function parsePositions(json: unknown): Map<string, Positions[]> {
   return new Map([...byCode].map(([code, weeks]) => [code, weeks.sort((a, b) => a[0].localeCompare(b[0]))]));
 }
 
-/** One set of legacy figures for sixteen contracts over two years. */
+/** One set of legacy figures for every contract over two years. */
 export function positionsUrl(since: string): string {
   const query = new URLSearchParams({
     $select: "report_date_as_yyyy_mm_dd,cftc_contract_market_code,open_interest_all,noncomm_positions_long_all,noncomm_positions_short_all,comm_positions_long_all,comm_positions_short_all",
@@ -70,14 +77,16 @@ export function parseMood(json: unknown): Mood {
   }).sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-/** The OECD's name for a rate in our monthly table: long-term government bond yields and overnight money. */
-export const RATE_SERIES = { IRLT: "OECD10Y", IRSTCI: "OECDON" } as const;
+/** The OECD's name for a rate in our monthly table: long-term government bond yields, overnight money, and what a currency is worth after inflation (2015 = 100). */
+export const RATE_SERIES = { IRLT: "OECD10Y", IRSTCI: "OECDON", CCRE: "OECDREER" } as const;
+/** Rates are in percent a year; the real exchange rate is an index. */
+const RATE_UNIT: Record<keyof typeof RATE_SERIES, string> = { IRLT: "PA", IRSTCI: "PA", CCRE: "IX" };
 /** World Bank codes, as the catalog has them, to the OECD's: it writes the euro area as EA20. */
 const OECD_AREA: Record<string, string> = { EMU: "EA20" };
 
 export function oecdRatesUrl(measure: keyof typeof RATE_SERIES, countries: string[], since: string): string {
   const areas = countries.map((c) => OECD_AREA[c] ?? c).join("+");
-  return `https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,/${areas}.M.${measure}.PA.....?startPeriod=${since}&dimensionAtObservation=AllDimensions&format=csvfile`;
+  return `https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,/${areas}.M.${measure}.${RATE_UNIT[measure]}.....?startPeriod=${since}&dimensionAtObservation=AllDimensions&format=csvfile`;
 }
 
 export type MonthlyRate = { series: string; period: string; value: number };

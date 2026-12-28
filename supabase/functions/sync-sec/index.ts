@@ -2,6 +2,8 @@
 //
 //   {}                      the filings of the companies looked at longest ago, until all are a week fresh
 //   {"step":"accounts"}     every company's yearly accounts back to 2008, in one go
+//   {"step":"sales"}        what each new yearly report says about sales by product, segment and region
+//   {"step":"holders"}      companies and funds that hold crypto, and large investors' quarterly forms, into market_reports
 //
 // The SEC asks automated readers to name themselves with a contact address and to stay under ten
 // requests a second (sec.gov/os/accessing-edgar-data): SEC_USER_AGENT holds "Name address", and
@@ -10,7 +12,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { SyncObservation } from "../_shared/observation.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { allNumbers, FIRST_YEAR, frameUrls, longRecords, parseFrame, type Frame, type Listed } from "../_shared/sec-accounts.ts";
+import { holderUrls, MIN_HOLDERS, parseHolders, plainName, recentQuarters, type CryptoConcept } from "../_shared/crypto-reports.ts";
+import { INVESTORS, loadInvestor, tickersByName } from "../_shared/investors.ts";
 import { companyNumbers, filingsUrl, parseFilings, TICKERS_URL } from "../_shared/sec-filings.ts";
+import { reportFiles, salesDue, salesSplit } from "../_shared/sec-sales.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 
 const TABLE = "sec_companies";
@@ -19,22 +24,30 @@ const AT_ONCE = 4;
 const PACE_MS = 800;
 const TIMEOUT_MS = 30_000;
 const FILINGS_PER_RUN = 160;
+/** Reports run to 40 MB and a function has ten seconds of processor time, so few at a time. */
+const REPORTS_PER_RUN = 60;
+const REPORTS_AT_ONCE = 2;
 const FILINGS_FRESH_MS = 6 * 86_400_000;
 /** More missing answers than this and the record would have holes: keep what is stored. */
 const MAX_FAILED_FRAMES = 5;
 
 type Held = { symbol: string; annual: Listed["annual"] | null };
 
-async function read(url: string): Promise<{ status: number; body: unknown }> {
+async function readText(url: string): Promise<{ status: number; text: string | null }> {
   const res = await fetch(url, { headers: { "User-Agent": Deno.env.get("SEC_USER_AGENT") ?? "" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) { await res.body?.cancel(); return { status: res.status, body: null }; }
-  return { status: res.status, body: await res.json() };
+  if (!res.ok) { await res.body?.cancel(); return { status: res.status, text: null }; }
+  return { status: res.status, text: await res.text() };
+}
+
+async function read(url: string): Promise<{ status: number; body: unknown }> {
+  const { status, text } = await readText(url);
+  return { status, body: text === null ? null : JSON.parse(text) };
 }
 
 /** Runs the work a few at a time, each worker pausing so that the site is asked at a steady pace. */
-async function paced<T>(items: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+async function paced<T>(items: readonly T[], work: (item: T) => Promise<void>, atOnce = AT_ONCE): Promise<void> {
   const queue = items.values();
-  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+  await Promise.all(Array.from({ length: atOnce }, async () => {
     for (const item of queue) {
       const next = Date.now() + PACE_MS;
       await work(item);
@@ -94,7 +107,79 @@ async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcom
   return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || rows.length < batch.length / 2 };
 }
 
-const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { filings: syncFilings, accounts: syncAccounts };
+type HeldFilings = Parameters<typeof salesDue>[0][number];
+async function syncSales(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const held = await allPages<HeldFilings>((from, to) => db.from(TABLE).select("symbol,cik,filings,sales_from").order("symbol").range(from, to));
+  const due = salesDue(held);
+  const batch = due.slice(0, REPORTS_PER_RUN);
+  const rows: object[] = [];
+  const failed: string[] = [];
+  const stamp = new Date().toISOString();
+  await paced(batch, async ({ symbol, cik, report }) => {
+    const row = { symbol, cik, sales_from: report, sales_at: stamp };
+    const files = reportFiles(report);
+    if (!files) { rows.push({ ...row, sales: null }); return; }
+    const data = await readText(files.data).catch(() => ({ status: 0, text: null }));
+    // 404: a report filed without tagged data has no split to read, now or later.
+    if (data.status === 404) { rows.push({ ...row, sales: null }); return; }
+    const names = await read(files.names).catch(() => ({ status: 0, body: null }));
+    if (data.text === null || (!names.body && names.status !== 404)) { failed.push(symbol); return; }
+    rows.push({ ...row, sales: salesSplit(data.text, names.body) });
+  }, REPORTS_AT_ONCE);
+  const errors = await store(db, TABLE, rows, "symbol", observation);
+  return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || rows.length < batch.length / 2 };
+}
+
+const REPORTS = "market_reports";
+type Report = { key: string; data: object; source: "sec"; as_of: string; fetched_at: string };
+const reportRow = (key: string, data: object, asOf: string): Report => ({ key, data, source: "sec", as_of: asOf, fetched_at: new Date().toISOString() });
+
+/** The newest quarter most filers have reported on. Throws rather than store a list cut short by a refusal. */
+async function cryptoHolders(tickers: ReadonlyMap<number, string>): Promise<Report> {
+  for (const { year, quarter } of recentQuarters(new Date())) {
+    const answers: Partial<Record<CryptoConcept, unknown>> = {};
+    for (const [concept, url] of Object.entries(holderUrls(year, quarter)) as [CryptoConcept, string][]) {
+      const { status, body } = await read(url);
+      // 404: nobody has reported that concept for the quarter yet.
+      if (!body && status !== 404) throw new Error(`HTTP ${status}`);
+      answers[concept] = body;
+      await new Promise((resolve) => setTimeout(resolve, PACE_MS / AT_ONCE));
+    }
+    const holders = parseHolders(answers, tickers);
+    if (holders && holders.companies.length + holders.funds.length >= MIN_HOLDERS) return reportRow("crypto-holders", holders, holders.quarter);
+  }
+  throw new Error("no quarter with enough filers");
+}
+
+async function syncHolders(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const [list, held] = await Promise.all([
+    read(TICKERS_URL),
+    allPages<{ key: string; accession: string | null }>((from, to) => db.from(REPORTS).select("key,accession:data->>accession").like("key", "investor:%").order("key").range(from, to)),
+  ]);
+  if (!list.body) throw new Error(`the SEC's company list answered ${list.status}`);
+  const byName = tickersByName(list.body);
+  const byNumber = new Map([...companyNumbers(list.body)].reverse().map(([ticker, cik]) => [cik, ticker]));
+  const accessions = new Map(held.map((h) => [h.key, h.accession]));
+  const rows: Report[] = [];
+  const failed: string[] = [];
+  const reader = {
+    json: async (url: string) => { const { status, body } = await read(url); if (!body) throw new Error(`HTTP ${status}`); return body; },
+    text: async (url: string) => { const { status, text } = await readText(url); if (text === null) throw new Error(`HTTP ${status}`); return text; },
+  };
+  const attempt = async (name: string, load: () => Promise<Report | null>) => {
+    try { const row = await load(); if (row) rows.push(row); } catch (err) { console.warn(`${name}:`, err instanceof Error ? err.message : String(err)); failed.push(name); observation.recordFailure(name, 1); }
+  };
+  await attempt("crypto holders", () => cryptoHolders(byNumber));
+  await paced(INVESTORS, (investor) => attempt(investor.slug, async () => {
+    const key = `investor:${investor.slug}`;
+    const report = await loadInvestor(investor, accessions.get(key) ?? null, reader, byName, plainName);
+    return report && reportRow(key, report, report.quarter);
+  }), REPORTS_AT_ONCE);
+  const errors = await store(db, REPORTS, rows, "key", observation);
+  return { written: rows.length, failed: [...errors, ...failed], blocked: errors.length > 0 || failed.length > INVESTORS.length / 2 };
+}
+
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { filings: syncFilings, accounts: syncAccounts, sales: syncSales, holders: syncHolders };
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {

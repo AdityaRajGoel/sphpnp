@@ -705,6 +705,7 @@ input[type="range"]::-moz-range-thumb {
    each after its column heading (data-label, set by useStackTable). */
 @media (max-width: 767px) {
   table.stack-table { display: block; min-width: 0 !important; width: 100%; }
+  table.stack-table caption { display: block; }
   /* The header row shrinks to its sort buttons, as chips; a table without any hides it.
      Definition terms are buttons too (aria-describedby), so they are left out. */
   table.stack-table thead { display: block; }

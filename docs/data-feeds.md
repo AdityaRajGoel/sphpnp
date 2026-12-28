@@ -111,6 +111,15 @@ about 200 issues, and a table still cut short says so and has no chart.
 - **Money:** read from the ruled tables alone (`_shared/prospectus-money.ts`), and kept only when the rows add
   up to the total printed under them. Drafts mostly print `[●]` for the last amount, so they give nothing
   until the red herring or final prospectus is out.
+- **Listed rivals:** the "accounting ratios" table sets the issue beside listed companies
+  (`_shared/prospectus-peers.ts`, shown as "Listed companies it compares itself with"). Columns are recognised
+  by their headings. A company is left out, and counted, when its figures do not follow each other in the
+  laid-out text, or when earnings over book value do not give the return printed beside them; a P/E that
+  contradicts the price and earnings in its own row is blanked. A name without "Limited" or the like counts
+  only when price, earnings and P/E agree, because a table read on over the page can meet one of the company's
+  own measures ("Net worth", a date). BSE's zip files carry a header Node refuses; `ipo-prospectus.mts` asks
+  again leniently.
+  `sync-ipo-prospectus` links a company to its stock page when exactly one NSE company has that name.
 - **Privacy:** the same tables print directors' home addresses, director numbers and dates of birth. Only the
   name and designation leave the reader, and `cleanReading` in the function refuses digits in a name.
 - `sync-ipo-prospectus` stores a later document only when it reads at least as completely as the one before.
@@ -157,6 +166,27 @@ Shown on `/economy`, `/economy/rates` and `/regulatory-updates`. All fetched by 
 | `rbi_reference_rates` | `rbi.org.in/Scripts/ReferenceRateArchive.aspx` (FBIL rates, published by RBI) | USD, EUR, GBP per 1; JPY per 100. An ASP.NET form post; a 12-month range answers in one page. Backfill once with `REF_DAYS=400` |
 | `fbil_tbill_curve`, `fbil_mibor` | FBIL JSON, `fbil.org.in/wasdm/tbill/fetch`, `ovnmibor/fetchgraphdata/3M`, `termmibor/fetchcommongraph/3M` | Plain HTTP with a Referer, no cookies. The same site's `refrates` graph ends a week before RBI's archive, so reference rates stay on RBI. Found with api-anything |
 | `regulatory_updates` | RBI `pressreleases_rss.xml` and `notifications_rss.xml` (10 items each), SEBI `sebirss.xml` (30, mostly orders and appeals), NSE `/api/circulars` (moved to nseindia.in, redirects) | Key (source, url); category from the title, the SEBI URL path or NSE's own field. NSE gives a date, not a time |
+
+### The economy in detail (28 Dec 2026)
+
+`scripts/india-economy.mts` (second step of `jobs/mospi.sh`, weekdays 10:00 and 18:00) makes four reports from
+MoSPI's API, parsed in `_shared/india-economy.ts` and stored by `sync-economy` in `market_reports`:
+
+| Key | Page | From |
+|---|---|---|
+| `india-growth` | `/economy/growth` | national accounts, quarterly, base 2022-23: GDP, value added by industry, spending |
+| `india-prices` | `/economy/inflation` | CPI 2024 (12 kinds, 358 items, 36 states) and WPI 2022-23 (32 groups, about 950 items) |
+| `india-industry` | `/economy/industry` | IIP 2022-23, by sector, kind of goods and 23 manufacturing industries |
+| `india-jobs` | `/economy/jobs` | Periodic Labour Force Survey, monthly since April 2025; states quarterly |
+
+- **Terms:** [mospi.gov.in/CopyrightPolicy](https://www.mospi.gov.in/CopyrightPolicy) allows reuse, commercial use
+  included, with prominent credit. Figures we work out must be marked as ours and not shown as official, which
+  is what the `ours` line of `IndiaPage` does: shares, growth in spending, and every wholesale change (the API
+  gives only the wholesale index).
+- **Traps:** the CPI calls refuse more than 100 rows a page and the others more than 200, with HTTP 400. The
+  national accounts call needs `account_code`. An unpublished month answers 200 with no rows. States' monthly
+  unemployment does not exist, only quarterly.
+- A report with a part missing is not stored, so the last whole one stays.
 
 ## MCX (probed 11 Dec 2026)
 
@@ -220,6 +250,16 @@ Everything is stored in `world_instruments`, one row per page under `/global-mar
 | `{"step":"prices"}` | Yahoo Finance daily and monthly closes | Returns over one month to ten years, calendar years, risk, and the same in rupees. Rows of items in neither the catalog nor `world_stocks` are deleted, but never more than a tenth of the table at once | 03:40 IST daily, before the rebuild |
 | `{"step":"history"}` | Yahoo Finance daily and monthly closes | The same returns for the other listed companies, a week's turn of them at a time | 03:50 IST daily |
 | `{"step":"reports"}` | CFTC Commitments of Traders, EIA weekly gas storage (both US government, public domain); alternative.me Fear & Greed (credit beside the data); OECD ten-year and overnight rates (CC BY 4.0, credited) into `macro_monthly`, source `oecd`; US Treasury debt, interest bill, average rate (Fiscal Data) and foreign holders of its bonds (TIC table 5), free for any use, into the same table, source `ustreasury`; IMF PortWatch ships a day by sea route, weekly averages, source `portwatch`, **off** until the IMF agrees (below) | Each source on its own, so one being down does not cost the others | 09:50 IST daily |
+| `{"step":"supply"}` | US EIA Short-Term Energy Outlook bulk file and USDA world crop report (both US government, public domain); mempool.space for the Bitcoin network; RBI Weekly Statistical Supplement and Agmarknet's open price table (both allow reuse with credit) | Whole reports into `market_reports`, one row per key; reserves into `macro_monthly`, source `rbi-wss`; prices into `mandi_prices`. Oil and crops are asked at most every three days, reserves only when a week is due, and their first 104 weeks come 30 a run | 10:20 IST daily |
+
+**The pages beside each asset class (28 Dec 2026).** `ASSET_TABS` in `_shared/market-catalog.ts` lists them: oil supply, crops, mining and futures positions; cross rates, real value and positions; world yields and US debt; the Bitcoin network and who holds crypto. `/global-markets/economy` and `/global-markets/investors` stand beside them, `/economy/reserves` and `/commodities/mandi-prices` in the Indian sections. Mining is the one with no sync: `src/data/world-mining.json` comes from the US Geological Survey's yearly data release, so each February download the new one and run `node scripts/build-world-mining.mjs`.
+
+Traps of these sources. The EIA's server refuses a browser's name and accepts a plain request; the RBI's is the other way round and wants a named one. Only months the EIA marks as past are kept, because the rest of its file is a forecast. Agmarknet's open table shows three days of about 24 crops; its detailed reports sit behind a CAPTCHA and are not touched. Yahoo leaves out of a futures contract's monthly history every month that begins on a Sunday, so `sync-world` fills those from the daily closes (`fillMonths`).
+
+The crop report is read as XML (`/oce/commodity/wasde/wasdeMMYY.xml`), which the USDA serves to any program; the
+CSV of the same report answers programs with 403.
+
+Looked at on 28 Dec 2026 and left out: the National Power Portal, the GST portal, DGCA, the Joint Plant Committee, the Controller General of Accounts, the Indian Bureau of Mines and Tradestat give no clear permission to reuse their figures; BIS, the USDA's PSD database, the EIA's weekly files and the Indian Ports Association refuse or do not answer a server.
 
 **Ships through the sea routes (IMF PortWatch).** Built and switched off. The IMF's terms allow quoting its data with credit, but ask a business to write to copyright@imf.org before reusing it. Once it agrees, put `SHIPPING_FEED=on` in `functions.env`; the next `reports` run fills the table and the section appears on `/global-markets/commodities`. It is asked once a week, and again the next day if it refuses: its server shares one quota among all users and often answers "too many requests". PortWatch says updates will pause from early 2027 while it changes its ship-tracking supplier, so the section always names the week it shows.
 
@@ -237,6 +277,12 @@ Left out: World Bank commodity prices (licence of the `CM.MKT` series not confir
 |---|---|---|---|
 | `{}` (filings) | `data.sec.gov/submissions/CIK….json` | The newest 30 reports and announcements and ten yearly reports. 160 companies a call, each at most once in six days | 01:10 IST daily |
 | `{"step":"accounts"}` | `data.sec.gov/api/xbrl/frames/…` | One concept for one year for every company in one answer: about 340 requests for revenue, profit, operating cash, research, dividends and buybacks since 2008. No figure per share: old filings are never restated for a split | Sundays 00:40 IST |
+| `{"step":"sales"}` | `…_htm.xml` and `MetaLinks.json` beside each company's newest yearly report | Sales by product, segment and region, read once per report. 60 reports a call: files run to 40 MB and a function has ten seconds of processor time | 01:30 IST daily, two calls |
+| `{"step":"holders"}` | `frames` for the four crypto fair-value concepts; form 13F of the 18 investors in `_shared/investors.ts` | Into `market_reports`: `crypto-holders` and `investor:<slug>`, each investor's newest form against the one before it. A form already held is not read again | 01:45 IST daily |
+
+A 13F names companies as the filer types them, without tickers. `tickersByName` matches a name only when it is exact or is cut off at the end, so an uncertain one stays without a link. Some filers still report in thousands of dollars though the form changed in 2023: a form whose median price a share comes out under $1 is multiplied by a thousand. Options are counted, never added to the total.
+
+A split is shown only when it adds up (`_shared/sec-sales.ts`). A report tags the same sales many ways, subtotals included, so the parts kept must make the reported total to the rounding of each figure, and every part left out must itself be a subtotal of parts kept. Parts that together come within 2% of the total are kept with the difference on its own line, "Not split by the company" (head office, currency hedges). In a sample of 140 yearly reports on 28 Dec 2026, 124 had a split that passed; the rest are mostly banks and insurers. The first fill needs about 17 calls.
 
 A long series is checked against the four years held from Yahoo and left out when most of the shared years differ by over 5%. On 28 Dec 2026, 814 of 1,000 companies had a record of three years or more; most of the others are foreign companies that file under other accounting rules. Traps, all handled in `_shared/sec-accounts.ts`: revenue moved to another concept in 2018; "Revenues" alone in an old filing can be one small line of the sales; some companies also file the twelve months to each quarter; a new holding company starts a new number (`EARLIER`: ExxonMobil, Alphabet, Disney, Medtronic, Bunge).
 

@@ -5,17 +5,20 @@ import { plain, signed, type LongStats } from "@/lib/world-instruments";
 
 export type Figure = { label: string; value: ReactNode; note?: string };
 
+/** Five in a row of four would leave the last one alone across the whole width. */
+const FIVE = "basis-1/2 md:basis-1/3 xl:basis-1/5";
 const WIDTHS = { 4: "basis-1/2 md:basis-1/3 lg:basis-1/4", 5: "basis-1/2 sm:basis-1/5" };
 
 /** Labelled figures in even columns; the last row spreads out, so a count that does not divide leaves no hole. A figure without a value is left out, not dashed. */
 export default function Figures({ figures, label, columns = 4 }: { figures: Figure[]; label: string; columns?: keyof typeof WIDTHS }) {
   const known = figures.filter((f) => f.value !== null && f.value !== "—");
   if (known.length === 0) return null;
+  const width = columns === 4 && known.length === 5 ? FIVE : WIDTHS[columns];
   return (
     <Card className="overflow-hidden p-0">
       <dl aria-label={label} className="-mb-px -mr-px flex flex-wrap">
         {known.map((f) => (
-          <div key={f.label} className={`min-w-0 grow border-b border-r px-4 py-3 ${WIDTHS[columns]}`}>
+          <div key={f.label} className={`min-w-0 grow border-b border-r px-4 py-3 ${width}`}>
             <dt className="text-xs text-muted-foreground">{f.label}</dt>
             <dd className="mt-0.5 break-words text-base font-semibold tabular-nums">{f.value}</dd>
             {f.note && <dd className="mt-0.5 text-xs text-muted-foreground">{f.note}</dd>}

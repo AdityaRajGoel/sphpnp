@@ -1,9 +1,7 @@
-import { useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import TabRow, { type Tab } from "@/components/TabRow";
 import { LISTS, hasStocks, listHref } from "@/lib/world-stocks";
-import { MARKETS, MARKET_REGIONS, MARKET_TABS, WORLD_HREF, marketHref, regionMarkets, type Market, type MarketTab } from "@/lib/market-pages";
-
-type Tab = { label: string; href: string; /** Deeper pages that belong to it. */ under?: string };
+import { ASSET_TABS, MARKETS, MARKET_REGIONS, MARKET_TABS, WORLD_HREF, marketHref, regionMarkets, type Market, type MarketTab } from "@/lib/market-pages";
 
 export const WORLD_TABS: Tab[] = [
   { label: "World today", href: WORLD_HREF },
@@ -12,6 +10,8 @@ export const WORLD_TABS: Tab[] = [
   { label: "Sectors", href: `${WORLD_HREF}/sectors`, under: `${WORLD_HREF}/sectors/` },
   { label: "Results", href: `${WORLD_HREF}/results` },
   { label: "Lists", href: listHref(LISTS[0].slug), under: `${WORLD_HREF}/lists/` },
+  { label: "Investors", href: `${WORLD_HREF}/investors`, under: `${WORLD_HREF}/investors/` },
+  { label: "Economies", href: `${WORLD_HREF}/economy` },
   { label: "Compare countries", href: `${WORLD_HREF}/compare` },
   { label: "Compare companies", href: `${WORLD_HREF}/compare-companies` },
   { label: "Invest from India", href: `${WORLD_HREF}/invest` },
@@ -24,29 +24,8 @@ export function countryTabs(market: Market): Tab[] {
   return [{ label: "Overview", href: marketHref(market.slug) }, ...tabs.map((t) => ({ label: TAB_LABELS[t], href: `${marketHref(market.slug)}/${t}` }))];
 }
 
-/** A row of links with the current page's in view: on a phone the later ones start off screen. */
-function TabRow({ label, tabs, className = "" }: { label: string; tabs: Tab[]; className?: string }) {
-  const { pathname } = useLocation();
-  const row = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const [list, item] = [row.current, row.current?.querySelector<HTMLElement>("[aria-current=page]")];
-    if (list && item) list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
-  }, [pathname]);
-  return (
-    <nav aria-label={label} className={`min-w-0 ${className}`}>
-      <ul ref={row} className="relative flex gap-x-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map((t) => {
-          const current = pathname === t.href || (!!t.under && pathname.startsWith(t.under));
-          return (
-            <li key={t.href} className="shrink-0">
-              <Link to={t.href} aria-current={current ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 text-sm font-medium transition-colors ${current ? "border-secondary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{t.label}</Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
+/** An asset class's overview and the pages beside it. */
+export const assetTabs = (market: Market): Tab[] => [{ label: "Overview", href: marketHref(market.slug) }, ...(ASSET_TABS[market.slug] ?? []).map((t) => ({ label: t.label, href: `${marketHref(market.slug)}/${t.slug}` }))];
 
 /** Goes to a country, keeping the kind of page the reader is on: from US movers to Japan's movers. */
 function MarketPicker({ current }: { current: string | null }) {
@@ -75,9 +54,9 @@ function MarketPicker({ current }: { current: string | null }) {
   );
 }
 
-/** The bar every page under /global-markets carries: the world's pages, a way to any market, and the country's own pages when on one. */
+/** The bar every page under /global-markets carries: the world's pages, a way to any market, and the pages of the country or asset class it is about. */
 export default function WorldNav({ market = null }: { market?: Market | null }) {
-  const tabs = market?.type === "country" ? countryTabs(market) : [];
+  const tabs = !market ? [] : market.type === "country" ? countryTabs(market) : assetTabs(market);
   return (
     <div className="mb-8 border-b">
       <div className="flex flex-col gap-x-8 gap-y-2 border-b md:flex-row md:items-center md:justify-between">

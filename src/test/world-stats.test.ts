@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarYears, deepestFall, growthOfLakh, linkBetween, longStats, monthCloses, monthsInRupees, type SeriesInput } from "../../supabase/functions/_shared/world-stats";
+import { calendarYears, deepestFall, fillMonths, growthOfLakh, hasMissingMonth, linkBetween, longStats, monthCloses, monthsInRupees, type SeriesInput } from "../../supabase/functions/_shared/world-stats";
 import { EVERY_DAY_SESSIONS } from "../../supabase/functions/_shared/market-board";
 import type { DailyPoint } from "../../supabase/functions/_shared/world-markets";
 
@@ -113,5 +113,24 @@ describe("risk", () => {
     expect(risk.worst_year).toBe(-10);
     expect(risk.volatility).toBeGreaterThan(0);
     expect(longStats(input({ daily: daily(closes.slice(0, 60)) }))!.risk.volatility).toBeNull();
+  });
+});
+
+describe("months Yahoo leaves out of a futures contract's history", () => {
+  const monthly = [point("2024-10-01", 10), point("2024-11-01", 11), point("2025-01-01", 13)];
+  const daily = [point("2024-09-27", 8), point("2024-09-30", 9), point("2024-11-29", 99), point("2024-12-30", 11.5), point("2024-12-31", 12), point("2025-01-31", 98)];
+  it("notices a hole between two months, not a history that simply starts late", () => {
+    expect(hasMissingMonth(monthly)).toBe(true);
+    expect(hasMissingMonth(monthly.slice(0, 2))).toBe(false);
+    expect(hasMissingMonth([])).toBe(false);
+  });
+  it("takes each missing month from its last daily close and keeps every month it had", () => {
+    expect(fillMonths(monthly, daily).map((p) => [p.date, p.close])).toEqual([["2024-09-01", 9], ["2024-10-01", 10], ["2024-11-01", 11], ["2024-12-01", 12], ["2025-01-01", 13]]);
+  });
+  it("gives back the years that needed those closes", () => {
+    const years = (m: typeof monthly) => [...calendarYears(monthCloses(m, []), "price").keys()];
+    const gappy = [point("2023-12-01", 10), point("2024-11-01", 11), point("2025-12-01", 20)];
+    expect(years(gappy)).not.toContain(2025);
+    expect(years(fillMonths(gappy, daily))).toEqual(expect.arrayContaining([2024, 2025]));
   });
 });

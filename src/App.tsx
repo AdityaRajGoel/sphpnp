@@ -122,6 +122,25 @@ const WorldListPage = lazy(() => import("./pages/world/WorldListPage"));
 const WorldInvestPage = lazy(() => import("./pages/world/WorldInvestPage"));
 const CompareCompaniesPage = lazy(() => import("./pages/world/CompareCompaniesPage"));
 const MarketEconomyPage = lazy(() => import("./pages/world/MarketEconomyPage"));
+const OilSupplyPage = lazy(() => import("./pages/world/OilSupplyPage"));
+const FarmSupplyPage = lazy(() => import("./pages/world/FarmSupplyPage"));
+const MiningPage = lazy(() => import("./pages/world/MiningPage"));
+const PositionsPage = lazy(() => import("./pages/world/PositionsPage"));
+const CrossRatesPage = lazy(() => import("./pages/world/CrossRatesPage"));
+const RealValuePage = lazy(() => import("./pages/world/RealValuePage"));
+const WorldYieldsPage = lazy(() => import("./pages/world/WorldYieldsPage"));
+const UsDebtPage = lazy(() => import("./pages/world/UsDebtPage"));
+const BitcoinNetworkPage = lazy(() => import("./pages/world/BitcoinNetworkPage"));
+const CryptoHoldersPage = lazy(() => import("./pages/world/CryptoHoldersPage"));
+const WorldEconomyPage = lazy(() => import("./pages/world/WorldEconomyPage"));
+const InvestorsPage = lazy(() => import("./pages/world/InvestorsPage"));
+const InvestorPage = lazy(() => import("./pages/world/InvestorPage"));
+const ReservesPage = lazy(() => import("./pages/ReservesPage"));
+const IndiaGrowthPage = lazy(() => import("./pages/IndiaGrowthPage"));
+const IndiaInflationPage = lazy(() => import("./pages/IndiaInflationPage"));
+const IndiaIndustryPage = lazy(() => import("./pages/IndiaIndustryPage"));
+const IndiaJobsPage = lazy(() => import("./pages/IndiaJobsPage"));
+const MandiPricesPage = lazy(() => import("./pages/MandiPricesPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const NpsPage = lazy(() => import("./pages/NpsPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -249,6 +268,12 @@ const AnimatedRoutes = () => {
         <Route path="/economy" element={<EconomyPage />} />
         <Route path="/economy/rates" element={<EconomyRatesPage />} />
         <Route path="/economy/calendar" element={<EconomyCalendarPage />} />
+        <Route path="/economy/reserves" element={<ReservesPage />} />
+        <Route path="/economy/growth" element={<IndiaGrowthPage />} />
+        <Route path="/economy/inflation" element={<IndiaInflationPage />} />
+        <Route path="/economy/industry" element={<IndiaIndustryPage />} />
+        <Route path="/economy/jobs" element={<IndiaJobsPage />} />
+        <Route path="/commodities/mandi-prices" element={<MandiPricesPage />} />
         <Route path="/regulatory-updates" element={<RegulatoryUpdatesPage />} />
         <Route path="/updates" element={<UpdatesPage />} />
         <Route path="/results-calendar" element={<ResultsCalendarPage />} />
@@ -267,6 +292,21 @@ const AnimatedRoutes = () => {
         <Route path="/global-markets/lists/:list" element={<WorldListPage />} />
         <Route path="/global-markets/compare-companies" element={<CompareCompaniesPage />} />
         <Route path="/global-markets/invest" element={<WorldInvestPage />} />
+        {/* Pages beside an asset class's overview: ASSET_TABS in the market catalog lists them for the menu and the build. */}
+        <Route path="/global-markets/commodities/oil-supply" element={<OilSupplyPage />} />
+        <Route path="/global-markets/commodities/farm-supply" element={<FarmSupplyPage />} />
+        <Route path="/global-markets/commodities/mining" element={<MiningPage />} />
+        <Route path="/global-markets/commodities/positions" element={<PositionsPage market="commodities" />} />
+        <Route path="/global-markets/currencies/cross-rates" element={<CrossRatesPage />} />
+        <Route path="/global-markets/currencies/real-value" element={<RealValuePage />} />
+        <Route path="/global-markets/currencies/positions" element={<PositionsPage market="currencies" />} />
+        <Route path="/global-markets/bonds/world-yields" element={<WorldYieldsPage />} />
+        <Route path="/global-markets/bonds/us-debt" element={<UsDebtPage />} />
+        <Route path="/global-markets/crypto/bitcoin-network" element={<BitcoinNetworkPage />} />
+        <Route path="/global-markets/crypto/holders" element={<CryptoHoldersPage />} />
+        <Route path="/global-markets/economy" element={<WorldEconomyPage />} />
+        <Route path="/global-markets/investors" element={<InvestorsPage />} />
+        <Route path="/global-markets/investors/:slug" element={<InvestorPage />} />
         {/* A country's own pages. MARKET_TABS in the market catalog keeps companies off these addresses. */}
         <Route path="/global-markets/:market/stocks" element={<WorldScreenerPage />} />
         <Route path="/global-markets/:market/movers" element={<WorldMoversPage />} />
