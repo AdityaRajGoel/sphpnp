@@ -83,12 +83,13 @@
        band that is legal ONLY with a second encoding, which is why every
        segment is directly labelled and separated by a 2px gap rather than
        identified by colour alone. Re-check with the same tool before changing
-       any of these eight values - the dark steps are their own choices, not a
+       any of these values - the dark steps are their own choices, not a
        lightened flip of the light ones. */
     --chart-1: 151 66% 30%;
     --chart-2: 21 76% 43%;
     --chart-3: 212 64% 40%;
     --chart-4: 330 50% 46%;
+    --chart-5: 252 72% 59%; /* only between --chart-2 and --chart-4, as in the holders bar */
 
     /* ---- Shape scale -------------------------------------------------
        One system, three roles. Controls (buttons, inputs, badges) use
@@ -234,6 +235,7 @@
     --chart-2: 25 64% 48%;
     --chart-3: 210 58% 56%;
     --chart-4: 329 49% 58%;
+    --chart-5: 250 76% 73%;
 
     /* Brand overrides for dark */
     --brand-navy: 0 0% 9%;

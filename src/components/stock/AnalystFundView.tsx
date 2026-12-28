@@ -6,14 +6,14 @@ import type { TickertapeProfile } from "@/lib/stock-disclosures";
 
 type Holding = TickertapeProfile["holdings"][number];
 
-/** The holder groups of one quarter's split, in the order the bar stacks them. */
+/** The holder groups of one quarter's split, in the order the bar stacks them: five chart hues, with a neutral at each end. */
 const GROUPS: { key: keyof Omit<Holding, "date" | "dii">; label: string; color: string }[] = [
-  { key: "promoter", label: "Promoters", color: "bg-primary" },
-  { key: "fii", label: "Foreign institutions", color: "bg-sky-500" },
-  { key: "mutual_funds", label: "Mutual funds", color: "bg-secondary" },
-  { key: "insurance", label: "Insurance", color: "bg-brand-gold" },
-  { key: "other_dii", label: "Other domestic institutions", color: "bg-secondary" },
-  { key: "retail", label: "Retail", color: "bg-brand-orange" },
+  { key: "promoter", label: "Promoters", color: "bg-primary dark:bg-foreground/70" },
+  { key: "fii", label: "Foreign institutions", color: "bg-[hsl(var(--chart-3))]" },
+  { key: "mutual_funds", label: "Mutual funds", color: "bg-[hsl(var(--chart-1))]" },
+  { key: "insurance", label: "Insurance", color: "bg-[hsl(var(--chart-2))]" },
+  { key: "other_dii", label: "Other domestic institutions", color: "bg-[hsl(var(--chart-5))]" },
+  { key: "retail", label: "Retail", color: "bg-[hsl(var(--chart-4))]" },
   { key: "others", label: "Others", color: "bg-muted-foreground/50" },
 ];
 
@@ -80,7 +80,7 @@ export default function AnalystFundView({ tickertape, pe }: { tickertape: Ticker
                 {holdings.map((h) => (
                   <div key={h.date} className="flex items-center gap-2">
                     <span className="w-14 text-xs text-muted-foreground tabular-nums">{quarter(h.date)}</span>
-                    <div className="flex-1 flex h-4 rounded overflow-hidden" role="img"
+                    <div className="flex-1 flex h-4 gap-0.5 rounded overflow-hidden" role="img"
                       aria-label={GROUPS.map((g) => `${g.label} ${(h[g.key] ?? 0).toFixed(1)}%`).join(", ")}>
                       {GROUPS.map((g) => (h[g.key] ?? 0) > 0 && (
                         <div key={g.key} className={g.color} style={{ width: `${h[g.key]}%` }} title={`${g.label}: ${(h[g.key] ?? 0).toFixed(2)}%`} />
