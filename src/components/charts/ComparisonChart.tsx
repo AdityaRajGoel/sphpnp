@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { useEffect, useRef } from "react";
 import {
   createChart,
@@ -105,7 +106,7 @@ const ComparisonChart = ({ series, height = 300, smaPeriods }: ComparisonChartPr
       localization: {
         // Values are a rebased index, not money. Showing the delta from the
         // 100 baseline is what a comparison is actually asking.
-        priceFormatter: (v: number) => `${v >= 100 ? "+" : ""}${(v - 100).toFixed(2)}%`,
+        priceFormatter: (v: number) => signedPercent(v - 100),
       },
       crosshair: { mode: 1 },
     });

@@ -4,6 +4,7 @@ import type { ProspectusPeers } from "../../supabase/functions/_shared/prospectu
 import type { ProspectusKind } from "../../supabase/functions/_shared/prospectus-documents";
 import { supabase } from "@/integrations/supabase/client";
 import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
+import { signedPercent } from "@/lib/format-market";
 
 /** A character from an entity's code point; nothing for a code point no character has (String.fromCodePoint would throw). */
 const codePoint = (n: number): string => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
@@ -148,7 +149,7 @@ export const spaceAbbreviations = (name: string) => name.replace(/\b(Pvt|Pte|Co|
 export const formatRegistrar = (value: string | null) => (value === null ? "Not disclosed" : spaceAbbreviations(value));
 
 export const formatListingGain = (pct: number | null) =>
-  pct === null ? null : `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
+  pct === null ? null : signedPercent(pct, 1);
 
 type MinInvestmentFields = Pick<Ipo, "min_investment" | "min_investment_lots" | "min_investment_shares" | "min_investment_category">;
 

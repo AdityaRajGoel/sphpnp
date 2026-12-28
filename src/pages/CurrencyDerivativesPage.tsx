@@ -111,7 +111,7 @@ export default function CurrencyDerivativesPage() {
                         <td className="num px-3">{rate(r.close)}</td>
                         <td className={`num px-3 ${tone(move)}`}>{signed(move)}</td>
                         <td className="num px-3">{lakhs(r.oi)}</td>
-                        <td className={`num px-3 ${tone(r.oi_change)}`}>{r.oi_change > 0 ? "+" : ""}{lakhs(r.oi_change)}</td>
+                        <td className={`num px-3 ${tone(r.oi_change)}`}>{r.oi_change > 0 ? "+" : ""}{lakhs(r.oi_change).replace(/^-/, "−")}</td>
                         <td className="num px-3">{lakhs(r.volume)}</td>
                         <td className="num px-3">{(r.turnover_lakh / CRORE_IN_LAKH).toLocaleString("en-IN", { maximumFractionDigits: 1 })}</td>
                       </tr>

@@ -12,6 +12,7 @@ import { annualised, monthTicks, yearRange } from "@/lib/index-performance";
 import { correlation, maxDrawdown, seasonality, volatility } from "@/lib/commodity-research";
 import { heatStep } from "@/lib/sector-heatmap";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const COMMODITIES = [
   { ticker: "GOLD.FUT", label: "Gold", unit: "$/oz", note: "COMEX front-month gold futures.", mcx: "GOLD", mcxUnit: "₹/10 g" },
@@ -34,7 +35,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const MONTH_CUTS = [0.5, 2, 5] as const;
 
 const tenYearsAgo = () => new Date(Date.now() - 10.1 * 365.25 * 86_400_000).toISOString().slice(0, 10);
-const pct = (v: number | null, d = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`);
+const pct = (v: number | null, d = 1) => (v === null ? "—" : signedPercent(v, d));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: v < 20 ? 3 : 2 })}`;
 const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v < 1000 ? 2 : 0 })}`;

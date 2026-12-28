@@ -1,3 +1,4 @@
+import { signedPercent, plainNumber } from "@/lib/format-market";
 /**
  * An India market regime read from a handful of cross-asset series: volatility,
  * the rupee, crude, cyclicals against defensives, the Nifty's own trend and the
@@ -55,7 +56,7 @@ export type RegimeInputs = {
   breadthAbove200?: number | null;
 };
 
-const fmt = (v: number | null, digits = 1, suffix = "%") => (v === null ? "—" : `${v > 0 && suffix === "%" ? "+" : ""}${v.toFixed(digits)}${suffix}`);
+const fmt = (v: number | null, digits = 1, suffix = "%") => (suffix === "%" ? signedPercent(v, digits) : plainNumber(v, digits, suffix));
 
 export function classifyRegime(input: RegimeInputs): Regime {
   const vix = input.indiaVix.length ? input.indiaVix[input.indiaVix.length - 1] : null;

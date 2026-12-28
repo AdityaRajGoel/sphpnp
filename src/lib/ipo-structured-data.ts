@@ -10,6 +10,7 @@ import type { Ipo } from "@/lib/ipo";
 import { formatDate, formatRupees } from "@/lib/ipo";
 import { companyPromoters, PROSPECTUS_NAME } from "@/lib/ipo-company";
 import { istDay, signedPct } from "@/lib/seo-title";
+import { signedPercent } from "@/lib/format-market";
 
 export type FaqItem = { question: string; answer: string };
 
@@ -166,7 +167,7 @@ export function ipoMetaDescription(ipo: Ipo): string {
   const listedOn = ipo.status === "listed" ? shortDate(ipo.listing_date) : null;
   const gain = ipo.listing_gain_pct;
   const timing = listedOn
-    ? `listed ${listedOn}${gain !== null ? ` at ${gain >= 0 ? "+" : ""}${gain.toFixed(1)}% vs issue` : ""}`
+    ? `listed ${listedOn}${gain !== null ? ` at ${signedPercent(gain, 1)} vs issue` : ""}`
     : open && close ? `bidding ${open} to ${close}` : null;
   const facts = [b && `price band ${b}`, lot, timing].filter(Boolean);
 

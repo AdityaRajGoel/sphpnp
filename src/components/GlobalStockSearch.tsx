@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import PriceChart from "@/components/charts/PriceChart";
 import { formatCrore } from "@/lib/fundamentals";
+import { signedPercent, signedNumber } from "@/lib/format-market";
 const AIAnalysisModal = lazy(() => import("@/components/AIAnalysisModal"));
 // Split out: KLineChart is browser-only and ~40kB, and most visitors never open
 // the advanced view. Lazy here keeps it off the critical path for everyone else.
@@ -252,7 +253,7 @@ const GlobalStockSearch = ({ className }: Props) => {
                   <div className="flex items-center gap-2">
                     <span className="tabular-nums text-sm text-foreground">₹{stock.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     <span className={`text-xs font-medium ${stock.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                      {stock.change_pct >= 0 ? "+" : ""}{stock.change_pct.toFixed(2)}%
+                      {signedPercent(stock.change_pct)}
                     </span>
                   </div>
                 </button>
@@ -333,10 +334,10 @@ const GlobalStockSearch = ({ className }: Props) => {
                   <div className={`flex flex-col items-start pb-1 ${selected.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                     <div className="flex items-center gap-1 font-bold text-lg">
                       {selected.change_pct >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
-                      {selected.change >= 0 ? "+" : ""}{selected.change.toFixed(2)}
+                      {signedNumber(selected.change)}
                     </div>
                     <div className="text-sm font-semibold">
-                      ({selected.change_pct >= 0 ? "+" : ""}{selected.change_pct.toFixed(2)}%)
+                      ({signedPercent(selected.change_pct)})
                     </div>
                   </div>
                 </div>

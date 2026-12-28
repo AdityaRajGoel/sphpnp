@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterRows, gsmStage, stageRank, toRows } from "@/lib/surveillance";
+import { filterRows, gsmStage, stageRank, toRows, alsoFor } from "@/lib/surveillance";
 
 const flag = (symbol: string, flag: "asm_long" | "asm_short" | "gsm" | "fo_ban", stage: string | null, detail: string | null = null) => ({ symbol, flag, stage, detail, as_of: "2026-12-11" });
 
@@ -21,5 +21,19 @@ describe("surveillance", () => {
     expect(filterRows(rows, { measure: "all", stage: "all", q: "" }).map((r) => r.symbol)).toEqual(["BBB", "CCC", "AAA"]);
     expect(filterRows(rows, { measure: "gsm", stage: "all", q: "" }).map((r) => r.symbol)).toEqual(["CCC"]);
     expect(filterRows(rows, { measure: "all", stage: "I", q: "a" }).map((r) => r.symbol)).toEqual(["AAA"]);
+  });
+});
+
+describe("alsoFor", () => {
+  it("keeps only what the measure and stage columns do not already say", () => {
+    expect(["Graded Surveillance Measure - Stage VI", "Long Term Additional Surveillance Measure (LTASM) - Stage I", "Shortlisted under Graded Surveillance Measure"].map(alsoFor)).toEqual(["", "", ""]);
+    expect(alsoFor("ESM Stage I and GSM Stage 0")).toBe("ESM Stage I");
+    expect(alsoFor("Insolvency and Bankruptcy Code (IBC) - Receipt of Disclosure or Recommenced scrip and GSM stage 0")).toBe("Insolvency and Bankruptcy Code (IBC) - Receipt of Disclosure or Recommenced scrip");
+    expect(alsoFor("ASM IBC Stage I and GSM Stage 0")).toBe("ASM insolvency (IBC) Stage I");
+  });
+  it("finds a stock by its company name", () => {
+    const rows = toRows([{ symbol: "RAYMOND", flag: "asm_long", stage: "Stage I", detail: "", as_of: null } as never]);
+    expect(filterRows(rows, { measure: "all", stage: "all", q: "raymond lim" }, new Map([["RAYMOND", "Raymond Limited"]]))).toHaveLength(1);
+    expect(filterRows(rows, { measure: "all", stage: "all", q: "tata" }, new Map([["RAYMOND", "Raymond Limited"]]))).toHaveLength(0);
   });
 });

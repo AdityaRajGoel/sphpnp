@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { fetchUniverseFile } from "@/lib/universe-file";
 import { readUniverseTable } from "@/lib/universe-table";
 
@@ -71,8 +72,8 @@ export const RISK_COLUMNS: { key: RiskKey; label: string; title: string; kind: "
 export function formatRisk(value: number | null, kind: "pct" | "ratio" | "sigma" | "points"): string {
   if (value === null || !Number.isFinite(value)) return "—";
   if (kind === "pct") return `${value.toFixed(1)}%`;
-  if (kind === "points") return `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
-  if (kind === "sigma") return `${value > 0 ? "+" : ""}${value.toFixed(1)}σ`;
+  if (kind === "points") return signedNumber(value, 1);
+  if (kind === "sigma") return signedNumber(value, 1, "σ");
   return value.toFixed(2);
 }
 

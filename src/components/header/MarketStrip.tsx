@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { marketSnapshots, type MarketStatus, type Snapshot } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
+import { signedPercent } from "@/lib/format-market";
 
 type Quote = { label: string; title: string; to: string; value: string | null; change: string | null; up: boolean | null; pending: boolean };
 
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : signedPercent(v));
 const isFlat = (change: string | null) => !!change && /^[+-]?0(\.0+)?%$/.test(change.trim());
 const monthOf = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }) : null);
 const timeOf = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) : null);

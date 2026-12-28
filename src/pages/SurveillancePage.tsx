@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
 import DownloadCsv, { type CsvColumn } from "@/components/DownloadCsv";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,9 +12,11 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { EmptyState } from "@/components/markets/chart-kit";
 import { shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
-import { MEASURE_FILTERS, MEASURE_LABEL, fetchSurveillance, filterRows, stagesOf, type MeasureFilter, type SurveillanceRow } from "@/lib/surveillance";
+import { loadListed } from "@/lib/stock-search";
+import { MEASURE_FILTERS, MEASURE_LABEL, alsoFor, fetchSurveillance, filterRows, stagesOf, type MeasureFilter, type SurveillanceRow } from "@/lib/surveillance";
 
 const STALE_MS = 10 * 60_000;
+const PAGE = 50;
 const NO_ROWS: SurveillanceRow[] = [];
 
 const CSV_COLUMNS: CsvColumn<SurveillanceRow>[] = [
@@ -34,8 +37,11 @@ export default function SurveillancePage() {
   const [measure, setMeasure] = useState<MeasureFilter>("all");
   const [stage, setStage] = useState("all");
   const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(PAGE);
+  const names = useQuery({ queryKey: ["listed-names"], queryFn: loadListed, staleTime: 60 * 60_000, enabled: !isPrerender() });
+  const nameOf = useMemo(() => new Map((names.data ?? []).map((s) => [s.symbol, s.name])), [names.data]);
   const all = q.data ?? NO_ROWS;
-  const rows = useMemo(() => filterRows(all, { measure, stage, q: search }), [all, measure, stage, search]);
+  const rows = useMemo(() => filterRows(all, { measure, stage, q: search }, nameOf), [all, measure, stage, search, nameOf]);
   const stages = useMemo(() => stagesOf(measure === "all" ? all : all.filter((r) => r.measure === measure)), [all, measure]);
   const listDate = all.find((r) => r.asOf)?.asOf ?? null;
   const counts = useMemo(() => Object.fromEntries(MEASURE_FILTERS.slice(1).map((m) => [m.id, all.filter((r) => r.measure === m.id).length])), [all]);
@@ -55,7 +61,7 @@ export default function SurveillancePage() {
           <Card key={m.id} className="p-4">
             <div className="text-xs font-medium text-muted-foreground">{m.label}</div>
             <div className="mt-1 text-2xl font-bold tabular-nums">{q.isLoading ? "…" : (counts[m.id] ?? 0).toLocaleString("en-IN")}</div>
-            <div className="text-xs text-muted-foreground">{m.id === "gsm" ? "stocks, stages 0 to VI" : m.id === "asm_long" ? "stocks, stages I to IV" : "stocks, stages I to II"}</div>
+            <div className="text-xs text-muted-foreground">{m.id === "gsm" ? "stocks, stage 0 and up" : m.id === "asm_long" ? "stocks, stages I to IV" : "stocks, stages I to II"}</div>
           </Card>
         ))}
       </div>
@@ -77,7 +83,7 @@ export default function SurveillancePage() {
             ))}
           </div>
         </div>
-        <Input value={search} onChange={(e) => setSearch(e.target.value.slice(0, 20))} placeholder="Search symbol" aria-label="Search symbol" className="h-11 w-44 md:h-9" />
+        <Input value={search} onChange={(e) => setSearch(e.target.value.slice(0, 20))} placeholder="Company or symbol" aria-label="Search by company or symbol" className="h-11 w-full sm:w-56 md:h-9" />
         {listDate && <p className="ml-auto text-xs text-muted-foreground">NSE list of {shortDate(listDate)} · {rows.length.toLocaleString("en-IN")} shown</p>}
       </div>
 
@@ -92,32 +98,34 @@ export default function SurveillancePage() {
           <table ref={stackRef} className="stack-table w-full text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
-                <th scope="col" className="px-4 py-2.5 text-left font-medium">Symbol</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Company</th>
                 <th scope="col" className="px-3 py-2.5 text-left font-medium">Measure</th>
                 <th scope="col" className="px-3 py-2.5 text-left font-medium">Stage</th>
-                <th scope="col" className="px-3 py-2.5 text-left font-medium">NSE description</th>
-                <th scope="col" className="whitespace-nowrap px-4 py-2.5 text-right font-medium">List date</th>
+                <th scope="col" className="px-4 py-2.5 text-left font-medium">Also on the list for</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.slice(0, shown).map((r) => (
                 <tr key={`${r.symbol}-${r.measure}`} className="border-t hover:bg-muted/30">
-                  <th scope="row" className="px-4 py-2 text-left"><Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="font-semibold hover:text-secondary hover:underline underline-offset-2">{r.symbol}</Link></th>
+                  <th scope="row" className="px-4 py-2 text-left font-normal">
+                    <Link to={`/stock/${encodeURIComponent(r.symbol)}`} className="font-semibold hover:text-secondary hover:underline underline-offset-2">{nameOf.get(r.symbol) ?? r.symbol}</Link>
+                    {nameOf.has(r.symbol) && <span className="block text-xs text-muted-foreground">{r.symbol}</span>}
+                  </th>
                   <td className="whitespace-nowrap px-3 py-2">{MEASURE_LABEL[r.measure]}</td>
                   <td className="px-3 py-2 tabular-nums">{r.stage}</td>
-                  <td className="min-w-64 px-3 py-2 text-muted-foreground">{r.detail}</td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right text-muted-foreground">{r.asOf ? shortDate(r.asOf) : "—"}</td>
+                  <td className="stack-wide px-4 py-2 text-muted-foreground">{alsoFor(r.detail)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </Card>
       )}
+      {rows.length > shown && <Button variant="outline" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>Show {Math.min(PAGE, rows.length - shown)} more of {rows.length}</Button>}
 
       <section className="mt-8 max-w-prose space-y-2 text-sm leading-relaxed text-muted-foreground" aria-labelledby="asm-gsm-explainer">
         <h2 id="asm-gsm-explainer" className="text-lg font-semibold text-foreground">How to read the stages</h2>
         <p><strong className="text-foreground">ASM</strong> has a long-term list (stages I to IV) and a short-term list (stages I and II). A higher stage means stricter conditions on trading the stock, such as a higher margin requirement or settlement on a trade-for-trade basis.</p>
-        <p><strong className="text-foreground">GSM</strong> has four stages, I to IV, above a shortlist called stage 0. Each stage adds conditions, for example a price band, delivery-only trading, a deposit from the buyer and trading once a week. A few stocks still carry stage VI from the older six-stage version. A few rows mention more than one framework (for example ESM, the Enhanced Surveillance Measure, or IBC, the insolvency code); the description column quotes NSE as published.</p>
+        <p><strong className="text-foreground">GSM</strong> has four stages, I to IV, above a shortlist called stage 0. Each stage adds conditions, for example a price band, delivery-only trading, a deposit from the buyer and trading once a week. A few stocks still carry stage VI from the older six-stage version. A few rows mention more than one framework (for example ESM, the Enhanced Surveillance Measure, or IBC, the insolvency code); the last column names the other one.</p>
         <p>What each stage changes, and how a stock leaves the list: <Link to="/learn/asm-and-gsm-stages" className="font-medium text-secondary underline-offset-2 hover:underline">ASM and GSM stages explained</Link>.</p>
         <p>Source: NSE ASM and GSM lists. These are exchange measures on trading, not ratings, and we draw no conclusion from them.</p>
       </section>

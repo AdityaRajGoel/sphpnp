@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { plexDisplayOptional, preloadFont, stylesheetsFirst } from "../../scripts/lib/head-order.mjs";
-import { shouldSwapToLive, SWAP_MAX_MS } from "@/lib/prerender";
+import { shouldSwapToLive, stillLoading, SWAP_MAX_MS } from "@/lib/prerender";
 
 const VITE_HEAD = `<html><head>
   <style>.x{}</style>
@@ -75,5 +75,27 @@ describe("shouldSwapToLive", () => {
     expect(shouldSwapToLive({ ...base, elapsedMs: SWAP_MAX_MS + 10, liveHeight: 1200 })).toBe(false);
     expect(shouldSwapToLive({ ...base, elapsedMs: SWAP_MAX_MS + 10, liveHeight: 0, staticHeight: 0 })).toBe(false);
     expect(shouldSwapToLive({ ...base, elapsedMs: SWAP_MAX_MS + 10, liveHeight: 2990 })).toBe(true);
+  });
+});
+
+describe("stillLoading", () => {
+  const SCREEN = 800;
+  const page = (html: string, top = 0) => {
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    for (const el of root.querySelectorAll("*")) el.getBoundingClientRect = () => ({ top }) as DOMRect;
+    return root;
+  };
+
+  it("waits for a list, a loading box or a busy part the reader would see fill in", () => {
+    for (const html of ['<main data-list-state="loading"></main>', '<div data-ipo-state="loading"></div>', '<div class="skeleton"></div>', '<div aria-busy="true"></div>', "<div data-page-fallback></div>"]) {
+      expect(stillLoading(page(html), SCREEN)).toBe(true);
+    }
+  });
+  it("does not wait for a part far below, which loads only when scrolled to", () => {
+    expect(stillLoading(page('<div class="skeleton"></div>', SCREEN * 3), SCREEN)).toBe(false);
+  });
+  it("is done when nothing is loading", () => {
+    expect(stillLoading(page('<main data-list-state="ready"><p>Text</p></main>'), SCREEN)).toBe(false);
   });
 });

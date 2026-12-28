@@ -10,6 +10,7 @@ import { revealItem } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
+import { signedPercent } from "@/lib/format-market";
 
 /**
  * Price history and indicators for one scrip.
@@ -147,8 +148,7 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
                       changePct >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"
                     }`}
                   >
-                    {changePct >= 0 ? "+" : ""}
-                    {changePct.toFixed(2)}%
+                    {signedPercent(changePct)}
                   </span>
                 </span>
               )}
@@ -209,7 +209,7 @@ const StockPriceChart = ({ symbol, name, events = NO_EVENTS }: { symbol: string;
                 </p>
                 <p className="text-xs">
                   {state === "empty"
-                    ? "Try a longer range — recently listed scrips have a short history."
+                    ? "Try a longer range. Recently listed scrips have a short history."
                     : "The chart feed did not respond. Try another range in a moment."}
                 </p>
               </>

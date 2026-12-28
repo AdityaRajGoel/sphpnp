@@ -40,12 +40,21 @@ export function toRows(flags: SurveillanceFlag[]): SurveillanceRow[] {
   });
 }
 
+/**
+ * What NSE's description says beyond the measure and stage already in their own columns:
+ * "ESM Stage I and GSM Stage 0" is also on the ESM list; "Graded Surveillance Measure - Stage I" adds nothing.
+ */
+export function alsoFor(detail: string): string {
+  if (/^(?:graded|(?:long|short) term additional) surveillance measure[^-]*- stage [ivx\d]+$/i.test(detail) || /^shortlisted under/i.test(detail)) return "";
+  return detail.replace(/\s+and GSM stage \d+$/i, "").replace(/\bIBC\b(?! \)|\))/g, "insolvency (IBC)").trim();
+}
+
 export type SurveillanceFilters = { measure: MeasureFilter; stage: string; q: string };
 
-export function filterRows(rows: SurveillanceRow[], f: SurveillanceFilters): SurveillanceRow[] {
+export function filterRows(rows: SurveillanceRow[], f: SurveillanceFilters, names: ReadonlyMap<string, string> = new Map()): SurveillanceRow[] {
   const q = f.q.trim().toUpperCase();
   return rows
-    .filter((r) => (f.measure === "all" || r.measure === f.measure) && (f.stage === "all" || r.stage === f.stage) && (!q || r.symbol.includes(q)))
+    .filter((r) => (f.measure === "all" || r.measure === f.measure) && (f.stage === "all" || r.stage === f.stage) && (!q || r.symbol.includes(q) || (names.get(r.symbol) ?? "").toUpperCase().includes(q)))
     .sort((a, b) => stageRank(b.stage) - stageRank(a.stage) || a.symbol.localeCompare(b.symbol));
 }
 

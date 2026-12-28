@@ -120,7 +120,7 @@ export default function RiskTable({ rows, limit, summaries, onOpen, onAnalyse }:
       <p className="text-xs text-muted-foreground">
         Risk measures for {covered} of {rows.length} stocks shown, computed daily from each stock's own closing
         prices and adjusted for splits and bonuses. Volatility, beta and drawdown are descriptions of past
-        behaviour, not judgements — a dash means there was not enough history to compute the figure, never zero.
+        behaviour, not judgements. A dash means there was not enough history to compute the figure, never zero.
         Not investment advice.
       </p>
     </div>

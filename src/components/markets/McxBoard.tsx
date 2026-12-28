@@ -6,9 +6,10 @@ import { EmptyState, SectionHeading } from "@/components/markets/chart-kit";
 import { contractMonth, mcxBoard, mcxContracts, mcxName, mcxUnit, type McxQuote } from "@/lib/mcx-data";
 import { shortDate } from "@/lib/market-data";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const rupees = (v: number | null) => (v === null ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const count = (v: number) => v.toLocaleString("en-IN");
 

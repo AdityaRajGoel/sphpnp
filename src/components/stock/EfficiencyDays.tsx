@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -57,7 +58,7 @@ export default function EfficiencyDays({ ratios }: { ratios: StatementGrid | und
                 </div>
                 {change !== null && (
                   <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                    {change > 0 ? "+" : ""}{Math.round(change)} days since {periods[values.findIndex((v) => v !== null)]}
+                    {signedNumber(change, 0)} days since {periods[values.findIndex((v) => v !== null)]}
                   </p>
                 )}
               </figure>

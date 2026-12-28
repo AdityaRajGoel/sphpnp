@@ -54,7 +54,7 @@ describe("buildKeyRatios", () => {
 
   it("shows the accruals ratio (a fraction) as a percentage, and a near-zero one without a sign", () => {
     const withAccruals = (v: number) => ({ ...row("X", "IT", 1, 10), scores: { accruals_ratio: v } } as unknown as Parameters<typeof buildKeyRatios>[0]);
-    expect(buildKeyRatios(withAccruals(-0.043), 25).find((i) => i.id === "accruals")?.value).toBe("-4.3%");
+    expect(buildKeyRatios(withAccruals(-0.043), 25).find((i) => i.id === "accruals")?.value).toBe("−4.3%");
     expect(buildKeyRatios(withAccruals(-0.0004), 25).find((i) => i.id === "accruals")?.value).toBe("0.0%");
   });
 

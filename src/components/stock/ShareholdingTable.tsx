@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import Donut from "@/components/ui/donut";
@@ -78,7 +79,7 @@ export default function ShareholdingTable({ shareholding, filing = null }: { sha
                   <td className={`text-right p-3 tabular-nums ${latest?.change ? (latest.change > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-destructive") : "text-muted-foreground"}`}>
                     {latest?.change === null || latest?.change === undefined
                       ? "—"
-                      : `${latest.change > 0 ? "+" : ""}${latest.change.toFixed(2)} pp`}
+                      : signedNumber(latest.change, 2, " pp")}
                   </td>
                 </tr>
               );

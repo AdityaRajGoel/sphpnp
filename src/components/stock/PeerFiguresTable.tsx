@@ -3,9 +3,10 @@ import CompanyLink from "@/components/stock/CompanyLink";
 import { AutoTerm } from "@/components/ui/term";
 import type { PeerFigures } from "@/lib/business-peers";
 import { shortCompanyName } from "@/lib/company-links";
+import { signedPercent } from "@/lib/format-market";
 
 const number = (v: number | null, digits = 0) => (v === null ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
-const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v, 1));
 /** How far today's close is under the year's high: a place in the range, not a merit, so never tinted. */
 const belowHigh = (r: PeerFigures) => (r.high_52 ? pct((r.close / r.high_52 - 1) * 100) : "—");
 

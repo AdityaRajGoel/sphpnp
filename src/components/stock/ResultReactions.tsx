@@ -4,9 +4,10 @@ import SectionHeader from "@/components/ui/section-header";
 import { filedDay, filedMonth } from "@/lib/filing-facts";
 import { revealSection } from "@/lib/motion";
 import type { ResultReaction } from "@/lib/result-reactions";
+import { signedPercent } from "@/lib/format-market";
 
 const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+const pct = (v: number) => signedPercent(v, 1);
 
 /** What the price did over each quarter's results, stated as history. */
 export default function ResultReactions({ reactions }: { reactions: ResultReaction[] }) {

@@ -7,6 +7,7 @@ import { lakhs, latestFoChain, latestFoSnapshots, latestOptionChains, longShare,
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import FoBuildUp, { BuildUpBadge } from "./FoBuildUp";
 import { Term, AutoTerm } from "@/components/ui/term";
+import { signedPercent, signedNumber } from "@/lib/format-market";
 
 const PARTICIPANTS = ["FII", "DII", "Pro", "Client"];
 const PARTICIPANT_LABEL: Record<string, string> = { FII: "Foreign institutions", DII: "Domestic institutions", Pro: "Proprietary traders", Client: "Retail & other clients" };
@@ -149,8 +150,8 @@ function ChainView({ chains, snapshots, symbol, onSymbol }: ChainProps) {
           <div><dt className="text-xs text-muted-foreground">Strike with most puts open</dt><dd className="font-semibold tabular-nums">{chain.put_wall?.toLocaleString("en-IN") ?? "—"}</dd></div>
           {chain.fut_close != null && (
             <>
-              <div><dt className="text-xs text-muted-foreground">Near-month future</dt><dd className="font-semibold tabular-nums">{chain.fut_close.toLocaleString("en-IN")} <span className="text-xs font-normal text-muted-foreground">{basis !== null ? `(${basis >= 0 ? "+" : ""}${basis.toFixed(1)} basis)` : ""}</span></dd></div>
-              <div><dt className="text-xs text-muted-foreground">Build-up</dt><dd><BuildUpBadge value={chain.build_up ?? null} /> <span className="text-xs tabular-nums text-muted-foreground">{futMove === null ? "" : `${futMove >= 0 ? "+" : ""}${futMove.toFixed(2)}%`}</span></dd></div>
+              <div><dt className="text-xs text-muted-foreground">Near-month future</dt><dd className="font-semibold tabular-nums">{chain.fut_close.toLocaleString("en-IN")} <span className="text-xs font-normal text-muted-foreground">{basis !== null ? `(${signedNumber(basis, 1)} basis)` : ""}</span></dd></div>
+              <div><dt className="text-xs text-muted-foreground">Build-up</dt><dd><BuildUpBadge value={chain.build_up ?? null} /> <span className="text-xs tabular-nums text-muted-foreground">{futMove === null ? "" : signedPercent(futMove)}</span></dd></div>
             </>
           )}
         </dl>

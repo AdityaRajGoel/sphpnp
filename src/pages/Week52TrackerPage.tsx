@@ -22,12 +22,14 @@ import { useScreenerStocks, type ScreenerStock } from "@/hooks/useScreenerStocks
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { formatMetric, type MetricRow } from "@/lib/screener-metrics";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 type Side = "high" | "low";
 
 /** Distance thresholds: how close counts as "near", and what counts as "at" the extreme. */
 const NEAR = { high: 10, low: 15 } as const;
 const AT = 2;
+const PAGE = 50;
 
 type Row = { stock: ScreenerStock; distance: number; position: number; metrics: MetricRow | undefined };
 
@@ -52,9 +54,11 @@ function RangeBar({ position }: { position: number }) {
 }
 
 function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
+  const [shown, setShown] = useState(PAGE);
   const stackRef = useStackTable();
   if (rows.length === 0) return <Card className="p-8 text-center text-sm text-muted-foreground">No stocks within {NEAR[side]}% of their 52-week {side}.</Card>;
   return (
+    <>
     <Card className="overflow-x-auto p-0">
       <table ref={stackRef} className="stack-table w-full text-sm">
         <thead className="bg-muted/40 text-muted-foreground">
@@ -72,7 +76,7 @@ function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ stock: s, distance, position, metrics: m }) => (
+          {rows.slice(0, shown).map(({ stock: s, distance, position, metrics: m }) => (
             <tr key={s.symbol} className="border-t hover:bg-muted/30">
               <td className="px-4 py-2">
                 <Link to={`/stock/${encodeURIComponent(s.symbol)}`} className="font-semibold hover:text-primary">{s.symbol}</Link>
@@ -80,7 +84,7 @@ function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
                 <div className="max-w-[200px] truncate text-xs text-muted-foreground">{s.name} · {s.sector}</div>
               </td>
               <td className="px-3 py-2 text-right tabular-nums">₹{s.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              <td className={`px-3 py-2 text-right tabular-nums ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%</td>
+              <td className={`px-3 py-2 text-right tabular-nums ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{signedPercent(s.change_pct)}</td>
               <td className="px-3 py-2 text-right font-semibold tabular-nums">{distance.toFixed(1)}%</td>
               <td className="px-3 py-2"><div className="flex items-center gap-2"><RangeBar position={position} /><span className="text-xs tabular-nums text-muted-foreground">{position.toFixed(0)}</span></div></td>
               <td className={`px-3 py-2 text-right tabular-nums ${(m?.risk?.return_1y ?? 0) >= 0 ? "text-gain" : "text-destructive"}`}>{formatMetric(m?.risk?.return_1y ?? null, "signed_pct")}</td>
@@ -93,6 +97,8 @@ function ExtremeTable({ rows, side }: { rows: Row[]; side: Side }) {
         </tbody>
       </table>
     </Card>
+    {rows.length > shown && <Button variant="outline" className="mt-3" onClick={() => setShown((n) => n + PAGE)}>Show {Math.min(PAGE, rows.length - shown)} more of {rows.length}</Button>}
+    </>
   );
 }
 
@@ -191,7 +197,7 @@ const Week52TrackerPage = () => {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-muted-foreground">Red: stocks near the 52-week low. Green: near the high. Click a sector to filter.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Red: stocks near the 52-week low. Blue: near the high. Choose a sector to filter the list.</p>
           </Card>
         )}
 
@@ -212,7 +218,7 @@ const Week52TrackerPage = () => {
           </Select>
         </div>
 
-        {loading ? <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading 52-week highs and lows" /><Skeleton className="h-96 w-full" /></div> : <ExtremeTable rows={side === "high" ? highs : lows} side={side} />}
+        {loading ? <div className="space-y-4" aria-busy="true"><LoadingNotice label="Loading 52-week highs and lows" /><Skeleton className="h-96 w-full" /></div> : <ExtremeTable key={`${side}-${sector}`} rows={side === "high" ? highs : lows} side={side} />}
 
         <p className="text-xs text-muted-foreground mt-4">
           Source: NSE and BSE quote feeds, with the update time shown above. Prices refresh every five minutes; the 52-week range is from the quote feed. 1Y return, 200-day trend, RSI, delivery and volume are

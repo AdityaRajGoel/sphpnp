@@ -81,6 +81,6 @@ describe("figures", () => {
     expect(crore(-5_000_000)).toBe("-₹0.50 Cr");
   });
   it("signs a change", () => {
-    expect([signed(4.25), signed(-0.6), signed(0)]).toEqual(["+4.3%", "-0.6%", "0.0%"]);
+    expect([signed(4.25), signed(-0.6), signed(0)]).toEqual(["+4.3%", "−0.6%", "0.0%"]);
   });
 });

@@ -20,6 +20,7 @@ import { CHART } from "@/components/markets/chart-kit";
 import RangeBar from "@/components/stock/RangeBar";
 import { segmentTrack, segmentItem } from "@/components/ui/segmented";
 import { analysisProgress, progressStep, SLOW_ANALYSIS_MS } from "@/lib/ai-progress";
+import { signedPercent } from "@/lib/format-market";
 
 type Language = "en" | "hi";
 
@@ -807,7 +808,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                         <div className="flex flex-wrap items-baseline gap-x-2">
                           <span className="font-mono text-2xl font-semibold tabular-nums">₹{formatPrice(analysis.priceNum)}</span>
                           <span className={`font-mono text-sm font-semibold tabular-nums ${analysis.changePct >= 0 ? "text-gain" : "text-destructive"}`}>
-                            {analysis.changePct >= 0 ? "+" : ""}{analysis.changePct.toFixed(2)}%
+                            {signedPercent(analysis.changePct)}
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-2 mt-2">
@@ -887,7 +888,7 @@ export const AIAnalysisModal = ({ isOpen, onClose, stock: stockProp }: AIAnalysi
                               )}
                               {value != null && value > 0 && analysis.priceNum > 0 && (
                                 <p className="text-xs mt-0.5 tabular-nums text-muted-foreground">
-                                  {value >= analysis.priceNum ? "+" : ""}{(((value - analysis.priceNum) / analysis.priceNum) * 100).toFixed(1)}%
+                                  {signedPercent(((value - analysis.priceNum) / analysis.priceNum) * 100, 1)}
                                 </p>
                               )}
                             </div>

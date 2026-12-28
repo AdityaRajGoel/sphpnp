@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import type { ScreenerStock } from "@/hooks/useScreenerStocks";
 import { formatCrore } from "@/lib/fundamentals";
+import { signedPercent } from "@/lib/format-market";
 
 /** Symmetric steps either side of flat: the same move up or down gets the same strength of colour. */
 const STEPS = [0.1, 1, 2, 3];
@@ -62,7 +63,7 @@ const StockHeatmap = ({ stocks, maxItems = 50 }: Props) => {
           const pctArea = Math.max((stock.market_cap / totalCap) * 100, 2);
           const minW = pctArea > 8 ? 130 : 80;
           const minH = pctArea > 8 ? 70 : 48;
-          const change = `${stock.change_pct >= 0 ? "+" : ""}${stock.change_pct.toFixed(2)}%`;
+          const change = signedPercent(stock.change_pct);
           return (
             <motion.div
               key={stock.symbol}

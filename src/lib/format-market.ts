@@ -37,6 +37,19 @@ export function dayChip(change: number): DayChip {
 export const fixed2 = (v: number | null | undefined): string =>
   v === null || v === undefined || !Number.isFinite(v) ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** A change as every page writes it: "+1.24", "−0.38 pts" with a real minus sign, and no sign when it rounds to nothing. */
+export function signedNumber(v: number | null | undefined, digits = 2, unit = ""): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  const rounded = Number(v.toFixed(digits));
+  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${group(Math.abs(rounded), digits)}${unit}`;
+}
+
+/** signedNumber for a percentage: "+1.24%", "−0.38%", "0.00%". */
+export const signedPercent = (v: number | null | undefined, digits = 2): string => signedNumber(v, digits, "%");
+
+/** A figure that is signed only when it is below zero: "4.4%", "−4.4%". */
+export const plainNumber = (v: number | null | undefined, digits = 1, unit = ""): string => signedNumber(v, digits, unit).replace(/^\+/, "");
+
 /** "1 symbol did not answer." / "3 symbols did not answer." */
 export const symbolsDidNotAnswer = (n: number): string => `${n} ${n === 1 ? "symbol" : "symbols"} did not answer.`;
 

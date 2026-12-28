@@ -15,6 +15,7 @@ import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { MAX_HOLDINGS, PORTFOLIO_STORAGE_KEY as STORAGE_KEY, loadSavedHoldings, parseHoldings, type Holding } from "@/lib/portfolio-csv";
 import { fetchRedFlagInputsMany, redFlags, type RedFlag } from "../../supabase/functions/_shared/red-flags";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const loadSaved = loadSavedHoldings;
 function save(h: Holding[]) {
@@ -31,7 +32,7 @@ const OUTPUT: [string, string][] = [
 ];
 
 const inr = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
-const signed = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+const signed = (v: number) => signedPercent(v, 1);
 
 export default function PortfolioPage() {
   const [holdings, setHoldings] = useState<Holding[]>(loadSaved);

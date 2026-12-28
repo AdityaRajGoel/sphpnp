@@ -8,6 +8,7 @@ import SectionHeader from "@/components/ui/section-header";
 import { GmpWithheldLine } from "@/components/ipo/GmpNotice";
 import { getIpos, formatSubscription, type Ipo } from "@/lib/ipo";
 import { subscriptionBarPct } from "@/lib/subscription-bar";
+import { signedPercent } from "@/lib/format-market";
 
 const STATUS: Record<Ipo["status"], { label: string; cls: string }> = {
   open: { label: "Open", cls: "bg-gain text-white dark:text-black" },
@@ -103,7 +104,7 @@ export default function IpoBoard() {
                 {/* The listing gain once listed, else the issue size. */}
                 <span className="hidden font-sans text-base tabular-nums md:col-span-2 md:block">
                   {ipo.status === "listed" && ipo.listing_gain_pct !== null
-                    ? `Listed ${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`
+                    ? `Listed ${signedPercent(ipo.listing_gain_pct, 1)}`
                     : ipo.size}
                 </span>
                 <motion.span

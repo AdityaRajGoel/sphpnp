@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Term } from "@/components/ui/term";
 import { formatLotSize, formatMinInvestment, formatRupees, type Ipo } from "@/lib/ipo";
 import { shortDate } from "@/lib/market-data";
+import { signedPercent } from "@/lib/format-market";
 
 /**
  * Every row of figure cards uses this one grid, so a card is the same width in
@@ -38,7 +39,7 @@ const FigureCard = ({ label, value, note, tone, className = "" }: FigureCardProp
   </Card>
 );
 
-const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+const signedPct = (v: number | null) => (v === null ? "—" : signedPercent(v, 1));
 const toneOf = (v: number | null | undefined): "up" | "down" | undefined => (v == null ? undefined : v >= 0 ? "up" : "down");
 
 /** Where the listing price comes from: NSE's special pre-open price, or the exchange's opening price on a BSE-only listing. */

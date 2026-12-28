@@ -49,6 +49,7 @@ import { formatCrore } from "@/lib/fundamentals";
 import { useQuery } from "@tanstack/react-query";
 import { loadIndexMembership, SCREENER_INDICES } from "@/lib/market-lists";
 import { Term, TermInfo } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 const AIAnalysisModal = lazy(() => import("@/components/AIAnalysisModal"));
 const ChartCompare = lazy(() => import("@/components/ChartCompare"));
 
@@ -705,7 +706,7 @@ const StockScreenerPage = () => {
                           </span>
                           <span className="shrink-0 text-right tabular-nums">
                             <span className="block font-semibold text-foreground">₹{s.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                            <span className={`block text-sm font-medium ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%</span>
+                            <span className={`block text-sm font-medium ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>{signedPercent(s.change_pct)}</span>
                           </span>
                         </Link>
                       </li>
@@ -766,7 +767,7 @@ const StockScreenerPage = () => {
                           <td className="px-4 py-3 text-right">
                             <span className={`inline-flex items-center gap-1 font-medium ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
                               {s.change_pct >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-                              {s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%
+                              {signedPercent(s.change_pct)}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right text-foreground">{formatMarketCap(s.market_cap)}</td>

@@ -53,6 +53,19 @@ export function shouldSwapToLive(state: { force: boolean; ready: boolean; elapse
   return state.liveHeight > 0 && state.liveHeight >= state.staticHeight * HEIGHT_TOLERANCE;
 }
 
+const LOADING_MARKS = '[data-page-fallback], [data-list-state="loading"], [data-ipo-state="loading"], [aria-busy="true"], .skeleton';
+const SCREENS_AHEAD = 2;
+
+/**
+ * Is anything the reader would see still loading? Pages that fetch without the query client
+ * (the screener's list) look idle to it, so they used to replace their static copy with
+ * loading boxes and then jump. A part further down may load only when scrolled to, so it is
+ * not waited for.
+ */
+export function stillLoading(live: ParentNode, screenHeight: number): boolean {
+  return [...live.querySelectorAll(LOADING_MARKS)].some((el) => el.getBoundingClientRect().top < screenHeight * SCREENS_AHEAD);
+}
+
 /** The page's query data, written into the static HTML by scripts/prerender.js. */
 export const PRERENDER_STATE_ID = "rq-state";
 const MAX_QUERY_CHARS = 150_000;

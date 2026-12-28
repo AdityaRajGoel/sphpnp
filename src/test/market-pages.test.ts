@@ -92,7 +92,7 @@ describe("changes", () => {
   it("does not sign a move that rounds to zero, and keeps yields in points", () => {
     expect(changeText(-0.001, "price")).toBe("0.00%");
     expect(changeText(1.234, "price")).toBe("+1.23%");
-    expect(changeText(-0.05, "yield")).toBe("-0.05 pts");
+    expect(changeText(-0.05, "yield")).toBe("−0.05 pts");
     expect(changeText(null, "price")).toBe("—");
   });
   it("colours prices, never a rate or a yield", () => {

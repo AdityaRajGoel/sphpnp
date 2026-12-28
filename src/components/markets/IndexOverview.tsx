@@ -10,13 +10,14 @@ import { shortDate, valuationStats } from "@/lib/market-data";
 import { monthTicks, trailingReturns, yearRange } from "@/lib/index-performance";
 import { CHART, EmptyState, axisTick, tooltipStyle } from "./chart-kit";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 export type IndexMover = { symbol: string; name: string; change_pct: number | null; linked: boolean };
 
 const RANGES = [{ key: "6M", days: 182 }, { key: "1Y", days: 365 }, { key: "All", days: Infinity }] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
 
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const level = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const monthLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -106,7 +107,7 @@ export default function IndexOverview({ indexName, title, movers }: { indexName:
 
         <Card className="min-w-0 p-4 sm:p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-semibold">{title} closing level</h3>
+            <h2 className="font-semibold">{title} closing level</h2>
             <div role="group" aria-label="Chart range" className={segmentTrack}>
               {RANGES.map((r) => (
                 <Segment key={r.key} group="index-range" selected={range === r.key} onClick={() => setRange(r.key)}>{r.key}</Segment>

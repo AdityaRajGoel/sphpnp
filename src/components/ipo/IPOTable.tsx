@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate, formatLotSize, formatMinInvestment, formatRupees, formatSubscription, signTone, type Ipo } from "@/lib/ipo";
 import { MAX_COMPARE, type SortDir, type SortKey } from "@/lib/ipo-filters";
 import { TermInfo } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const STATUS_LABEL: Record<Ipo["status"], string> = { upcoming: "Upcoming", open: "Open", closed: "Closed", listed: "Listed" };
 
@@ -85,9 +86,9 @@ export default function IPOTable({ ipos, sortKey, sortDir, onSort, compareSlugs,
                 </TableCell>
                 <TableCell
                   className={`text-right tabular-nums whitespace-nowrap font-semibold ${signTone(ipo.listing_gain_pct)}`}
-                  title={ipo.gain_since_issue_pct != null ? `${ipo.gain_since_issue_pct >= 0 ? "+" : ""}${ipo.gain_since_issue_pct.toFixed(1)}% since issue` : undefined}
+                  title={ipo.gain_since_issue_pct != null ? `${signedPercent(ipo.gain_since_issue_pct, 1)} since issue` : undefined}
                 >
-                  {ipo.listing_gain_pct === null ? "—" : `${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}
+                  {ipo.listing_gain_pct === null ? "—" : signedPercent(ipo.listing_gain_pct, 1)}
                   {ipo.listing_price !== null && <span className="block text-xs font-normal text-muted-foreground">at {formatRupees(ipo.listing_price, 2)}</span>}
                 </TableCell>
               </TableRow>

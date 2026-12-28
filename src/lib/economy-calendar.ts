@@ -51,6 +51,7 @@ const WEEKEND_NOTE = "Falls on a weekend; MoSPI releases on the next working day
 const isWeekend = (iso: string) => [0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay());
 
 const monthOf = (iso: string) => iso.slice(0, 7);
+const dayMonth = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" });
 const lastDayOf = (ym: string) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).toISOString().slice(0, 10);
 const nextMonth = (ym: string) => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 1)); return d.toISOString().slice(0, 7); };
 
@@ -73,7 +74,7 @@ export function buildCalendar(from: string, to: string, resultsByDay: Map<string
     for (const date of [`${m}-15`, lastDayOf(m)]) events.push({ date, category: "nsdl", title: "FPI fortnight ends", note: "NSDL's sector-wise fortnightly report follows within days" });
   }
   for (const e of expiryCalendar(from, 400).filter((x) => x.kind === "monthly")) {
-    events.push({ date: e.date, category: "expiry", title: `${e.exchange} monthly F&O expiry`, note: e.shifted ? `Moved from ${e.scheduled} for a holiday` : e.date > HOLIDAYS_THROUGH ? `${e.contracts}. Earlier if an exchange holiday falls on this day: that year's holiday list is not out yet` : e.contracts, href: "/fno" });
+    events.push({ date: e.date, category: "expiry", title: `${e.exchange} monthly F&O expiry`, note: e.shifted ? `Moved from ${dayMonth(e.scheduled)} for a holiday` : e.date > HOLIDAYS_THROUGH ? `${e.contracts}. Earlier if an exchange holiday falls on this day: that year's holiday list is not out yet` : e.contracts, href: "/fno" });
   }
   for (const [date, n] of resultsByDay) events.push({ date, category: "results", title: `${n.toLocaleString("en-IN")} ${n === 1 ? "company" : "companies"} with results board meetings`, href: `/results-calendar?day=${date}` });
   return events.filter((e) => e.date >= from && e.date <= to).sort((a, b) => a.date.localeCompare(b.date) || a.category.localeCompare(b.category));

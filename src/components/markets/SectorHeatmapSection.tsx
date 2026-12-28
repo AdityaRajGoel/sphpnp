@@ -8,9 +8,10 @@ import { useScreenerStocks } from "@/hooks/useScreenerStocks";
 import { heatStep, sectorTiles, type SectorTile } from "@/lib/sector-heatmap";
 import { EmptyState, SectionHeading, divergingFill, tooltipStyle } from "./chart-kit";
 import { SectorStrip } from "./SectorStrip";
+import { signedPercent } from "@/lib/format-market";
 
 const fill = (changePct: number) => divergingFill(heatStep(changePct));
-const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
+const pct = (v: number) => signedPercent(v);
 const lakhCrore = (rupeesCr: number) => `₹${(rupeesCr / 1e5).toLocaleString("en-IN", { maximumFractionDigits: 1 })} lakh Cr`;
 
 type TileProps = Partial<SectorTile> & { x?: number; y?: number; width?: number; height?: number; depth?: number };

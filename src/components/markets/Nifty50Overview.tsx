@@ -10,11 +10,12 @@ import { useLiveMarket } from "@/hooks/useLiveMarket";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { indexTitle, listSlug, loadConstituents, loadIndexBoard, type IndexBoardRow } from "@/lib/market-lists";
 import { isPrerender } from "@/lib/prerender";
+import { signedPercent } from "@/lib/format-market";
 
 const BROAD = ["NIFTY NEXT 50", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250", "NIFTY MICROCAP 250"];
 const SECTORS = ["NIFTY BANK", "NIFTY IT", "NIFTY AUTO", "NIFTY PHARMA", "NIFTY FMCG", "NIFTY METAL", "NIFTY REALTY", "NIFTY ENERGY", "NIFTY MEDIA", "NIFTY PSU BANK", "NIFTY FINANCIAL SERVICES", "NIFTY CONSUMER DURABLES", "NIFTY OIL & GAS", "NIFTY HEALTHCARE"];
 
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : signedPercent(v));
 const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const byName = (rows: IndexBoardRow[] | undefined) => new Map((rows ?? []).map((r) => [r.name.toUpperCase(), r]));
 

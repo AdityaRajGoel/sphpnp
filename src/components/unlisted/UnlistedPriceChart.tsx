@@ -6,6 +6,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { formatSharePrice } from "@/lib/unlisted-format";
 import { UNLISTED_CHART_HEIGHT } from "@/components/unlisted/unlisted-chart-size";
+import { signedPercent } from "@/lib/format-market";
 
 
 const longDate = (iso: string) =>
@@ -14,7 +15,7 @@ const tickDate = (iso: string, multiYear: boolean) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", multiYear ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", year: "2-digit", timeZone: "UTC" });
 const price = formatSharePrice;
 const axisPrice = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: n < 100 ? 1 : 0 })}`;
-const signedPct = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
+const signedPct = (n: number) => signedPercent(n, 1);
 
 function Fact({ label, value, note }: { label: string; value: string; note: string }) {
   return (

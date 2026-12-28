@@ -12,9 +12,10 @@ import { MoverListNav, MoverTable } from "@/pages/MarketMoversPage";
 import { marketSnapshots, shortDate, trackedSymbols, type MarketStatus, type PreOpen, type Snapshot } from "@/lib/market-data";
 import { istDateTime } from "@/lib/market-movers";
 import { giftNiftyDescription, giftNiftyLead, giftNiftyTitle } from "@/lib/seo-title";
+import { signedPercent, signedNumber } from "@/lib/format-market";
 
-const points = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
-const pct = (v: number | null) => (v === null ? "" : ` (${v >= 0 ? "+" : ""}${v.toFixed(2)}%)`);
+const points = (v: number | null) => signedNumber(v);
+const pct = (v: number | null) => (v === null ? "" : ` (${signedPercent(v)})`);
 const level = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 

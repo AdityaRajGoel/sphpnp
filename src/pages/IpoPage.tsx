@@ -37,6 +37,7 @@ import {
   type SortDir,
   type SortKey,
 } from "@/lib/ipo-filters";
+import { signedPercent } from "@/lib/format-market";
 
 /**
  * Lifecycle order - open issues first, recent listings newest first - rather
@@ -107,7 +108,7 @@ export default function IpoPage() {
           className="mb-6"
           eyebrow={<><Rocket className="h-3.5 w-3.5" aria-hidden="true" /> IPO Central</>}
           title="IPO decisions, grounded in the details."
-          description="Issue dates, price bands, subscription, the issue breakdown and the company's financials—not a recommendation to apply, buy or sell."
+          description="Issue dates, price bands, subscription, the issue breakdown and the company's financials. Not a recommendation to apply, buy or sell."
         >
           {/* The firm's online application, moved here from the header's Services menu. */}
           <Button asChild size="sm" className="h-9 bg-secondary text-secondary-foreground hover:bg-secondary/90">
@@ -193,7 +194,7 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Price band</dt><dd className="font-semibold mt-1 break-words">{ipo.price}</dd></div>
         {/* No GMP on any card: SEBI's advisory of 16 Dec 2026. The notice at the top of the page says so. */}
         {listed ? (
-          <div className="min-w-0"><dt className="text-xs text-muted-foreground">Listing price</dt><dd className="font-semibold mt-1">{formatRupees(ipo.listing_price, 2)}{ipo.listing_gain_pct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({ipo.listing_gain_pct >= 0 ? "+" : ""}{ipo.listing_gain_pct.toFixed(1)}%)</span>}</dd></div>
+          <div className="min-w-0"><dt className="text-xs text-muted-foreground">Listing price</dt><dd className="font-semibold mt-1">{formatRupees(ipo.listing_price, 2)}{ipo.listing_gain_pct !== null && <span className="block sm:inline sm:ml-1 text-xs font-medium">({signedPercent(ipo.listing_gain_pct, 1)})</span>}</dd></div>
         ) : (
           <div className="min-w-0"><dt className="text-xs text-muted-foreground">Issue size</dt><dd className="font-semibold mt-1 break-words">{ipo.size}</dd></div>
         )}

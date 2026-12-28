@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatLotSize, formatMinInvestment, formatSubscription, signTone, type Ipo } from "@/lib/ipo";
 import { compareInfographic } from "@/lib/ipo-infographics";
 import IPOSectionInfographic from "@/components/ipo/IPOSectionInfographic";
+import { signedPercent } from "@/lib/format-market";
 
 type Row = { label: string; render: (ipo: Ipo) => React.ReactNode };
 
@@ -22,7 +23,7 @@ const ROWS: Row[] = [
   { label: "Opens", render: (ipo) => formatDate(ipo.open_date) },
   { label: "Closes", render: (ipo) => formatDate(ipo.close_date) },
   { label: "Listing date", render: (ipo) => formatDate(ipo.listing_date) },
-  { label: "Listing gain", render: (ipo) => (ipo.listing_gain_pct === null ? "—" : <span className={signTone(ipo.listing_gain_pct)}>{`${ipo.listing_gain_pct >= 0 ? "+" : ""}${ipo.listing_gain_pct.toFixed(1)}%`}</span>) },
+  { label: "Listing gain", render: (ipo) => (ipo.listing_gain_pct === null ? "—" : <span className={signTone(ipo.listing_gain_pct)}>{signedPercent(ipo.listing_gain_pct, 1)}</span>) },
 ];
 
 type Props = {

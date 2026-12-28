@@ -157,9 +157,9 @@ const Footer = () => {
             {...revealItem()}
           >
             <div className="text-center md:text-left">
-              <h3 className="font-heading text-2xl font-medium md:text-[1.75rem]">
+              <h2 className="font-heading text-2xl font-medium md:text-[1.75rem]">
                 Open an account through our Panipat office
-              </h3>
+              </h2>
               <p className="mt-1 max-w-[60ch] text-base text-primary-foreground/75">
                 The research here is free. When you want to trade, we open your account with our stockbroker, and you can call or visit
                 us six days a week.

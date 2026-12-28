@@ -9,6 +9,7 @@ import { toSessions } from "@/lib/fii-dii";
 import { getWorldBoard } from "@/lib/world-markets";
 import { expiryCalendar } from "@/lib/market-holidays";
 import { cardMode, countByDay, holidaysAmong, istParts, weekAheadDays, type CardMode } from "@/lib/pre-market";
+import { signedPercent } from "@/lib/format-market";
 
 /** US and Asian indices read before the bell, by Yahoo symbol. */
 const WORLD_SYMBOLS = ["^GSPC", "^IXIC", "^N225", "^HSI", "^KS11"];
@@ -18,7 +19,7 @@ const MODE_REFRESH_MS = 60_000;
 const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
 const dayLabel = (iso: string) => `${WEEKDAY.format(new Date(`${iso}T00:00:00Z`))} ${shortDate(iso)}`;
 const crore = (v: number) => `${v >= 0 ? "Bought" : "Sold"} ₹${Math.abs(Math.round(v)).toLocaleString("en-IN")} cr`;
-const pct = (v: number | null | undefined) => (v == null ? "–" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null | undefined) => (v == null ? "–" : signedPercent(v));
 const tone = (v: number | null | undefined) => (v == null || v === 0 ? "text-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const companies = (n: number) => `${n} ${n === 1 ? "company" : "companies"}`;
 

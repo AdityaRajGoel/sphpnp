@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -12,7 +13,7 @@ import { AutoTerm } from "@/components/ui/term";
 const WINDOWS = [{ label: "±8 strikes", each: 8 }, { label: "±15 strikes", each: 15 }, { label: "All strikes", each: 0 }] as const;
 const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const lots = (v: number) => v.toLocaleString("en-IN");
-const signedLots = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toLocaleString("en-IN")}`);
+const signedLots = (v: number | null) => signedNumber(v, 0);
 const price = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const strikeLabel = (v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const pcrText = (v: number | null) => (v === null ? "—" : v.toFixed(2));

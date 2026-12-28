@@ -5,14 +5,14 @@ import { Input } from "@/components/ui/input";
 import { BUILD_UP_LABEL, BUILD_UP_TONE, buildUpCounts, oiChangePct, pctChange, shortDate, type BuildUp, type FoSnapshot } from "@/lib/market-data";
 import { pressable } from "@/lib/pressable";
 import { Term, TermInfo } from "@/components/ui/term";
-import { fixed2 } from "@/lib/format-market";
+import { fixed2, signedPercent } from "@/lib/format-market";
 
 const FILTERS: BuildUp[] = ["long_buildup", "short_covering", "short_buildup", "long_unwinding"];
 const TONE_CLASS = { up: "text-gain", down: "text-destructive", flat: "text-muted-foreground" } as const;
 const BADGE_CLASS = { up: "bg-gain/10 text-gain", down: "bg-destructive/10 text-destructive", flat: "bg-muted text-muted-foreground" } as const;
 
 type SortKey = "oi" | "price" | "pcr" | "symbol";
-const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const signedPct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 export function BuildUpBadge({ value }: { value: BuildUp | null }) {

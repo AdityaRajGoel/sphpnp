@@ -6,8 +6,9 @@ import { foHistory, latestFoChain, oiChangePct, pctChange, shareCount, shortDate
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { BuildUpBadge } from "@/components/markets/FoBuildUp";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
-const signedPct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const signedPct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 const price = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 

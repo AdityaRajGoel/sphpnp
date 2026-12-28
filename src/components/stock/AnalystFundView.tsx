@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { revealItem, revealSection } from "@/lib/motion";
@@ -18,7 +19,7 @@ const GROUPS: { key: keyof Omit<Holding, "date" | "dii">; label: string; color: 
 
 const quarter = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
-const pp = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)} pp`;
+const pp = (v: number) => signedNumber(v, 2, " pp");
 
 /**
  * Who holds the stock, from Tickertape: how institutions' holdings have moved

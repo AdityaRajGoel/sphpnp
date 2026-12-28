@@ -5,9 +5,10 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import { mcxName, mcxUnit } from "@/lib/mcx-data";
 import { daysBetween, mcxIndexBoard, mcxNextExpiries, mcxSpotBoard } from "@/lib/mcx-options";
 import { shortDate } from "@/lib/market-data";
+import { signedPercent } from "@/lib/format-market";
 
 const tone = (v: number | null) => (v === null || v === 0 ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
-const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const level = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const todayIst = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);

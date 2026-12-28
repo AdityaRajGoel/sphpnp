@@ -16,7 +16,7 @@ import type { StockForAnalysis } from "@/components/AIAnalysisModal";
 import PageTransition from "@/components/PageTransition";
 import PageHeader from "@/components/PageHeader";
 import { EASE_OUT } from "@/lib/motion";
-import { marketCapFormatter } from "@/lib/format-market";
+import { marketCapFormatter, signedPercent } from "@/lib/format-market";
 import AdvancedChartDialog from "@/components/charts/AdvancedChartDialog";
 import type { ApiChartPoint } from "@/lib/chart-data";
 import CompareResearchTable from "@/components/compare/CompareResearchTable";
@@ -171,7 +171,7 @@ const StockComparisonPage = () => {
         {s.change_pct != null && (
           <div className={`text-xs font-semibold flex items-center justify-center gap-1 mt-0.5 ${s.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
             {s.change_pct >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-            {s.change_pct >= 0 ? "+" : ""}{s.change_pct.toFixed(2)}%
+            {signedPercent(s.change_pct)}
           </div>)}
       </div>
     },
@@ -305,7 +305,7 @@ const StockComparisonPage = () => {
                                   <div className="text-xs tabular-nums font-medium">₹{stock.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
                                   {stock.change_pct != null && (
                                     <div className={`text-xs font-semibold ${stock.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                                      {stock.change_pct >= 0 ? "+" : ""}{stock.change_pct.toFixed(2)}%
+                                      {signedPercent(stock.change_pct)}
                                     </div>)}
                                 </div>)}
                             </button>
@@ -422,7 +422,7 @@ const StockComparisonPage = () => {
         title={advStock?.symbol ?? ""}
         subtitle={advStock?.name}
         price={advStock?.price != null ? `₹${advStock.price.toLocaleString("en-IN")}` : undefined}
-        change={advStock?.change != null ? `${advStock.change >= 0 ? "+" : ""}${advStock.change.toFixed(2)}%` : undefined}
+        change={advStock?.change != null ? signedPercent(advStock.change) : undefined}
         up={(advStock?.change ?? 0) >= 0}
         ranges={CHART_RANGES}
         activeRange={advRange}

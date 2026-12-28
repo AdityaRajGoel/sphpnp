@@ -15,6 +15,7 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
 import { ASSET_CLASS, NPS_GROUPS, PLAN_LABEL, loadNpsSchemes, npsDisplayName, type AssetClass, type NpsGroup, type NpsPlan, type NpsScheme } from "@/lib/nps";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 type SortKey = "ret_1d" | "ret_1m" | "ret_3m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -26,7 +27,7 @@ const GROUP_LABEL: Partial<Record<NpsGroup, string>> = {
 };
 const TIERED = new Set<NpsGroup>(["Tier I", "Tier II"]);
 
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 /**

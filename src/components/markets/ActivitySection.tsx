@@ -7,7 +7,7 @@ import {
   SURVEILLANCE_LABEL, istToday, lakhs, marketSnapshots, recentDeals, shortDate, surveillanceFlags, trackedSymbols, upcomingEvents,
   type Deal, type Mover,
 } from "@/lib/market-data";
-import { crore2, fixed2 } from "@/lib/format-market";
+import { crore2, fixed2, signedPercent } from "@/lib/format-market";
 import { SectionHeading, EmptyState } from "./chart-kit";
 import { insiderBoard, recentInsiderTrades, type InsiderNet } from "@/lib/insider-board";
 
@@ -17,7 +17,7 @@ export function SymbolLink({ symbol, tracked }: { symbol: string; tracked: Set<s
     : <span className="font-semibold">{symbol}</span>;
 }
 
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 
 function MoverList({ title, note, movers, tracked, mode }: { title: string; note: string; movers: Mover[]; tracked?: Set<string>; mode: "value" | "volume" }) {
   // The last column only appears when some row has a figure for it, under a header that says what it is.

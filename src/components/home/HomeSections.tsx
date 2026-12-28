@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
@@ -55,7 +56,7 @@ export function IndexPanel() {
           <p className="text-h3">Nifty 50</p>
           <p className="mt-2 font-mono text-[2.5rem] font-medium leading-none tracking-[-0.04em] tabular-nums">{fmt(n?.close)}</p>
           <p className={`mt-2 font-sans text-base tabular-nums ${n?.change_pct == null ? "" : n.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-            {n?.change_pct == null ? "–" : `${n.change_pct >= 0 ? "+" : ""}${fmt(n.change_pct)}% on ${shortDate(n.trade_date)}`}
+            {n?.change_pct == null ? "–" : `${signedPercent(n.change_pct)} on ${shortDate(n.trade_date)}`}
           </p>
           <div className="mt-6"><YearLine closes={series} /></div>
           <dl className="mt-6 grid grid-cols-3 gap-4 font-sans tabular-nums">

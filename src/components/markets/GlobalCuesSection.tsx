@@ -6,13 +6,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { GLOBAL_TICKERS, type GlobalTicker } from "../../../supabase/functions/_shared/eodhd";
 import { globalMarkets, shortDate, summariseGlobal, type GlobalSummary } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
+import { signedPercent } from "@/lib/format-market";
 
 const GROUPS: GlobalTicker["group"][] = ["US", "Europe", "Asia", "Rates", "Currency", "Commodity", "Crypto"];
 
 const price = (v: number, unit: GlobalTicker["unit"]) =>
   unit === "percent" ? `${v.toFixed(2)}%` :
   unit === "rupees" ? `₹${v.toFixed(2)}` : unit === "dollars" ? `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 function Spark({ values, up }: { values: number[]; up: boolean }) {

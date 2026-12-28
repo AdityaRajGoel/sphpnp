@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { dayChip } from "@/lib/format-market";
+import { dayChip, signedPercent } from "@/lib/format-market";
 import { useStackTable } from "@/hooks/use-stack-table";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -22,7 +22,7 @@ const TABS: { id: BoardGroup; label: string; note: string }[] = [
 
 type SortKey = "day" | "week" | "month" | "quarter";
 
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 function Spark({ values }: { values: number[] }) {

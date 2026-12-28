@@ -10,8 +10,9 @@ import { newestSession } from "@/lib/price-session";
 import { EASE_OUT } from "@/lib/motion";
 import { isPrerender } from "@/lib/prerender";
 import { sectorTiles, type SectorTile } from "@/lib/sector-heatmap";
+import { signedPercent } from "@/lib/format-market";
 
-const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
+const pct = (v: number) => signedPercent(v);
 
 /** Every sector's day change as a bar from a centre line, best first. Bars grow from the centre once in view (scaleX). */
 export function SectorStrip({ tiles }: { tiles: SectorTile[] }) {

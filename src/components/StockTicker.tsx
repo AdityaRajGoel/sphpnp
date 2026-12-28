@@ -78,7 +78,7 @@ export const tickerItemHref = (item: LiveStock): string =>
 /** A move that rounds to zero is neither up nor down: "+0.00%" used to show red. */
 const isFlat = (change: string) => /^[+-]?0(\.0+)?%$/.test(change.trim());
 /** "-0.00%" and "+0.00%" read as "0.00%": a move that rounds to zero has no direction. */
-export const showChange = (change: string) => (isFlat(change) ? change.trim().replace(/^[+-]/, "") : change);
+export const showChange = (change: string) => (isFlat(change) ? change.trim().replace(/^[+-]/, "") : change.replace(/^-/, "−"));
 
 const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", textClass = "text-primary-foreground" }: TickerRowProps) => {
   const prefersReducedMotion = usePrefersReducedMotion();

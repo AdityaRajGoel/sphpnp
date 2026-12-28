@@ -22,12 +22,13 @@ import { isPrerender } from "@/lib/prerender";
 import { arrangeEtfs, ETF_SORTS, fetchEtfs, type EtfBoardRow, type EtfSort } from "@/lib/nse-filings";
 import { Term } from "@/components/ui/term";
 import { usableOneYear, usablePremium } from "@/lib/etf-display";
+import { signedPercent } from "@/lib/format-market";
 
 const STALE_MS = 10 * 60_000;
 const CRORE = 1e7;
 const NO_ROWS: EtfBoardRow[] = [];
 const PAGE = 50;
-const signed = (v: number | null) => (v === null ? "—" : <span className="whitespace-nowrap">{`${v > 0 ? "+" : ""}${v.toFixed(2)}%`}</span>);
+const signed = (v: number | null) => (v === null ? "—" : <span className="whitespace-nowrap">{signedPercent(v)}</span>);
 
 const FAQ_ITEMS = [
   { q: "What is an ETF's NAV?", a: "The net asset value is what one unit of the fund is worth, from the fund's holdings, as the fund house calculates it. NSE's board shows the previous day's NAV beside today's traded price." },
@@ -99,7 +100,7 @@ export default function EtfsPage() {
                     <th scope="col" className="bg-muted px-3 text-right text-xs">Price (₹)</th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs">Day</th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs"><Term id="nav">NAV</Term> (₹)</th>
-                    <th scope="col" className="bg-muted px-3 text-right text-xs"><Term id="etf-premium">Premium / discount</Term></th>
+                    <th scope="col" className="bg-muted px-3 text-right text-xs"><Term id="etf-premium">Against NAV</Term></th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs">Traded (₹ cr)</th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs">1 year</th>
                   </tr>
@@ -111,7 +112,7 @@ export default function EtfsPage() {
                         {/* No link: /stock/ covers companies, and a fund's address there answers "No page". */}
                         <span className="font-semibold">{e.symbol}</span>
                       </th>
-                      <td className="max-w-[18rem] truncate px-3 text-muted-foreground" title={e.underlying ?? undefined}>{e.underlying ?? "—"}</td>
+                      <td className="stack-wide max-w-[18rem] truncate px-3 text-muted-foreground" title={e.underlying ?? undefined}>{e.underlying ?? "—"}</td>
                       <td className="px-3 text-right">{e.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td className="px-3 text-right">{signed(e.change_pct)}</td>
                       <td className="px-3 text-right">{e.nav === null ? "—" : e.nav.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

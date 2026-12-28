@@ -15,6 +15,7 @@ import {
   annualPerformance, capitalStructure, cagr, cashflowSeries, dividendsByYear, niceTicks, quarterlyPerformance, roeSeries, shareholdingSlices, shareholdingTrend, shortCrore,
   type PerformancePoint,
 } from "@/lib/stock-charts";
+import { signedPercent } from "@/lib/format-market";
 
 type Props = {
   statements: Partial<Record<StatementKind, StatementGrid>>;
@@ -91,7 +92,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "up
 }
 
 const toneOf = (v: number | null) => (v === null || v === 0 ? undefined : v > 0 ? "up" : "down");
-const signed = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+const signed = (v: number | null) => (v === null ? "—" : signedPercent(v, 1));
 
 /** A small panel label, for the lower half of a two-panel chart. */
 const PanelLabel = ({ children }: { children: ReactNode }) => (

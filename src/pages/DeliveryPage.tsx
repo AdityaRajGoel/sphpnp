@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { SectionExplainer, Term } from "@/components/ui/term";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { deliveryBoard, deliveryHistory, latestEodDate, type DeliveryRow } from "@/lib/derivs-data";
-import { lakhs, shortDate } from "@/lib/market-data";
+import { shareCount, shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 
 const STALE_MS = 15 * 60_000;
@@ -59,7 +59,7 @@ function Board({ rows, caption }: { rows: DeliveryRow[]; caption: string }) {
               </th>
               <td className="num px-3">{price(r.close)}</td>
               <td className="num px-3">{money(r.turnover_lacs)}</td>
-              <td className="num px-3">{lakhs(r.volume)}</td>
+              <td className="num px-3">{shareCount(r.volume)}</td>
               <td className="num px-3 font-medium">{pct(r.deliv_pct)}</td>
             </tr>
           ))}

@@ -167,7 +167,7 @@ const AdvancedChartDialog = ({
           )}
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Indicators and drawings are yours alone — they are not saved and are not investment
+            Indicators and drawings are yours alone. They are not saved and are not investment
             advice. Charts are for analysis, not execution.
           </p>
         </div>

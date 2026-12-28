@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ export const useIndexSparks = () => useQuery({ queryKey: ["home-index-sparks"], 
 export function ChangeChip({ value }: { value: number | null }) {
   if (value === null) return null;
   const tone = value >= 0 ? "bg-gain/10 text-gain" : "bg-destructive/10 text-destructive";
-  return <span className={`rounded-pill px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${tone}`}>{value >= 0 ? "+" : ""}{fmt(value)}%</span>;
+  return <span className={`rounded-pill px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums ${tone}`}>{signedPercent(value)}</span>;
 }
 
 /**
@@ -99,7 +100,7 @@ export default function HomeHero() {
               </p>
               {nifty?.change_pct != null && (
                 <p className={`mt-1.5 font-mono text-sm tabular-nums ${nifty.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                  {nifty.change_pct >= 0 ? "+" : ""}{fmt(nifty.change_pct)}% on the day
+                  {signedPercent(nifty.change_pct)} on the day
                 </p>
               )}
               {hi !== null && lo !== null && <p className="mt-2 font-mono text-[0.6875rem] text-white/75">1-year low {fmt(lo, 0)} · high {fmt(hi, 0)}</p>}

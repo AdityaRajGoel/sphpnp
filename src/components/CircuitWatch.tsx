@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpToLine, ArrowDownToLine, Gauge } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { BhavcopyRow } from "@/hooks/useBhavcopy";
+import { signedPercent } from "@/lib/format-market";
 
 const TOP_N = 8;
 // A stock that closed pinned to its day-high/low with a >=4.95% move very
@@ -106,7 +107,7 @@ const CircuitWatch = ({ rows, asOf, loading = false }: CircuitWatchProps) => {
                   <div className="text-right shrink-0">
                     <div className="text-xs tabular-nums text-foreground">₹{s.close.toLocaleString("en-IN")}</div>
                     <div className={`text-xs font-bold ${tab === "upper" ? "text-gain" : "text-destructive"}`}>
-                      {s.changePct >= 0 ? "+" : ""}{s.changePct.toFixed(1)}%
+                      {signedPercent(s.changePct, 1)}
                     </div>
                   </div>
                 </div>

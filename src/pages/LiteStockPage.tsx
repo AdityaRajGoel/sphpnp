@@ -49,6 +49,7 @@ import ShareholdingTable from "@/components/stock/ShareholdingTable";
 import StockDeals from "@/components/stock/StockDeals";
 import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
 import StockIndexLinks from "@/components/stock/StockIndexLinks";
+import { signedPercent, signedNumber } from "@/lib/format-market";
 
 // recharts only for visitors who reach the chart; the page itself is small.
 const LiteStockChart = lazy(() => import("@/components/stock/LiteStockChart"));
@@ -72,7 +73,7 @@ const StockCharts = lazy(() => import("@/components/stock/StockCharts"));
 
 const NO_ACTIONS: CorporateAction[] = [];
 const rupees = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? "—" : signedPercent(v));
 const tone = (v: number | null | undefined) => (!v ? "text-muted-foreground" : v > 0 ? "text-gain" : "text-destructive");
 const count = (v: number | null | undefined) => (v === null || v === undefined ? "—" : Math.round(v).toLocaleString("en-IN"));
 
@@ -151,7 +152,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               </div>
               <div className="sm:text-right">
                 <div className="font-mono text-[2rem] font-medium leading-none tracking-[-0.03em] tabular-nums">{rupees(s.last.close)}</div>
-                <div className={`text-sm font-semibold tabular-nums ${tone(s.changePct)}`}>{s.change !== null ? `${s.change > 0 ? "+" : ""}${s.change.toFixed(2)} ` : ""}({pct(s.changePct)})</div>
+                <div className={`text-sm font-semibold tabular-nums ${tone(s.changePct)}`}>{s.change !== null ? `${signedNumber(s.change)} ` : ""}({pct(s.changePct)})</div>
                 <div className="text-xs text-muted-foreground">Close, {shortDate(s.last.trade_date)}</div>
               </div>
             </header>

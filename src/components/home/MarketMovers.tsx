@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "motion/react";
@@ -48,7 +49,7 @@ const EMPTY: Record<MoverList, string> = {
 };
 
 const num = (v: number, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = (v: number) => `${v > 0 ? "+" : ""}${num(v)}%`;
+const pct = (v: number) => signedPercent(v);
 
 /** Every quote the screener serves, live and end-of-day, cut to the freshest session. */
 async function loadMovers() {

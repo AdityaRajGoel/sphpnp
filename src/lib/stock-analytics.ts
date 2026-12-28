@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { signedPercent } from "@/lib/format-market";
 
 /**
  * The computed per-stock measures: risk and technicals from
@@ -122,7 +123,7 @@ export const emptyStockAnalytics = EMPTY;
 
 /** Percentage with an explicit sign, or a dash when the measure was withheld. */
 export const formatSignedPct = (value: number | null, digits = 1): string =>
-  value === null || !Number.isFinite(value) ? "—" : `${value > 0 ? "+" : ""}${value.toFixed(digits)}%`;
+  value === null || !Number.isFinite(value) ? "—" : signedPercent(value, digits);
 
 export const formatPct = (value: number | null, digits = 1): string =>
   value === null || !Number.isFinite(value) ? "—" : `${value.toFixed(digits)}%`;

@@ -41,7 +41,7 @@ describe("formatListingGain", () => {
     expect(formatListingGain(12.34)).toBe("+12.3%");
   });
   it("does not double-sign a negative gain", () => {
-    expect(formatListingGain(-5)).toBe("-5.0%");
+    expect(formatListingGain(-5)).toBe("−5.0%");
   });
 });
 

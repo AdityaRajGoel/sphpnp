@@ -3,6 +3,7 @@ import type { FundamentalsSummary } from "@/lib/screener-fundamentals";
 import type { RiskSummary } from "@/lib/screener-risk";
 import type { ScoreSummary } from "@/lib/screener-scores";
 import { formatCrore } from "@/lib/fundamentals";
+import { signedPercent, signedNumber, plainNumber } from "@/lib/format-market";
 
 /**
  * One registry of every per-stock number the site holds - live quote,
@@ -201,10 +202,10 @@ export const metricValue = (row: MetricRow | undefined, id: string): number | nu
 export function formatMetric(value: number | null, unit: MetricUnit): string {
   if (value === null || !Number.isFinite(value)) return "—";
   switch (unit) {
-    case "pct": return `${value.toFixed(1)}%`;
-    case "signed_pct": return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
-    case "points": return `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
-    case "sigma": return `${value > 0 ? "+" : ""}${value.toFixed(1)}σ`;
+    case "pct": return plainNumber(value, 1, "%");
+    case "signed_pct": return signedPercent(value, 1);
+    case "points": return signedNumber(value, 1);
+    case "sigma": return signedNumber(value, 1, "σ");
     case "rupees": return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     case "crore": return formatCrore(value);
     case "percentile": return value.toFixed(0);

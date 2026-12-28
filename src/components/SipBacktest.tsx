@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { fixed2 } from "@/lib/format-market";
+import { fixed2, signedPercent } from "@/lib/format-market";
 import { shortDate } from "@/lib/market-data";
 import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ import { pressable } from "@/lib/pressable";
 import { AutoTerm } from "@/components/ui/term";
 
 const rupees = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
-const pct = (v: number | null, digits = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%`);
+const pct = (v: number | null, digits = 1) => (v === null ? "—" : signedPercent(v, digits));
 
 /** Invested vs value over the SIP, as two SVG lines - no chart library for two series. */
 function GrowthChart({ points }: { points: { invested: number; value: number }[] }) {

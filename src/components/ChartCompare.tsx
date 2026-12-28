@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { motion } from "motion/react";
 import { supabase } from "@/integrations/supabase/client";
@@ -278,7 +279,7 @@ const ChartCompare = ({ stocks, selected, onChange }: ChartCompareProps) => {
                   <span className="text-muted-foreground">{timeframe} return</span>
                   <span className={`font-semibold inline-flex items-center gap-0.5 ${up ? "text-gain" : "text-destructive"}`}>
                     {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                    {st.ret == null ? "-" : `${up ? "+" : ""}${st.ret.toFixed(1)}%`}
+                    {st.ret == null ? "-" : signedPercent(st.ret, 1)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs mt-1">

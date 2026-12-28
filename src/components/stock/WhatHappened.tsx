@@ -1,3 +1,4 @@
+import { signedPercent } from "@/lib/format-market";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
@@ -71,7 +72,7 @@ function MoveRow({ m, events }: { m: MoveDay; events: MoveEvent[] }) {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="font-semibold">{shortDate(m.date)}</span>
         <span className="tabular-nums text-muted-foreground">₹{m.close.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
-        <span className={`tabular-nums font-semibold ${up ? "text-gain" : "text-destructive"}`}>{up ? "+" : ""}{m.changePct.toFixed(2)}%</span>
+        <span className={`tabular-nums font-semibold ${up ? "text-gain" : "text-destructive"}`}>{signedPercent(m.changePct)}</span>
         {m.volumeRatio !== null && <span className="text-xs text-muted-foreground tabular-nums">Volume {m.volumeRatio.toFixed(1)}× the 20-day average</span>}
         {/* On the day's own line: a card each left four of five days mostly blank. */}
         {events.length === 0 && <span className="text-sm text-muted-foreground sm:ml-auto">No filings, deals or headlines dated to this session.</span>}

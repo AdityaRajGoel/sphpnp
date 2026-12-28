@@ -8,6 +8,7 @@ import { monthlyReturns } from "@/lib/seasonality";
 import { heatStep } from "@/lib/sector-heatmap";
 import { CHART, EmptyState, SectionHeading, axisTick, divergingFill, tooltipStyle } from "./chart-kit";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const SESSIONS = 120;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -91,7 +92,7 @@ function MonthlyReturnsGrid() {
                         style={{ background: r ? divergingFill(heatStep(r.pct, MONTH_CUTS)) : undefined }}
                         title={r?.toDate ? "Month to date" : undefined}
                       >
-                        {r ? `${r.pct >= 0 ? "+" : ""}${r.pct.toFixed(1)}%${r.toDate ? "*" : ""}` : ""}
+                        {r ? `${signedPercent(r.pct, 1)}${r.toDate ? "*" : ""}` : ""}
                       </td>
                     );
                   })}

@@ -19,6 +19,7 @@ import { csvCell, downloadText } from "@/lib/statement-csv";
 import { IllustrationTile } from "@/components/ui/illustration";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const COLUMNS = ["price", "change_pct", "return_1m", "return_1y", "pe", "roe", "roce", "debt_to_equity", "rsi_14", "composite_score"];
 
@@ -91,7 +92,7 @@ export default function WatchlistPage() {
           {summary.avg !== null && (
             <>
               <HeaderStat label="Up / down today" value={`${summary.up} / ${summary.down}`} />
-              <HeaderStat label="Average move" value={`${summary.avg >= 0 ? "+" : ""}${summary.avg.toFixed(2)}%`} />
+              <HeaderStat label="Average move" value={signedPercent(summary.avg)} />
             </>
           )}
           {watchlist.length > 0 && (

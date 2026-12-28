@@ -8,6 +8,7 @@ import { CHART, EmptyState, axisTick, tooltipStyle } from "@/components/markets/
 import { annualised, monthTicks } from "@/lib/index-performance";
 import { globalHistory, shortDate } from "@/lib/market-data";
 import { GLOBAL_TICKERS } from "../../../supabase/functions/_shared/eodhd";
+import { signedPercent } from "@/lib/format-market";
 
 const RANGES = [{ key: "1Y", years: 1 }, { key: "5Y", years: 5 }, { key: "10Y", years: 10 }] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
@@ -17,7 +18,7 @@ const LONG_RUN = GLOBAL_TICKERS.filter((t) => !t.ticker.startsWith("XA"));
 const yearLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 const level = (v: number, unit: string) =>
   unit === "percent" ? `${v.toFixed(2)}%` : unit === "rupees" ? `₹${v.toFixed(2)}` : `${unit === "dollars" ? "$" : ""}${v.toLocaleString("en-US", unit === "dollars" ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: v < 100 ? 2 : 0 })}`;
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v, 1));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const yearsAgo = (years: number) => new Date(Date.now() - years * 365.25 * 86_400_000).toISOString().slice(0, 10);
 

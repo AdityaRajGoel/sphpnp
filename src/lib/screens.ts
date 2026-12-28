@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { allPages } from "../../supabase/functions/_shared/paging";
@@ -45,7 +46,7 @@ export const ASM_MIN_STAGE = 3;
 
 const num = (v: unknown): number | null => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 const fixed = (v: number, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const signed = (v: number, unit: string) => `${v > 0 ? "+" : ""}${fixed(v)}${unit}`;
+const signed = (v: number, unit: string) => signedNumber(v, 2, unit);
 const byMetricDesc = (a: ScreenRow, b: ScreenRow) => (b.metric ?? 0) - (a.metric ?? 0) || a.symbol.localeCompare(b.symbol);
 const cap = (rows: ScreenRow[]) => rows.slice(0, MAX_ROWS);
 

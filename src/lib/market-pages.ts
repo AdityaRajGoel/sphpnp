@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { supabase } from "@/integrations/supabase/client";
 import { INDIA_SLUG } from "@/lib/market-region";
 import type { LiveRates } from "../../supabase/functions/_shared/currency-list";
@@ -124,9 +125,7 @@ export const rowReturns = (row: MarketRow, shown: string): Returns => (shown ===
 export type ReturnKey = keyof Returns;
 /** A change as text; a yield's in points. A move that rounds to zero is unsigned. */
 export function changeText(value: number | null, kind: MarketRow["kind"]): string {
-  if (value === null) return "—";
-  const rounded = Number(value.toFixed(2));
-  return `${rounded > 0 ? "+" : ""}${rounded === 0 ? "0.00" : rounded.toFixed(2)}${kind === "yield" ? " pts" : "%"}`;
+  return signedNumber(value, 2, kind === "yield" ? " pts" : "%");
 }
 /** Colour only for prices: a higher yield or a dearer dollar is neither good nor bad. */
 export function changeTone(value: number | null, kind: MarketRow["kind"]): string {

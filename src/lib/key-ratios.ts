@@ -1,3 +1,4 @@
+import { plainNumber, signedPercent } from "@/lib/format-market";
 import { metricValue, type MetricRow } from "@/lib/screener-metrics";
 
 export type RatioArea = "Profitability" | "Growth" | "Balance sheet" | "Valuation" | "Price action";
@@ -22,8 +23,8 @@ type Def = {
 };
 
 /** One decimal; a value that rounds to zero shows "0.0%", never "-0.0%". */
-const pct = (v: number) => `${v.toFixed(1).replace(/^-(0\.0)$/, "$1")}%`;
-const signedPct = (v: number) => `${v > 0 ? "+" : ""}${pct(v)}`;
+const pct = (v: number) => plainNumber(v, 1, "%");
+const signedPct = (v: number) => signedPercent(v, 1);
 
 /**
  * The latest figures the site holds for one company, each with its definition.

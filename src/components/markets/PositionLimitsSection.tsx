@@ -7,10 +7,11 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { SectionHeading, EmptyState } from "@/components/markets/chart-kit";
 import { isInBan, mwplUtilisation, MWPL_BAN_ENTRY, MWPL_BAN_EXIT, oiSpurts, shortDate, trackedSymbols, type MwplRow, type OiSpurtRow } from "@/lib/market-data";
 import { Term } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 const SHOWN = 15;
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
-const signedPct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1)}%`);
+const signedPct = (v: number | null) => (v === null ? "—" : signedPercent(v, 1));
 
 function SymbolLink({ symbol, tracked }: { symbol: string; tracked: Set<string> }) {
   return tracked.has(symbol)

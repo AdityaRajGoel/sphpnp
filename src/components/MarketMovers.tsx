@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { TrendingUp, TrendingDown, Activity, ArrowUpToLine, ArrowDownToLine, LineChart, IndianRupee } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { signedPercent } from "@/lib/format-market";
 
 export type MoverStock = {
   symbol: string;
@@ -81,14 +82,14 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
     if (tab === "turnover") return { text: `₹${((s.price * s.volume) / 1e7).toFixed(0)} Cr`, cls: "text-brand-gold", sub: "Turnover" };
     if (tab === "high") {
       const pct = s.high_52 > 0 ? ((s.price - s.high_52) / s.high_52) * 100 : 0;
-      return { text: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`, cls: "text-gain", sub: "from 52W high" };
+      return { text: signedPercent(pct, 1), cls: "text-gain", sub: "from 52W high" };
     }
     if (tab === "low") {
       const pct = s.low_52 > 0 ? ((s.price - s.low_52) / s.low_52) * 100 : 0;
       return { text: `+${pct.toFixed(1)}%`, cls: "text-destructive", sub: "above 52W low" };
     }
     const up = s.change_pct >= 0;
-    return { text: `${up ? "+" : ""}${s.change_pct.toFixed(2)}%`, cls: up ? "text-gain" : "text-destructive", sub: when };
+    return { text: signedPercent(s.change_pct), cls: up ? "text-gain" : "text-destructive", sub: when };
   };
 
   return (

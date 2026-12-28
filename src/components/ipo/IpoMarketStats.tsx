@@ -4,9 +4,10 @@ import { Card } from "@/components/ui/card";
 import AnimatedNumber from "@/components/ui/animated-number";
 import { formatSubscription, type Ipo } from "@/lib/ipo";
 import { formatCrore } from "@/lib/fundamentals";
+import { signedPercent } from "@/lib/format-market";
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const signed = (v: number | null, digits = 1) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%`);
+const signed = (v: number | null, digits = 1) => (v === null ? "—" : signedPercent(v, digits));
 const tone = (v: number | null) => (v === null ? "" : v >= 0 ? "text-gain" : "text-destructive");
 
 export type IpoStats = {

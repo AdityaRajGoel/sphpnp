@@ -19,6 +19,7 @@ import MutualFundFlows from "@/components/mutual-funds/MutualFundFlows";
 import MarketParticipation from "@/components/mutual-funds/MarketParticipation";
 import { MF_GROUPS, cleanFundName, loadSchemes, median, normalizeCategory, type MfGroup, type MfScheme } from "@/lib/mutual-funds";
 import { Term, AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 type SortKey = "ret_1m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -26,7 +27,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 const PAGE = 50;
 
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 
 /**

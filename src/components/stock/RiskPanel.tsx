@@ -1,3 +1,4 @@
+import { signedNumber } from "@/lib/format-market";
 import { motion } from "motion/react";
 import { Activity, TrendingDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -96,8 +97,8 @@ export default function RiskPanel({ analytics }: { analytics: PriceAnalytics | n
 
   const participation: Row[] = [
     { label: "Delivery (20d avg)", value: formatPct(analytics.delivery_recent), hint: "Share of traded quantity that actually settled as delivery." },
-    { label: "vs its 60-day baseline", value: analytics.delivery_change === null ? "—" : `${analytics.delivery_change > 0 ? "+" : ""}${analytics.delivery_change.toFixed(1)} pts`, tone: tone(analytics.delivery_change) },
-    { label: "Volume vs 20-day", value: analytics.volume_zscore === null ? "—" : `${analytics.volume_zscore > 0 ? "+" : ""}${analytics.volume_zscore.toFixed(1)}σ`, tone: tone(analytics.volume_zscore) },
+    { label: "vs its 60-day baseline", value: analytics.delivery_change === null ? "—" : `${signedNumber(analytics.delivery_change, 1)} pts`, tone: tone(analytics.delivery_change) },
+    { label: "Volume vs 20-day", value: analytics.volume_zscore === null ? "—" : `${signedNumber(analytics.volume_zscore, 1)}σ`, tone: tone(analytics.volume_zscore) },
     { label: "Close vs day's VWAP", value: formatSignedPct(analytics.close_vs_vwap), tone: tone(analytics.close_vs_vwap), hint: "The exchange's own turnover divided by volume - the true volume-weighted price, not an estimate." },
     { label: "52-week position", value: analytics.week52_position === null ? "—" : `${analytics.week52_position.toFixed(0)} / 100`, hint: "0 sits at the 52-week low, 100 at the high." },
   ];

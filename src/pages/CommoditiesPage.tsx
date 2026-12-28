@@ -22,13 +22,14 @@ import McxOptionsSection from "@/components/markets/McxOptionsSection";
 import McxSpotIndices from "@/components/markets/McxSpotIndices";
 import McxTraders from "@/components/markets/McxTraders";
 import CommodityResearchSection from "@/components/markets/CommodityResearchSection";
+import { signedPercent } from "@/lib/format-market";
 
 /** "₹1,47,724.00" -> 147724; "+1.10%" -> 1.1. The live feed sends display strings. */
 const toNumber = (s: string | undefined) => {
   const n = Number((s ?? "").replace(/[^0-9.-]/g, ""));
   return s && Number.isFinite(n) ? n : null;
 };
-const pct = (v: number | null) => (v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`);
+const pct = (v: number | null) => (v === null ? "—" : signedPercent(v));
 const tone = (v: number | null) => (v === null ? "text-muted-foreground" : v >= 0 ? "text-gain" : "text-destructive");
 const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: v < 1000 ? 2 : 0 })}`;
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
@@ -209,7 +210,7 @@ export default function CommoditiesPage() {
             {premium !== null && goldParity && mcxGold && (
               <Card className="p-5">
                 <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">MCX gold against international parity</h3>
-                <p className="mt-2 text-3xl font-bold tabular-nums">{premium >= 0 ? "+" : ""}{premium.toFixed(1)}%</p>
+                <p className="mt-2 text-3xl font-bold tabular-nums">{signedPercent(premium, 1)}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   MCX gold at {rupees(mcxGold)} per 10 g against {rupees(goldParity.close)} for spot gold converted at USD/INR on {shortDate(goldParity.trade_date)}.
                   The gap is import duty, GST and futures carry, and the two quotes are from different times of day.

@@ -11,6 +11,7 @@ import {
 } from "@/lib/market-data";
 import { CHART, axisTick, tooltipStyle, SectionHeading, EmptyState } from "./chart-kit";
 import { AutoTerm } from "@/components/ui/term";
+import { signedPercent } from "@/lib/format-market";
 
 type Metric = "pe" | "pb" | "div_yield";
 const METRIC_LABEL: Record<Metric, string> = { pe: "P/E", pb: "P/B", div_yield: "Dividend yield" };
@@ -152,7 +153,7 @@ export default function ValuationSection() {
                       </button>
                     </td>
                     <td className={`p-3 text-right tabular-nums ${r.change_pct === null ? "text-muted-foreground" : r.change_pct >= 0 ? "text-gain" : "text-destructive"}`}>
-                      {r.change_pct === null ? "—" : `${r.change_pct >= 0 ? "+" : ""}${r.change_pct.toFixed(2)}%`}
+                      {r.change_pct === null ? "—" : signedPercent(r.change_pct)}
                     </td>
                     <td className="p-3 text-right tabular-nums">{fmt(r.pe, "pe")}</td>
                     <td className="p-3 text-right tabular-nums">{fmt(r.pb, "pb")}</td>

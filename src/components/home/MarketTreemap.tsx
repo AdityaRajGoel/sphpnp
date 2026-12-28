@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { divergingFill } from "@/components/markets/chart-kit";
 import { useStagger } from "@/components/ui/stagger";
 import type { MoverRow } from "@/lib/home-movers";
+import { signedPercent } from "@/lib/format-market";
 
 const TILES = 30;
 type Tile = { row: MoverRow; x: number; y: number; w: number; h: number };
@@ -66,7 +67,7 @@ export default function MarketTreemap({ rows }: { rows: MoverRow[] }) {
                 style={{ background: divergingFill(s) }}
               >
                 {showName && <span className="truncate text-[0.6875rem] font-semibold leading-tight sm:text-xs">{row.symbol}</span>}
-                {showName && <span className="font-mono text-[0.6875rem] tabular-nums sm:text-xs">{row.change_pct > 0 ? "+" : ""}{row.change_pct.toFixed(2)}%</span>}
+                {showName && <span className="font-mono text-[0.6875rem] tabular-nums sm:text-xs">{signedPercent(row.change_pct)}</span>}
               </Link>
             </motion.div>
           );

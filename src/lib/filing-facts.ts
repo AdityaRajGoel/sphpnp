@@ -4,6 +4,7 @@ import type { RelatedParties } from "../../supabase/functions/_shared/filing-rel
 import type { SegmentReport } from "../../supabase/functions/_shared/filing-segments";
 import type { Sustainability } from "../../supabase/functions/_shared/filing-sustainability";
 import type { ShareholderVote } from "../../supabase/functions/_shared/filing-votes";
+import { signedPercent } from "@/lib/format-market";
 
 /**
  * Facts from a company's own exchange filings (stock_filing_facts, written by
@@ -151,7 +152,7 @@ export function crore(rupees: number): string {
   return `${cr < 0 ? "-" : ""}₹${Math.abs(cr).toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits })} Cr`;
 }
 
-export const signed = (value: number, digits = 1): string => `${value > 0 ? "+" : ""}${value.toFixed(digits)}%`;
+export const signed = (value: number, digits = 1): string => signedPercent(value, digits);
 
 const UTC = { timeZone: "UTC" } as const;
 /** A filed calendar date: 2026-09-30 is that day everywhere. */
