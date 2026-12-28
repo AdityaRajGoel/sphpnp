@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { etfPath } from "@/lib/etf-page";
 import { signedPercent } from "@/lib/format-market";
 import { shortDate } from "@/lib/market-data";
 import { cleanFundName, median } from "@/lib/mutual-funds";
@@ -10,7 +11,7 @@ import { calendarYears } from "../../supabase/functions/_shared/world-stats";
 /** /mutual-funds/<slug>: one fund with its plans, beside the other funds of its category. */
 export type FundRow = {
   scheme_code: string; scheme_name: string; slug: string; amc: string | null; fund_group: string; fund_category: string;
-  plan: "direct" | "regular"; isin: string | null; nav: number; nav_date: string;
+  plan: "direct" | "regular"; isin: string | null; nse_symbol: string | null; nav: number; nav_date: string;
   ret_1m: number | null; ret_3m: number | null; ret_6m: number | null; ret_1y: number | null; ret_3y: number | null; ret_5y: number | null;
 };
 export type Fund = { name: string; slug: string; amc: string | null; group: string; category: string; direct: FundRow | null; regular: FundRow | null; others: FundRow[] };
@@ -22,11 +23,13 @@ export const HORIZONS = [
 export type Horizon = (typeof HORIZONS)[number]["key"];
 export type Comparison = { key: Horizon; label: string; fund: number | null; median: number | null; position: number | null; of: number };
 
-const COLUMNS = "scheme_code,scheme_name,slug,amc,fund_group,fund_category,plan,isin,nav,nav_date,ret_1m,ret_3m,ret_6m,ret_1y,ret_3y,ret_5y";
+const COLUMNS = "scheme_code,scheme_name,slug,amc,fund_group,fund_category,plan,isin,nse_symbol,nav,nav_date,ret_1m,ret_3m,ret_6m,ret_1y,ret_3y,ret_5y";
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 160;
 
 export const fundPath = (slug: string): string => `/mutual-funds/${slug}`;
+/** A listed ETF has one page, the listing's. */
+export const pageOf = (row: { slug: string; nse_symbol: string | null }): string => (row.nse_symbol ? etfPath(row.nse_symbol) : fundPath(row.slug));
 
 /** The rows stored at one address as one fund. */
 export function fundFrom(rows: readonly FundRow[]): Fund | null {

@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { allPages } from "../../supabase/functions/_shared/paging";
 
 /**
  * Reads for the NSE disclosures sync-market-data stores (migration 20261211130000):
@@ -27,11 +26,6 @@ export type CreditRatingRow = {
 };
 export type SymbolAnnouncement = { attachment_url: string; subject: string | null; detail: string | null; published_at: string | null };
 export type StockFilings = { sast: SastFiling[]; ratings: CreditRatingRow[]; announcements: SymbolAnnouncement[] };
-export type EtfBoardRow = {
-  symbol: string; underlying: string | null; price: number; change_pct: number | null; nav: number | null; premium_pct: number | null;
-  volume: number | null; value: number | null; change_30d_pct: number | null; change_1y_pct: number | null; nav_date: string | null; as_of: string | null;
-};
-
 const SAST_COLUMNS = "application_no,acquirer_name,symbol,side,mode,shares_acquired,shares_sold,shares_after,pct_acquired,pct_sold,pct_after,promoter,txn_from,txn_to,disclosed_at,attachment_url";
 const RATING_COLUMNS = "app_id,isin,company,agency,rating,outlook,action,rating_date,prev_rating,xbrl_url";
 const PER_LIST = 12;
@@ -53,28 +47,4 @@ export function sastQuantity(f: Pick<SastFiling, "side" | "shares_acquired" | "s
   if (f.side === "sale") return f.shares_sold;
   if (f.side === "acquisition") return f.shares_acquired;
   return f.shares_acquired ?? f.shares_sold;
-}
-
-/** Every ETF on NSE's board. */
-export function fetchEtfs(): Promise<EtfBoardRow[]> {
-  return allPages<EtfBoardRow>((from, to) =>
-    table("nse_etfs").select("symbol,underlying,price,change_pct,nav,premium_pct,volume,value,change_30d_pct,change_1y_pct,nav_date,as_of").order("symbol").range(from, to) as never);
-}
-
-export type EtfSort = "value" | "premium" | "discount" | "change_1y" | "symbol";
-export const ETF_SORTS: { id: EtfSort; label: string }[] = [
-  { id: "value", label: "Most traded" }, { id: "discount", label: "Largest discount" }, { id: "premium", label: "Largest premium" },
-  { id: "change_1y", label: "1-year change" }, { id: "symbol", label: "A to Z" },
-];
-
-/** Filtered by symbol or underlying text, sorted; funds without the sort's figure go last. */
-export function arrangeEtfs(all: EtfBoardRow[], query: string, sort: EtfSort): EtfBoardRow[] {
-  const q = query.trim().toLowerCase();
-  const kept = q ? all.filter((e) => e.symbol.toLowerCase().includes(q) || (e.underlying ?? "").toLowerCase().includes(q)) : [...all];
-  const key: Record<EtfSort, (e: EtfBoardRow) => number | null> = {
-    value: (e) => e.value, premium: (e) => e.premium_pct, discount: (e) => (e.premium_pct === null ? null : -e.premium_pct),
-    change_1y: (e) => e.change_1y_pct, symbol: () => 0,
-  };
-  if (sort === "symbol") return kept.sort((a, b) => a.symbol.localeCompare(b.symbol));
-  return kept.sort((a, b) => (key[sort](b) ?? -Infinity) - (key[sort](a) ?? -Infinity));
 }

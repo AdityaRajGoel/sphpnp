@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { usableOneYear, usablePremium } from "@/lib/etf-display";
+import { usablePremium } from "@/lib/etf-page";
 import { fixed2, symbolsDidNotAnswer } from "@/lib/format-market";
 import { formatStatementCell } from "@/lib/stock-statement-rows";
 
 describe("etf display guards", () => {
-  it("treats an exact 0 one-year return as unknown", () => expect(usableOneYear(0)).toBeNull());
-  it("drops an impossible one-year loss", () => expect(usableOneYear(-92.69)).toBeNull());
-  it("keeps a real return", () => { expect(usableOneYear(-27.1)).toBe(-27.1); expect(usableOneYear(12.5)).toBe(12.5); });
   it("hides a premium with no NAV", () => expect(usablePremium(1.2, null)).toBeNull());
   it("hides a stale-NAV premium", () => expect(usablePremium(54.08, 80)).toBeNull());
   it("keeps a normal premium", () => expect(usablePremium(-0.4, 80)).toBe(-0.4));

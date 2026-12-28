@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { shortDate } from "@/lib/market-data";
-import { ASSET_CLASS, NPS_GROUPS, PLAN_LABEL, loadNpsSchemes, npsDisplayName, type AssetClass, type NpsGroup, type NpsPlan, type NpsScheme } from "@/lib/nps";
+import { ASSET_CLASS, NPS_GROUPS, PLAN_LABEL, SCHEME_A_CLOSED, loadNpsSchemes, npsDisplayName, npsFunds, npsPath, type AssetClass, type NpsGroup, type NpsPlan, type NpsScheme } from "@/lib/nps";
 import { AutoTerm } from "@/components/ui/term";
 import { signedPercent } from "@/lib/format-market";
 
@@ -43,6 +43,8 @@ export default function NpsPage() {
   const [sort, setSort] = useState<SortKey | "pfm">("pfm");
   const schemes = useQuery({ queryKey: ["nps-schemes"], queryFn: loadNpsSchemes, staleTime: 60 * 60_000 });
   const all = useMemo(() => schemes.data ?? [], [schemes.data]);
+
+  const pathOf = useMemo(() => new Map(npsFunds(all).flatMap((f) => f.plans.map((p) => [p.scheme_id, npsPath(f.slug)] as const))), [all]);
 
   const inGroup = useMemo(() => all.filter((s) => s.scheme_group === group), [all, group]);
   const assets = useMemo(() => (["E", "C", "G", "A"] as AssetClass[]).filter((a) => inGroup.some((s) => s.asset_class === a)), [inGroup]);
@@ -132,7 +134,7 @@ export default function NpsPage() {
             </div>
           )}
         </div>
-        {activeAsset && <p className="mt-2 text-xs text-muted-foreground">{ASSET_CLASS[activeAsset].desc}</p>}
+        {activeAsset && <p className="mt-2 text-xs text-muted-foreground">{ASSET_CLASS[activeAsset].desc}{activeAsset === "A" && ` The figures end on ${shortDate(rows[0]?.nav_date ?? SCHEME_A_CLOSED)}, with the last NAV.`}</p>}
 
         <section aria-labelledby="nps-schemes" className="mt-5">
           <h2 id="nps-schemes" className="sr-only">{GROUP_LABEL[group] ?? group} schemes</h2>
@@ -145,6 +147,7 @@ export default function NpsPage() {
               </div>
               <Card className="overflow-x-auto p-0">
                 <table className="w-full text-sm sm:min-w-[760px]">
+                  <caption className="sr-only">{GROUP_LABEL[group] ?? group} schemes: NAV and returns</caption>
                   <thead className="bg-muted/40 text-xs text-muted-foreground">
                     <tr>
                       <th scope="col" aria-sort={sort === "pfm" ? "ascending" : undefined} className="px-4 py-2.5 text-left font-medium">
@@ -164,7 +167,7 @@ export default function NpsPage() {
                     {rows.map((s) => (
                       <tr key={s.scheme_id} className="border-t hover:bg-muted/30">
                         <th scope="row" className="px-4 py-2.5 text-left font-normal">
-                          <span className="font-medium">{s.pfm_short}</span>
+                          <Link to={pathOf.get(s.scheme_id) ?? "/nps"} className="font-medium underline-offset-2 hover:text-secondary hover:underline">{s.pfm_short}</Link>
                           <span className="block text-xs text-muted-foreground">
                             {npsDisplayName(s.scheme_name, s.scheme_group, s.asset_class)}
                             <span className="sm:hidden"> · ₹{s.nav.toLocaleString("en-IN", { maximumFractionDigits: 4 })}</span>

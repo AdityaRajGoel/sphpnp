@@ -56,6 +56,8 @@ SAST Reg 29 disclosures|select max(disclosed_at) from nse_sast_disclosures|7
 Credit ratings|select max(broadcast_at) from nse_credit_ratings|5
 NSE announcements - symbol filled|select max(published_at) from nse_announcements where symbol is not null|4
 ETF board (NSE)|select max(updated_at) from nse_etfs|4
+ETF list (NSE)|select max(updated_at) from nse_etf_list|4
+REIT and InvIT prices (NSE)|select max(trade_date) from nse_trust_prices|5
 Bonds (NSE) - last trade|select max(traded_on) from nse_bonds|5
 Gold bonds (NSE) - last trade|select max(traded_on) from nse_gold_bonds|5
 Names for search and Ask AI|select max(updated_at) from site_index|2

@@ -23,6 +23,22 @@ describe("toScheme", () => {
   });
 });
 
+describe("toScheme for ETFs", () => {
+  const etf = { category: "Other Scheme - Other  ETFs", plan: null, option: null };
+  it("keeps an ETF although AMFI gives it no growth option", () => {
+    expect(toScheme(row({ ...etf, scheme_name: "Nippon India ETF Nifty 50 BeES" }))).toMatchObject({ scheme_name: "Nippon India ETF Nifty 50 BeES" });
+    expect(toScheme(row({ ...etf, option: "IDCW", scheme_name: "SBI Nifty 50 ETF" }))).not.toBeNull();
+    expect(toScheme(row({ ...etf, scheme_name: "Mirae Asset BSE 500 Dividend Leaders 50 ETF" }))).not.toBeNull();
+  });
+  it("drops an ETF that pays its income out, and funds of ETFs without a growth option", () => {
+    expect(toScheme(row({ ...etf, scheme_name: "SBI NIFTY 1D Rate Liquid ETF - IDCW" }))).toBeNull();
+    expect(toScheme(row({ category: "Other Scheme - FoF Domestic", plan: null, option: null, scheme_name: "X Gold ETF Fund of Fund" }))).toBeNull();
+  });
+  it("drops a scheme with a NAV of nothing, which is what a merged fund leaves behind", () => {
+    expect(toScheme(row({ nav: 0 }))).toBeNull();
+  });
+});
+
 describe("anchorWindow", () => {
   it("ends the given number of days back and spans four days, to cover weekends and holidays", () => {
     expect(anchorWindow("2026-10-02", "1y")).toEqual({ from: "2025-09-29", to: "2025-10-02" });

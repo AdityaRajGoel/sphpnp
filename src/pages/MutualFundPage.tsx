@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
 import FundNavChart from "@/components/mutual-funds/FundNavChart";
@@ -17,7 +17,7 @@ import { maxDrawdown, volatility } from "@/lib/commodity-research";
 import { isCrawler } from "@/lib/crawler";
 import { plainNumber, signedNumber, signedPercent } from "@/lib/format-market";
 import {
-  calendarYearReturns, comparable, compareWithCategory, fundDescription, fundPath, fundTitle, isEtf, loadFund, navCloses, navText,
+  calendarYearReturns, comparable, compareWithCategory, fundDescription, fundPath, fundTitle, isEtf, loadFund, navCloses, navText, pageOf,
   type Fund, type FundRow,
 } from "@/lib/fund-page";
 import { shortDate } from "@/lib/market-data";
@@ -116,7 +116,7 @@ function PeerTable({ own, peers }: { own: FundRow; peers: FundRow[] }) {
           <tbody>
             {rows.slice(0, shown).map((p) => (
               <tr key={p.scheme_code} className="border-t hover:bg-muted/30">
-                <th scope="row" className="px-4 py-2.5 text-left font-medium"><Link to={fundPath(p.slug)} className="hover:text-secondary hover:underline underline-offset-2">{cleanFundName(p.scheme_name)}</Link></th>
+                <th scope="row" className="px-4 py-2.5 text-left font-medium"><Link to={pageOf(p)} className="hover:text-secondary hover:underline underline-offset-2">{cleanFundName(p.scheme_name)}</Link></th>
                 {([p.ret_1y, p.ret_3y, p.ret_5y]).map((v, i) => <td key={i} className={`${cell} ${tone(v)}`}>{signedPercent(v)}</td>)}
               </tr>
             ))}
@@ -178,6 +178,7 @@ export default function MutualFundPage() {
     );
   }
   const own = (plan === "direct" ? fund.direct ?? fund.regular : fund.regular ?? fund.direct)!;
+  if (own.nse_symbol) return <Navigate to={pageOf(own)} replace />;
   const etf = isEtf(own);
   return (
     <DataPageShell

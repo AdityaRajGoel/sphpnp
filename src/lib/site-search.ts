@@ -14,7 +14,7 @@ export const MIN_TYPED = 2;
 
 const HEADINGS: Record<SiteKind, string> = {
   stock: "Companies in India", foreign: "Companies abroad", fund: "Mutual funds", fund_category: "Mutual funds", etf: "ETFs", index: "Indices",
-  market: "World markets", ipo: "IPOs", unlisted: "Unlisted companies", gold_bond: "Gold bonds",
+  market: "World markets", ipo: "IPOs", unlisted: "Unlisted companies", gold_bond: "Gold bonds", pension: "Pension funds", trust: "REITs and InvITs",
 };
 const PAGES_HEADING = "Pages and tools";
 /** Order of the groups that fit equally well. */

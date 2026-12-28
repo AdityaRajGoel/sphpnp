@@ -84,23 +84,23 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Market Pulse", href: "/market-pulse", icon: Gauge, description: "Valuations, FII flows and deals" },
           { label: "Market Movers", href: "/markets/top-gainers", icon: TrendingUp, description: "Gainers, losers, circuits, 52-week highs" },
           { label: "Most Active & Delivery", href: "/markets/delivery", icon: BarChart3, description: "Top traded stocks and delivery %" },
+          { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "GIFT Nifty", href: "/markets/gift-nifty", icon: Globe, description: "Pre-market cue and pre-open prices" },
           { label: "FII & DII Data", href: "/fii-dii-data", icon: Landmark, description: "Daily institutional buying and selling" },
           { label: "Bulk & Block Deals", href: "/bulk-block-deals", icon: Briefcase, description: "Large trades and who made them" },
-          { label: "Deal Investors", href: "/bulk-block-deals/investors", icon: Briefcase, description: "Clients ranked by bulk and block deal value" },
           { label: "ASM & GSM List", href: "/surveillance", icon: ShieldCheck, description: "Stocks under exchange surveillance, by stage" },
         ],
       },
       {
         title: "Markets & funds",
         items: [
-          { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "Commodities", href: "/commodities", icon: Gem, description: "MCX prices and ten-year research" },
           { label: "Mandi Prices", href: "/commodities/mandi-prices", icon: Percent, description: "24 crops beside their support price" },
           { label: "Currency Futures", href: "/markets/currency", icon: Landmark, description: "USDINR, EURINR, GBPINR, JPYINR" },
           { label: "Mutual Fund Returns", href: "/mutual-funds", icon: PieChart, description: "Every fund beside its category" },
           { label: "ETFs", href: "/etfs", icon: Briefcase, description: "Price against NAV, premium and discount" },
           { label: "Bonds", href: "/bonds", icon: Building2, description: "Government, state, company and gold bonds" },
+          { label: "REITs and InvITs", href: "/reits", icon: Building2, description: "Prices and payouts of listed trusts" },
           { label: "NPS", href: "/nps", icon: Landmark, description: "Pension fund NAVs by tier and asset class" },
         ],
       },
@@ -288,7 +288,7 @@ const pathOf = (href: string) => href.split("#")[0];
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
   IPO: ["/ipo"],
-  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/nps"],
+  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps"],
   Global: ["/global-markets"],
   Learn: ["/learn"],
 };

@@ -7,6 +7,8 @@
  * scheme's past NAV path, not a projection.
  */
 
+import { unsplit } from "../../supabase/functions/_shared/unit-splits";
+
 export type NavPoint = { date: string; nav: number };
 
 export type SipInstalment = { date: string; nav: number; units: number; invested: number; value: number };
@@ -34,7 +36,7 @@ export function toIsoDate(value: string): string | null {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
 }
 
-/** Ascending, de-duplicated, positive NAVs only. */
+/** Ascending, de-duplicated, positive NAVs only, in today's units: a unit split is not a loss. */
 export function cleanNavs(points: readonly { date: string; nav: number | string }[]): NavPoint[] {
   const byDate = new Map<string, number>();
   for (const p of points) {
@@ -42,7 +44,8 @@ export function cleanNavs(points: readonly { date: string; nav: number | string 
     const nav = typeof p.nav === "number" ? p.nav : Number(p.nav);
     if (date && Number.isFinite(nav) && nav > 0) byDate.set(date, nav);
   }
-  return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, nav]) => ({ date, nav }));
+  const navs = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, nav]) => ({ date, nav }));
+  return unsplit(navs, (p) => p.nav, (p, nav) => ({ ...p, nav }));
 }
 
 /** Index of the first NAV on or after `date`, or -1. Binary search over ascending dates. */

@@ -12,6 +12,9 @@ import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, scr
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
+import { fetchEtfs, writeEtfPages } from './lib/etf-routes.mjs';
+import { fetchTrusts, writeTrustPages } from './lib/trust-routes.mjs';
+import { fetchNpsFunds, writeNpsPages } from './lib/nps-routes.mjs';
 import { fetchFunds, writeFundPages } from './lib/fund-routes.mjs';
 import { assetTabRoutes, countryTabRoutes, fetchWorldStocks, worldInvestorRoutes, worldListRoutes, worldRoutes, worldSectorRoutes, writeWorldStockPages } from './lib/world-routes.mjs';
 import { assertHeadCaptured, cleanCapturedHtml, expectedCanonical, shipPageState } from './lib/prerender-html.mjs';
@@ -76,6 +79,7 @@ const routes = [
   ...worldMarketRoutes(),
   '/mutual-funds',
   '/nps',
+  '/reits',
   '/compare',
   '/products',
   '/depository-services',
@@ -232,7 +236,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/reits' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Foreign prices come from a source that can be down. The page then says so and the
@@ -412,6 +416,9 @@ async function prerender() {
       console.log(`Wrote ${liteWritten} static lighter stock pages.`);
       console.log(`Wrote ${writeWorldStockPages(RAW_SHELL, DIST_DIR, await fetchWorldStocks())} static pages for foreign companies.`);
       console.log(`Wrote ${writeFundPages(RAW_SHELL, DIST_DIR, await fetchFunds())} static mutual fund pages.`);
+      console.log(`Wrote ${writeEtfPages(RAW_SHELL, DIST_DIR, await fetchEtfs())} static ETF pages.`);
+      console.log(`Wrote ${writeNpsPages(RAW_SHELL, DIST_DIR, await fetchNpsFunds())} static NPS scheme pages.`);
+      console.log(`Wrote ${writeTrustPages(RAW_SHELL, DIST_DIR, await fetchTrusts())} static REIT and InvIT pages.`);
       const forwarded = await writeRenamedStockPages(DIST_DIR, [...stockRoutes, ...(await fetchLiteStockRoutes())]);
       console.log(`Wrote ${forwarded} forwarding pages for renamed stocks.`);
 

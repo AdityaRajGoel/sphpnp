@@ -2,29 +2,34 @@
  * Every name on the site in one list, for the search box and Ask AI: what it is called, what
  * else it is called, and the page it has. Pure: sync-market-data reads the tables and stores the rows.
  */
+import { etfName } from "./etf-text.ts";
 import { marketBySlug } from "./market-catalog.ts";
 import { cleanFundName } from "./mf-category.ts";
 import { isCurrent, usualNavDate } from "./mf-funds.ts";
+import { npsFunds, npsPath, type NpsRow } from "./nps-text.ts";
+import { KIND_NAME, trustPath } from "./trust-text.ts";
 import { matchKey } from "./unlisted-sources.ts";
 
-export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "ipo" | "unlisted";
+export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "pension" | "trust" | "ipo" | "unlisted";
 export type SiteEntry = { kind: SiteKind; code: string; name: string; name_key: string; code_key: string; detail: string | null; path: string; size: number | null };
 
 /** "M&M" -> "m and m", "HDFC Bank Limited" -> "hdfc bank": the plain words two spellings of a name share. */
 export function nameKey(text: string): string {
-  const plain = text.toLowerCase().replace(/&amp;|&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const plain = text.toLowerCase().replace(/&amp;|&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/\btier (?:1|one)\b/g, "tier i").replace(/\btier (?:2|two)\b/g, "tier ii");
   return plain.replace(/(?: (?:limited|ltd|inc|plc|corp|corporation|company|co))+$/, "") || plain;
 }
 
 export type SiteSources = {
   stocks: { symbol: string; name: string; market_cap_cr: number | null }[];
-  funds: { slug: string | null; scheme_name: string; fund_category: string | null; amc: string | null; nav_date: string }[];
+  funds: { slug: string | null; scheme_name: string; fund_category: string | null; amc: string | null; nav_date: string; nse_symbol?: string | null }[];
   foreign: { symbol: string; market: string; slug: string; name: string; cap_usd: number | null }[];
   /** Foreign indices, commodities, currencies, bonds and coins: name and the page the catalog gives them. */
   markets: { symbol: string; market: string; name: string; path: string }[];
   indices: string[];
-  etfs: { symbol: string; underlying: string | null; value: number | null }[];
+  etfs: { symbol: string; name: string | null; tracks: string | null; value: number | null }[];
   goldBonds: { symbol: string }[];
+  pensions: NpsRow[];
+  trusts: { symbol: string; name: string; kind: "reit" | "invit"; turnover_lacs: number | null }[];
   ipos: { slug: string; name: string; board: string | null }[];
   unlisted: string[];
 };
@@ -49,7 +54,8 @@ function fundEntries(rows: SiteSources["funds"]): SiteEntry[] {
   const current = usual ? rows.filter((r) => r.slug && SLUG.test(r.slug) && isCurrent(r, usual)) : [];
   const categories = [...new Set(current.map((r) => r.fund_category).filter((c): c is string => !!c))];
   return [
-    ...current.map((r) => entry("fund", r.slug!, cleanFundName(r.scheme_name), `/mutual-funds/${r.slug}`, r.fund_category)),
+    // A listed ETF is found once, under its symbol.
+    ...current.filter((r) => !r.nse_symbol).map((r) => entry("fund", r.slug!, cleanFundName(r.scheme_name), `/mutual-funds/${r.slug}`, r.fund_category)),
     ...categories.map((c) => entry("fund_category", c, `${c} funds`, "/mutual-funds", "Mutual fund category")),
   ];
 }
@@ -62,8 +68,10 @@ export function siteEntries(s: SiteSources): SiteEntry[] {
     ...s.foreign.map((x) => entry("foreign", x.symbol, x.name, `/global-markets/${x.market}/${x.slug}`, marketName(x.market), x.cap_usd === null ? null : x.cap_usd * CRORE_PER_USD)),
     ...s.markets.map((x) => entry("market", x.symbol, x.name, x.path, marketName(x.market))),
     ...s.indices.map((name) => entry("index", name, name, indexPage(name), "Index in India")),
-    ...s.etfs.map((x) => entry("etf", x.symbol, x.symbol, "/etfs", x.underlying, x.value === null ? null : x.value / 1e7)),
+    ...s.etfs.map((x) => entry("etf", x.symbol, etfName(x), `/etfs/${x.symbol}`, x.symbol, x.value === null ? null : x.value / 1e7)),
     ...s.goldBonds.map((x) => entry("gold_bond", x.symbol, x.symbol, "/bonds/gold", "Sovereign gold bond")),
+    ...s.trusts.map((x) => entry("trust", x.symbol, x.name, trustPath(x.symbol), `${KIND_NAME[x.kind]} on NSE`)),
+    ...npsFunds(s.pensions).map((f) => entry("pension", f.plans[0].scheme_id, f.name, npsPath(f.slug), "Pension fund scheme")),
     ...s.ipos.map((x) => entry("ipo", x.slug, x.name, `/ipo/${x.slug}`, x.board === "sme" ? "SME IPO" : "IPO")),
     // A company that has since listed has its own stock page.
     ...s.unlisted.filter((name) => !listed.has(nameKey(name))).flatMap((name) => { const key = matchKey(name); return SLUG.test(key) ? [entry("unlisted", key, name, `/unlisted-space/${key}`, "Unlisted company")] : []; }),
@@ -124,9 +132,9 @@ export function questionTerms(question: string): Term[] {
 /** A company this small is only meant when its full name or symbol is typed. In crore of rupees. */
 const WELL_KNOWN = 5_000;
 const HINTS: [RegExp, SiteKind[]][] = [
-  [/\b(mutual )?funds?\b|\bnav\b|\bsip\b|\b(direct|regular) plan\b/i, ["fund", "fund_category"]], [/\betfs?\b/i, ["etf"]], [/\bipos?\b|allotment|listing/i, ["ipo"]], [/\bunlisted\b|pre-?ipo/i, ["unlisted"]], [/\bsgb\b|gold bonds?/i, ["gold_bond"]],
+  [/\b(mutual )?funds?\b|\bnav\b|\bsip\b|\b(direct|regular) plan\b/i, ["fund", "fund_category"]], [/\betfs?\b/i, ["etf"]], [/\bnps\b|\bpension\b/i, ["pension"]], [/\breits?\b|\binvits?\b/i, ["trust"]], [/\bipos?\b|allotment|listing/i, ["ipo"]], [/\bunlisted\b|pre-?ipo/i, ["unlisted"]], [/\bsgb\b|gold bonds?/i, ["gold_bond"]],
 ];
-const ORDER: SiteKind[] = ["stock", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "gold_bond"];
+const ORDER: SiteKind[] = ["stock", "trust", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "pension", "gold_bond"];
 
 /** The things a question names, in the order it names them: the longest names win, and no word is used twice. */
 export function pickMatches(question: string, rows: readonly SiteMatch[], limit = 4): SiteMatch[] {

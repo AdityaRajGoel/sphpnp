@@ -29,6 +29,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   page("/bonds/state", "State bonds", "Loans of the state governments", "state bond, state bonds, state development loan, sdl"),
   page("/bonds/company", "Company bonds", "Bonds and debentures of companies", "corporate bond, corporate bonds, company bonds"),
   page("/bonds/gold", "Sovereign gold bonds", "Every series on NSE beside the price of gold", "sgb, sovereign gold bond, sovereign gold bonds, gold bond, gold bonds"),
+  page("/reits", "REITs and InvITs", "Prices and payouts of listed trusts", "reit, reits, invit, invits, real estate investment trust, infrastructure investment trust, property trust"),
   page("/nps", "NPS", "Pension fund NAVs by tier and asset class", "nps, national pension system, pension fund, pension funds"),
   page("/screener", "Stock screener", "Filter stocks by key metrics", "screener, filter stocks"),
   page("/screens", "Stock screens", "Named lists by metric and disclosure", "screens, stock lists"),

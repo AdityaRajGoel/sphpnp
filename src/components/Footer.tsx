@@ -33,6 +33,7 @@ const toolLinks: FooterLink[] = [
   { label: "Mutual Funds", href: "/mutual-funds" },
   { label: "ETFs", href: "/etfs" },
   { label: "Bonds", href: "/bonds" },
+  { label: "REITs and InvITs", href: "/reits" },
   { label: "NPS", href: "/nps" },
   { label: "Stock Screener", href: "/screener" },
   { label: "F&O Dashboard", href: "/fno" },

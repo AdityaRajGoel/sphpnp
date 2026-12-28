@@ -1,27 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { AssetClass, NpsGroup, NpsPlan } from "../../supabase/functions/_shared/nps";
+import type { NpsRow } from "../../supabase/functions/_shared/nps-text";
+import { allPages } from "../../supabase/functions/_shared/paging";
+import type { NavPoint } from "@/lib/sip-backtest";
+
+export { SCHEME_A_CLOSED, npsDescription, npsDisplayName, npsFunds, npsPath, npsTitle, sameScheme, type NpsFund } from "../../supabase/functions/_shared/nps-text";
 
 export type { AssetClass, NpsGroup, NpsPlan };
 
-export type NpsScheme = {
-  scheme_id: string;
-  scheme_name: string;
-  pfm: string;
-  pfm_short: string;
-  scheme_group: NpsGroup;
-  asset_class: AssetClass | null;
-  plan: NpsPlan;
-  nav_date: string;
-  nav: number;
-  history_from: string;
-  ret_1d: number | null;
-  ret_1m: number | null;
-  ret_3m: number | null;
-  ret_6m: number | null;
-  ret_1y: number | null;
-  ret_3y: number | null;
-  ret_5y: number | null;
-};
+export type NpsScheme = NpsRow;
 
 /** In the order the page offers them: the subscriber's own choices first. */
 export const NPS_GROUPS: NpsGroup[] = [
@@ -38,34 +25,6 @@ export const ASSET_CLASS: Record<AssetClass, { name: string; desc: string }> = {
 
 export const PLAN_LABEL: Record<NpsPlan, string> = { regular: "Through a PoP", direct: "Direct", gs: "Govt. subscribers" };
 
-const ACRONYM = new Set(["NPS", "APY", "UPS", "CG", "II", "I"]);
-const titleCase = (text: string) =>
-  text.split(" ").map((w) => (ACRONYM.has(w.toUpperCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(" ");
-
-/**
- * A readable scheme name. The fixed schemes every fund manager runs are named
- * from their group (the file spells them a dozen ways); the fund houses' own
- * schemes keep their name from "NPS" on, without the trust and plan words.
- */
-export function npsDisplayName(name: string, group: NpsGroup, assetClass: AssetClass | null = null): string {
-  const n = name.toUpperCase();
-  if (assetClass && (group === "Tier I" || group === "Tier II")) return `Scheme ${assetClass}, ${group}`;
-  switch (group) {
-    case "Government": return /CENTRAL/.test(n) ? "Central Government" : /STATE/.test(n) ? "State Government" : "Corporate CG";
-    case "APY": return /APY FUND/.test(n) ? "APY Fund" : "Atal Pension Yojana";
-    case "Tier II tax saver": return "Tax Saver, Tier II";
-    case "Tier II composite": return "Composite, Tier II";
-    case "UPS": return /POOL/.test(n) ? "UPS Pool CG" : "UPS CG";
-    case "NPS Lite": return "NPS Lite, Govt. pattern";
-    case "NPS Vatsalya": return "NPS Vatsalya";
-    default: {
-      const core = name.replace(/^NPS TRUST\s*-?\s*A\/C\s*-?\s*/i, "");
-      const from = core.search(/\bNPS\b/i);
-      return titleCase((from >= 0 ? core.slice(from) : core).replace(/[\s-]*\b(POP|DIRECT)\s*$/i, "").replace(/\s+/g, " ").trim());
-    }
-  }
-}
-
 /** Every scheme with its latest NAV and returns (~280 rows, under one PostgREST page of 1,000). */
 export async function loadNpsSchemes(): Promise<NpsScheme[]> {
   const { data, error } = await supabase.from("nps_scheme_returns" as never).select("*").order("scheme_id").range(0, 999);
@@ -75,4 +34,11 @@ export async function loadNpsSchemes(): Promise<NpsScheme[]> {
     ...r, nav: Number(r.nav), ret_1d: num(r.ret_1d), ret_1m: num(r.ret_1m), ret_3m: num(r.ret_3m),
     ret_6m: num(r.ret_6m), ret_1y: num(r.ret_1y), ret_3y: num(r.ret_3y), ret_5y: num(r.ret_5y),
   }));
+}
+
+/** A plan's NAVs from its first to its latest. The latest is the row's own date, which for a closed scheme is its last real NAV. */
+export async function loadNpsNavs(scheme: Pick<NpsScheme, "scheme_id" | "nav_date">): Promise<NavPoint[]> {
+  const rows = await allPages<{ nav_date: string; nav: number | string }>((from, to) =>
+    supabase.from("nps_navs" as never).select("nav_date,nav").eq("scheme_id", scheme.scheme_id).lte("nav_date", scheme.nav_date).order("nav_date").range(from, to) as never);
+  return rows.map((r) => ({ date: r.nav_date, nav: Number(r.nav) })).filter((r) => r.nav > 0);
 }

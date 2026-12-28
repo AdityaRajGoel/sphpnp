@@ -3,7 +3,7 @@
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
-//          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "site_index"
+//          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "trusts" | "site_index"
 //          | "gift_nifty" | "macro_ingest", backfill?: true, rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
@@ -31,8 +31,9 @@ import { fortnightlyReportLinks, parseBseResultsCalendar, parseFpiDaily, parseFp
 import { parseAnnouncementsJson, parseCreditRatings, parseSast, ratingSymbolLookup } from "../_shared/nse-filings.ts";
 import { lastTrade, parseCompanyTrades, parseDebtList, parseGoldBonds, parseGovernmentTrades, withGovernmentList } from "../_shared/nse-bonds.ts";
 import { siteEntries } from "../_shared/site-index.ts";
+import { syncTrusts } from "./trusts.ts";
 import { readSiteSources } from "../_shared/site-index-read.ts";
-import { parseEtfs } from "../_shared/nse-etf.ts";
+import { parseEtfList, parseEtfs } from "../_shared/nse-etf.ts";
 import { allPages } from "../_shared/paging.ts";
 import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
@@ -109,6 +110,8 @@ async function latestFile(urlFor: (iso: string) => string, days = 7, headers?: R
 
 const MIN_BONDS = 4000;
 const MIN_GOLD_BONDS = 20;
+/** NSE lists about 370 ETFs. */
+const MIN_ETFS = 200;
 
 /** Every listed bond, and the day's trades on top of the last price each one had. */
 /** Stocks, funds and foreign companies come to about 9,000; far fewer means a table was read empty. */
@@ -140,6 +143,19 @@ async function syncBonds(sb: SupabaseClient) {
     if (error) throw new Error(`${table}: ${error.message}`);
   }
   return { rows, traded: trades.length };
+}
+
+/** What each ETF follows and its ISIN, which ties the listing to AMFI's record of the fund. */
+async function syncEtfList(sb: SupabaseClient): Promise<number | string> {
+  const updated_at = new Date().toISOString();
+  const list = parseEtfList(await fetchText(`${ARCHIVE}/content/equities/eq_etfseclist.csv`)).map((r) => ({ ...r, updated_at }));
+  if (list.length < MIN_ETFS) return `only ${list.length} ETFs in the list - kept the previous one`;
+  const rows = await upsert(sb, "nse_etf_list", list, "symbol");
+  const gone = await sb.from("nse_etf_list").delete().lt("updated_at", new Date(Date.now() - 5 * 86_400_000).toISOString());
+  if (gone.error) throw new Error(`nse_etf_list: ${gone.error.message}`);
+  const { error } = await sb.rpc("mf_tidy");
+  if (error) throw new Error(`mf_tidy: ${error.message}`);
+  return rows;
 }
 
 /** Rebuild the list of names behind the site search and Ask AI. */
@@ -567,10 +583,14 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       const written = await upsert(sb, "nse_etfs", rows, "symbol");
       // A fund delisted or merged away drops off instead of showing a stale price.
       await sb.from("nse_etfs").delete().lt("updated_at", new Date(Date.now() - 3 * 86_400_000).toISOString());
-      return { rows: written, with_nav: rows.filter((r) => r.nav !== null).length };
+      return { rows: written, with_nav: rows.filter((r) => r.nav !== null).length, listed: await syncEtfList(sb) };
     }
     case "bonds":
       return await syncBonds(sb);
+    case "trusts": {
+      const from = typeof body.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.from) ? body.from : null;
+      return await syncTrusts(sb, today, from, { fetchText, fetchJson, upsert, isMissing: (e) => e instanceof NotFound });
+    }
     case "site_index":
       return await syncSiteIndex(sb);
     case "lot_sizes": {

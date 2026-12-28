@@ -5,15 +5,15 @@ import { plain, signed, type LongStats } from "@/lib/world-instruments";
 
 export type Figure = { label: string; value: ReactNode; note?: string };
 
-/** Five in a row of four would leave the last one alone across the whole width. */
-const FIVE = "basis-1/2 md:basis-1/3 xl:basis-1/5";
+/** In rows of four, a fifth figure would stand alone across the whole width, and a fifth and sixth would each take half of it. */
+const ODD_ROWS: Record<number, string> = { 5: "basis-1/2 md:basis-1/3 xl:basis-1/5", 6: "basis-1/2 sm:basis-1/3 xl:basis-1/6" };
 const WIDTHS = { 4: "basis-1/2 md:basis-1/3 lg:basis-1/4", 5: "basis-1/2 sm:basis-1/5" };
 
 /** Labelled figures in even columns; the last row spreads out, so a count that does not divide leaves no hole. A figure without a value is left out, not dashed. */
 export default function Figures({ figures, label, columns = 4 }: { figures: Figure[]; label: string; columns?: keyof typeof WIDTHS }) {
   const known = figures.filter((f) => f.value !== null && f.value !== "—");
   if (known.length === 0) return null;
-  const width = columns === 4 && known.length === 5 ? FIVE : WIDTHS[columns];
+  const width = (columns === 4 && ODD_ROWS[known.length]) || WIDTHS[columns];
   return (
     <Card className="overflow-hidden p-0">
       <dl aria-label={label} className="-mb-px -mr-px flex flex-wrap">

@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { classifyNpsScheme, navsFromChart, parseNpsNavFile, pfmCodeOf, pfmShortName } from "../../supabase/functions/_shared/nps";
-import { npsDisplayName } from "@/lib/nps";
+import { npsDescription, npsDisplayName, npsFunds, npsTitle, sameScheme, type NpsScheme } from "@/lib/nps";
+import { npsFrom, renderNpsPage } from "../../scripts/lib/nps-routes.mjs";
 
 const FILE = [
   "ID\tDATE OF NAV\tPFM NAME\tSCHEME ID\tSCHEME NAME\tNAV VALUE",
@@ -102,5 +103,52 @@ describe("NPS Trust chart history", () => {
     expect(navsFromChart([[day("2025-01-01"), 0]], "2026-01-01", 22)).toEqual([]);
     expect(navsFromChart({ nope: 1 }, "2026-01-01", 22)).toEqual([]);
     expect(navsFromChart([[day("2025-01-01"), "x"], [day("2026-01-01"), 10]], "2026-01-01", 22)).toEqual([]);
+  });
+});
+
+const scheme = (over: Partial<NpsScheme>): NpsScheme => ({
+  scheme_id: "SM008001", scheme_name: "HDFC PENSION MANAGEMENT COMPANY LIMITED SCHEME E - TIER I", pfm: "HDFC Pension Fund Management Limited", pfm_short: "HDFC", scheme_group: "Tier I", asset_class: "E", plan: "regular",
+  nav_date: "2026-12-24", nav: 52.1234, history_from: "2016-12-09", ret_1d: 0.1, ret_1m: 1, ret_3m: 2, ret_6m: 3, ret_1y: 4, ret_3y: 12, ret_5y: 13.5, ...over,
+});
+
+describe("npsFunds: one page for a scheme and its plans", () => {
+  const rows = [
+    scheme({ scheme_id: "SM008018", plan: "direct" }), scheme({}), scheme({ scheme_id: "SM008015", plan: "gs" }),
+    scheme({ scheme_id: "SM001003", pfm_short: "SBI", pfm: "SBI Pension Funds" }), scheme({ scheme_id: "SM008004", scheme_group: "Tier II" }),
+  ];
+  it("puts the plans of a scheme together, the PoP one first, at a readable address", () => {
+    const funds = npsFunds(rows);
+    expect(funds.map((f) => f.slug)).toEqual(["hdfc-nps-scheme-e-tier-1", "hdfc-nps-scheme-e-tier-2", "sbi-nps-scheme-e-tier-1"]);
+    expect(funds[0].name).toBe("HDFC NPS Scheme E, Tier I");
+    expect(funds[0].plans.map((p) => p.plan)).toEqual(["regular", "direct", "gs"]);
+  });
+  it("finds the same scheme at the other managers, not the other tier", () => {
+    const funds = npsFunds(rows);
+    expect(sameScheme(funds, funds[0]).map((f) => f.manager)).toEqual(["HDFC", "SBI"]);
+  });
+  it("does not say NPS twice, and drops the stray line break typed into one name", () => {
+    const [fund] = npsFunds([scheme({ pfm_short: "SBI", scheme_group: "Multiple scheme framework", asset_class: null, scheme_name: "NPS TRUST - A/C SBI NPS Swasthya Scheme\\n" })]);
+    expect(fund.name).toBe("SBI NPS Swasthya Scheme");
+    expect(fund.slug).toBe("sbi-nps-swasthya-scheme");
+  });
+  it("says a discontinued scheme is closed instead of quoting it as current", () => {
+    const [fund] = npsFunds([scheme({ asset_class: "A", nav: 23.586, nav_date: "2026-01-16" })]);
+    expect(fund.closed).toBe(true);
+    expect(npsDescription(fund)).toContain("was discontinued on 16 Jan 2026. Its last NAV was ₹23.5860");
+  });
+  it("keeps titles and descriptions inside what a search result shows", () => {
+    const [fund] = npsFunds([scheme({ pfm_short: "Aditya Birla Sun Life", scheme_group: "Multiple scheme framework", asset_class: null, scheme_name: "ABSLPF NPS SECURE RETIREMENT EQUITY FUND - POP" })]);
+    expect(npsTitle(fund).length).toBeLessThanOrEqual(60);
+    expect(npsDescription(fund).length).toBeLessThanOrEqual(160);
+  });
+});
+
+describe("the saved NPS pages", () => {
+  it("writes a head and the figures without a browser", () => {
+    const shell = "<html><head><title>x</title><meta name=\"description\" content=\"x\" /></head><body><noscript>x</noscript><div id=\"root\"></div></body></html>";
+    const [fund] = npsFrom([{ ...scheme({}), nav: "52.1234", ret_5y: "13.5" }]);
+    const html = renderNpsPage(shell, fund);
+    expect(html).toContain("HDFC NPS Scheme E, Tier I: NAV and Returns");
+    expect(html).toContain("+13.50% a year over five years");
   });
 });

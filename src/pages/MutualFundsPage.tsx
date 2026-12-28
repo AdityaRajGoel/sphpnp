@@ -20,7 +20,7 @@ import MarketParticipation from "@/components/mutual-funds/MarketParticipation";
 import { MF_GROUPS, cleanFundName, loadSchemes, median, normalizeCategory, type MfGroup, type MfScheme } from "@/lib/mutual-funds";
 import { Term, AutoTerm } from "@/components/ui/term";
 import { signedPercent } from "@/lib/format-market";
-import { fundPath } from "@/lib/fund-page";
+import { pageOf } from "@/lib/fund-page";
 import { fundSlug } from "../../supabase/functions/_shared/mf-funds";
 
 type SortKey = "ret_1m" | "ret_6m" | "ret_1y" | "ret_3y" | "ret_5y";
@@ -184,7 +184,7 @@ export default function MutualFundsPage() {
                     {rows.slice(0, shown).map((s: MfScheme & { name: string; cat: { name: string } }) => (
                       <tr key={s.scheme_code} className="border-t hover:bg-muted/30">
                         <th scope="row" className="px-4 py-2.5 text-left font-normal">
-                          <Link to={fundPath(fundSlug(s.scheme_name))} className="font-medium hover:text-secondary hover:underline underline-offset-2">{s.name}</Link>
+                          <Link to={pageOf({ slug: fundSlug(s.scheme_name), nse_symbol: s.nse_symbol })} className="font-medium hover:text-secondary hover:underline underline-offset-2">{s.name}</Link>
                           <span className="block text-xs text-muted-foreground">{s.amc ?? ""}{query ? ` · ${s.cat.name}` : ""}</span>
                         </th>
                         <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{s.nav.toLocaleString("en-IN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</td>

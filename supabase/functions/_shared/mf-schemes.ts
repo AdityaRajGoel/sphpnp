@@ -20,17 +20,23 @@ export type MfScheme = {
 export const ANCHORS = { "1m": 30, "3m": 91, "6m": 182, "1y": 365, "3y": 1096, "5y": 1826 } as const;
 export type Anchor = keyof typeof ANCHORS;
 
+/** "Other Scheme - Gold ETF", "Exchange Traded Funds (ETFs) - Debt ETF"; not the funds that invest in ETFs. */
+export const isEtfCategory = (category: string): boolean => /\bETFs?\b/i.test(category) && !/\bFoFs?\b|fund of funds?/i.test(category);
+
 /**
  * An open-ended growth scheme, with its plan; null for anything else. IDCW and
  * dividend options pay out, so their NAV understates the return. AMFI leaves
- * Plan and Option blank for some schemes, so the name decides then.
+ * Plan and Option blank for some schemes, so the name decides then. An ETF has no
+ * options at all, so it stays unless its own name says that it pays its income out.
  */
 export function toScheme(r: AmfiNav): MfScheme | null {
-  if (!r.category) return null;
+  if (!r.category || !(r.nav > 0)) return null;
   const name = r.scheme_name;
   const option = `${r.option ?? ""} ${name}`;
-  if (/idcw|dividend|bonus|payout/i.test(r.option ?? "") || (!r.option && /idcw|dividend|bonus/i.test(name))) return null;
-  if (!/growth/i.test(option)) return null;
+  const etf = isEtfCategory(r.category);
+  if (etf && /idcw/i.test(name)) return null;
+  if (!etf && (/idcw|dividend|bonus|payout/i.test(r.option ?? "") || (!r.option && /idcw|dividend|bonus/i.test(name)))) return null;
+  if (!etf && !/growth/i.test(option)) return null;
   const plan = /direct/i.test(`${r.plan ?? ""} ${name}`) ? "direct" : "regular";
   return { scheme_code: r.scheme_code, scheme_name: name, amc: r.amc, category: r.category, plan, isin: r.isin_growth, nav: r.nav, nav_date: r.nav_date };
 }

@@ -751,6 +751,10 @@ input[type="range"]::-moz-range-thumb {
   table.stack-table tbody tr > td:empty { display: none; }
   /* Words rather than a figure (what a fund tracks, who the buyer is): a line of its own. */
   table.stack-table tbody tr > .stack-wide { grid-column: 1 / -1; max-width: none !important; }
+  /* Four figures under a title: two and two, not three and one. */
+  @media (max-width: 479px) {
+    table.stack-table tbody tr:has(> :nth-child(5):last-child):not(:has(> .stack-wide, > .stack-aside, > [colspan], > td:empty)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   /* A small cell marked .stack-aside (a sparkline) sits beside the title rather than
      on a line of its own, and drops its column label. */
   table.stack-table tbody tr:has(> .stack-aside) > :first-child { grid-column: 1; grid-row: 1; align-self: center; }

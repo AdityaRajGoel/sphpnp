@@ -65,7 +65,7 @@ describe("routes and the files behind them", () => {
     const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/:-]*\/):[a-z]+"/g);
     const built: Record<string, string> = {
       "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/global-markets/sectors/": "worldSectorRoutes", "/global-markets/investors/": "worldInvestorRoutes", "/global-markets/lists/": "worldListRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
-      "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/mutual-funds/": "fetchFunds", "/screens/": "screenRoutes",
+      "/etfs/": "fetchEtfs", "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/mutual-funds/": "fetchFunds", "/nps/": "fetchNpsFunds", "/reits/": "fetchTrusts", "/screens/": "screenRoutes",
       "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
     };
     expect([...new Set(kinds)].sort()).toEqual(Object.keys(built).sort());

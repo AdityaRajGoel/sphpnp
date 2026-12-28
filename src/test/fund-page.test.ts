@@ -4,7 +4,7 @@ import { calendarYearReturns, compareWithCategory, fundDescription, fundFrom, fu
 
 const row = (over: Partial<FundRow>): FundRow => ({
   scheme_code: "1", scheme_name: "HDFC Large Cap Fund - Direct Plan - Growth", slug: "hdfc-large-cap-fund", amc: "HDFC Mutual Fund", fund_group: "Equity", fund_category: "Large Cap",
-  plan: "direct", isin: "INF1", nav: 100, nav_date: "2026-12-24", ret_1m: 1, ret_3m: 2, ret_6m: 3, ret_1y: 10, ret_3y: 12, ret_5y: 14, ...over,
+  plan: "direct", isin: "INF1", nse_symbol: null, nav: 100, nav_date: "2026-12-24", ret_1m: 1, ret_3m: 2, ret_6m: 3, ret_1y: 10, ret_3y: 12, ret_5y: 14, ...over,
 });
 
 describe("fundFrom: the rows of one address as one fund", () => {

@@ -19,14 +19,14 @@ import { segmentItem, segmentTrack } from "@/components/ui/segmented";
 import { EmptyState } from "@/components/markets/chart-kit";
 import { shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
-import { arrangeEtfs, ETF_SORTS, fetchEtfs, type EtfBoardRow, type EtfSort } from "@/lib/nse-filings";
+import { arrangeEtfs, ETF_SORTS, etfName, etfPath, loadEtfs, navDay, paysOut, usablePremium, type EtfOverview, type EtfSort } from "@/lib/etf-page";
 import { Term } from "@/components/ui/term";
-import { usableOneYear, usablePremium } from "@/lib/etf-display";
 import { signedPercent } from "@/lib/format-market";
+import { usualNavDate } from "../../supabase/functions/_shared/mf-funds";
 
 const STALE_MS = 10 * 60_000;
 const CRORE = 1e7;
-const NO_ROWS: EtfBoardRow[] = [];
+const NO_ROWS: EtfOverview[] = [];
 const PAGE = 50;
 const signed = (v: number | null) => (v === null ? "—" : <span className="whitespace-nowrap">{signedPercent(v)}</span>);
 
@@ -43,17 +43,17 @@ export default function EtfsPage() {
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<EtfSort>("value");
   const [shown, setShown] = useState(PAGE);
-  const etfs = useQuery({ queryKey: ["nse-etfs"], queryFn: fetchEtfs, staleTime: STALE_MS, enabled: live });
+  const etfs = useQuery({ queryKey: ["nse-etfs"], queryFn: loadEtfs, staleTime: STALE_MS, enabled: live });
   const rows = useMemo(() => arrangeEtfs(etfs.data ?? NO_ROWS, term, sort), [etfs.data, term, sort]);
   const loading = !live || etfs.isPending;
-  const navDate = etfs.data?.find((e) => e.nav_date)?.nav_date ?? null;
+  const navDate = usualNavDate((etfs.data ?? NO_ROWS).flatMap((e) => { const day = navDay(e); return day ? [{ nav_date: day }] : []; }));
   const crumbs = [{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "ETFs" }];
 
   return (
     <div className="min-h-svh bg-background">
       <SEOHead
         title="ETFs on NSE: Price, NAV and Premium or Discount"
-        description="Every exchange-traded fund on NSE with its traded price against NAV, the premium or discount, day's volume and returns over 30 days and a year."
+        description="Every exchange-traded fund on NSE with its price against NAV, the premium or discount, the day's trading and returns over one and three years."
         breadcrumbs={crumbs}
         faqItems={FAQ_ITEMS.map((f) => ({ question: f.q, answer: f.a }))}
       />
@@ -103,22 +103,24 @@ export default function EtfsPage() {
                     <th scope="col" className="bg-muted px-3 text-right text-xs"><Term id="etf-premium">Against NAV</Term></th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs">Traded (₹ cr)</th>
                     <th scope="col" className="bg-muted px-3 text-right text-xs">1 year</th>
+                    <th scope="col" className="bg-muted px-3 text-right text-xs">3 years p.a.</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.slice(0, shown).map((e) => (
                     <tr key={e.symbol}>
                       <th scope="row" className="sticky left-0 z-[1] bg-card px-3 text-left font-normal">
-                        {/* No link: /stock/ covers companies, and a fund's address there answers "No page". */}
-                        <span className="font-semibold">{e.symbol}</span>
+                        <Link to={etfPath(e.symbol)} className="block max-w-[20rem] font-semibold underline-offset-2 hover:text-secondary hover:underline">{etfName(e)}</Link>
+                        {e.name && <span className="block text-xs text-muted-foreground">{e.symbol}</span>}
                       </th>
-                      <td className="stack-wide max-w-[18rem] truncate px-3 text-muted-foreground" title={e.underlying ?? undefined}>{e.underlying ?? "—"}</td>
+                      <td className="stack-wide max-w-[18rem] truncate px-3 text-muted-foreground" title={e.underlying ?? undefined}>{e.tracks ?? e.underlying ?? "—"}</td>
                       <td className="px-3 text-right">{e.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td className="px-3 text-right">{signed(e.change_pct)}</td>
                       <td className="px-3 text-right">{e.nav === null ? "—" : e.nav.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td className="px-3 text-right font-medium">{signed(usablePremium(e.premium_pct, e.nav))}</td>
                       <td className="px-3 text-right">{e.value === null ? "—" : (e.value / CRORE).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="px-3 text-right">{signed(usableOneYear(e.change_1y_pct))}</td>
+                      <td className="px-3 text-right">{signed(paysOut(e) ? null : e.ret_1y)}</td>
+                      <td className="px-3 text-right">{signed(paysOut(e) ? null : e.ret_3y)}</td>
                     </tr>
                   ))}
                 </tbody>

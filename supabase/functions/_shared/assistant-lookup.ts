@@ -3,9 +3,11 @@
  * names (from site_index), the figures the site stores on each, and the pages that hold more.
  * Links come from this lookup, never from the model. Every read is optional: one that fails drops out.
  */
+import { paysOut } from "./etf-text.ts";
 import { fetchCompanyRecord, formatCompanyRecord } from "./company-record.ts";
 import type { ChatTurn, SiteLink } from "./chat-assist.ts";
 import { fundBaseName, isCurrent, plansOf, usualNavDate, type PlanRow } from "./mf-funds.ts";
+import { SCHEME_A_CLOSED, npsFunds, type NpsRow } from "./nps-text.ts";
 import { pickMatches, questionTerms, type SiteMatch } from "./site-index.ts";
 import { pagesForQuestion } from "./site-pages.ts";
 
@@ -105,9 +107,27 @@ export function indexFact(r: Row): string {
   ]);
 }
 
-export function etfFact(r: Row): string {
-  return line(`${r.symbol} ETF${r.underlying ? `, follows ${r.underlying}` : ""} (as of ${String(r.as_of ?? r.nav_date ?? "").slice(0, 10)})`, [
-    ["price", r.price, rupees(r.price)], ["change on the day", r.change_pct, pct(r.change_pct)], ["NAV", r.nav, rupees(r.nav)], ["price above or below NAV", r.premium_pct, pct(r.premium_pct)], ["change in a year", r.change_1y_pct, pct(r.change_1y_pct)],
+export function etfFact(row: Row): string {
+  // A fund that pays its income out has a NAV return of nothing, which would read as having earned nothing.
+  const still = paysOut({ kind: String(row.kind ?? ""), fund_nav: Number(row.fund_nav ?? NaN), ret_1y: has(row.ret_1y) ? Number(row.ret_1y) : null });
+  const r: Row = still ? { ...row, ret_1y: null, ret_3y: null, ret_5y: null } : row;
+  return line(`${r.name ?? r.symbol} (${r.symbol}), an ETF${r.underlying ? ` that follows ${r.underlying}` : ""} (as of ${String(r.as_of ?? r.nav_date ?? "").slice(0, 10)})`, [
+    ["price", r.price, rupees(r.price)], ["change on the day", r.change_pct, pct(r.change_pct)], ["NAV", r.nav, rupees(r.nav)], ["price above or below NAV", r.premium_pct, pct(r.premium_pct)], ["NAV return in one year", r.ret_1y, pct(r.ret_1y)], ["NAV return a year over three years", r.ret_3y, pct(r.ret_3y)], ["NAV return a year over five years", r.ret_5y, pct(r.ret_5y)], ["value traded in the day", r.value, crore(Number(r.value) / 1e7)],
+  ]);
+}
+
+export function npsFact(r: Row): string {
+  const [fund] = npsFunds([r as unknown as NpsRow]);
+  return line(`${fund.name}, a National Pension System scheme${fund.closed ? `, discontinued on ${SCHEME_A_CLOSED}` : ""} (NAV of ${r.nav_date})`, [
+    ["NAV", r.nav, rupees(r.nav)], ["return in one year", r.ret_1y, pct(r.ret_1y)], ["return a year over three years", r.ret_3y, pct(r.ret_3y)], ["return a year over five years", r.ret_5y, pct(r.ret_5y)],
+  ]);
+}
+
+export function trustFact(r: Row): string {
+  const paid = Number(r.paid_1y ?? 0);
+  return line(`${r.name} (${r.symbol}), ${r.kind === "reit" ? "a REIT" : "an InvIT"} on NSE (as of ${r.as_of})`, [
+    ["price", r.price, rupees(r.price)], ["change on the day", r.change_pct, pct(r.change_pct)], ["paid per unit in the past year", paid > 0 ? paid : null, `${rupees(paid)} in ${r.payouts_1y} payouts`],
+    ["that as a share of the price", paid > 0 ? paid : null, pct((paid / Number(r.price)) * 100)], ["latest ex-date", r.last_ex_date, `${r.last_ex_date}, ${rupees(r.last_amount)} per unit`], ["one-year low and high", r.high_52, `${rupees(r.low_52)} to ${rupees(r.high_52)}`],
   ]);
 }
 
@@ -184,8 +204,10 @@ function readFact(sb: Sb, m: SiteMatch, withRecord: boolean): Promise<string> {
     case "foreign": return first(sb.from("world_stocks").select("symbol,name,market,currency,price,price_inr,day,year,cap_usd,pe,pb,dividend_yield,roe,revenue_growth,as_of").eq("symbol", m.code).limit(1), foreignFact);
     case "market": return readMarket(sb, m.code);
     case "index": return first(sb.from("index_valuation_daily").select("index_name,trade_date,close,change_pct,pe,pb,div_yield").eq("index_name", m.code).order("trade_date", { ascending: false }).limit(1), indexFact);
-    case "etf": return first(sb.from("nse_etfs").select("symbol,underlying,price,change_pct,nav,nav_date,premium_pct,change_1y_pct,as_of").eq("symbol", m.code).limit(1), etfFact);
+    case "etf": return first(sb.from("etf_overview").select("symbol,name,kind,underlying,price,change_pct,nav,nav_date,fund_nav,premium_pct,ret_1y,ret_3y,ret_5y,value,as_of").eq("symbol", m.code).limit(1), etfFact);
     case "gold_bond": return first(sb.from("nse_gold_bonds").select("symbol,matures_month,issue_price,price,change_1y_pct,traded_on").eq("symbol", m.code).limit(1), goldBondFact);
+    case "trust": return first(sb.from("trust_overview").select("*").eq("symbol", m.code).limit(1), trustFact);
+    case "pension": return first(sb.from("nps_scheme_returns").select("*").eq("scheme_id", m.code).limit(1), npsFact);
     case "ipo": return first(sb.from("ipos").select("name,board,status,price_band_min,price_band_max,lot_size,issue_size_crore,open_date,close_date,allotment_date,listing_date,subscription_qib,subscription_nii,subscription_retail,listing_price").eq("slug", m.code).limit(1), ipoFact);
     case "unlisted": return Promise.resolve(`${m.name}: an unlisted company, not traded on an exchange. Its page on this site has what is published on it.`);
   }

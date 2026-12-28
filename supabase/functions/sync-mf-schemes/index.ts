@@ -30,6 +30,12 @@ async function amfi(url: string): Promise<string> {
   return res.text();
 }
 
+/** Puts look-back NAVs in today's units after a unit split, and marks which schemes are listed ETFs. */
+async function tidy(sb: ReturnType<typeof createClient>): Promise<void> {
+  const { error } = await sb.rpc("mf_tidy");
+  if (error) throw new Error(`mf_tidy: ${error.message}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const secret = Deno.env.get("SYNC_SECRET");
@@ -48,6 +54,7 @@ Deno.serve(async (req) => {
         const { error } = await sb.from("mf_schemes").upsert(schemes.slice(i, i + 500), { onConflict: "scheme_code" });
         if (error) throw new Error(`upsert at ${i}: ${error.message}`);
       }
+      await tidy(sb);
       return json({ ok: true, part: "latest", parsed: rows.length, schemes: schemes.length });
     }
 
@@ -63,6 +70,7 @@ Deno.serve(async (req) => {
         if (error) throw new Error(`anchor ${anchor} at ${i}: ${error.message}`);
         updated += Number(data ?? 0);
       }
+      await tidy(sb);
       return json({ ok: true, part: "anchor", anchor, window: { from, to }, navs: navs.length, updated });
     }
 

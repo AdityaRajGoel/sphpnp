@@ -94,6 +94,45 @@ run the dataset once; install the cron line and `freshness.sh`; then build the s
 - About 35 old government bonds are missing from `DEBT.csv`. Their coupon and year come from the name, without a full date.
 - `maturityDate` in the gold bond list is a broken piece of the symbol, so the month is read from the symbol.
 
+## ETF pages
+
+`/etfs/<symbol>` shows an ETF as a fund (NAV and returns from AMFI) and as a share (price and trading from NSE). The two
+halves are joined by ISIN: NSE's list `eq_etfseclist.csv` goes into `nse_etf_list`, and `mf_tidy()` writes the symbol on
+the matching `mf_schemes` row. `etf_overview` is the one view the page, the search and Ask AI read.
+
+First deploy, in this order: migration `20261229130000_etf_pages.sql`; copy `sync-market-data/`, `sync-mf-schemes/` and
+the changed `_shared` files; run `{"dataset":"etfs"}`, then `sync-mf-schemes` with `latest` and each look-back part; then
+build the site.
+
+- Unit splits: a fund that splits one unit into ten looks as if it lost 90%. `_shared/unit-splits.ts` (charts) and
+  `mf_tidy()` (stored look-backs) divide the older figures. A step of 5, 10, 20, 50, 100 or 1,000 counts as a split; 2 for 1
+  does not, because a fall by half cannot be told from one.
+- AMFI writes NAV 0 for a merged fund. Those rows are dropped, not shown as a 100% loss.
+- NSE's board stamps yesterday's date on whatever NAV it has. `navDay()` uses AMFI's own date when the figure is the same.
+
+## REITs and InvITs
+
+`/reits` and `/reits/<symbol>` read the view `trust_overview` and the tables `nse_trusts`, `nse_trust_prices` and
+`nse_trust_payouts`. `sync-market-data` with `{"dataset":"trusts"}` fills them at 19:40 on trading days: prices from the
+daily file (series RR and IV, which `eq_eod` leaves out), payouts from NSE's corporate actions, one request a trust.
+
+First deploy, in this order: migration `20261229150000_nse_trusts.sql`; copy `sync-market-data/` (it has a second file,
+`trusts.ts`) and `_shared/nse-trusts.ts`, `_shared/trust-text.ts`; run the dataset once; then once for each 90 days of
+older prices with `{"dataset":"trusts","from":"2024-01-01"}` and so on; install the cron line and `freshness.sh`; then
+build the site.
+
+- The payout wording is free text. `parsePayout` keeps the total and drops the split when the parts do not add up.
+- "Return on capital" in a filing is counted as other income: some filings mean "of" and others do not.
+- NSE returns the last twenty actions of a trust and at most seventy trading days of prices an answer.
+
+## NPS schemes
+
+`/nps/<scheme>` puts a scheme's plans on one page beside the same scheme of the other managers. The grouping and the
+address come from the scheme names in `_shared/nps-text.ts`; there is no table for it.
+
+- Asset class A was discontinued on 16 January 2026 and its NAV set to a flat 10, which read as a loss of up to 58%.
+  The view `nps_scheme_returns` ends those records on the last real NAV (`20261229140000_nps_closed_schemes.sql`).
+
 ## Mutual fund pages
 
 `/mutual-funds/<fund>` puts a fund's direct and regular plans on one page. The address, group and category

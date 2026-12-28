@@ -106,6 +106,10 @@ const ScreensPage = lazy(() => import("./pages/ScreensPage"));
 const ResultsCalendarPage = lazy(() => import("./pages/ResultsCalendarPage"));
 const BeforeResultsPage = lazy(() => import("./pages/BeforeResultsPage"));
 const EtfsPage = lazy(() => import("./pages/EtfsPage"));
+const EtfPage = lazy(() => import("./pages/EtfPage"));
+const TrustsPage = lazy(() => import("./pages/TrustsPage"));
+const TrustPage = lazy(() => import("./pages/TrustPage"));
+const NpsSchemePage = lazy(() => import("./pages/NpsSchemePage"));
 const BondsPage = lazy(() => import("./pages/BondsPage"));
 const BondListPage = lazy(() => import("./pages/BondListPage"));
 const GoldBondsPage = lazy(() => import("./pages/GoldBondsPage"));
@@ -283,6 +287,7 @@ const AnimatedRoutes = () => {
         <Route path="/results-calendar" element={<ResultsCalendarPage />} />
         <Route path="/before-results" element={<BeforeResultsPage />} />
         <Route path="/etfs" element={<EtfsPage />} />
+        <Route path="/etfs/:symbol" element={<EtfPage />} />
         <Route path="/bonds" element={<BondsPage />} />
         <Route path="/bonds/government" element={<BondListPage key="government" section={BOND_SECTIONS[0]} />} />
         <Route path="/bonds/treasury-bills" element={<BondListPage key="bills" section={BOND_SECTIONS[1]} />} />
@@ -327,7 +332,10 @@ const AnimatedRoutes = () => {
         <Route path="/global-markets/:market/:item" element={<InstrumentPage />} />
         <Route path="/mutual-funds" element={<MutualFundsPage />} />
         <Route path="/mutual-funds/:slug" element={<MutualFundPage />} />
+        <Route path="/reits" element={<TrustsPage />} />
+        <Route path="/reits/:symbol" element={<TrustPage />} />
         <Route path="/nps" element={<NpsPage />} />
+        <Route path="/nps/:slug" element={<NpsSchemePage />} />
         <Route path="/markets/:list" element={<MarketMoversPage />} />
         <Route path="/market-pulse" element={<MarketPulsePage />} />
         <Route path="/auth" element={<AuthPage />} />

@@ -14,6 +14,10 @@ function growing(from: string, to: string, annual: number, base = 10): NavPoint[
 }
 
 describe("NAV cleaning", () => {
+  it("does not take a unit split for a loss", () => {
+    // UTI Liquid Fund, units split ten to one.
+    expect(cleanNavs([{ date: "02-02-2026", nav: 4432.1 }, { date: "03-02-2026", nav: 443.3 }]).map((n) => Math.round(n.nav * 10) / 10)).toEqual([443.2, 443.3]);
+  });
   it("reads mfapi.in dates, drops bad NAVs and sorts ascending", () => {
     expect(toIsoDate("11-09-2026")).toBe("2026-09-11");
     expect(cleanNavs([{ date: "11-09-2026", nav: "110.261" }, { date: "10-09-2026", nav: "0" }, { date: "09-09-2026", nav: "109" }])).toEqual([

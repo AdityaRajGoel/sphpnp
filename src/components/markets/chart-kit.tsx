@@ -33,7 +33,8 @@ const MIN_Y_AXIS_PX = 44;
  * Y-axis width that fits the longest tick label. The axis rounds its ends outward
  * (-16,234 is drawn as -17,000 or -20,000), so the extremes are rounded up to their
  * leading digit before formatting. A fixed 44px clipped the minus off "-17,000" on
- * the FPI chart (21 Dec 2026), which then read as a positive number.
+ * the FPI chart (21 Dec 2026), which then read as a positive number. The last tick can
+ * also stand a whole step past the data: 6.3 beside -3.4 is drawn up to 12, a digit more.
  */
 export function yAxisWidth(values: (number | null | undefined)[], format: (v: number) => string): number {
   const finite = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
@@ -43,7 +44,10 @@ export function yAxisWidth(values: (number | null | undefined)[], format: (v: nu
     const step = 10 ** Math.floor(Math.log10(Math.abs(v)));
     return Math.sign(v) * Math.ceil(Math.abs(v) / step) * step;
   };
-  const longest = Math.max(...[Math.min(...finite), Math.max(...finite)].map((v) => format(roundOut(v)).length));
+  const low = Math.min(...finite), high = Math.max(...finite);
+  const step = (high - low) / 2;
+  const ends = [low, high, low < 0 ? low - step : low, high > 0 ? high + step : high];
+  const longest = Math.max(...ends.map((v) => format(roundOut(v)).length));
   return Math.max(MIN_Y_AXIS_PX, longest * TICK_CHAR_PX + 4);
 }
 

@@ -24,7 +24,7 @@ const thin = (navs: NavPoint[]): NavPoint[] => {
 };
 
 /** A plan's NAV over time, with the change across the chosen range. */
-export default function FundNavChart({ navs, name }: { navs: NavPoint[]; name: string }) {
+export default function FundNavChart({ navs, name, label = "NAV" }: { navs: NavPoint[]; name: string; label?: string }) {
   const [range, setRange] = useState<RangeKey>("5Y");
   const last = navs[navs.length - 1];
   const ranges = RANGES.filter((r) => r.key === "All" || since(last.date, r.years) >= navs[0].date);
@@ -44,13 +44,13 @@ export default function FundNavChart({ navs, name }: { navs: NavPoint[]; name: s
           {ranges.map((r) => <button key={r.key} type="button" aria-pressed={active.key === r.key} className={segmentItem(active.key === r.key)} onClick={() => setRange(r.key)}>{r.key}</button>)}
         </div>
       </div>
-      <div className="mt-3 h-72" role="img" aria-label={`${name}: NAV from ${shortDate(shown[0].date)} to ${shortDate(last.date)}, ${navText(shown[0].nav)} to ${navText(last.nav)}`}>
+      <div className="mt-3 h-72" role="img" aria-label={`${name}: ${label} from ${shortDate(shown[0].date)} to ${shortDate(last.date)}, ${navText(shown[0].nav)} to ${navText(last.nav)}`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={points} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
             <XAxis dataKey="date" ticks={monthTicks(points.map((p) => p.date))} tick={axisTick} tickFormatter={tickLabel} tickLine={false} axisLine={false} />
             <YAxis domain={["auto", "auto"]} tick={axisTick} tickFormatter={axisLabel} width={yAxisWidth(points.map((p) => p.nav), axisLabel)} tickLine={false} axisLine={false} />
-            <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [navText(v), "NAV"]} />
+            <Tooltip {...tooltipStyle} labelFormatter={(iso: string) => shortDate(iso)} formatter={(v: number) => [navText(v), label]} />
             <Area dataKey="nav" type="monotone" stroke={CHART.primary} strokeWidth={2} fill={CHART.primary} fillOpacity={0.1} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>

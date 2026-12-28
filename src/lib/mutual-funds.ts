@@ -46,6 +46,7 @@ export type MfScheme = {
   scheme_name: string;
   amc: string | null;
   category: string;
+  nse_symbol: string | null;
   nav: number;
   nav_date: string;
   ret_1m: number | null;
@@ -60,7 +61,7 @@ export async function loadSchemes(plan: "direct" | "regular"): Promise<MfScheme[
   const out: MfScheme[] = [];
   for (let from = 0; from < 10_000; from += 1000) {
     const { data, error } = await supabase.from("mf_schemes" as never)
-      .select("scheme_code,scheme_name,amc,category,nav,nav_date,ret_1m,ret_6m,ret_1y,ret_3y,ret_5y")
+      .select("scheme_code,scheme_name,amc,category,nse_symbol,nav,nav_date,ret_1m,ret_6m,ret_1y,ret_3y,ret_5y")
       .eq("plan", plan).order("scheme_code").range(from, from + 999);
     if (error) throw new Error(error.message);
     out.push(...((data ?? []) as MfScheme[]));

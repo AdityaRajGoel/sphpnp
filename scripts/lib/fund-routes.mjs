@@ -7,7 +7,7 @@ import { routeToFilePath } from './route-paths.mjs';
 import { readSupabaseConfig } from './stock-routes.mjs';
 
 /**
- * Static pages for the ~1,800 mutual funds (no browser): a real head and the stored
+ * Static pages for the ~1,800 mutual funds (no browser; listed ETFs have theirs from etf-routes.mjs): a real head and the stored
  * figures, cut from the app's own shell. The browser build would need three quarters of
  * an hour more for them. The app boots over each page and draws the rest.
  */
@@ -63,7 +63,7 @@ export function renderFundPage(shell, fund) {
 
 export async function fetchFunds() {
   const { url, key } = readSupabaseConfig();
-  const rows = await pages(`mf_schemes?select=${COLUMNS}&slug=not.is.null&order=scheme_code`, { apikey: key, Authorization: `Bearer ${key}` }, url);
+  const rows = await pages(`mf_schemes?select=${COLUMNS}&slug=not.is.null&nse_symbol=is.null&order=scheme_code`, { apikey: key, Authorization: `Bearer ${key}` }, url);
   const funds = fundsFrom(rows);
   if (funds.length === 0) throw new Error('No fund addresses in mf_schemes: run sync-mf-schemes {"part":"latest"} first');
   return funds;

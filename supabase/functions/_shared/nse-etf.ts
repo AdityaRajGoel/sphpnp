@@ -36,6 +36,51 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() && v.trim() !== "-" ? v.trim() : null);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** What an ETF follows, from NSE's list of every ETF: stable, where the board changes daily. */
+export type EtfListing = {
+  symbol: string;
+  isin: string;
+  /** The index or metal in NSE's words for this one fund: "Nifty IT TRI". */
+  underlying: string | null;
+  kind: "equity" | "debt" | "commodity" | "overseas" | "hybrid" | null;
+  /** The same thing spelled one way for every fund that follows it: "Nifty IT". */
+  tracks: string | null;
+  listed_on: string | null;
+  face_value: number | null;
+};
+
+const KINDS: Record<string, NonNullable<EtfListing["kind"]>> = { EQUITY: "equity", DEBT: "debt", COMMODITY: "commodity", "GLOBAL INDICES": "overseas", HYBRID: "hybrid" };
+/** NSE's groups that are not one index. */
+const GROUPS: Record<string, string> = {
+  gold: "Gold", silver: "Silver", "gsecs/gilt": "Government securities", bond: "Bond", "global indices": "Overseas index", "equity/debt": "Equity and debt",
+  "overnight etfs and liquid etf": "Overnight and liquid",
+};
+const groupKey = (name: string): string => name.toLowerCase().replace(/\s+(index|etf)$/, "").replace(/^nifty(?=\d)/, "nifty ").replace(/\s+/g, " ").trim();
+const spelled = (name: string): string =>
+  name.replace(/^NIFTY\b/, "Nifty").replace("SENSEX", "Sensex").replace("BHARAT", "Bharat").replace(/([a-z])(\d{2,})/g, "$1 $2");
+const capitals = (s: string): number => (s.match(/[A-Z]/g) ?? []).length;
+
+/** eq_etfseclist.csv: one line for each listed ETF, with the ISIN that ties it to AMFI's record. */
+export function parseEtfList(csv: string): EtfListing[] {
+  const [head, ...lines] = csv.trim().split(/\r?\n/).map((l) => l.split(",").map((c) => c.trim()));
+  const at = (name: string) => head.indexOf(name);
+  const [symbol, underlying, listed, isin, face, kind, key] = ["Symbol", "Underlying Asset", "DateofListing", "ISINNumber", "FaceValue", "ETF Underlying", "Underlying Key"].map(at);
+  if (symbol < 0 || isin < 0 || key < 0) return [];
+  const rows = lines.filter((l) => /^[A-Z0-9&-]+$/.test(l[symbol] ?? "") && /^IN[A-Z0-9]{10}$/.test(l[isin] ?? ""));
+  // "NIFTY IT", "Nifty IT" and "Nifty IT Index" are one index: the spelling that shouts least names it.
+  const spelling = new Map<string, string>();
+  for (const l of rows) {
+    const name = spelled(l[key].replace(/\s+(index|etf)$/i, "").replace(/\s+/g, " "));
+    const known = spelling.get(groupKey(l[key]));
+    if (name && (!known || capitals(name) < capitals(known))) spelling.set(groupKey(l[key]), name);
+  }
+  return rows.map((l) => ({
+    symbol: l[symbol], isin: l[isin], underlying: l[underlying] || null, kind: KINDS[l[kind]?.toUpperCase()] ?? null,
+    tracks: GROUPS[l[key].toLowerCase()] ?? spelling.get(groupKey(l[key])) ?? null,
+    listed_on: isoDate(l[listed].replace(/-(\d{2})$/, "-20$1")), face_value: num(l[face]),
+  }));
+}
+
 /** Rows of /api/etf. Funds that have not traded (no price) are left out. */
 export function parseEtfs(json: unknown): EtfRow[] {
   if (!isRecord(json) || !Array.isArray(json.data)) return [];
