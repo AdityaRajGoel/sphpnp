@@ -7,13 +7,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cleanReading, completeness, type ProspectusReading } from "../_shared/prospectus.ts";
 import type { IpoToRead } from "../_shared/prospectus-documents.ts";
+import { withSymbols } from "../_shared/prospectus-peers.ts";
+import { allPages } from "../_shared/paging.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const MAX_READINGS = 50;
 
 type Client = ReturnType<typeof createClient>;
-type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; money: ProspectusReading["money"]; tried_url: string };
+type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; money: ProspectusReading["money"]; peers: ProspectusReading["peers"]; tried_url: string };
 
 async function due(sb: Client): Promise<Response> {
   const [ipos, facts] = await Promise.all([
@@ -27,12 +29,20 @@ async function due(sb: Client): Promise<Response> {
   return json({ ipos: [...list.filter((i) => !i.read_url), ...list.filter((i) => i.read_url)] });
 }
 
+/** Every company listed on NSE, to link the ones an issue names. Without the list the names are stored unlinked. */
+async function listedCompanies(sb: Client): Promise<{ symbol: string; name: string }[]> {
+  try {
+    return await allPages<{ symbol: string; name: string }>((from, to) => sb.from("nse_securities").select("symbol,name").order("symbol").range(from, to));
+  } catch (e) { console.error("listed companies not read:", e instanceof Error ? e.message : e); return []; }
+}
+
 async function store(sb: Client, input: unknown[]): Promise<Response> {
   const readings = input.slice(0, MAX_READINGS).map(cleanReading).filter((r): r is ProspectusReading => r !== null);
   const slugs = readings.map((r) => r.slug);
-  const [known, held] = await Promise.all([
+  const [known, held, companies] = await Promise.all([
     sb.from("ipos").select("slug").in("slug", slugs),
-    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,money,tried_url").in("ipo_slug", slugs),
+    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,money,peers,tried_url").in("ipo_slug", slugs),
+    readings.some((r) => r.peers.rows.length > 0) ? listedCompanies(sb) : [],
   ]);
   const failed = known.error ?? held.error;
   if (failed) { console.error("sync-ipo-prospectus read failed:", failed); return json({ error: "could not read stored facts" }, 500); }
@@ -48,6 +58,7 @@ async function store(sb: Client, input: unknown[]): Promise<Response> {
       ? await sb.from("ipo_company_facts").update({ tried_url: r.document.url }).eq("ipo_slug", r.slug)
       : await sb.from("ipo_company_facts").upsert({
         ipo_slug: r.slug, cin: r.cin, auditors: r.auditors, directors: r.directors, cases: r.cases, money: r.money,
+        peers: { ...r.peers, rows: withSymbols(r.peers.rows, companies) },
         document_kind: r.document.kind, document_url: r.document.url, document_date: r.document.date, tried_url: r.document.url, read_at: now,
       });
     if (error) { console.error(`sync-ipo-prospectus write failed for ${r.slug}:`, error); return json({ error: "could not store the facts", stored }, 500); }

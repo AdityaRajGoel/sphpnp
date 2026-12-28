@@ -1,5 +1,5 @@
-"""Tables from the pages of an IPO prospectus that list its directors, its legal cases, or what
-the money is for and what the issue costs.
+"""Tables from the pages of an IPO prospectus that list its directors, its legal cases, what the
+money is for and what the issue costs, or the listed companies it compares itself with.
 
 Run: python3 -I scripts/prospectus-tables.py prospectus.pdf tables.json
 
@@ -7,8 +7,9 @@ A prospectus runs to 400-900 pages, so the pages are found by their words first 
 those are searched for ruled tables. Each cell keeps its left and right edge, because a
 heading and the figures under it can fall in different columns of the same grid:
   [{ "page": 62, "rows": [[[left, right, "text"], ...], ...] }, ...]
-The money tables also carry "kind": "money" and "above", the text just over them: the unit is
-often printed there. Read by supabase/functions/_shared/prospectus-cells.ts and prospectus-money.ts.
+The money and peer tables also carry their "kind" and "above", the text just over them: the unit is
+often printed there. Read by prospectus-cells.ts, prospectus-money.ts and prospectus-peers.ts in
+supabase/functions/_shared.
 Needs PyMuPDF.
 """
 import json
@@ -27,9 +28,10 @@ FIGURE = re.compile(AMOUNT)
 # The purpose nearly every issue lists last, with its amount beside it.
 USES = re.compile(r"general\s+corporate\s+purposes?[^\d\u25cf]{0,30}(?:\(\d\)[^\d\u25cf]{0,12})*(?:\u20b9|Rs\.?)?\s*\d[\d,]*", re.I)
 COSTS = [re.compile(p, re.I) for p in (r"registrar", r"commission|brokerage", r"\btotal\b", r"printing|advertis|underwrit")]
+PEERS = [re.compile(p, re.I) for p in (r"\bpeers?\b", r"P\s*/\s*E|price\s*(?:to|/)\s*earning", r"\bNAV\b|net\s+asset\s+value|book\s+value", r"RoNW|return\s+on\s+net\s*worth", r"\bEPS\b|earnings?\s+per")]
 # How many matching pages to read, and how many after each: tables run on.
-LIMITS = {"board": (3, 3), "cases": (4, 2), "uses": (4, 1), "costs": (4, 1)}
-FACTS, MONEY = ("board", "cases"), ("uses", "costs")
+LIMITS = {"board": (3, 3), "cases": (4, 2), "uses": (4, 1), "costs": (4, 1), "peers": (5, 1)}
+FACTS, CAPTIONED = ("board", "cases"), {"money": ("uses", "costs"), "peers": ("peers",)}
 CAPTION_HEIGHT = 60
 
 
@@ -49,7 +51,11 @@ def is_costs(text):
     return len(FIGURE.findall(text)) >= 4 and all(p.search(text) for p in COSTS)
 
 
-MATCHES = {"board": is_board, "cases": is_cases, "uses": is_uses, "costs": is_costs}
+def is_peers(text):
+    return all(p.search(text) for p in PEERS)
+
+
+MATCHES = {"board": is_board, "cases": is_cases, "uses": is_uses, "costs": is_costs, "peers": is_peers}
 
 
 def pages_found(doc):
@@ -106,19 +112,19 @@ def tables_on(page):
     return [rows for rows in (cells_of(table, words) for table in page.find_tables().tables) if rows]
 
 
-def money_tables_on(page):
+def captioned_tables_on(page, kind):
     words = page.get_text("words")
     for table in page.find_tables().tables:
         rows, top = cells_of(table, words), table.bbox[1]
         if rows:
-            yield {"kind": "money", "above": text_in(words, (0, top - CAPTION_HEIGHT, page.rect.width, top)), "rows": rows}
+            yield {"kind": kind, "above": text_in(words, (0, top - CAPTION_HEIGHT, page.rect.width, top)), "rows": rows}
 
 
 def main(source, target):
     doc = pymupdf.open(source)
     found = pages_found(doc)
     tables = [{"page": page + 1, "rows": rows} for page in pages_wanted(doc, found, FACTS) for rows in tables_on(doc[page])]
-    tables += [{"page": page + 1, **table} for page in pages_wanted(doc, found, MONEY) for table in money_tables_on(doc[page])]
+    tables += [{"page": page + 1, **table} for kind, wanted in CAPTIONED.items() for page in pages_wanted(doc, found, wanted) for table in captioned_tables_on(doc[page], kind)]
     with open(target, "w", encoding="utf-8") as out:
         json.dump(tables, out, ensure_ascii=False)
 

@@ -23,6 +23,7 @@ import { IPOBreakdownCard, IPOResearchCard } from "@/components/ipo/IPOBreakdown
 import { istToday } from "@/lib/market-data";
 import IpoInContext from "@/components/ipo/IpoInContext";
 import IpoCompanyCard from "@/components/ipo/IpoCompanyCard";
+import IpoPeersCard from "@/components/ipo/IpoPeersCard";
 import IpoLegalCard from "@/components/ipo/IpoLegalCard";
 import IpoSummaryCard from "@/components/ipo/IpoSummaryCard";
 import { withoutCompanySections } from "@/lib/ipo-company";
@@ -97,6 +98,7 @@ export default function IpoDetailPage() {
         </div>
         <IpoSummaryCard ipo={ipo} today={istToday()} />
         <IpoCompanyCard ipo={ipo} />
+        <IpoPeersCard ipo={ipo} />
         <IpoLegalCard ipo={ipo} />
         <NseExchangeCard ipo={ipo} />
         <IPOBreakdownCard ipo={ipo} today={istToday()} />

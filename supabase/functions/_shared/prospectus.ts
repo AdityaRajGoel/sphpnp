@@ -1,11 +1,13 @@
 /**
  * What an IPO prospectus says about the company itself, read from `pdftotext -layout` output:
  * its registration number, auditor, board, and the count of legal cases it discloses. What the
- * money is for comes from the ruled tables alone (prospectus-money.ts).
+ * money is for and the listed companies it compares itself with come from the ruled tables
+ * (prospectus-money.ts, prospectus-peers.ts).
  */
 import { parseBoard, type ProspectusDirector } from "./prospectus-board.ts";
 import { type CaseParty, parseCases, type ProspectusCases } from "./prospectus-cases.ts";
 import type { MoneyLine, ProspectusMoney } from "./prospectus-money.ts";
+import type { PeerRow, ProspectusPeers } from "./prospectus-peers.ts";
 import { isExchangeDocument, type ProspectusDocument, type ProspectusKind } from "./prospectus-documents.ts";
 
 export interface ProspectusFacts {
@@ -14,6 +16,7 @@ export interface ProspectusFacts {
   directors: ProspectusDirector[];
   cases: ProspectusCases[];
   money: ProspectusMoney;
+  peers: ProspectusPeers;
 }
 
 /** The cover pages. The tables wanted all come later, and the contents list in between names them. */
@@ -61,7 +64,7 @@ function statutoryAuditors(lines: string[]): string[] {
 
 export function parseProspectus(text: string): ProspectusFacts {
   const lines = text.split(/\r?\n/);
-  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES), money: { uses: [], expenses: [] } };
+  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES), money: { uses: [], expenses: [] }, peers: { rows: [], left: 0 } };
 }
 
 export interface ProspectusReading extends ProspectusFacts { slug: string; document: ProspectusDocument }
@@ -88,6 +91,16 @@ const moneyLines = (value: unknown): MoneyLine[] => rows(value).flatMap((line) =
 /** All of a list or none of it: a line refused here would leave the rest short of its total. */
 const wholeList = (value: unknown): MoneyLine[] => { const lines = moneyLines(value); return Array.isArray(value) && lines.length === value.length ? lines : []; };
 
+/** Earnings and returns can be below zero; nothing here is in crores of crores. */
+const signed = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MAX_AMOUNT ? value : null);
+function peersIn(value: unknown): ProspectusPeers {
+  const listed = rows(record(value).rows).flatMap((r): PeerRow[] => {
+    const name = text(r.name, 90);
+    return name ? [{ name, own: r.own === true, revenue: signed(r.revenue), price: figure(r.price), eps: signed(r.eps), pe: figure(r.pe), ronw: signed(r.ronw), nav: signed(r.nav) }] : [];
+  });
+  return listed.some((r) => !r.own) ? { rows: listed, left: Math.min(MAX_ROWS, Math.round(figure(record(value).left) ?? 0)) } : { rows: [], left: 0 };
+}
+
 /** A posted reading, field by field; null when it names no known kind of document. */
 export function cleanReading(value: unknown): ProspectusReading | null {
   const input = record(value);
@@ -111,9 +124,10 @@ export function cleanReading(value: unknown): ProspectusReading | null {
       return party && side ? [{ party, side, criminal: figure(c.criminal), tax: figure(c.tax), regulatory: figure(c.regulatory), disciplinary: figure(c.disciplinary), civil: figure(c.civil), amount: figure(c.amount) }] : [];
     }),
     money: { uses: wholeList(record(input.money).uses), expenses: wholeList(record(input.money).expenses) },
+    peers: peersIn(input.peers),
   };
 }
 
 /** How many of these things a reading found: a later document replaces an earlier one that found no more. */
 export const completeness = (facts: ProspectusFacts): number =>
-  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0, facts.money.uses.length > 0, facts.money.expenses.length > 0].filter(Boolean).length;
+  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0, facts.money.uses.length > 0, facts.money.expenses.length > 0, facts.peers.rows.length > 0].filter(Boolean).length;

@@ -200,7 +200,7 @@ function IpoCard({ ipo, hidden, selected, compareDisabled, onToggleCompare }: Ip
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Subscribed</dt><dd className="font-semibold mt-1">{subscribed ?? <span className="text-muted-foreground font-normal text-xs">{ipo.status === "upcoming" ? "Opens soon" : "Not yet reported"}</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Min. investment</dt><dd className="font-semibold mt-1">{min ?? <span className="text-muted-foreground font-normal text-xs">Not yet published</span>}</dd></div>
         <div className="min-w-0"><dt className="text-xs text-muted-foreground">Lot size</dt><dd className="font-semibold mt-1">{ipo.lot_size === null ? <span className="text-muted-foreground font-normal text-xs">Not disclosed</span> : `${ipo.lot_size.toLocaleString("en-IN")} shares`}</dd></div>
-        <div className="col-span-3 flex items-center gap-2 text-muted-foreground text-xs sm:text-sm"><CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />{ipo.date}</div>
+        <div className="col-span-3"><dt className="sr-only">Issue dates</dt><dd className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm"><CalendarDays className="w-4 h-4 shrink-0" aria-hidden="true" />{ipo.date}</dd></div>
       </dl>
     </CardContent></Link>
   </Card>;

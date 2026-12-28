@@ -1,5 +1,6 @@
 // Reads the prospectus of each IPO for what it says about the company: registration number,
-// auditors, board, the count of legal cases, and what the money is for. Posts the figures, never the document, to
+// auditors, board, the count of legal cases, what the money is for, and the listed companies it
+// compares itself with. Posts the figures, never the document, to
 // sync-ipo-prospectus. Runs on a GitHub machine (.github/workflows/ipo-prospectus.yml), which
 // has a PDF reader; the server has none.
 //
@@ -18,6 +19,7 @@
 // what was read, so a changed reader can be tried again without another download. Needs pdftotext,
 // unzip and python3 with PyMuPDF (PYTHON names the interpreter); without PyMuPDF only the text is read.
 import { execFileSync } from "node:child_process";
+import { get as httpsGet } from "node:https";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -25,6 +27,7 @@ import { fileURLToPath } from "node:url";
 import { parseProspectus, type ProspectusFacts } from "../supabase/functions/_shared/prospectus.ts";
 import { agreedBoard, agreedCases, type PageTable, parseTables } from "../supabase/functions/_shared/prospectus-cells.ts";
 import { parseMoney } from "../supabase/functions/_shared/prospectus-money.ts";
+import { parsePeers } from "../supabase/functions/_shared/prospectus-peers.ts";
 import { documentFor, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
@@ -50,6 +53,32 @@ async function get(url: string, headers: Record<string, string>): Promise<Respon
   const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9", ...headers }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
+}
+
+/** The same request without Node's strict check of the answer's headers: BSE's zip files come with a stray space after one. */
+function lenientBytes(url: string, headers: Record<string, string>): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const request = httpsGet(url, { headers: { "User-Agent": USER_AGENT, ...headers }, insecureHTTPParser: true, timeout: FETCH_TIMEOUT_MS }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); reject(new Error(`HTTP ${res.statusCode}`)); return; }
+      const parts: Buffer[] = [];
+      let size = 0;
+      res.on("data", (part: Buffer) => { size += part.length; if (size > MAX_BYTES) request.destroy(new Error("file too large")); else parts.push(part); });
+      res.on("end", () => resolve(Buffer.concat(parts)));
+      res.on("error", reject);
+    });
+    request.on("timeout", () => request.destroy(new Error("timed out")));
+    request.on("error", reject);
+  });
+}
+
+async function bytesOf(url: string, headers: Record<string, string>): Promise<Buffer> {
+  try {
+    return Buffer.from(await (await get(url, headers)).arrayBuffer());
+  } catch (e) {
+    const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
+    if (!/HTTP\/1\.1 protocol/.test(cause)) throw e;
+    return lenientBytes(url, headers);
+  }
 }
 
 async function nseDocuments(): Promise<OfferDocument[]> {
@@ -96,7 +125,7 @@ function unzipped(zip: string, folder: string, depth = 0): Buffer {
 /** The PDF itself, on disk: downloaded, and taken out of its zip when it comes in one. */
 async function pdfOf(url: string, folder: string): Promise<string> {
   const referer = url.includes("bse") ? "https://www.bseindia.com/" : `${NSE}/`;
-  const bytes = Buffer.from(await (await get(url, { Referer: referer })).arrayBuffer());
+  const bytes = await bytesOf(url, { Referer: referer });
   if (bytes.length > MAX_BYTES) throw new Error("file too large");
   const pdf = join(folder, "document.pdf");
   if (bytes.subarray(0, 2).toString("latin1") === "PK") {
@@ -114,7 +143,7 @@ function textOf(pdf: string, folder: string): string {
   return readFileSync(text, "utf8");
 }
 
-/** The board, case and money tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
+/** The board, case, money and peer tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
 function tablesOf(pdf: string, folder: string): PageTable[] {
   const out = join(folder, "tables.json");
   try {
@@ -127,14 +156,14 @@ function tablesOf(pdf: string, folder: string): PageTable[] {
 }
 
 /** What the two readings of one document say together. */
-function together(laidOut: string, tables: PageTable[]): ProspectusFacts {
+function together(laidOut: string, tables: PageTable[], slug: string): ProspectusFacts {
   const text = parseProspectus(laidOut);
   const cells = parseTables(tables);
   const cases = agreedCases(cells.cases, text.cases);
   if (cells.cases.length && text.cases.length && !cases.length) console.log("  the two readings of the case table differ: left out");
   const directors = agreedBoard(cells.directors, text.directors, laidOut);
   if ((cells.directors.length || text.directors.length) && !directors.length) console.log("  the names on the board are not sure: left out");
-  return { ...text, directors, cases, money: parseMoney(tables) };
+  return { ...text, directors, cases, money: parseMoney(tables), peers: parsePeers(tables, laidOut, slug) };
 }
 
 async function read(slug: string, document: ProspectusDocument) {
@@ -147,7 +176,7 @@ async function read(slug: string, document: ProspectusDocument) {
     if (held && pdf !== held) copyFileSync(pdf, held);
     const text = textOf(pdf, folder);
     if (kept) writeFileSync(kept, text);
-    return { slug, document, ...together(text, tablesOf(pdf, folder)) };
+    return { slug, document, ...together(text, tablesOf(pdf, folder), slug) };
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -169,7 +198,7 @@ await Promise.all(lanes.map(async (lane) => {
     try {
       const reading = await read(slug, document);
       readings.push(reading);
-      console.log(`${slug}: ${document.kind} ${reading.cin ?? "no number"}, ${reading.auditors.length} auditors, ${reading.directors.length} directors, ${reading.cases.length} case rows`);
+      console.log(`${slug}: ${document.kind} ${reading.cin ?? "no number"}, ${reading.auditors.length} auditors, ${reading.directors.length} directors, ${reading.cases.length} case rows, ${reading.peers.rows.length} compared`);
       if (dry) writeFileSync(dry, JSON.stringify(readings));
       else await post({ readings: [reading] });
     } catch (e) {
