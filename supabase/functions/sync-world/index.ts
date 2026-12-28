@@ -5,7 +5,8 @@
 //   {}                      company accounts, dividends, valuation and profile: the stalest batch, until all are fresh
 //   {"step":"prices"}       long-run returns, calendar years and risk for every hand-picked instrument
 //   {"step":"history"}      the same for the other companies in world_stocks: the stalest batch
-//   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed
+//   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed, US debt,
+//                           and ships through the sea routes once SHIPPING_FEED=on
 //
 // Protected by SYNC_SECRET; writes use the service-role key. What each step stores is
 // worked out in _shared/world-stats.ts, world-company.ts and world-reports.ts.
@@ -18,6 +19,7 @@ import { readJsonObject } from "../_shared/request-body.ts";
 import { COMPANY_SERIES, companyFacts, parseCompany, parseQuotes, type Valuation } from "../_shared/world-company.ts";
 import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/world-markets.ts";
 import { parseUsDebt, parseUsDebtRate, parseUsHolders, parseUsInterest, US_HOLDERS_URL, usDebtRateUrl, usDebtUrl, usInterestUrl } from "../_shared/us-debt.ts";
+import { parseShipping, SHIPPING_SOURCE, shippingUrl } from "../_shared/shipping.ts";
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES, type MonthlyRate } from "../_shared/world-reports.ts";
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
@@ -35,6 +37,9 @@ const SYMBOLS_AT_ONCE = 80;
 const COMPANIES_PER_RUN = 24;
 const COMPANIES_AT_ONCE = 4;
 const PAUSE_MS = 400;
+/** Two years on the chart, and the year before the newest week always within it. */
+const SHIPPING_WEEKS = 106;
+const SHIPPING_ASKED_DAYS = 6;
 /** Accounts change once a quarter and valuations daily; three days keeps both close enough at a third of the calls. */
 const COMPANY_FRESH_MS = 3 * 86_400_000;
 /** The companies nobody picked by hand: 4,300 of them, so a fortnight for accounts and a week for long-run returns. */
@@ -239,6 +244,13 @@ async function readReport(url: string): Promise<string> {
   return await res.text();
 }
 
+/** Whether a source's figures were stored within so many days. Lets a weekly source be asked once a week, and again the next day if it refused. */
+async function storedWithin(db: Db, source: string, days: number): Promise<boolean> {
+  const { data, error } = await db.from("macro_monthly").select("fetched_at").eq("source", source).gte("fetched_at", `${isoDaysAgo(days)}T00:00:00Z`).limit(1);
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
 const bySymbol = new Map(INSTRUMENTS.map((i) => [i.item.symbol, i]));
 
 /** Each report on its own: one agency being down must not cost the others their update. */
@@ -290,6 +302,12 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
   ];
   for (const [name, url, parse] of usDebt) {
     await attempt(name, async () => ({ table: "macro_monthly", key: "series,period,source", rows: parse(await readReport(url)).map((r) => ({ ...r, source: "ustreasury", fetched_at: new Date().toISOString() })) }));
+  }
+  if (Deno.env.get("SHIPPING_FEED") === "on" && !(await storedWithin(db, SHIPPING_SOURCE, SHIPPING_ASKED_DAYS))) {
+    await attempt("ships through the sea routes", async () => {
+      const rows = parseShipping(JSON.parse(await readReport(shippingUrl(isoDaysAgo(SHIPPING_WEEKS * 7)))));
+      return { table: "macro_monthly", key: "series,period,source", rows: rows.map((r) => ({ ...r, source: SHIPPING_SOURCE, fetched_at: new Date().toISOString() })) };
+    });
   }
   return { written, failed, blocked: written === 0 };
 }

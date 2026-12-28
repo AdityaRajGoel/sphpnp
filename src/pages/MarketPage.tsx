@@ -22,6 +22,7 @@ import MarketDepth from "@/components/world/MarketDepth";
 import MarketHours, { MarketStatusLine } from "@/components/world/MarketHours";
 import MarketPrices from "@/components/world/MarketPrices";
 import MarketSummary from "@/components/world/MarketSummary";
+import Shipping from "@/components/world/Shipping";
 import TreasuryCurve from "@/components/world/TreasuryCurve";
 import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
@@ -172,6 +173,7 @@ export default function MarketPage() {
         <FundsAbroad market={market} />
         {market.slug === "bonds" && <WorldYields />}
         {market.slug === "crypto" && <CryptoSections />}
+        {market.slug === "commodities" && <Shipping />}
 
         <p className="mt-10 text-xs text-muted-foreground">
           Prices and rates from Yahoo Finance{market.slug === "bonds" ? "; the yield curve from the US Department of the Treasury" : ""}. Market data, not investment advice. See also{" "}

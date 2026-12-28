@@ -20,6 +20,7 @@ mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 # CDSL's site answers every host with a 403 (VPS and GitHub alike) and no other open source gives
 # the count, so the table is empty: coalesce() keeps those two rows from showing NO DATA forever.
 # Once the first row lands they go stale like any other dataset.
+# The sea routes row is the same: that feed stays off until the IMF agrees (docs/data-feeds.md).
 # FBIL's public (unauthenticated) feed releases each day's rates seven days late, at the same
 # hour (11 Dec's 17:30 T-bill rates appeared 18 Dec 17:30, measured 18 Dec 2026): 7 days old
 # is current there, so the two FBIL rows allow 10 (the delay plus a weekend and a holiday).
@@ -121,6 +122,7 @@ Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>
 Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
 US government debt (US Treasury)|select max(period) from macro_monthly where series = 'USDEBT'|7
 US bonds held abroad (US Treasury, monthly)|select max(period) from macro_monthly where series = 'USHOLDER:Grand Total'|110
+Ships through the sea routes (IMF, weekly)|select coalesce(max(period), current_date) from macro_monthly where source = 'portwatch'|21
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3
