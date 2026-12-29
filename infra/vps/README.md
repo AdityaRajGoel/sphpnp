@@ -86,11 +86,13 @@ Settings to keep in the dashboard:
    Mode (it adds a script to every page and can stop our own GitHub jobs), Precursor (the same kind
    of script), and Web Analytics (our Content-Security-Policy blocks its script, which logs an
    error on every page). The managed ruleset, DDoS protection and Browser Integrity Check stay on.
+   With Bot Fight Mode off its script was still added and set a `cf_clearance` cookie, and the free
+   plan has no switch for it: pages therefore send `no-transform`, which Cloudflare obeys.
 4. **Browser Cache TTL:** Respect Existing Headers.
 5. **One Cache Rule** for `http.host eq "www.sphpnp.com"` and not `starts_with(http.request.uri.path, "/api/")`:
    eligible for cache, edge TTL "use cache-control header if present, bypass cache if not".
    Without it Cloudflare fetches every page from Europe. Pages send `max-age=300`, so a new release
-   shows within 5 minutes; errors and `/admin` send no header and are never kept.
+   shows within 5 minutes; errors and the private pages send `no-cache`.
 6. **One Redirect Rule** sends `mail` and `webmail` to Zoho's sign-in page. It only works while both
    names are proxied.
 
