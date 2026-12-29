@@ -25,6 +25,16 @@ describe("where a company's sales come from", () => {
     expect(screen.queryByRole("table", { name: /By business segment/ })).toBeNull();
   });
 
+  it("names the largest business when the report only says products and services, and keeps names in English", () => {
+    const products = [{ name: "Sales of products", value: 180 * B, before: null }, { name: "Services", value: 20 * B, before: null }], segment = [{ name: "Automotive", value: 170 * B, before: null }, { name: "Finance", value: 30 * B, before: null }];
+    const { rerender } = render(<SalesBreakdown name="Acme" sales={{ ...SPLIT, product: products, segment }} />);
+    expect(figure(/^Largest part$/)).toHaveTextContent(/Automotive.*85\.0% of sales/);
+    expect(screen.getByRole("rowheader", { name: "Finance" }).querySelector("[translate=no]")).not.toBeNull();
+    expect(screen.getByRole("rowheader", { name: "United States" }).querySelector("[translate=no]")).toBeNull();
+    rerender(<SalesBreakdown name="Acme" sales={{ ...SPLIT, product: products }} />);
+    expect(figure(/^Largest part$/)).toHaveTextContent(/Sales of products/);
+  });
+
   const figure = (label: RegExp) => screen.getByText(label).closest("div")!;
 
   it("leads with the year's sales, the largest part and the largest market, in the report's own currency", () => {

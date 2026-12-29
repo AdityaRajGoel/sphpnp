@@ -9,6 +9,8 @@ const KEPT = /^(?:10-K|10-Q|8-K|20-F|40-F|6-K|DEF 14A|S-1|S-4|F-1|F-4|SC TO-T|SC
 export const YEARLY = /^(?:10-K|20-F|40-F)$/;
 const NEWEST = 30;
 const YEARLY_KEPT = 10;
+/** Foreign companies file one for every notice at home, share buybacks included: some send hundreds a year. */
+const NOTICE = /^6-K/, NOTICES_KEPT = 8;
 
 /** Ticker to company number. */
 export function companyNumbers(json: unknown): Map<string, number> {
@@ -28,6 +30,6 @@ export function parseFilings(json: unknown, cik: number): SecFiling[] {
     if (typeof form !== "string" || !KEPT.test(form) || !/^\d+$/.test(number) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
     return [{ form, date, items: at("items", i).split(",").filter(Boolean), url: `https://www.sec.gov/Archives/edgar/data/${cik}/${number}/${encodeURIComponent(at("primaryDocument", i))}` }];
   });
-  const newest = kept.slice(0, NEWEST);
-  return [...newest, ...kept.slice(NEWEST).filter((f) => YEARLY.test(f.form)).slice(0, YEARLY_KEPT)];
+  const notices = new Set(kept.filter((f) => NOTICE.test(f.form)).slice(NOTICES_KEPT)), worth = kept.filter((f) => !notices.has(f));
+  return [...worth.slice(0, NEWEST), ...worth.slice(NEWEST).filter((f) => YEARLY.test(f.form)).slice(0, YEARLY_KEPT)];
 }

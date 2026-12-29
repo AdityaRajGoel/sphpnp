@@ -1,4 +1,5 @@
-// {"step":"supply"}: the reports behind the oil, farm, Bitcoin, reserves and mandi pages. Each source
+// {"step":"supply"}: the reports behind the oil, farm, Bitcoin, reserves and mandi pages, and the monthly
+// sales of Taiwan's companies. Each source
 // is asked no more often than it publishes, and one being down costs the others nothing.
 import { NETWORK_URLS, parseNetwork } from "../_shared/crypto-reports.ts";
 import { farmReportUrls, parseFarmSupply } from "../_shared/farm-supply.ts";
@@ -6,7 +7,8 @@ import { unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
 import { mandiUrl, parseMandi, parseReserves, RESERVES_LIST_URL, RESERVES_SOURCE, reserveIds, reservesUrl } from "../_shared/india-reports.ts";
 import type { SyncObservation } from "../_shared/observation.ts";
 import { OIL_URL, parseOilSupply } from "../_shared/oil-supply.ts";
-import { store, type Db, type Outcome } from "../_shared/sync-store.ts";
+import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
+import { type CompanySales, mergeSales, parseTaiwanSales, salesList, TAIWAN_SALES_FILES } from "../_shared/taiwan-sales.ts";
 
 const TIMEOUT_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -22,6 +24,8 @@ const RESERVES_PAUSE_MS = 700;
 const IST_OFFSET_MS = 5.5 * 3_600_000;
 /** rbi.org.in answers an unnamed program with an error page. The US energy agency is the other way round and wants no browser name. */
 const NAMED = { "User-Agent": "Mozilla/5.0 (compatible; RajatFinanceBot/1.0; +https://www.sphpnp.com)" };
+
+const SALES_KEY = "monthly-sales:";
 
 type Rows = { table: string; key: string; rows: object[] };
 
@@ -72,6 +76,25 @@ async function mandi(): Promise<Rows> {
   return { table: "mandi_prices", key: "crop,price_date", rows: parseMandi(await (await ask(mandiUrl(today), NAMED)).json()).map((r) => ({ ...r, fetched_at: stamp })) };
 }
 
+/** Our Taiwanese companies' newest monthly sales, each with the months already held, and the list of them all. */
+async function taiwanSales(db: Db): Promise<Rows> {
+  const [companies, stored] = await Promise.all([
+    allPages<{ symbol: string; name: string; slug: string }>((from, to) => db.from("world_stocks").select("symbol,name,slug").eq("market", "taiwan").order("symbol").range(from, to)),
+    allPages<{ key: string; data: CompanySales }>((from, to) => db.from("market_reports").select("key,data").like("key", `${SALES_KEY}%`).order("key").range(from, to)),
+  ]);
+  const held = new Map(stored.map((r) => [r.key.slice(SALES_KEY.length), r.data]));
+  const fresh = new Map<string, CompanySales>();
+  for (const { suffix, url } of TAIWAN_SALES_FILES) {
+    const read = parseTaiwanSales(await (await ask(url, NAMED)).text());
+    if (read.length === 0) throw new Error(`${url} is not the sales file`);
+    for (const { code, ...data } of read) fresh.set(code + suffix, data);
+  }
+  const ours = companies.flatMap(({ symbol, name, slug }) => { const data = fresh.get(symbol); return data ? [{ symbol, name, slug, data: mergeSales(held.get(symbol) ?? null, data) }] : []; });
+  const list = salesList(ours);
+  const rows = [...ours.map(({ symbol, data }) => report(`${SALES_KEY}${symbol}`, data, "sfb-taiwan", data.months[0].month)), ...(list ? [report("taiwan-sales", list, "sfb-taiwan", list.month)] : [])];
+  return { table: "market_reports", key: "key", rows: rows.flatMap((r) => r.rows) };
+}
+
 /** The weeks still missing, or null when the newest one is not due yet. */
 async function reserves(db: Db): Promise<Rows | null> {
   const { data, count, error } = await db.from("macro_monthly").select("period", { count: "exact" }).eq("source", RESERVES_SOURCE).eq("series", "RBIFX:TOTAL").order("period", { ascending: false }).limit(1);
@@ -101,6 +124,7 @@ export async function syncSupply(db: Db, observation: SyncObservation): Promise<
     ["farm supply", async () => ((await askedWithin(db, "farm-supply", MONTHLY_ASKED_DAYS)) ? null : await farm())],
     ["bitcoin network", network],
     ["mandi prices", mandi],
+    ["Taiwan's monthly sales", () => taiwanSales(db)],
     ["foreign exchange reserves", () => reserves(db)],
   ];
   for (const [name, load] of sources) {

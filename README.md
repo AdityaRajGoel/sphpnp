@@ -143,7 +143,9 @@ Mainboard and SME issues in one calendar: dates, price bands, subscription and i
 3. **Calendar filters.** Open, upcoming, closed and listed issues, by board and listing date.
 4. **Issue cards.** Price band, lot size, minimum investment and dates.
 
-**Data from:** InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), Google News RSS.
+Each issue has a page of its own with what its prospectus says about the company: board, auditors, court cases, what the money is for, listed peers, its largest customers and suppliers, and its staff.
+
+**Data from:** InvestorGain and Chittorgarh (catalogue, subscription), SEBI filings (DRHP and RHP pipeline), prospectuses published by NSE and BSE, Google News RSS.
 
 [Open it live: /ipo →](https://www.sphpnp.com/ipo)
 
@@ -163,9 +165,9 @@ Lists to search and compare, and a page for each fund, ETF, NPS scheme and trust
 
 ### Global markets
 
-[Global markets](https://www.sphpnp.com/global-markets) is a section of its own: companies, indices and sectors abroad, US-listed ETFs, currencies, commodities, bonds, crypto and each country's economy, with a screener, comparisons and results. Figures are shown in the local currency and, where it helps, in rupees.
+[Global markets](https://www.sphpnp.com/global-markets) is a section of its own: companies, indices and sectors abroad, US-listed ETFs, currencies, commodities, bonds, crypto and each country's economy, with a screener, comparisons and results. Figures are shown in the local currency and, where it helps, in rupees. Companies that report to the US regulator, American and foreign, also show where their sales come from, large customers, research and debt; US-listed ETFs show what they hold by country and currency; Taiwanese companies show their sales month by month.
 
-**Data from:** Yahoo Finance, SEC EDGAR (US company accounts and large investors' holdings), US Treasury, EIA, USDA, CFTC, BIS and the World Bank.
+**Data from:** Yahoo Finance, SEC EDGAR (company accounts and yearly reports, ETF holdings reports, large investors' holdings), US Treasury, EIA, USDA, CFTC, BIS, the World Bank, and the Securities and Futures Bureau of Taiwan (monthly sales, [Open Government Data License](https://data.gov.tw/license)).
 
 ### Derivatives
 
@@ -297,9 +299,13 @@ browser through PostgREST. Pages are prerendered, so crawlers and first paint ge
 Why two kinds of fetcher: some sources (BSE, MCX, parts of NSE) refuse requests from Deno's network
 stack. Those are fetched by Node scripts on the host (`scripts/host-*.mts`, run by the shell wrappers
 in `infra/vps/jobs/`) and posted into the same tables. PDFs (IPO prospectuses and annual reports) are
-read on GitHub Actions, which has the PDF tools the server goes without; a figure is stored only when two
+read on GitHub Actions, which has the PDF tools the server goes without ([Poppler](https://poppler.freedesktop.org)
+and [PyMuPDF](https://github.com/pymupdf/PyMuPDF)); a figure is stored only when two
 readings agree or the rows add up to their printed total. See [docs/data-sources.md](docs/data-sources.md)
 and [docs/data-feeds.md](docs/data-feeds.md).
+
+**This site uses [MinerU](https://github.com/opendatalab/MinerU)** to read tables of customers and suppliers in
+IPO prospectuses that the other readers cannot take apart. It runs on a developer's machine, not on the server.
 
 A stock page loads in two steps: HTML first, data second.
 

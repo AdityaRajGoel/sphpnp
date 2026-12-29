@@ -18,19 +18,23 @@ const changeOf = ({ name, value, before }: SalesPart): number | null => (name !=
 /** Groups of countries that say only where the sales are not. */
 const LEFTOVER = /^(?:all )?(?:others?|rest|foreign|international|non|outside)\b/i;
 
+/** "Sales of products" says nothing about the company; its largest business does. */
+const PLAIN_SALES = /^(?:sales? of )?(?:goods|products?|services?)(?: sales)?$/i;
+
 /** The year's sales, what brought in most of them and the largest named market. */
 function headline({ end, currency, total, before, product, segment, region }: SalesSplit, scale: Scale): Figure[] {
-  const largest = (label: string, part: SalesPart | undefined): Figure[] => (part ? [{ label, value: part.name, note: `${plain(shareOf(part, total), "%")} of sales` }] : []);
+  const largest = (label: string, part: SalesPart | undefined): Figure[] => (part ? [{ label, value: label === "Largest part" ? <span translate="no">{part.name}</span> : part.name, note: `${plain(shareOf(part, total), "%")} of sales` }] : []);
   return [
     { label: `Sales in the year to ${monthOf(end)}`, value: `${plain(total / scale.divide, "", scale.digits)} ${scale.name} ${currencyWords(currency)}`, note: before ? `${signed((total / before - 1) * 100)} on the year before` : undefined },
-    ...largest("Largest part", (product ?? segment)?.[0]),
+    ...largest("Largest part", product && !(segment && PLAIN_SALES.test(product[0].name)) ? product[0] : segment?.[0]),
     ...largest("Largest market", region?.find((p) => !LEFTOVER.test(p.name))),
   ];
 }
 
 const COLUMNS = ["max-w-3xl", "lg:grid-cols-2", "lg:grid-cols-2 xl:grid-cols-3"];
 
-function SplitTable({ title, parts, total, scale }: { title: string; parts: SalesPart[]; total: number; scale: Scale }) {
+/** Only countries have a Hindi name; a product's name would come out half translated. */
+function SplitTable({ title, parts, total, scale, named }: { title: string; parts: SalesPart[]; total: number; scale: Scale; named: boolean }) {
   return (
     <Card tabIndex={0} role="region" aria-label={title} className="self-start overflow-x-auto p-0">
       <table className="w-full text-sm">
@@ -49,7 +53,7 @@ function SplitTable({ title, parts, total, scale }: { title: string; parts: Sale
             return (
               <tr key={part.name} className="border-t">
                 <th scope="row" className="min-w-28 px-4 py-2 text-left font-normal">
-                  {part.name}
+                  <span translate={named ? "no" : undefined}>{part.name}</span>
                   {share !== null && <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-secondary" style={{ width: `${Math.min(100, share)}%` }} /></span>}
                 </th>
                 <td className="whitespace-nowrap px-2 py-2 text-right align-top tabular-nums">{plain(part.value / scale.divide, "", scale.digits)}</td>
@@ -66,13 +70,13 @@ function SplitTable({ title, parts, total, scale }: { title: string; parts: Sale
 
 /** A company's sales by product, business segment and region, as its yearly report splits them. */
 export default function SalesBreakdown({ name, sales }: { name: string; sales: SalesSplit }) {
-  const shown = SPLITS.flatMap(({ key, title }) => { const parts = sales[key]; return parts ? [{ title, parts }] : []; });
+  const shown = SPLITS.flatMap(({ key, title }) => { const parts = sales[key]; return parts ? [{ title, parts, named: key !== "region" }] : []; });
   const scale = scaleFor([sales.total]);
   return (
     <>
       <Figures label={`Sales of ${name}`} figures={headline(sales, scale)} />
       <div className={`mt-5 grid gap-5 [&>*]:min-w-0 ${COLUMNS[shown.length - 1]}`}>
-        {shown.map(({ title, parts }) => <SplitTable key={title} title={title} parts={parts} total={sales.total} scale={scale} />)}
+        {shown.map(({ title, parts, named }) => <SplitTable key={title} title={title} parts={parts} named={named} total={sales.total} scale={scale} />)}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         <span>{`Amounts in ${scale.name} ${currencyWords(sales.currency)}.`}</span>{" "}

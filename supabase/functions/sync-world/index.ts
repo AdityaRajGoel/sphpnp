@@ -8,7 +8,7 @@
 //   {"step":"funds"}         cost, size and holdings of the exchange-traded funds
 //   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed, US debt,
 //                           and ships through the sea routes once SHIPPING_FEED=on
-//   {"step":"supply"}       oil (EIA), crops (USDA), the Bitcoin network, India's reserves (RBI) and mandi prices (Agmarknet)
+//   {"step":"supply"}       oil (EIA), crops (USDA), the Bitcoin network, India's reserves (RBI), mandi prices (Agmarknet) and Taiwanese companies' monthly sales
 //
 // Protected by SYNC_SECRET; writes use the service-role key. What each step stores is
 // worked out in _shared/world-stats.ts, world-company.ts and world-reports.ts.

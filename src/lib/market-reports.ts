@@ -4,16 +4,18 @@ import { COUNTRY_INDICATORS, MARKETS, marketHref } from "@/lib/market-pages";
 import type { RatePoint } from "@/lib/world-instruments";
 import type { Holders, Network } from "../../supabase/functions/_shared/crypto-reports";
 import type { FarmSupply } from "../../supabase/functions/_shared/farm-supply";
+import type { FundFiling } from "../../supabase/functions/_shared/fund-filings";
 import type { IndiaReports } from "../../supabase/functions/_shared/india-economy";
 import type { MandiPrice } from "../../supabase/functions/_shared/india-reports";
 import type { Holding, InvestorReport } from "../../supabase/functions/_shared/investors";
 import type { OilSupply } from "../../supabase/functions/_shared/oil-supply";
 import { allPages } from "../../supabase/functions/_shared/paging";
+import type { CompanySales, SalesList } from "../../supabase/functions/_shared/taiwan-sales";
 import type { Positions } from "../../supabase/functions/_shared/world-reports";
 
-export type { FarmSupply, Holders, Holding, InvestorReport, MandiPrice, Network, OilSupply };
+export type { CompanySales, FarmSupply, FundFiling, Holders, Holding, InvestorReport, MandiPrice, Network, OilSupply, SalesList };
 export type FarmCrop = FarmSupply["crops"][number];
-type Reports = IndiaReports & { "oil-supply": OilSupply; "farm-supply": FarmSupply; "bitcoin-network": Network; "crypto-holders": Holders; [investor: `investor:${string}`]: InvestorReport };
+type Reports = IndiaReports & { "oil-supply": OilSupply; "farm-supply": FarmSupply; "bitcoin-network": Network; "crypto-holders": Holders; [investor: `investor:${string}`]: InvestorReport; [fund: `fund:${string}`]: FundFiling; "taiwan-sales": SalesList; [sales: `monthly-sales:${string}`]: CompanySales };
 
 const table = (name: string) => supabase.from(name as never);
 

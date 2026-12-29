@@ -98,7 +98,8 @@ export function bigDollars(value: number | null | undefined): string {
   return value >= 1e9 ? `$${(value / 1e9).toFixed(value >= 1e11 ? 0 : 1)} billion` : `$${Math.round(value / 1e6).toLocaleString("en-US")} million`;
 }
 
-export const CURRENCY_WORDS: Record<string, string> = { USD: "US dollars", EUR: "euros", GBP: "pounds", JPY: "yen", CNY: "yuan", KRW: "won", TWD: "Taiwan dollars", CHF: "Swiss francs", AUD: "Australian dollars", CAD: "Canadian dollars", HKD: "Hong Kong dollars", SGD: "Singapore dollars" };
+export const CURRENCY_WORDS: Record<string, string> = { USD: "US dollars", EUR: "euros", GBP: "pounds", JPY: "yen", CNY: "yuan", KRW: "won", TWD: "Taiwan dollars", CHF: "Swiss francs", AUD: "Australian dollars", CAD: "Canadian dollars", HKD: "Hong Kong dollars", SGD: "Singapore dollars",
+  BRL: "reais", MXN: "Mexican pesos", ZAR: "rand", ILS: "shekels", NOK: "Norwegian kroner", SEK: "Swedish kronor", DKK: "Danish kroner", TRY: "Turkish lira", SAR: "riyals", THB: "baht", IDR: "rupiah", MYR: "ringgit", NZD: "New Zealand dollars" };
 
 export type Scale = { divide: number; name: string; digits: number };
 /** One unit for a whole table of accounts, so its columns can be read across. */

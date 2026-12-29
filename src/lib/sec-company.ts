@@ -1,15 +1,16 @@
-/** What the SEC holds on a US company, as the page shows it: a long record of accounts, and each filing in plain words. */
+/** What the SEC holds on a company, US or foreign, as the page shows it: a long record of accounts, and each filing in plain words. */
 import { supabase } from "@/integrations/supabase/client";
 import type { RecordYear } from "../../supabase/functions/_shared/sec-accounts";
 import type { SecFiling } from "../../supabase/functions/_shared/sec-filings";
+import type { NowAndBefore, ReportFacts } from "../../supabase/functions/_shared/sec-facts";
 import type { SalesPart, SalesSplit } from "../../supabase/functions/_shared/sec-sales";
 
-export type { RecordYear, SalesPart, SalesSplit, SecFiling };
-export type SecCompany = { years: RecordYear[] | null; filings: SecFiling[] | null; sales: SalesSplit | null };
+export type { NowAndBefore, RecordYear, ReportFacts, SalesPart, SalesSplit, SecFiling };
+export type SecCompany = { years: RecordYear[] | null; filings: SecFiling[] | null; sales: SalesSplit | null; facts: ReportFacts | null };
 
 /** Null before the first run has reached the company. */
 export async function getSecCompany(symbol: string): Promise<SecCompany | null> {
-  const { data, error } = await supabase.from("sec_companies" as never).select("years,filings,sales").eq("symbol", symbol).maybeSingle();
+  const { data, error } = await supabase.from("sec_companies" as never).select("years,filings,sales,facts").eq("symbol", symbol).maybeSingle();
   if (error) throw new Error(error.message);
   return data as SecCompany | null;
 }

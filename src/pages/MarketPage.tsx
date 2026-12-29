@@ -22,6 +22,7 @@ import MarketDepth from "@/components/world/MarketDepth";
 import MarketHours, { MarketStatusLine } from "@/components/world/MarketHours";
 import MarketPrices from "@/components/world/MarketPrices";
 import MarketSummary from "@/components/world/MarketSummary";
+import { MarketSales } from "@/components/world/MonthlySales";
 import Shipping from "@/components/world/Shipping";
 import TreasuryCurve from "@/components/world/TreasuryCurve";
 import WorldNav from "@/components/world/WorldNav";
@@ -154,6 +155,7 @@ export default function MarketPage() {
         )}
 
         {market.slug === "etfs" && <FundCosts market={market} />}
+        {market.slug === "taiwan" && <MarketSales />}
         {wide ? <MarketSummary key={`summary-${market.slug}`} market={market} /> : <MarketDepth key={`depth-${market.slug}`} market={market} />}
 
         {market.hours && (

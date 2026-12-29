@@ -132,7 +132,7 @@ const ENTITIES: Record<string, string> = { amp: "&", quot: "\"", apos: "'", lt: 
 type Labels = { instance?: Record<string, { tag?: Record<string, { lang?: Record<string, { role?: Record<string, unknown> }> }> }> };
 
 /** The company's own name for a part, without the tagging words around it. */
-function nameOf(member: string, labels: unknown): string | null {
+export function memberName(member: string, labels: unknown): string | null {
   if (member === REMAINDER) return REMAINDER;
   if (AGGREGATE.test(member)) return null;
   const [prefix, local] = member.split(":");
@@ -140,7 +140,9 @@ function nameOf(member: string, labels: unknown): string | null {
   const [report] = Object.values((labels as Labels | null)?.instance ?? {});
   const role = report?.tag?.[`${prefix}_${local}`]?.lang?.["en-us"]?.role;
   const label = [role?.terseLabel, role?.label].find((l): l is string => typeof l === "string" && l.trim() !== "");
-  const tidy = label?.replace(/&(amp|quot|apos|lt|gt);/g, (_, e: string) => ENTITIES[e]).replace(/\s*[[(](?:Member|Segments?|Domain)[\])]/gi, "").replace(/\s+/g, " ").trim().replace(/(\S)\s+segment$/i, "$1").replace(/:$/, "");
+  const tidy = label?.replace(/&(amp|quot|apos|lt|gt);/g, (_, e: string) => ENTITIES[e]).replace(/\s*[[(](?:Member|Segments?|Domain)[\])]/gi, "").replace(/\s+/g, " ").trim().replace(/(\S)\s+segment$/i, "$1").replace(/:$/, "")
+    // Names made from a tag come in capitals throughout: "Country Of China".
+    .replace(/^country of\s+/i, "").replace(/(?<=\S )(?:Of|And|The)(?= )/g, (w) => w.toLowerCase());
   return tidy || null;
 }
 
@@ -148,7 +150,7 @@ function nameOf(member: string, labels: unknown): string | null {
 function splitBy(kind: SplitKind, facts: readonly Fact[], total: Fact, before: Fact | undefined, labels: unknown): SalesPart[] | null {
   for (const tag of SALES_TAGS) {
     const parts = finest(partsOf(facts, tag, AXES[kind], total.end), total);
-    const named = parts?.flatMap((p) => { const name = nameOf(p.member, labels); return name ? [{ ...p, name }] : []; }) ?? [];
+    const named = parts?.flatMap((p) => { const name = memberName(p.member, labels); return name ? [{ ...p, name }] : []; }) ?? [];
     if (!parts || named.length < parts.length || new Set(named.map((p) => p.name)).size < named.length) continue;
     const old = before ? finest(partsOf(facts, tag, AXES[kind], before.end).filter((p) => named.some((n) => n.member === p.member)), before) : null;
     const rows = named.map((p): SalesPart => ({ name: p.name, value: p.value, before: old?.find((o) => o.member === p.member)?.value ?? null }));

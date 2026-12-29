@@ -133,9 +133,11 @@ US bonds held abroad (US Treasury, monthly)|select max(period) from macro_monthl
 Real exchange rates (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDREER:%'|100
 World oil balance (US EIA, monthly, four months behind)|select max(as_of) from market_reports where key = 'oil-supply'|165
 World crops (USDA, monthly)|select max(as_of) from market_reports where key = 'farm-supply'|45
+Monthly sales of companies in Taiwan (SFB)|select max(as_of) from market_reports where key = 'taiwan-sales'|80
 Bitcoin network|select max(as_of) from market_reports where key = 'bitcoin-network'|3
 Companies that hold crypto (SEC, quarterly)|select max(as_of) from market_reports where key = 'crypto-holders'|170
 Large investors' forms (SEC, quarterly)|select percentile_disc(0.25) within group (order by as_of) from market_reports where key like 'investor:%'|145
+Holdings reports of US-listed funds (SEC, quarterly)|select percentile_disc(0.25) within group (order by as_of) from market_reports where key like 'fund:%'|175
 India's foreign exchange reserves (RBI, weekly)|select max(period) from macro_monthly where series = 'RBIFX:TOTAL'|21
 India's GDP in detail (MoSPI, quarterly)|select max(as_of) from market_reports where key = 'india-growth'|260
 India's prices in detail (MoSPI, monthly)|select max(as_of) from market_reports where key = 'india-prices'|85

@@ -1,9 +1,12 @@
-// What the US regulator holds on the US companies under /global-markets, into sec_companies.
+// What the US regulator holds on the companies under /global-markets, into sec_companies: every US
+// company, and those listed elsewhere that also report to it (sec-foreign.ts).
 //
 //   {}                      the filings of the companies looked at longest ago, until all are a week fresh
-//   {"step":"accounts"}     every company's yearly accounts back to 2008, in one go
-//   {"step":"sales"}        what each new yearly report says about sales by product, segment and region
+//   {"step":"accounts"}     every US company's yearly accounts back to 2008, in one go
+//   {"step":"sales"}        what each new yearly report says about sales by product, segment and region,
+//                           its largest customers, orders in hand, research, and the debt that falls due
 //   {"step":"holders"}      companies and funds that hold crypto, and large investors' quarterly forms, into market_reports
+//   {"step":"funds"}        what each US-listed fund reports holding, and the money in and out, into market_reports
 //
 // The SEC asks automated readers to name themselves with a contact address and to stay under ten
 // requests a second (sec.gov/os/accessing-edgar-data): SEC_USER_AGENT holds "Name address", and
@@ -13,8 +16,11 @@ import { SyncObservation } from "../_shared/observation.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { allNumbers, FIRST_YEAR, frameUrls, longRecords, parseFrame, type Frame, type Listed } from "../_shared/sec-accounts.ts";
 import { holderUrls, MIN_HOLDERS, parseHolders, plainName, recentQuarters, type CryptoConcept } from "../_shared/crypto-reports.ts";
+import { collectFunds, type FundReader, type Marks } from "../_shared/fund-collect.ts";
 import { INVESTORS, loadInvestor, tickersByName } from "../_shared/investors.ts";
 import { companyNumbers, filingsUrl, parseFilings, TICKERS_URL } from "../_shared/sec-filings.ts";
+import { foreignCandidates, isTheSameCompany } from "../_shared/sec-foreign.ts";
+import { reportFacts } from "../_shared/sec-facts.ts";
 import { reportFiles, salesDue, salesSplit } from "../_shared/sec-sales.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 
@@ -23,20 +29,34 @@ const AT_ONCE = 4;
 /** Each of the four waits this long from one request to the next: about five a second between them. */
 const PACE_MS = 800;
 const TIMEOUT_MS = 30_000;
+const START_LENGTH = 3000;
 const FILINGS_PER_RUN = 160;
 /** Reports run to 40 MB and a function has ten seconds of processor time, so few at a time. */
 const REPORTS_PER_RUN = 60;
 const REPORTS_AT_ONCE = 2;
+/** Stored this many at a time, so a run that is cut short keeps what it has read. */
+const REPORTS_PER_SAVE = 12;
 const FILINGS_FRESH_MS = 6 * 86_400_000;
 /** More missing answers than this and the record would have holes: keep what is stored. */
 const MAX_FAILED_FRAMES = 5;
 
 type Held = { symbol: string; annual: Listed["annual"] | null };
 
+const ask = (url: string): Promise<Response> => fetch(url, { headers: { "User-Agent": Deno.env.get("SEC_USER_AGENT") ?? "" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
 async function readText(url: string): Promise<{ status: number; text: string | null }> {
-  const res = await fetch(url, { headers: { "User-Agent": Deno.env.get("SEC_USER_AGENT") ?? "" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await ask(url);
   if (!res.ok) { await res.body?.cancel(); return { status: res.status, text: null }; }
   return { status: res.status, text: await res.text() };
+}
+
+/** The first characters of a file. The SEC has no partial answers, so the rest is turned away as it comes. */
+async function readStart(url: string): Promise<string> {
+  const res = await ask(url);
+  if (!res.ok || !res.body) { await res.body?.cancel(); throw new Error(`HTTP ${res.status}`); }
+  let start = "";
+  // Leaving the loop cancels the download.
+  for await (const piece of res.body.pipeThrough(new TextDecoderStream())) { start += piece; if (start.length >= START_LENGTH) break; }
+  return start;
 }
 
 async function read(url: string): Promise<{ status: number; body: unknown }> {
@@ -85,11 +105,24 @@ async function syncAccounts(db: Db, observation: SyncObservation): Promise<Outco
   return { written: rows.length, failed: [...failed, ...errors], blocked: errors.length > 0 };
 }
 
+/** A company whose filings to read. `market` is set for one found by its name, which its filings must confirm. */
+type Filer = { cik: number; market?: string };
+/** Companies listed outside the US whose name is on the regulator's list. */
+async function foreignFilers(db: Db): Promise<[string, Filer][]> {
+  const [list, companies] = await Promise.all([
+    read(TICKERS_URL),
+    allPages<{ symbol: string; market: string; name: string }>((from, to) => db.from("world_instruments").select("symbol,market,name").neq("market", "us").not("company", "is", null).order("symbol").range(from, to)),
+  ]);
+  return foreignCandidates(companies, list.body).map(({ symbol, market, cik }) => [symbol, { cik, market }]);
+}
+
 async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcome> {
-  const [companies, stored] = await Promise.all([
+  const [american, foreign, stored] = await Promise.all([
     filers(db),
+    foreignFilers(db),
     allPages<{ symbol: string; filings_at: string | null }>((from, to) => db.from(TABLE).select("symbol,filings_at").order("symbol").range(from, to)),
   ]);
+  const companies = new Map<string, Filer>([...foreign, ...american]);
   const at = new Map(stored.map((r) => [r.symbol, Date.parse(r.filings_at ?? "") || 0]));
   const due = [...companies].filter(([symbol]) => Date.now() - (at.get(symbol) ?? 0) > FILINGS_FRESH_MS).sort(([a], [b]) => (at.get(a) ?? 0) - (at.get(b) ?? 0));
   if (due.length === 0) return { written: 0, failed: [], wrapped: true };
@@ -97,9 +130,10 @@ async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcom
   const failed: string[] = [];
   const stamp = new Date().toISOString();
   const batch = due.slice(0, FILINGS_PER_RUN);
-  await paced(batch, async ([symbol, { cik }]) => {
+  await paced(batch, async ([symbol, { cik, market }]) => {
     const { body } = await read(filingsUrl(cik)).catch(() => ({ body: null }));
-    if (body) rows.push({ symbol, cik, filings: parseFilings(body, cik), filings_at: stamp });
+    const isOurs = market === undefined || isTheSameCompany(body, market, stamp.slice(0, 10));
+    if (body) rows.push({ symbol, cik, filings: isOurs ? parseFilings(body, cik) : [], filings_at: stamp });
     else failed.push(symbol);
   });
   const errors = await store(db, TABLE, rows, "symbol", observation);
@@ -108,26 +142,36 @@ async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcom
 }
 
 type HeldFilings = Parameters<typeof salesDue>[0][number];
-async function syncSales(db: Db, observation: SyncObservation): Promise<Outcome> {
-  const held = await allPages<HeldFilings>((from, to) => db.from(TABLE).select("symbol,cik,filings,sales_from").order("symbol").range(from, to));
-  const due = salesDue(held);
-  const batch = due.slice(0, REPORTS_PER_RUN);
+async function readReports(batch: ReturnType<typeof salesDue>): Promise<{ rows: object[]; failed: string[] }> {
   const rows: object[] = [];
   const failed: string[] = [];
   const stamp = new Date().toISOString();
   await paced(batch, async ({ symbol, cik, report }) => {
     const row = { symbol, cik, sales_from: report, sales_at: stamp };
     const files = reportFiles(report);
-    if (!files) { rows.push({ ...row, sales: null }); return; }
+    if (!files) { rows.push({ ...row, sales: null, facts: null }); return; }
     const data = await readText(files.data).catch(() => ({ status: 0, text: null }));
     // 404: a report filed without tagged data has no split to read, now or later.
-    if (data.status === 404) { rows.push({ ...row, sales: null }); return; }
+    if (data.status === 404) { rows.push({ ...row, sales: null, facts: null }); return; }
     const names = await read(files.names).catch(() => ({ status: 0, body: null }));
     if (data.text === null || (!names.body && names.status !== 404)) { failed.push(symbol); return; }
-    rows.push({ ...row, sales: salesSplit(data.text, names.body) });
+    rows.push({ ...row, sales: salesSplit(data.text, names.body), facts: reportFacts(data.text, names.body) });
   }, REPORTS_AT_ONCE);
-  const errors = await store(db, TABLE, rows, "symbol", observation);
-  return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || rows.length < batch.length / 2 };
+  return { rows, failed };
+}
+
+async function syncSales(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const held = await allPages<HeldFilings>((from, to) => db.from(TABLE).select("symbol,cik,filings,sales_from").order("symbol").range(from, to));
+  const due = salesDue(held), batch = due.slice(0, REPORTS_PER_RUN);
+  const errors: string[] = [], failed: string[] = [];
+  let written = 0;
+  for (let i = 0; i < batch.length; i += REPORTS_PER_SAVE) {
+    const group = await readReports(batch.slice(i, i + REPORTS_PER_SAVE));
+    errors.push(...await store(db, TABLE, group.rows, "symbol", observation));
+    failed.push(...group.failed);
+    written += group.rows.length;
+  }
+  return { written, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || written < batch.length / 2 };
 }
 
 const REPORTS = "market_reports";
@@ -162,10 +206,6 @@ async function syncHolders(db: Db, observation: SyncObservation): Promise<Outcom
   const accessions = new Map(held.map((h) => [h.key, h.accession]));
   const rows: Report[] = [];
   const failed: string[] = [];
-  const reader = {
-    json: async (url: string) => { const { status, body } = await read(url); if (!body) throw new Error(`HTTP ${status}`); return body; },
-    text: async (url: string) => { const { status, text } = await readText(url); if (text === null) throw new Error(`HTTP ${status}`); return text; },
-  };
   const attempt = async (name: string, load: () => Promise<Report | null>) => {
     try { const row = await load(); if (row) rows.push(row); } catch (err) { console.warn(`${name}:`, err instanceof Error ? err.message : String(err)); failed.push(name); observation.recordFailure(name, 1); }
   };
@@ -179,7 +219,30 @@ async function syncHolders(db: Db, observation: SyncObservation): Promise<Outcom
   return { written: rows.length, failed: [...errors, ...failed], blocked: errors.length > 0 || failed.length > INVESTORS.length / 2 };
 }
 
-const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { filings: syncFilings, accounts: syncAccounts, sales: syncSales, holders: syncHolders };
+/** Throwing readers, for work that stops at the first refusal. */
+const reader: FundReader = {
+  json: async (url) => { const { status, body } = await read(url); if (!body) throw new Error(`HTTP ${status}`); return body; },
+  text: async (url) => { const { status, text } = await readText(url); if (text === null) throw new Error(`HTTP ${status}`); return text; },
+  start: readStart,
+  paced: (items, work) => paced(items, work),
+};
+
+const FUNDS_READ = "fund-reports-read";
+async function syncFunds(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const [funds, progress] = await Promise.all([
+    allPages<{ symbol: string }>((from, to) => db.from("world_instruments").select("symbol").not("extra->fund", "is", null).order("symbol").range(from, to)),
+    allPages<{ data: { marks: Marks } }>((from, to) => db.from(REPORTS).select("data").eq("key", FUNDS_READ).order("key").range(from, to)),
+  ]);
+  const today = new Date().toISOString().slice(0, 10);
+  return collectFunds({
+    symbols: funds.map((f) => f.symbol), marks: progress[0]?.data.marks ?? {}, read: reader,
+    save: (reports, marks) => store(db, REPORTS, [...reports.map(({ symbol, report }) => reportRow(`fund:${symbol}`, report, report.date)), reportRow(FUNDS_READ, { marks }, today)], "key", observation),
+  });
+}
+
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = {
+  filings: syncFilings, accounts: syncAccounts, sales: syncSales, holders: syncHolders, funds: syncFunds,
+};
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {

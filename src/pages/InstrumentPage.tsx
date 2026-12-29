@@ -23,6 +23,7 @@ import CryptoMood from "@/components/world/CryptoMood";
 import { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
 import FundDetails from "@/components/world/FundDetails";
+import FundReport from "@/components/world/FundReport";
 import Figures, { riskFigures } from "@/components/world/Figures";
 import WhereFrom from "@/components/world/WhereFrom";
 import FuturesPositions, { GasInStorage } from "@/components/world/FuturesPositions";
@@ -33,6 +34,8 @@ import { MarketStatusLine } from "@/components/world/MarketHours";
 import Peers from "@/components/world/Peers";
 import Performance from "@/components/world/Performance";
 import SalesBreakdown from "@/components/world/SalesBreakdown";
+import { MonthlySales } from "@/components/world/MonthlySales";
+import ReportHighlights from "@/components/world/ReportHighlights";
 import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
 import { inIndianUnits } from "@/lib/commodity-units";
@@ -73,8 +76,8 @@ function introOf(name: string, ticker: string, profile: Profile | null | undefin
   return `Line of business: ${profile.industry.toLowerCase()}.${place ? ` ${name} (${ticker}) is run from ${place}` : ""}${place && profile.employees ? ` and employs ${profile.employees.toLocaleString("en-IN")} people` : ""}${place ? "." : ""}`;
 }
 
-type CompanyProps = { name: string; market: string; stock: WorldStock | null; stored: StoredInstrument | null; sec: SecCompany | null };
-function CompanySections({ name, market, stock, stored, sec }: CompanyProps) {
+type CompanyProps = { name: string; symbol: string; market: string; stock: WorldStock | null; stored: StoredInstrument | null; sec: SecCompany | null };
+function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyProps) {
   const company = stored?.company;
   const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
@@ -82,10 +85,17 @@ function CompanySections({ name, market, stock, stored, sec }: CompanyProps) {
   return (
     <>
       {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
+      {market === "taiwan" && <MonthlySales name={name} symbol={symbol} />}
       {sec?.sales && (
         <section aria-labelledby="sales" className="mt-12 scroll-mt-28">
           <SectionHeading id="sales" title="Where the sales come from" subtitle="What it sells and where, from its newest yearly report." />
           <div className="mt-4"><SalesBreakdown name={name} sales={sec.sales} /></div>
+        </section>
+      )}
+      {sec?.facts && (
+        <section aria-labelledby="yearly-report" className="mt-12 scroll-mt-28">
+          <SectionHeading id="yearly-report" title="More from its yearly report" subtitle="Its large customers, the work it has in hand, and what it spends and owes, as far as the report says." />
+          <div className="mt-4"><ReportHighlights name={name} facts={sec.facts} /></div>
         </section>
       )}
       {hasAccounts && (
@@ -158,7 +168,7 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
   const kind = kindOf(instrument);
   const own = useQuery({ queryKey: ["world-stock", item.symbol], queryFn: () => stockOf(item.symbol), enabled: kind === "company" && !listed, staleTime: HOUR, retry: 1 });
   const stock = listed ?? own.data ?? null;
-  const sec = useQuery({ queryKey: ["sec-company", item.symbol], queryFn: () => getSecCompany(item.symbol), enabled: kind === "company" && market.slug === "us", staleTime: HOUR, retry: 1 });
+  const sec = useQuery({ queryKey: ["sec-company", item.symbol], queryFn: () => getSecCompany(item.symbol), enabled: kind === "company", staleTime: HOUR, retry: 1 });
   const name = headingOf(instrument);
   const note = WORLD_NOTES[item.symbol] ?? introOf(name, item.symbol, stored.data?.profile);
   const ticker = tickerOf(instrument);
@@ -231,10 +241,10 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
                 <div className="mt-4"><Figures label={`Risk of ${name}`} figures={risk} /></div>
               </section>
             )}
-            {stored.data?.extra?.fund && <FundDetails name={name} fund={stored.data.extra.fund} />}
+            {stored.data?.extra?.fund && <><FundDetails name={name} fund={stored.data.extra.fund} /><FundReport name={name} symbol={item.symbol} /></>}
             <WhereFrom symbol={instrument.item.symbol} />
             <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
-            {kind === "company" && <CompanySections name={name} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
+            {kind === "company" && <CompanySections name={name} symbol={item.symbol} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>
         )}
 
