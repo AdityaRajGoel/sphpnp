@@ -33,3 +33,8 @@ export function parseFilings(json: unknown, cik: number): SecFiling[] {
   const notices = new Set(kept.filter((f) => NOTICE.test(f.form)).slice(NOTICES_KEPT)), worth = kept.filter((f) => !notices.has(f));
   return [...worth.slice(0, NEWEST), ...worth.slice(NEWEST).filter((f) => YEARLY.test(f.form)).slice(0, YEARLY_KEPT)];
 }
+
+/** One or two companies whose report cannot be read are not the SEC turning us away. */
+const FEW = 5;
+/** Mostly refusals is the SEC asking us to stop. */
+export const isTurnedAway = (written: number, asked: number): boolean => asked > FEW && written < asked / 2;

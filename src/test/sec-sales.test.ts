@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { REMAINDER, reportFiles, salesDue, salesSplit } from "../../supabase/functions/_shared/sec-sales";
+import { isTurnedAway } from "../../supabase/functions/_shared/sec-filings";
+import { REMAINDER, reportFiles, salesDue, salesSplit, unreadNames } from "../../supabase/functions/_shared/sec-sales";
 
 type Fact = { value: number; from?: string; to?: string; dims?: Record<string, string>; tag?: string; decimals?: string };
 const PRODUCT = "srt:ProductOrServiceAxis", REGION = "srt:StatementGeographicalAxis", SEGMENT = "us-gaap:StatementBusinessSegmentsAxis", CONSOLIDATION = "srt:ConsolidationItemsAxis";
@@ -140,5 +141,21 @@ describe("salesDue", () => {
     expect(salesDue([row("NEW", 5, null), row("DONE", 5, 5), row("NEWER", 6, 5), row("NONE", null, null), { symbol: "EMPTY", cik: 1, sales_from: null, filings: null }])).toEqual([
       { symbol: "NEW", cik: 1, report: url(5) }, { symbol: "NEWER", cik: 1, report: url(6) },
     ]);
+  });
+});
+
+describe("a yearly report that cannot be read", () => {
+  it("does without a names file that is broken at the source, and asks again after a dropped connection", () => {
+    // Brookfield Business Partners' report for 2025: a quote mark is missing, so it can never be read.
+    const broken = (() => { try { return JSON.parse('{"doc": "Financial liabilities]\n }'); } catch (err) { return err; } })();
+    expect(unreadNames(broken)).toEqual({ status: 404, body: null });
+    expect(unreadNames(new DOMException("timed out", "TimeoutError"))).toEqual({ status: 0, body: null });
+  });
+
+  it("is not taken for the regulator turning us away when only a few were asked for", () => {
+    expect(isTurnedAway(0, 2)).toBe(false);
+    expect(isTurnedAway(0, 60)).toBe(true);
+    expect(isTurnedAway(29, 60)).toBe(true);
+    expect(isTurnedAway(58, 60)).toBe(false);
   });
 });

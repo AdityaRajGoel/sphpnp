@@ -43,6 +43,10 @@ export function reportFiles(url: string): { data: string; names: string } | null
   return match ? { data: `${match[1]}${match[2]}_htm.xml`, names: `${match[1]}MetaLinks.json` } : null;
 }
 
+type Names = { status: number; body: unknown };
+/** What a names file that could not be read counts as. A broken one will not mend itself, so it is as good as none (404). */
+export const unreadNames = (err: unknown): Names => ({ status: err instanceof SyntaxError ? 404 : 0, body: null });
+
 type Held = { symbol: string; cik: number; filings: SecFiling[] | null; sales_from: string | null };
 /** The companies whose newest yearly report has not been read yet. Filings are held newest first. */
 export const salesDue = (rows: readonly Held[]): { symbol: string; cik: number; report: string }[] =>

@@ -18,10 +18,10 @@ import { allNumbers, FIRST_YEAR, frameUrls, longRecords, parseFrame, type Frame,
 import { holderUrls, MIN_HOLDERS, parseHolders, plainName, recentQuarters, type CryptoConcept } from "../_shared/crypto-reports.ts";
 import { collectFunds, type FundReader, type Marks } from "../_shared/fund-collect.ts";
 import { INVESTORS, loadInvestor, tickersByName } from "../_shared/investors.ts";
-import { companyNumbers, filingsUrl, parseFilings, TICKERS_URL } from "../_shared/sec-filings.ts";
+import { companyNumbers, filingsUrl, isTurnedAway, parseFilings, TICKERS_URL } from "../_shared/sec-filings.ts";
 import { foreignCandidates, isTheSameCompany } from "../_shared/sec-foreign.ts";
 import { reportFacts } from "../_shared/sec-facts.ts";
-import { reportFiles, salesDue, salesSplit } from "../_shared/sec-sales.ts";
+import { reportFiles, salesDue, salesSplit, unreadNames } from "../_shared/sec-sales.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 
 const TABLE = "sec_companies";
@@ -137,8 +137,7 @@ async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcom
     else failed.push(symbol);
   });
   const errors = await store(db, TABLE, rows, "symbol", observation);
-  // Mostly refusals is the SEC asking us to stop, not companies without filings.
-  return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || rows.length < batch.length / 2 };
+  return { written: rows.length, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || isTurnedAway(rows.length, batch.length) };
 }
 
 type HeldFilings = Parameters<typeof salesDue>[0][number];
@@ -153,7 +152,7 @@ async function readReports(batch: ReturnType<typeof salesDue>): Promise<{ rows: 
     const data = await readText(files.data).catch(() => ({ status: 0, text: null }));
     // 404: a report filed without tagged data has no split to read, now or later.
     if (data.status === 404) { rows.push({ ...row, sales: null, facts: null }); return; }
-    const names = await read(files.names).catch(() => ({ status: 0, body: null }));
+    const names = await read(files.names).catch(unreadNames);
     if (data.text === null || (!names.body && names.status !== 404)) { failed.push(symbol); return; }
     rows.push({ ...row, sales: salesSplit(data.text, names.body), facts: reportFacts(data.text, names.body) });
   }, REPORTS_AT_ONCE);
@@ -171,7 +170,7 @@ async function syncSales(db: Db, observation: SyncObservation): Promise<Outcome>
     failed.push(...group.failed);
     written += group.rows.length;
   }
-  return { written, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || written < batch.length / 2 };
+  return { written, failed: [...errors, ...failed], wrapped: due.length <= batch.length, blocked: errors.length > 0 || isTurnedAway(written, batch.length) };
 }
 
 const REPORTS = "market_reports";
