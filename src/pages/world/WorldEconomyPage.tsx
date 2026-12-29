@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HeaderStat } from "@/components/PageHeader";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import FactsTable, { ReportNotice, type FactRow } from "@/components/world/FactsTable";
+import PolicyRates from "@/components/world/PolicyRates";
 import RateDecisions from "@/components/world/RateDecisions";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
 import { INDIA, getEconomies, type Economy } from "@/lib/market-reports";
@@ -62,6 +63,7 @@ export default function WorldEconomyPage() {
         </section>
       ) : <ReportNotice loading={found.isLoading} />}
       <RateDecisions />
+      <PolicyRates />
       <p className="mt-8 text-sm text-muted-foreground">
         How their stock markets did: <Link to="/global-markets/compare" className="underline underline-offset-4 hover:text-secondary">world markets compared</Link>. What their governments pay to borrow:{" "}
         <Link to="/global-markets/bonds/world-yields" className="underline underline-offset-4 hover:text-secondary">world yields</Link>.

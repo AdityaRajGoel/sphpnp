@@ -23,6 +23,7 @@ import { chartPoints, fxSymbol, MAJOR_UNIT, withoutSpikes, type DailyPoint } fro
 import { parseUsDebt, parseUsDebtRate, parseUsHolders, parseUsInterest, US_HOLDERS_URL, usDebtRateUrl, usDebtUrl, usInterestUrl } from "../_shared/us-debt.ts";
 import { parseShipping, SHIPPING_SOURCE, shippingUrl } from "../_shared/shipping.ts";
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES, type MonthlyRate } from "../_shared/world-reports.ts";
+import { parsePolicyRates, POLICY_RATES_URL, POLICY_SOURCE, unzipPolicyRates } from "../_shared/policy-rates.ts";
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
 import { syncFunds } from "./funds.ts";
@@ -329,6 +330,13 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
       return { table: "macro_monthly", key: "series,period,source", rows: rows.map((r) => ({ ...r, source: SHIPPING_SOURCE, fetched_at: new Date().toISOString() })) };
     });
   }
+  // Last, as it is the largest file of this step.
+  await attempt("BIS policy rates", async () => {
+    const res = await fetch(POLICY_RATES_URL, { signal: AbortSignal.timeout(REPORT_TIMEOUT_MS) });
+    if (!res.ok) { await res.body?.cancel(); throw new Error(`HTTP ${res.status}`); }
+    const rows = parsePolicyRates(await unzipPolicyRates(new Uint8Array(await res.arrayBuffer())));
+    return { table: "macro_monthly", key: "series,period,source", rows: rows.map((r) => ({ ...r, source: POLICY_SOURCE, fetched_at: new Date().toISOString() })) };
+  });
   return { written, failed, blocked: written === 0 };
 }
 

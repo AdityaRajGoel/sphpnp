@@ -1,3 +1,4 @@
+import { formatEps } from "@/lib/unlisted-format";
 import { fetchUniverseFile } from "@/lib/universe-file";
 import { readUniverseTable } from "@/lib/universe-table";
 
@@ -38,7 +39,7 @@ export const FUNDAMENTAL_COLUMNS: { key: FundamentalsKey; label: string; title: 
 export function formatFundamental(value: number | null, kind: "pct" | "ratio" | "rupees"): string {
   if (value === null || !Number.isFinite(value)) return "—";
   if (kind === "pct") return `${value.toFixed(1)}%`;
-  if (kind === "rupees") return `₹${value.toFixed(2)}`;
+  if (kind === "rupees") return formatEps(value);
   return value.toFixed(2);
 }
 

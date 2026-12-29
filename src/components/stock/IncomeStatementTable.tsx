@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import Sparkline from "@/components/ui/sparkline";
 import SectionHeader from "@/components/ui/section-header";
 import { Term } from "@/components/ui/term";
+import { formatEps } from "@/lib/unlisted-format";
 import { revealItem, revealSection } from "@/lib/motion";
 import {
   formatINR, formatRatio, toCell, type Basis, type IncomeRow,
@@ -27,8 +28,8 @@ const LINES: Line[] = [
   { label: "Total expenses", pick: (r) => r.total_expenses, format: formatINR },
   { label: "Profit before tax", pick: (r) => r.profit_before_tax, format: formatINR },
   { label: "Profit after tax", term: "net-profit", pick: (r) => r.profit_after_tax, format: formatINR },
-  { label: "Basic EPS", term: "eps", pick: (r) => r.basic_eps, format: (n) => `₹${n.toFixed(2)}` },
-  { label: "Diluted EPS", term: "eps", pick: (r) => r.diluted_eps, format: (n) => `₹${n.toFixed(2)}` },
+  { label: "Basic EPS", term: "eps", pick: (r) => r.basic_eps, format: formatEps },
+  { label: "Diluted EPS", term: "eps", pick: (r) => r.diluted_eps, format: formatEps },
   { label: "Debt to equity", term: "de", pick: (r) => r.debt_equity_ratio, format: formatRatio },
   {
     label: "Debt service coverage",

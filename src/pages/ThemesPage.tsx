@@ -89,7 +89,7 @@ export default function ThemesPage() {
     <DataPageShell
       path="/themes" title="Themes" crumb="Themes" faq={FAQ}
       seoTitle="Stock Themes in India: Data Centres, Defence, EVs, Electronics"
-      seoDescription="Which listed companies build and supply India's data centres, defence, railways, solar, power grid, electronics and electric vehicles, with the share of sales each filed."
+      seoDescription="Which listed companies build India's data centres, defence, railways, solar, power grid, electronics and electric vehicles, and the share of sales each filed."
       description="Follow one field from start to finish: who does each step, how much of their sales it is, and what they have won lately."
     >
       <div data-list-state={universe.isPending ? "loading" : universe.isError ? "error" : "ready"}>

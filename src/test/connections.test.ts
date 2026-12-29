@@ -137,4 +137,9 @@ describe("helpers", () => {
     const rows = [link({}), link({ filer: "TATASTEEL", target: "TATAPOWER" }), link({ target: "NELCO" })];
     expect(startCompanies(rows, 1)).toEqual([{ symbol: "TATAPOWER", links: 2 }]);
   });
+  it("shows no two companies that are linked to each other", () => {
+    const pair = (filer: string, target: string) => link({ filer, target });
+    const rows = [pair("A", "B"), pair("A", "C"), pair("A", "D"), pair("B", "C"), pair("B", "D"), pair("C", "D"), pair("X", "Y")];
+    expect(startCompanies(rows, 4).map((c) => c.symbol)).toEqual(["A", "X"]);
+  });
 });

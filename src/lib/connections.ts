@@ -107,7 +107,7 @@ export const trailOf = (via: string | null, current: string): string[] =>
 export const stepPath = (symbol: string, trail: readonly string[]): string =>
   `/connections?c=${encodeURIComponent(symbol)}${trail.length > 0 ? `&via=${trail.map(encodeURIComponent).join(",")}` : ""}`;
 
-/** The listed companies with the most other companies recorded against them in related-party filings. */
+/** The listed companies with the most other companies recorded against them in related-party filings, no two of them naming each other: otherwise one group fills the list. */
 export function startCompanies(rows: readonly Pick<RelatedPartyLink, "filer" | "target" | "target_kind">[], count: number): { symbol: string; links: number }[] {
   const linked = new Map<string, Set<string>>();
   const add = (symbol: string, other: string) => linked.set(symbol, (linked.get(symbol) ?? new Set()).add(other));
@@ -115,6 +115,12 @@ export function startCompanies(rows: readonly Pick<RelatedPartyLink, "filer" | "
     add(r.filer, `${r.target_kind}|${r.target}`);
     if (r.target_kind === "stock") add(r.target, `stock|${r.filer}`);
   }
-  return [...linked].map(([symbol, others]) => ({ symbol, links: others.size }))
-    .sort((a, b) => b.links - a.links || a.symbol.localeCompare(b.symbol)).slice(0, count);
+  const ranked = [...linked].map(([symbol, others]) => ({ symbol, links: others.size }))
+    .sort((a, b) => b.links - a.links || a.symbol.localeCompare(b.symbol));
+  const picked: { symbol: string; links: number }[] = [];
+  for (const c of ranked) {
+    if (picked.length === count) break;
+    if (!picked.some((p) => linked.get(c.symbol)!.has(`stock|${p.symbol}`))) picked.push(c);
+  }
+  return picked;
 }

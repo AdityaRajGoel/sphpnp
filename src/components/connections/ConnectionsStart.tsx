@@ -7,7 +7,7 @@ import { shortCompanyName } from "@/lib/company-links";
 import { startCompanies, stepPath, type Names } from "@/lib/connections";
 import { loadLinkPairs } from "@/lib/connections-data";
 
-const SHOWN = 8;
+const SHOWN = 12;
 const STALE_MS = 6 * 60 * 60_000;
 
 /** Before a company is chosen: the ones with the most recorded links, counted from the filings. */
@@ -18,8 +18,8 @@ export default function ConnectionsStart({ names }: { names: Names | undefined }
   return (
     <section aria-labelledby="start" className="mt-10">
       <SectionHeader compact id="start" title="Companies with many recorded links" className="mb-3"
-        description="Counted from related-party filings: how many other companies on this site appear in dealings with each one." />
-      {!start ? <Skeleton className="h-[34rem] w-full sm:h-64" /> : (
+        description="Counted from related-party filings: how many other companies on this site appear in dealings with each one. No two shown here name each other in those filings." />
+      {!start ? <Skeleton className="h-[51rem] w-full sm:h-[25rem] lg:h-52" /> : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {start.map((c) => (
             <li key={c.symbol}>

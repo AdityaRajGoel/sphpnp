@@ -42,6 +42,7 @@ describe("formatStatementValue", () => {
 
   it("keeps EPS in rupees with paise", () => {
     expect(formatStatementValue("EPS in Rs", 15.48)).toBe("₹15.48");
+    expect(formatStatementValue("EPS in Rs", -3.13)).toBe("−₹3.13");
   });
 
   it("shows an absent figure as absent", () => {

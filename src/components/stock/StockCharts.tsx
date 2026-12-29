@@ -4,6 +4,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, Pie, PieChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { formatEps } from "@/lib/unlisted-format";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { Card } from "@/components/ui/card";
 import TileGrid from "@/components/ui/tile-grid";
@@ -66,7 +67,7 @@ function roundTicksIn(values: (number | null)[], steps: number) {
 const LINE = { strokeWidth: 2, dot: false, activeDot: { r: 4, strokeWidth: 2, stroke: "hsl(var(--card))" }, connectNulls: true } as const;
 const crore = (v: unknown) => (typeof v === "number" ? `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr` : "—");
 const pct = (v: unknown) => (typeof v === "number" ? `${v.toFixed(1)}%` : "—");
-const perShare = (v: unknown) => (typeof v === "number" ? `₹${v.toFixed(2)}` : "—");
+const perShare = (v: unknown) => (typeof v === "number" ? formatEps(v) : "—");
 const dayDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const quarterDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });

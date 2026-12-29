@@ -9,6 +9,7 @@ import { monthTicks } from "@/lib/index-performance";
 import { MARKETS, marketHref, type Market } from "@/lib/market-pages";
 import { currentRate, getInterestRates, plain, signed, type RatePoint } from "@/lib/world-instruments";
 import { percentTick } from "@/lib/format-market";
+import { getPolicyRates, policyDay, policyPercent, policyRates } from "@/lib/policy-rates";
 
 const DAY = 24 * 60 * 60_000;
 const monthLabel = (iso: string) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -21,9 +22,16 @@ const RATE_CREDIT = "Monthly averages from the OECD, Key Short-Term Economic Ind
 export function CountryRates({ market }: { market: Market }) {
   const code = market.worldBank;
   const { data } = useQuery({ queryKey: ["interest-rates", code], queryFn: () => getInterestRates([code!, INDIA], yearsBack(10)), enabled: !!code, staleTime: DAY });
+  const { data: policy } = useQuery({ queryKey: ["policy-rates", code], queryFn: () => getPolicyRates([code!, INDIA]), enabled: !!code, staleTime: DAY });
   const place = market.slug === "europe" ? "Euro area" : market.label;
   const kinds = [{ key: "OECD10Y", label: "Ten-year government bond yield" }, { key: "OECDON", label: "Overnight rate between banks" }];
-  const rows = kinds.map((k) => ({ ...k, own: currentRate(data ?? [], `${k.key}:${code}`), india: currentRate(data ?? [], `${k.key}:${INDIA}`) })).filter((r) => r.own);
+  const monthly = kinds.flatMap((k) => {
+    const own = currentRate(data ?? [], `${k.key}:${code}`);
+    return own ? [{ ...k, own: own.value, date: monthLabel(own.period), india: currentRate(data ?? [], `${k.key}:${INDIA}`)?.value, indiaDate: null as string | null }] : [];
+  });
+  const set = policyRates(policy ?? []);
+  const [ownSet, indiaSet] = [code, INDIA].map((c) => set.find((r) => r.code === c));
+  const rows = [...monthly, ...(ownSet ? [{ key: "BISPOL", label: "Central bank policy rate", own: ownSet.rate, date: policyDay(ownSet.date), india: indiaSet?.rate, indiaDate: indiaSet && indiaSet.date !== ownSet.date ? policyDay(indiaSet.date) : null }] : [])];
   const chart = useMemo(() => {
     const own = new Map(seriesOf(data, `OECD10Y:${code}`).map((p) => [p.period, p.value]));
     const india = new Map(seriesOf(data, `OECD10Y:${INDIA}`).map((p) => [p.period, p.value]));
@@ -42,9 +50,9 @@ export function CountryRates({ market }: { market: Market }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key} className="border-t">
-                  <th scope="row" className="px-4 py-2 text-left font-normal">{r.label}<span className="block text-xs text-muted-foreground">{monthLabel(r.own!.period)}</span></th>
-                  <td className="px-2 py-2 text-right font-medium tabular-nums">{plain(r.own!.value, "%", 2)}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{plain(r.india?.value, "%", 2)}</td>
+                  <th scope="row" className="px-4 py-2 text-left font-normal">{r.label}<span className="block text-xs text-muted-foreground">{r.date}</span></th>
+                  <td className="px-2 py-2 text-right font-medium tabular-nums">{r.key === "BISPOL" ? policyPercent(r.own) : plain(r.own, "%", 2)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">{r.key === "BISPOL" ? policyPercent(r.india) : plain(r.india, "%", 2)}{r.indiaDate && <span className="block text-xs text-muted-foreground">{r.indiaDate}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -69,7 +77,8 @@ export function CountryRates({ market }: { market: Market }) {
           </Card>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{RATE_CREDIT}</p>
+      {monthly.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{RATE_CREDIT}</p>}
+      {ownSet && <p className="mt-1 text-xs text-muted-foreground">Policy rates from the Bank for International Settlements (BIS), central bank policy rates. India's rate is from the Reserve Bank of India.</p>}
     </section>
   );
 }
