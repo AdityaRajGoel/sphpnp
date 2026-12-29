@@ -66,20 +66,29 @@ nginx serves HTTP/2 on every TLS listener. `deploy-site.sh` writes `.br` and `.g
 every text file and nginx serves them with `brotli_static` / `gzip_static` (brotli modules:
 `libnginx-mod-http-brotli-static`, `libnginx-mod-http-brotli-filter`). HTML is cached for 5
 minutes with background revalidation, images and video for a week, and hashed `/assets`
-for a year. Visitors are mostly in India and the server is in Europe; a free Cloudflare
-proxy in front of `www` cuts handshake and first-byte time there. The server side is ready:
-`nginx/cloudflare-realip.conf` (in `/etc/nginx/conf.d/`) restores the visitor IP from
-`CF-Connecting-IP` for Cloudflare ranges only, so rate limits and logs keep working. To
-switch on:
+for a year. `/sw.js` is sent as `no-cache`: it is what tells a returning visitor about a new release.
 
-1. Add `sphpnp.com` to a free Cloudflare account; check every imported DNS record.
-2. Proxied (orange): `sphpnp.com` and `www` only. DNS-only (grey): `api` (the prerender
-   and cron call it by name, and its limits are sized per real IP), `admin` (ports
-   8444-8450 are not ports Cloudflare proxies) and every mail record.
-3. SSL/TLS mode **Full (strict)** - the origin already has Let's Encrypt certificates.
-4. Change the nameservers at the registrar (currently `ns1/ns2.indiapride.net.in`).
-5. Optional: a Cache Rule for `www` set to "Eligible for cache" with edge TTL "use
-   origin cache-control", so HTML (max-age 300) is also served from Indian edges.
+### Cloudflare (nameservers moved 29 Dec 2026)
+
+Visitors are mostly in India and the server is in Europe, so `www` goes through Cloudflare's free
+proxy. `nginx/cloudflare-realip.conf` (in `/etc/nginx/conf.d/`) restores the visitor IP from
+`CF-Connecting-IP` for Cloudflare ranges only, so rate limits and logs keep working. The server
+reaches its own names through `/etc/hosts`, so the prerender and the sync jobs never leave it.
+
+Settings to keep in the dashboard:
+
+1. **Proxied (orange):** `sphpnp.com`, `www`, `dashboard` and `staging`. **DNS only (grey):** `api` (some jobs on GitHub
+   run past Cloudflare's 125 seconds, and its answers are not cached), `admin` (ports 8444 to
+   8452 are not ports Cloudflare proxies), and every mail and hosting name (`mail`, `webmail`,
+   `smtp`, `imap`, `pop`, `ftp`, `cpanel`, `whm`, `autodiscover`, ...).
+2. **SSL/TLS mode Full (strict):** the origin has Let's Encrypt certificates.
+3. **Off:** Email Address Obfuscation (it rewrites every address in the prerendered pages), Bot Fight
+   Mode (it adds a script to every page and can stop our own GitHub jobs), and Web Analytics
+   (our Content-Security-Policy blocks its script, which logs an error on every page).
+4. **Browser Cache TTL:** Respect Existing Headers.
+5. **One Cache Rule** for `http.host eq "www.sphpnp.com"` and not `starts_with(http.request.uri.path, "/api/")`:
+   eligible for cache, edge TTL "use cache-control header if present, bypass cache if not".
+   Without it Cloudflare fetches every page from Europe.
 
 fail2ban bans still land in iptables by visitor IP, which does nothing for proxied
 traffic; nginx's own limits and Cloudflare's filtering cover it.
