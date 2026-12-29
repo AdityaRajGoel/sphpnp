@@ -26,6 +26,10 @@ restore=()
 for name in "$@"; do
   src="$SRC_DIR/$name"
   dest="$DEST_DIR/$name"
+  # Some live files are plain copies in sites-enabled, not links: nginx reads those, so a copy put in
+  # sites-available changes nothing (29 Dec 2026). Write to the file nginx really loads.
+  live="/etc/nginx/sites-enabled/$name"
+  if [ -f "$live" ] && [ ! -L "$live" ]; then dest="$live"; fi
   [ -f "$src" ] || { echo "no such file: $src" >&2; exit 1; }
 
   if [ -f "$dest" ]; then
