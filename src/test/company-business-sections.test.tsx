@@ -49,6 +49,14 @@ describe("OrdersAndDeals", () => {
     show(<OrdersAndDeals events={recent} since="2020-01-01" findPage={none} />);
     expect(screen.getByText("Orders announced in 12 months")).toBeInTheDocument();
   });
+  it("puts an order against the company's yearly sales when they are known", () => {
+    const order = [event({ party: "Oil India Limited", amount: 3.5e10 })];
+    const { unmount } = show(<OrdersAndDeals events={order} since="2026-12-25" sales={{ symbol: "NBCC", sales: 1e11, year_end: "2026-03-31" }} findPage={none} />);
+    expect(screen.getByText("35% of FY26 sales")).toBeInTheDocument();
+    unmount();
+    show(<OrdersAndDeals events={order} since="2026-12-25" findPage={none} />);
+    expect(screen.queryByText(/of FY26 sales/)).not.toBeInTheDocument();
+  });
   it("shows nothing for a company with no announcements", () => {
     const { container } = show(<OrdersAndDeals events={[]} since={null} findPage={none} />);
     expect(container).toBeEmptyDOMElement();
@@ -59,12 +67,12 @@ describe("TradingPartners", () => {
   it("names customers from its orders and the listed companies it ordered from, with links", () => {
     const own = [event({ party: "Oil India Limited", party_symbol: "OIL", amount: 5e9 })];
     const naming = [event({ symbol: "KEC", company: "KEC International Limited", party: "NBCC", party_symbol: "NBCC", amount: 2e9 })];
-    show(<TradingPartners filing={null} annual={null} events={{ own, naming, since: null }} findPage={none} />);
+    show(<TradingPartners filing={null} annual={null} events={{ own, naming, since: null, sales: undefined }} findPage={none} />);
     expect(within(screen.getByRole("group", { name: "Customers" })).getByRole("link", { name: "Oil India" })).toHaveAttribute("href", "/stock/OIL");
     expect(within(screen.getByRole("group", { name: "Suppliers" })).getByRole("link", { name: "KEC International" })).toHaveAttribute("href", "/stock/KEC");
   });
   it("stays away when the filings say nothing", () => {
-    const { container } = show(<TradingPartners filing={null} annual={null} events={{ own: [], naming: [], since: null }} findPage={none} />);
+    const { container } = show(<TradingPartners filing={null} annual={null} events={{ own: [], naming: [], since: null, sales: undefined }} findPage={none} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

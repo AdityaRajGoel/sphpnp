@@ -82,13 +82,13 @@ export const megaMenuItems: MegaMenuItem[] = [
         title: "Today",
         items: [
           { label: "Market Pulse", href: "/market-pulse", icon: Gauge, description: "Valuations, FII flows and deals" },
+          { label: "Daily Record", href: "/daily", icon: Calendar, description: "One trading day on one page, kept by date" },
           { label: "Market Movers", href: "/markets/top-gainers", icon: TrendingUp, description: "Gainers, losers, circuits, 52-week highs" },
           { label: "Most Active & Delivery", href: "/markets/delivery", icon: BarChart3, description: "Top traded stocks and delivery %" },
           { label: "Indices", href: "/indices", icon: LineChart, description: "Nifty and sector index levels, returns, P/E" },
           { label: "GIFT Nifty", href: "/markets/gift-nifty", icon: Globe, description: "Pre-market cue and pre-open prices" },
           { label: "FII & DII Data", href: "/fii-dii-data", icon: Landmark, description: "Daily institutional buying and selling" },
           { label: "Bulk & Block Deals", href: "/bulk-block-deals", icon: Briefcase, description: "Large trades and who made them" },
-          { label: "ASM & GSM List", href: "/surveillance", icon: ShieldCheck, description: "Stocks under exchange surveillance, by stage" },
         ],
       },
       {
@@ -105,29 +105,29 @@ export const megaMenuItems: MegaMenuItem[] = [
         ],
       },
       {
-        title: "Research & IPOs",
+        title: "Research",
         items: [
           { label: "Stock Screener", href: "/screener", icon: Search, description: "Filter stocks by key metrics" },
           { label: "Stock Screens", href: "/screens", icon: Search, description: "Named lists by metric and disclosure" },
+          { label: "Themes", href: "/themes", icon: LayoutGrid, description: "Data centres, defence, railways, step by step" },
+          { label: "Connections", href: "/connections", icon: Users, description: "Who a company is linked to, step by step" },
           { label: "Directors", href: "/directors", icon: Users, description: "Who sits on which listed boards" },
           { label: "Stock Comparison", href: "/compare", icon: GitCompare, description: "Two stocks side by side" },
           { label: "52 Week Tracker", href: "/52-week-tracker", icon: ArrowUpDown, description: "Near 52-week highs and lows" },
           { label: "F&O Dashboard", href: "/fno", icon: Activity, description: "Option chain and OI analysis" },
-          { label: "IPO Tracker", href: "/ipo", icon: Landmark, description: "Dates, subscription and financials" },
-          { label: "Quant Dashboard", href: "https://dashboard.sphpnp.com", icon: LayoutGrid, description: "Advanced personalised dashboard", external: true },
         ],
       },
       {
         title: "Calendars & filings",
         items: [
+          { label: "Market Calendar", href: "/calendar", icon: Calendar, description: "Results, dividends, IPOs, data and holidays by day" },
           { label: "Results Calendar", href: "/results-calendar", icon: Calendar, description: "Results dates and corporate events" },
           { label: "Before the Results", href: "/before-results", icon: BarChart3, description: "Premium, card spending and assets already out" },
           { label: "Orders & Deals", href: "/orders-and-deals", icon: Briefcase, description: "New orders, acquisitions and plants, as announced" },
-          { label: "Economic Calendar", href: "/economy/calendar", icon: Calendar, description: "RBI, MoSPI, AMFI, NSDL dates and expiries" },
           { label: "Economy", href: "/economy", icon: Landmark, description: "Growth, inflation, industry, jobs and RBI rates" },
           { label: "IPO Pipeline", href: "/ipo-pipeline", icon: History, description: "Issues filed with SEBI" },
+          { label: "ASM & GSM List", href: "/surveillance", icon: ShieldCheck, description: "Stocks under exchange surveillance, by stage" },
           { label: "Updates", href: "/updates", icon: FileText, description: "Exchange filings and regulator notices" },
-          { label: "Reports & Downloads", href: "/reports", icon: FileText, description: "Bhavcopy, delivery and exchange data" },
         ],
       },
     ],
@@ -152,6 +152,8 @@ export const megaMenuItems: MegaMenuItem[] = [
         items: [
           { label: "Global Screener", href: "/global-markets/screener", icon: Search, description: "Filter companies in 29 countries" },
           { label: "Compare Companies", href: "/global-markets/compare-companies", icon: BarChart3, description: "Up to four side by side, in rupees" },
+          { label: "How Markets Move Together", href: "/global-markets/moves-together", icon: Activity, description: "Shares, gold, oil, currencies and coins, in pairs" },
+          { label: "Indian Shares Abroad", href: "/global-markets/indian-shares-abroad", icon: Globe, description: "The price in New York beside the price here" },
           { label: "Largest Companies", href: "/global-markets/lists/largest-companies", icon: Building2, description: "The world's hundred largest by value" },
           { label: "Highest Dividend Yield", href: "/global-markets/lists/highest-dividend-yield", icon: Percent, description: "Among companies over $10 billion" },
           { label: "Large Investors", href: "/global-markets/investors", icon: Briefcase, description: "What Berkshire and 17 others hold" },
@@ -210,9 +212,11 @@ export const megaMenuItems: MegaMenuItem[] = [
         ],
       },
       {
-        title: "Trading apps",
+        title: "Apps & files",
         items: [
           { label: "Trading Apps", href: "/apps", icon: Wallet, description: "Apps for your trading account" },
+          { label: "Quant Dashboard", href: "https://dashboard.sphpnp.com", icon: LayoutGrid, description: "Advanced personalised dashboard", external: true },
+          { label: "Reports & Downloads", href: "/reports", icon: FileText, description: "Bhavcopy, delivery and exchange data" },
         ],
       },
     ],
@@ -289,7 +293,7 @@ const pathOf = (href: string) => href.split("#")[0];
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
   IPO: ["/ipo"],
-  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps", "/directors"],
+  Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps", "/directors", "/themes", "/daily", "/large-holders", "/credit-ratings", "/insider-trades", "/connections", "/calendar"],
   Global: ["/global-markets"],
   Learn: ["/learn"],
 };

@@ -13,7 +13,7 @@ export async function readSiteSources(sb: Sb): Promise<SiteSources> {
   const read = <T>(table: string, columns: string, order: string) =>
     allPages<T>((from, to) => sb.from(table).select(columns).order(order).range(from, to));
   const since = new Date(Date.now() - INDEX_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const [listed, sizes, funds, companies, instruments, indexRows, etfs, goldBonds, pensions, trusts, ipos, quotes, own, directors] = await Promise.all([
+  const [listed, sizes, funds, companies, instruments, indexRows, etfs, goldBonds, pensions, trusts, ipos, quotes, own, directors, bonds] = await Promise.all([
     read<{ symbol: string; name: string }>("nse_securities", "symbol,name", "symbol"),
     read<{ symbol: string; market_cap_cr: number | null }>("stock_lite_metrics", "symbol,market_cap_cr", "symbol"),
     read<SiteSources["funds"][number]>("mf_schemes", "slug,scheme_name,fund_category,amc,nav_date,nse_symbol", "scheme_code"),
@@ -28,6 +28,7 @@ export async function readSiteSources(sb: Sb): Promise<SiteSources> {
     read<{ company_name: string }>("unlisted_market_quotes", "company_name", "id"),
     read<{ name: string }>("unlisted_shares", "name", "id"),
     read<SiteSources["directors"][number]>("directors", "slug,name,boards,company:seats->0->>company", "slug"),
+    read<SiteSources["bonds"][number]>("nse_bond_issuers", "issuer,bonds", "issuer"),
   ]);
   const cap = new Map(sizes.map((s) => [s.symbol, s.market_cap_cr]));
   const known = new Set(companies.map((c) => c.symbol));
@@ -35,7 +36,7 @@ export async function readSiteSources(sb: Sb): Promise<SiteSources> {
   const isCompany = (i: Instrument) => i.kind === "price" && !ASSET_CLASSES.has(i.market);
   return {
     stocks: listed.map((s) => ({ ...s, market_cap_cr: cap.get(s.symbol) ?? null })),
-    funds, etfs, goldBonds, pensions, trusts, ipos, directors,
+    funds, etfs, goldBonds, pensions, trusts, ipos, directors, bonds,
     foreign: [...companies, ...pages.filter(isCompany).map((i) => ({ ...i, cap_usd: null }))],
     markets: pages.filter((i) => !isCompany(i)).map((i) => ({ symbol: i.symbol, market: i.market, name: i.name, path: `/global-markets/${i.market}/${i.slug}` })),
     indices: [...new Set(indexRows.map((r) => r.index_name))],

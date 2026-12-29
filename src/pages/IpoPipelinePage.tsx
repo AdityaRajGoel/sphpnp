@@ -23,6 +23,7 @@ import {
   getPipeline,
   isSebiUrl,
   pipelineCounts,
+  pipelineLinks,
   type PipelineCompany,
   type PipelineStage,
   type PipelineView,
@@ -69,6 +70,11 @@ function CompanyRow({ company, hidden }: { company: PipelineCompany; hidden: boo
               View IPO details <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
+          {pipelineLinks(company).map((l) => (
+            <Link key={l.to} to={l.to} className="inline-flex items-center gap-1 font-semibold text-secondary hover:underline">
+              <span>{l.label}</span>{l.name && <span translate="no">{l.name}</span>}
+            </Link>
+          ))}
           {latest && isSebiUrl(latest.url) && (
             <a href={latest.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-secondary hover:underline">
               <FileText className="h-3.5 w-3.5" />{FILING_LABEL[latest.kind]} on SEBI<ExternalLink className="h-3 w-3" />

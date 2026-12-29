@@ -19,7 +19,7 @@ import { INSTRUMENTS, WORLD_BANK_COUNTRIES, type Instrument } from "../_shared/m
 import { SyncObservation } from "../_shared/observation.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { COMPANY_SERIES, companyFacts, parseCompany, parseQuotes, type Valuation } from "../_shared/world-company.ts";
-import { chartPoints, fxSymbol, MAJOR_UNIT, type DailyPoint } from "../_shared/world-markets.ts";
+import { chartPoints, fxSymbol, MAJOR_UNIT, withoutSpikes, type DailyPoint } from "../_shared/world-markets.ts";
 import { parseUsDebt, parseUsDebtRate, parseUsHolders, parseUsInterest, US_HOLDERS_URL, usDebtRateUrl, usDebtUrl, usInterestUrl } from "../_shared/us-debt.ts";
 import { parseShipping, SHIPPING_SOURCE, shippingUrl } from "../_shared/shipping.ts";
 import { CFTC_CONTRACTS, oecdRatesUrl, parseGasStorage, parseMood, parseOecdRates, parsePositions, positionsUrl, RATE_SERIES, type MonthlyRate } from "../_shared/world-reports.ts";
@@ -70,7 +70,7 @@ async function fetchSeries(symbols: string[]): Promise<Map<string, Series>> {
   return new Map(symbols.map((symbol) => {
     const year = chartPoints(daily.get(symbol));
     const bars = long.has(symbol) ? fillMonths(months.get(symbol)!, chartPoints(long.get(symbol)).points) : months.get(symbol)!;
-    return [symbol, { raw: daily.get(symbol), daily: year.points, monthly: bars, currency: year.currency }];
+    return [symbol, { raw: daily.get(symbol), daily: withoutSpikes(year.points), monthly: bars, currency: year.currency }];
   }));
 }
 
@@ -136,6 +136,7 @@ async function syncLongRun(db: Db, observation: SyncObservation, instruments: In
       home: home && home.symbol !== item?.symbol ? home : null,
       nifty: instrument ? nifty : null,
       everyDay: market?.everyDay, sessions: market?.everyDay ? EVERY_DAY_SESSIONS : undefined,
+      quotedInRupees: item?.symbol.endsWith("INR=X"),
     });
     if (!stats) return null;
     const row = item ? marketRow(item, series.raw, fxDaily, Date.now(), market?.everyDay ? EVERY_DAY_SESSIONS : undefined) : null;
@@ -147,7 +148,7 @@ async function syncLongRun(db: Db, observation: SyncObservation, instruments: In
 
   const failed: string[] = [];
   // First, so that a symbol replaced by another of the same name does not hold on to its address.
-  const errors = whole ? await dropUnlisted(db) : [];
+  const errors = whole ? await dropUnlisted(db, await listedCompanies(db)) : [];
   let written = 0;
   const stamp = new Date().toISOString();
   const niftyStats = niftySeries ? statsFor(niftySeries, null) : null;
@@ -173,8 +174,8 @@ async function syncLongRun(db: Db, observation: SyncObservation, instruments: In
 }
 
 /** Rows of instruments no longer in the catalog: their pages are gone, so a build must not be sent to them. */
-async function dropUnlisted(db: Db): Promise<string[]> {
-  const [stored, companies] = [await storedTimes(db, "stats_at"), await listedCompanies(db)];
+async function dropUnlisted(db: Db, companies: Instrument[]): Promise<string[]> {
+  const stored = await storedTimes(db, "stats_at");
   const listed = new Set([NIFTY, ...INSTRUMENTS.map((i) => i.item.symbol), ...companies.map((i) => i.item.symbol)]);
   const gone = [...stored.keys()].filter((s) => !listed.has(s));
   // Accounts and price history take a week to read again, so a fault in the company list must not reach them.
@@ -207,8 +208,12 @@ async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outc
   const stored = new Map(quotes.map((r) => [r.symbol, r]));
   const checkedAt = (i: Instrument) => Date.parse(stored.get(i.item.symbol)?.company_at ?? "") || 0;
   const stalest = (list: Instrument[], fresh: number) => list.filter((i) => Date.now() - checkedAt(i) > fresh).sort((a, b) => checkedAt(a) - checkedAt(b));
+  const listed = await listedCompanies(db);
+  // A company whose busiest share changed (DANR.MI to DAN.MI) keeps its address, which the old share's row still holds here:
+  // one such row refused every batch it was in (30 Dec 2026).
+  const undropped = await dropUnlisted(db, listed);
   // The hand-picked companies first; the others come largest first until each has been seen once.
-  const due = [...stalest(INSTRUMENTS.filter((i) => i.item.sector), COMPANY_FRESH_MS), ...stalest(await listedCompanies(db), LISTED_FRESH_MS)];
+  const due = [...stalest(INSTRUMENTS.filter((i) => i.item.sector), COMPANY_FRESH_MS), ...stalest(listed, LISTED_FRESH_MS)];
   const batch = due.slice(0, COMPANIES_PER_RUN);
   if (batch.length === 0) return { written: 0, failed: [], wrapped: true };
 
@@ -242,7 +247,7 @@ async function syncCompanies(db: Db, observation: SyncObservation): Promise<Outc
   const [described, plain] = [full.filter((r) => r.profile), full.filter((r) => !r.profile).map(({ profile: _none, ...rest }) => rest)];
   const errors: string[] = [];
   for (const part of [described, plain, rows.filter((r) => !("company" in r))]) errors.push(...await store(db, TABLE, part, "symbol", observation));
-  return { written: full.length, failed: [...errors, ...silent], wrapped: due.length <= batch.length, blocked: errors.length > 0 };
+  return { written: full.length, failed: [...undropped, ...errors, ...silent], wrapped: due.length <= batch.length, blocked: errors.length > 0 };
 }
 
 async function readReport(url: string): Promise<string> {

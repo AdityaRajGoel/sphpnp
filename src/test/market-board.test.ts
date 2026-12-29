@@ -20,6 +20,11 @@ describe("bar dates", () => {
     const { points } = sydney([Date.UTC(2026, 11, 22, 23) / 1000, Date.UTC(2026, 11, 23, 23) / 1000, Date.UTC(2026, 11, 24, 3, 18) / 1000], [8968, 9026.9, 9026.9]);
     expect(points.map((p) => p.date)).toEqual(["2026-12-23", "2026-12-24"]);
   });
+  it("takes the last price for a session whose close Yahoo has not filled in yet, and only for that session", () => {
+    const nifty = (at: number) => chartPoints({ chart: { result: [{ meta: { currency: "INR", exchangeTimezoneName: "Asia/Kolkata", regularMarketPrice: 25274.85, regularMarketTime: at }, timestamp: [1798429500, 1798515900], indicators: { quote: [{ close: [25390.65, null] }] } }] } }).points;
+    expect(nifty(1798539077).map((p) => [p.date, p.close])).toEqual([["2026-12-28", 25390.65], ["2026-12-29", 25274.85]]);
+    expect(nifty(1798439077).map((p) => p.date)).toEqual(["2026-12-28"]);
+  });
   it("falls back to UTC for a zone it does not know", () => {
     expect(chartPoints({ chart: { result: [{ meta: { exchangeTimezoneName: "Mars/Olympus" }, timestamp: [NOW / 1000], indicators: { quote: [{ close: [1] }] } }] } }).points[0].date).toBe("2026-12-24");
   });

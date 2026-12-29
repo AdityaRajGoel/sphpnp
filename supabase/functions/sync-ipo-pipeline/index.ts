@@ -134,7 +134,12 @@ Deno.serve(async (req) => {
   const { error: pruneErr } = await supabase.from("ipo_pipeline").delete().lt("updated_at", now);
   if (pruneErr) console.error(`pipeline prune: ${pruneErr.message}`);
 
-  const readNothing = collected.length === 0;
+  // Share pages, unlisted pages and group companies; also marks a company that has since listed as launched.
+  const { error: linksErr } = await supabase.rpc("refresh_ipo_pipeline_links");
+  if (linksErr) console.error(`pipeline links: ${linksErr.message}`);
+
+  // Without the links, companies already listed stand as still waiting to launch: that run did not succeed.
+  const failed = collected.length === 0 || linksErr !== null;
   const stages = pipeline.reduce<Record<string, number>>((acc, c) => ({ ...acc, [c.stage]: (acc[c.stage] ?? 0) + 1 }), {});
-  return json({ ok: !readNothing, backfill, reports, filingsRead: collected.length, companies: pipeline.length, stages }, readNothing ? 500 : 200);
+  return json({ ok: !failed, backfill, reports, filingsRead: collected.length, companies: pipeline.length, stages, ...(linksErr ? { linksError: linksErr.message } : {}) }, failed ? 500 : 200);
 });

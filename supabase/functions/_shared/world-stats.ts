@@ -9,7 +9,8 @@
  */
 import { priceReturns, yieldChanges, type MarketRow, type Sessions } from "./market-board.ts";
 import type { ItemKind } from "./market-catalog.ts";
-import { inOneUnit, type DailyPoint } from "./world-markets.ts";
+import { soundFrom } from "./sound-months.ts";
+import { inOneUnit, SPIKE_TIMES, timesApart, type DailyPoint } from "./world-markets.ts";
 
 /** One month to one year as total change; three years and longer as change a year, compounded. */
 export type LongReturns = { m1: number | null; m3: number | null; m6: number | null; y1: number | null; y3: number | null; y5: number | null; y10: number | null };
@@ -75,10 +76,15 @@ export function fillMonths(monthly: DailyPoint[], daily: DailyPoint[]): DailyPoi
   return [...months.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Monthly bars as closes by month, with the current month taken from the newest daily close. */
+/** Monthly bars as closes by month, with the current month taken from the newest daily close, and a month far from its own last day from that day. */
 export function monthCloses(monthly: DailyPoint[], daily: DailyPoint[]): Map<string, number> {
   const months = new Map(inOneUnit(monthly).map((p) => [monthOf(p.date), p.close]));
-  const last = inOneUnit(daily).at(-1);
+  const days = inOneUnit(daily);
+  for (const [month, close] of new Map(days.map((p) => [monthOf(p.date), p.close]))) {
+    const bar = months.get(month);
+    if (bar !== undefined && timesApart(bar, close) > SPIKE_TIMES) months.set(month, close);
+  }
+  const last = days.at(-1);
   if (last) months.set(monthOf(last.date), last.close);
   return new Map([...months].sort(([a], [b]) => a.localeCompare(b)));
 }
@@ -215,6 +221,8 @@ export type SeriesInput = {
   nifty: { symbol: string; months: MonthCloses } | null;
   everyDay?: boolean;
   sessions?: Sessions;
+  /** An exchange rate in rupees: the series is its own rupee view. */
+  quotedInRupees?: boolean;
 };
 
 /** Every stored figure for one instrument, or null when it has no history to work from. */
@@ -223,7 +231,9 @@ export function longStats(input: SeriesInput): LongStats | null {
   const last = daily.at(-1);
   if (!last || daily.length < 2) return null;
   const { kind } = input;
-  const months = monthCloses(input.monthly, daily);
+  const every = monthCloses(input.monthly, daily);
+  // A yield near zero can change many times over; only a price or a level has a fault to look for.
+  const months = kind === "yield" ? every : new Map([...every].slice(soundFrom([...every.values()])));
   const inMoney = input.rupees && (kind === "price" || kind === "index") ? input.rupees : null;
   const rupeeMonths = inMoney ? monthsInRupees(months, inMoney.unitsPerDollar, inMoney.usdInr) : new Map<string, number>();
   const own = calendarYears(months, kind);
@@ -242,6 +252,6 @@ export function longStats(input: SeriesInput): LongStats | null {
       home: comparable && input.home ? linkBetween(months, input.home.months, input.home.symbol) : null,
       nifty: comparable && input.nifty ? linkBetween(months, input.nifty.months, input.nifty.symbol) : null,
     },
-    growth: growthOfLakh(rupeeMonths),
+    growth: growthOfLakh(input.quotedInRupees ? months : rupeeMonths),
   };
 }

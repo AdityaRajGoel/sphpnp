@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
 import GapChart from "@/components/etf/GapChart";
+import FollowsIndex from "@/components/links/FollowsIndex";
 import SameIndexTable from "@/components/etf/SameIndexTable";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import FundNavChart from "@/components/mutual-funds/FundNavChart";
@@ -17,6 +18,7 @@ import { isCrawler } from "@/lib/crawler";
 import { CLOSE_PCT, etfDescription, etfFacts, etfName, etfPath, etfTitle, gapFromNav, gapSummary, liquidity, loadEtf, loadEtfBars, navDay, paysOut, unitPrices, usablePremium, type EtfOverview } from "@/lib/etf-page";
 import { plainNumber, signedPercent } from "@/lib/format-market";
 import { calendarYearReturns, navCloses, navText } from "@/lib/fund-page";
+import { indexForTracks } from "@/lib/index-followers";
 import { istDay } from "@/lib/ist";
 import { shortDate } from "@/lib/market-data";
 import { getFundHistory } from "@/lib/mutual-funds";
@@ -139,6 +141,7 @@ export default function EtfPage() {
           { label: "Price against NAV", value: gap === null ? null : signedPercent(gap), note: etf.as_of && navDate === istDay(etf.as_of) ? "Both from the same day" : "Includes the day's move since that NAV" },
           { label: "Traded in the day", value: rupees(etf.value) },
         ]} />
+        <FollowsIndex indexName={indexForTracks(etf.tracks)} />
 
         {!still && etf.ret_1m !== null && (
           <section aria-labelledby="returns" className="mt-10">

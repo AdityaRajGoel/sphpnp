@@ -15,6 +15,10 @@ import LiveIndicator from "@/components/ui/live-indicator";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import StockSectionNav from "@/components/stock/StockSectionNav";
+import AssetRatios from "@/components/markets/AssetRatios";
+import ListedInMumbai from "@/components/links/ListedInMumbai";
+import MovedWith from "@/components/world/MovedWith";
+import MonthByMonth from "@/components/world/MonthByMonth";
 import CompanyAccounts from "@/components/world/CompanyAccounts";
 import CompanyPayouts from "@/components/world/CompanyPayouts";
 import { LongRecord, SecFilings } from "@/components/world/SecRecord";
@@ -30,6 +34,8 @@ import FuturesPositions, { GasInStorage } from "@/components/world/FuturesPositi
 import InstrumentLinks from "@/components/world/InstrumentLinks";
 import KeyFigures from "@/components/world/KeyFigures";
 import MarketChart from "@/components/world/MarketChart";
+import CompaniesInLine from "@/components/links/CompaniesInLine";
+import ListedInIndia from "@/components/links/ListedInIndia";
 import { MarketStatusLine } from "@/components/world/MarketHours";
 import Peers from "@/components/world/Peers";
 import Performance from "@/components/world/Performance";
@@ -231,6 +237,8 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
               </section>
             )}
             <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} valuation={stored.data?.company?.valuation ?? null} stock={stock} />
+            {kind === "company" && <ListedInMumbai symbol={item.symbol} />}
+            <ListedInIndia symbol={item.symbol} />
             <section aria-labelledby="chart" className="mt-12 scroll-mt-28">
               <SectionHeading id="chart" title={item.kind === "yield" ? "Yield history" : "Price history"} />
               <div className="mt-4"><MarketChart rows={[row]} /></div>
@@ -242,8 +250,12 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
                 <div className="mt-4"><Figures label={`Risk of ${name}`} figures={risk} /></div>
               </section>
             )}
+            {(item.symbol === "GC=F" || item.symbol === "SI=F") && <AssetRatios symbol={item.symbol} />}
+            {kind !== "company" && <MovedWith symbol={item.symbol} />}
+            <MonthByMonth symbol={item.symbol} name={name} stats={stats} />
             {stored.data?.extra?.fund && <><FundDetails name={name} fund={stored.data.extra.fund} /><FundReport name={name} symbol={item.symbol} /></>}
             <WhereFrom symbol={instrument.item.symbol} />
+            <CompaniesInLine symbol={item.symbol} />
             <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
             {kind === "company" && <CompanySections name={name} symbol={item.symbol} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>

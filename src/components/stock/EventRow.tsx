@@ -1,8 +1,9 @@
 import CompanyLink from "@/components/stock/CompanyLink";
 import { linkHref, shortCompanyName, type PageFinder } from "@/lib/company-links";
-import { eventFacts, eventHeadline, eventLabel, inBrief, type StoredEvent } from "@/lib/company-events";
+import { eventFacts, eventHeadline, eventLabel, inBrief, salesShare, type StoredEvent, type YearlySales } from "@/lib/company-events";
 import { filedDay } from "@/lib/filing-facts";
 import { shortRupees, webHref } from "@/lib/stock-disclosures";
+import { cn } from "@/lib/utils";
 
 /** What the figure on the right is: a price paid, the value of an order, or a planned spend. */
 const AMOUNT_LABELS: Partial<Record<StoredEvent["kind"], string>> = {
@@ -14,21 +15,28 @@ type Props = {
   /** On the market page each row also names the company that announced it. */
   showCompany?: boolean;
   findPage?: PageFinder;
+  /** The announcing company's yearly sales, to size an order against. */
+  sales?: YearlySales;
+  className?: string;
 };
 
 /** One announcement: what happened, with whom, for how much, and the filing itself. */
-export default function EventRow({ event: e, showCompany = false, findPage }: Props) {
+export default function EventRow({ event: e, showCompany = false, findPage, sales, className }: Props) {
   const { name, text } = eventHeadline(e);
   const facts = eventFacts(e);
   const href = webHref(e.source_url);
+  const share = salesShare(e, sales);
   const page = e.party_symbol ? linkHref("stock", e.party_symbol) : name && findPage ? findPage(name) : null;
   const title = name && (e.kind === "merger" ? name : shortCompanyName(name));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6">
+    <li className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-4 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6", className)}>
       <p className="min-w-0 break-words text-xs text-muted-foreground sm:pt-0.5">
         <span className="font-medium text-foreground sm:block">{eventLabel(e)}</span> <span aria-hidden="true" className="sm:hidden">·</span> <time dateTime={e.event_date} className="whitespace-nowrap">{filedDay(e.event_date)}</time>
       </p>
-      <p className="text-right font-semibold tabular-nums sm:order-last">{e.amount !== null && <><span className="sr-only">{AMOUNT_LABELS[e.kind] ?? "Amount"}</span> {shortRupees(e.amount)}</>}</p>
+      <div className="text-right tabular-nums sm:order-last">
+        {e.amount !== null && <p className="font-semibold"><span className="sr-only">{AMOUNT_LABELS[e.kind] ?? "Amount"}</span> {shortRupees(e.amount)}</p>}
+        {share && <p className="max-w-36 text-xs text-muted-foreground">{share}</p>}
+      </div>
       <div className="col-span-2 min-w-0 sm:col-span-1">
       {showCompany && <h3 className="break-words font-semibold"><CompanyLink href={linkHref("stock", e.symbol)}>{shortCompanyName(e.company ?? e.symbol)}</CompanyLink></h3>}
       {title && (showCompany

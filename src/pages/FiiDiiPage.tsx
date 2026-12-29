@@ -21,6 +21,7 @@ import { fiiIndexLongShare, monthlyTotals, netOver, streak, toSessions, type Sid
 import { monthTicks } from "@/lib/index-performance";
 import FiiDerivativesSection from "@/components/markets/FiiDerivativesSection";
 import FpiAssetClassSection from "@/components/markets/FpiAssetClassSection";
+import FpiSectorGrid from "@/components/markets/FpiSectorGrid";
 
 const DAY_MS = 86_400_000;
 const isoDaysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
@@ -251,6 +252,7 @@ export default function FiiDiiPage() {
 
         <FiiDerivativesSection />
         <FpiAssetClassSection />
+        <FpiSectorGrid />
 
         {longShare.length > 1 && lastLong && (
           <section aria-labelledby="futures" className="mt-10">

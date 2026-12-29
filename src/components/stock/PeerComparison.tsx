@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { revealSection } from "@/lib/motion";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID } from "@/lib/screener-metrics";
+import { listSlug } from "@/lib/market-lists";
 import { PEER_METRICS, sectorPeers } from "@/lib/stock-peers";
 import { AutoTerm } from "@/components/ui/term";
 
@@ -31,9 +32,14 @@ export default function PeerComparison({ symbol }: { symbol: string }) {
         <h2 id="peers-heading" className="flex items-center gap-2 text-h3">
           <Users className="h-5 w-5 text-secondary shrink-0" aria-hidden="true" /> Peer comparison
         </h2>
-        <Link to={`/screener?sector=${encodeURIComponent(peers.sector)}`} className="link-arrow text-sm font-medium text-secondary">
-          All {peers.size} in {peers.sector}
-        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link to={`/sectors/${listSlug(peers.sector)}`} className="link-arrow inline-flex min-h-11 items-center text-sm font-medium text-secondary md:min-h-0">
+            {`${peers.sector} sector page`}
+          </Link>
+          <Link to={`/screener?sector=${encodeURIComponent(peers.sector)}`} className="link-arrow inline-flex min-h-11 items-center text-sm font-medium text-secondary md:min-h-0">
+            All {peers.size} in {peers.sector}
+          </Link>
+        </div>
       </div>
       <Card className="overflow-hidden p-0">
         <div className="relative overflow-x-auto">

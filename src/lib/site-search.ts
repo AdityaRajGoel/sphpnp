@@ -14,7 +14,7 @@ export const MIN_TYPED = 2;
 
 const HEADINGS: Record<SiteKind, string> = {
   stock: "Companies in India", foreign: "Companies abroad", fund: "Mutual funds", fund_category: "Mutual funds", etf: "ETFs", index: "Indices",
-  market: "World markets", ipo: "IPOs", unlisted: "Unlisted companies", gold_bond: "Gold bonds", pension: "Pension funds", trust: "REITs and InvITs", director: "Directors",
+  market: "World markets", ipo: "IPOs", unlisted: "Unlisted companies", gold_bond: "Gold bonds", pension: "Pension funds", trust: "REITs and InvITs", director: "Directors", bond: "Company bonds",
 };
 const PAGES_HEADING = "Pages and tools";
 /** Order of the groups that fit equally well. */
@@ -43,11 +43,25 @@ async function findNames(query: string): Promise<SearchHit[]> {
   return (data ?? []) as unknown as SearchHit[];
 }
 
-/** Names that fit what is typed. A nickname ("sbi", "google") also brings the company it stands for, first. */
+/** Words people add after a name to say what they want to see: "ntpc results", "sbi share price". */
+const TOPIC = /(?:^| )(?:results?|share|shares|stock|stocks|price|prices|news|dividends?|bonus|split|chart|graph|history|financials|quarterly|annual|report|balance sheet|pe|pe ratio|eps|market cap|today|live|nse|bse|q[1-4]|fy ?\d\d|20\d\d)$/;
+function withoutTopic(query: string): string {
+  const shorter = query.replace(TOPIC, "");
+  return shorter === query ? query : withoutTopic(shorter);
+}
+
+/** Names that fit what is typed, or that fit it without the topic after the name. */
 export async function searchNames(typed: string): Promise<SearchHit[]> {
   const query = nameKey(typed);
   if (query.length < MIN_TYPED) return [];
-  const meant = lookupKey(typed);
+  const found = await namesFor(query);
+  const name = withoutTopic(query);
+  return found.length > 0 || name === query || name.length < MIN_TYPED ? found : namesFor(name);
+}
+
+/** A nickname ("sbi", "google") also brings the company it stands for, first. */
+async function namesFor(query: string): Promise<SearchHit[]> {
+  const meant = lookupKey(query);
   if (meant === query) return findNames(query);
   const [nick, plain] = await Promise.all([findNames(meant), findNames(query)]);
   const exact = nick.filter((h) => h.fit === 0);

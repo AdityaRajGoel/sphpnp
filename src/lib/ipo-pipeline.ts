@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { shortCompanyName } from "@/lib/company-links";
 
 /**
  * The IPO pipeline: companies that have filed offer documents with SEBI, one
@@ -22,7 +23,28 @@ export type PipelineCompany = {
   latest_filed_on: string;
   ipo_slug: string | null;
   filings: PipelineFiling[];
+  /** Its share page here, once listed (20261230150000_ipo_pipeline_links.sql). */
+  symbol?: string | null;
+  links?: PipelineLink[];
 };
+
+export type PipelineLink =
+  | { kind: "unlisted"; path: string }
+  | { kind: "group"; symbol: string; company: string; role: "subsidiary" | "associate" | "joint venture" | "parent" };
+
+const GROUP_WORDS: Record<Extract<PipelineLink, { kind: "group" }>["role"], string> = {
+  subsidiary: "Subsidiary of", associate: "Associate of", "joint venture": "Joint venture of", parent: "Parent of",
+};
+
+/** Where else the company appears here: "Subsidiary of Coal India". */
+export function pipelineLinks(c: Pick<PipelineCompany, "symbol" | "links">): { to: string; label: string; name?: string }[] {
+  return [
+    ...(c.symbol ? [{ to: `/stock/${encodeURIComponent(c.symbol)}`, label: "Share page" }] : []),
+    ...(c.links ?? []).map((l) => (l.kind === "unlisted"
+      ? { to: l.path, label: "Unlisted company page" }
+      : { to: `/stock/${encodeURIComponent(l.symbol)}`, label: GROUP_WORDS[l.role], name: shortCompanyName(l.company) })),
+  ].filter((l) => l.label && l.to.startsWith("/"));
+}
 
 export const STAGE_LABEL: Record<PipelineStage, string> = {
   drhp_filed: "DRHP filed",
@@ -65,7 +87,7 @@ export function pipelineCounts(companies: PipelineCompany[]): Record<PipelineVie
 export const isSebiUrl = (url: string) => /^https:\/\/www\.sebi\.gov\.in\//.test(url);
 
 const pipelineTable = () => supabase.from("ipo_pipeline" as never) as ReturnType<typeof supabase.from>;
-const PIPELINE_FIELDS = "key,name,stage,first_filed_on,latest_filed_on,ipo_slug,filings";
+const PIPELINE_FIELDS = "*";
 
 /** Companies whose name contains `word` (letters and digits only). */
 export async function searchPipeline(word: string): Promise<PipelineCompany[]> {

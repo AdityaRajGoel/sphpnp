@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { filterPipeline, pipelineCounts, isSebiUrl, type PipelineCompany } from "@/lib/ipo-pipeline";
+import { filterPipeline, pipelineCounts, pipelineLinks, isSebiUrl, type PipelineCompany } from "@/lib/ipo-pipeline";
 
 const company = (over: Partial<PipelineCompany>): PipelineCompany => ({
   key: "acme", name: "Acme Limited", stage: "drhp_filed", first_filed_on: "2026-05-01",
@@ -42,5 +42,16 @@ describe("isSebiUrl", () => {
     expect(isSebiUrl("https://www.sebi.gov.in/filings/public-issues/sep-2026/x_1.html")).toBe(true);
     expect(isSebiUrl("javascript:alert(1)")).toBe(false);
     expect(isSebiUrl("https://evil.example/sebi.gov.in")).toBe(false);
+  });
+});
+
+describe("pipelineLinks", () => {
+  it("opens the share page of a company that has listed, and names the listed company behind one that has not", () => {
+    expect(pipelineLinks(company({ symbol: "TENNIND", links: [] }))).toEqual([{ to: "/stock/TENNIND", label: "Share page" }]);
+    expect(pipelineLinks(company({ symbol: null, links: [{ kind: "group", symbol: "COALINDIA", company: "Coal India Limited", role: "subsidiary" }, { kind: "unlisted", path: "/unlisted-space/x" }] })))
+      .toEqual([{ to: "/stock/COALINDIA", label: "Subsidiary of", name: "Coal India" }, { to: "/unlisted-space/x", label: "Unlisted company page" }]);
+  });
+  it("has nothing to add for a row stored before the links were", () => {
+    expect(pipelineLinks(company({}))).toEqual([]);
   });
 });

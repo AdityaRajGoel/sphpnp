@@ -19,6 +19,8 @@ import WorldCuesLine from "@/components/world/WorldCuesLine";
 import MacroRegimeSection from "@/components/markets/MacroRegimeSection";
 import WorldMarketsSection from "@/components/markets/WorldMarketsSection";
 import FiiDiiCashCard from "@/components/markets/FiiDiiCashCard";
+import WeekAhead from "@/components/calendar/WeekAhead";
+import WhenNear from "@/components/ui/WhenNear";
 
 const SECTIONS = [
   { id: "regime", label: "Regime" },
@@ -28,6 +30,7 @@ const SECTIONS = [
   { id: "derivatives", label: "F&O positioning" },
   { id: "flows", label: "Flows & economy" },
   { id: "activity", label: "Activity" },
+  { id: "week", label: "Week ahead" },
 ];
 
 /**
@@ -88,6 +91,11 @@ export default function MarketPulsePage() {
           </MobileSection>
           <MobileSection id="activity" title="Market activity" summary="Most traded stocks, bulk and block deals, insider trades and surveillance">
             <ActivitySection />
+          </MobileSection>
+          <MobileSection id="week" title="The week ahead" summary="Results, dividends, IPOs and releases on the next five trading days">
+            <div id="week" className="scroll-mt-28">
+              <WhenNear className="min-h-96"><WeekAhead /></WhenNear>
+            </div>
           </MobileSection>
         </div>
         <p className="mt-12 text-xs text-muted-foreground">

@@ -1,7 +1,7 @@
 import type { createClient } from "npm:@supabase/supabase-js@2";
 import { groupMembers } from "../_shared/filing-group.ts";
 import { relatedPartyLinks, type DealFiling, type NamedCompany } from "../_shared/filing-links.ts";
-import { withoutRelatives } from "../_shared/filing-privacy.ts";
+import { couldBePerson, withoutRelatives } from "../_shared/filing-privacy.ts";
 import type { RelatedParties } from "../_shared/filing-related-parties.ts";
 import { allPages } from "../_shared/paging.ts";
 import { companyKey } from "../_shared/unlisted-sources.ts";
@@ -19,8 +19,9 @@ const MIN_SHARE_OF_STORED = 0.5;
 function refreshed(row: StoredDeals): StoredDeals | null {
   const transactions = row.data.transactions.map((t) => ({ ...t, ...withoutRelatives(t.party, t.relationship) }));
   const unchanged = transactions.every((t, i) => t.party === row.data.transactions[i].party && t.relationship === row.data.transactions[i].relationship);
-  if (unchanged && row.data.group) return null;
-  return { ...row, data: { ...row.data, transactions, group: row.data.group ?? groupMembers(transactions) } };
+  const group = row.data.group?.filter((m) => !couldBePerson(m.name)) ?? groupMembers(transactions);
+  if (unchanged && group.length === row.data.group?.length) return null;
+  return { ...row, data: { ...row.data, transactions, group } };
 }
 
 async function refreshStored(supabase: Client, rows: StoredDeals[]): Promise<number> {

@@ -1,6 +1,7 @@
 /** The stored figures behind the instrument pages, and how they read on the page. sync-world writes them each night. */
 import { supabase } from "@/integrations/supabase/client";
 import { instrumentOf } from "@/lib/market-pages";
+import { soundFrom } from "../../supabase/functions/_shared/sound-months";
 import { isYearBefore, type Company, type Facts, type Statement } from "../../supabase/functions/_shared/world-company";
 import type { Fund } from "../../supabase/functions/_shared/world-fund";
 import type { Profile } from "../../supabase/functions/_shared/world-profile";
@@ -34,11 +35,11 @@ export async function getLongRows(symbols: string[]): Promise<LongRow[]> {
   return symbols.flatMap((s) => bySymbol.get(s) ?? []);
 }
 
-export type Benchmark = LongRow & { growth: LongStats["growth"] };
+export type Benchmark = LongRow & { growth: LongStats["growth"]; as_of?: string | null };
 /** What an instrument is set beside: its market's own index, where there is one, and the Nifty 50. */
 export async function getBenchmarks(symbols: string[]): Promise<Benchmark[]> {
   const { data, error } = await table()
-    .select("symbol,name,returns:stats->returns,inr:stats->inr,years:stats->years,growth:stats->growth")
+    .select("symbol,name,returns:stats->returns,inr:stats->inr,years:stats->years,growth:stats->growth,as_of:stats->>as_of")
     .in("symbol", symbols);
   if (error) throw new Error(error.message);
   return ((data ?? []) as Omit<Benchmark, "risk" | "facts">[]).map((r) => ({ ...r, risk: null, facts: null }));
@@ -193,7 +194,7 @@ const monthsFrom = (from: string, count: number): string[] => {
 /** Several ₹1 lakh lines started again from the first month all of them have, as chart rows by month. */
 export function alignGrowth(lines: GrowthLine[]): { month: string; values: number[] }[] {
   if (lines.length === 0) return [];
-  const byMonth = lines.map((l) => new Map(monthsFrom(l.growth.from, l.growth.inr.length).map((m, i) => [m, l.growth.inr[i]])));
+  const byMonth = lines.map((l) => new Map(monthsFrom(l.growth.from, l.growth.inr.length).map((m, i): [string, number] => [m, l.growth.inr[i]]).slice(soundFrom(l.growth.inr))));
   const shared = [...byMonth[0].keys()].filter((m) => byMonth.every((x) => x.has(m)));
   return shared.map((month) => ({ month, values: byMonth.map((x) => Math.round((x.get(month)! / x.get(shared[0])!) * LAKH)) }));
 }

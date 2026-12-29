@@ -53,6 +53,7 @@ NSE results, smaller stocks - sync ran|select updated_at from sync_cursors where
 Fundamental scores|select max(computed_at) from stock_fundamental_scores|3
 Price analytics|select max(computed_at) from stock_price_analytics|4
 SAST Reg 29 disclosures|select max(disclosed_at) from nse_sast_disclosures|7
+Large holder disclosures (NSE Reg 29)|select max(filed_at) from large_holder_changes|7
 Credit ratings|select max(broadcast_at) from nse_credit_ratings|5
 NSE announcements - symbol filled|select max(published_at) from nse_announcements where symbol is not null|4
 ETF board (NSE)|select max(updated_at) from nse_etfs|4
@@ -99,6 +100,7 @@ FII/DII flows (NSE)|select max(activity_date) from market_flows|4
 FII derivatives stats|select max(trade_date) from fii_derivatives_daily|4
 Participant OI|select max(trade_date) from participant_oi_daily|4
 Market breadth|select max(trade_date) from market_breadth_daily|4
+Daily market page|select max(trade_date) from daily_editions|4
 Currency options (NSE)|select max(trade_date) from cd_options_daily|4
 Legacy bhavcopy (sync-bhavcopy)|select max(trade_date) from bhavcopy_eod|4
 52-week levels|select max(as_of) from week52_levels|4

@@ -39,6 +39,15 @@ describe("mergeUniverse", () => {
     expect(u.find((s) => s.symbol === "BAJAJ-AUTO")?.name).toBe("Bajaj Auto");
   });
 
+  it("files a warship builder under Defence although NSE calls it Capital Goods", () => {
+    const u = mergeUniverse(curated, [
+      { symbol: "GRSE", company: "Garden Reach Shipbuilders & Engineers Ltd.", industry: "Capital Goods" },
+      { symbol: "TITAGARH", company: "Titagarh Rail Systems Ltd.", industry: "Capital Goods" },
+    ]);
+    expect(u.find((s) => s.symbol === "GRSE")?.sector).toBe("Defence");
+    expect(u.find((s) => s.symbol === "TITAGARH")?.sector).toBe("Infra");
+  });
+
   it("drops symbols NSE could never have issued", () => {
     expect(mergeUniverse(curated, constituents).some((s) => s.symbol.includes(" "))).toBe(false);
   });

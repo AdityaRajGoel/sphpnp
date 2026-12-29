@@ -74,6 +74,15 @@ export function calendarYearReturns(navs: readonly NavPoint[]): Map<number, numb
 
 const cutAtWord = (text: string, max: number): string => (text.length <= max ? text : text.slice(0, max + 1).replace(/\s+\S*$/, ""));
 
+/** "Large Cap fund", but "Index fund" and "Gold ETF": some categories already say what they are. */
+export const categoryFund = (category: string): string =>
+  /funds$/i.test(category) ? category.slice(0, -1) : /ETFs$/.test(category) ? category.slice(0, -1) : `${category} fund`;
+
+export function otherFunds(category: string): string {
+  const many = `${categoryFund(category)}s`;
+  return many.startsWith("Other ") ? `${many} like this` : `Other ${many}`;
+}
+
 export function fundTitle(name: string): string {
   return [`${name}: NAV, Returns & Category Median`, `${name}: NAV and Returns`, `${name}: NAV`, name].find((t) => t.length <= TITLE_MAX) ?? cutAtWord(name, TITLE_MAX);
 }
@@ -86,7 +95,7 @@ export function fundDescription(fund: Fund): string {
   const parts = [
     `${fund.name}: NAV ${navText(row.nav)} on ${shortDate(row.nav_date)}`,
     row.ret_3y !== null ? `, ${signedPercent(row.ret_3y)} a year over three years` : row.ret_1y !== null ? `, ${signedPercent(row.ret_1y)} in a year` : "",
-    `. ${fund.category} fund, set beside its category.`,
+    `. ${categoryFund(fund.category)}, set beside its category.`,
   ];
   const full = parts.join("");
   return full.length <= DESCRIPTION_MAX ? full : `${parts[0]}${parts[1]}.`.slice(0, DESCRIPTION_MAX);

@@ -84,7 +84,7 @@ const TickerRow = ({ items, direction = "left", bgClass = "bg-brand-charcoal", t
   const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
-    <div className={`${bgClass} ${textClass} py-1 md:py-1.5 overflow-hidden whitespace-nowrap relative border-b border-black/5 dark:border-white/5`}>
+    <div className={`print:hidden ${bgClass} ${textClass} py-1 md:py-1.5 overflow-hidden whitespace-nowrap relative border-b border-black/5 dark:border-white/5`}>
       {/* Edge fades. They were solid 64px blocks in the light-theme navy, so they
           hid prices outright and showed as two off-colour slabs in dark mode. */}
       <div aria-hidden className="absolute left-0 top-0 bottom-0 w-10 z-10 pointer-events-none bg-gradient-to-r from-[#1a1f2e] dark:from-brand-charcoal to-transparent" />
@@ -240,7 +240,7 @@ const StockTicker = () => {
   // states now fill the same box.
   // Hidden on phones: they already get the index strip above the header.
   return (
-    <div className="on-dark border-b border-[#1a1f2e]/20 dark:border-brand-orange/20 bg-[#1a1f2e] dark:bg-brand-charcoal relative h-9 max-md:hidden md:h-[78px] overflow-hidden">
+    <div className="on-dark print:hidden border-b border-[#1a1f2e]/20 dark:border-brand-orange/20 bg-[#1a1f2e] dark:bg-brand-charcoal relative h-9 max-md:hidden md:h-[78px] overflow-hidden">
       {loading ? (
         <TickerSkeleton rows={isMobile ? 1 : 2} />
       ) : (

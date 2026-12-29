@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventHeadline, inTopic, orderYear, partiesOf, type StoredEvent } from "@/lib/company-events";
+import { eventHeadline, eventLabel, inTopic, orderYear, partiesOf, type StoredEvent } from "@/lib/company-events";
 import { linesOfBusiness, mergeGroup, reachOf, tradeShares } from "@/lib/company-business";
 import type { Business } from "../../supabase/functions/_shared/filing-business";
 import type { Sustainability } from "../../supabase/functions/_shared/filing-sustainability";
@@ -7,6 +7,13 @@ import type { Sustainability } from "../../supabase/functions/_shared/filing-sus
 const event = (over: Partial<StoredEvent>): StoredEvent => ({
   event_key: Math.random().toString(), symbol: "NBCC", company: "NBCC (India) Limited", kind: "order", event_date: "2026-12-01", filed_at: "2026-12-01T10:00:00Z",
   party: null, party_symbol: null, country: null, abroad: null, amount: null, pct: null, title: null, detail: null, timeline: null, is_update: false, extra: {}, source_url: "https://nsearchives.nseindia.com/x.xml", ...over,
+});
+
+describe("a plant that has not opened yet", () => {
+  it("is expected to start, not started, when the notice gives a later date", () => {
+    expect(eventLabel(event({ kind: "started", event_date: "2027-03-31", filed_at: "2026-12-23T13:13:23+00:00" }))).toBe("Expected to start");
+    expect(eventLabel(event({ kind: "started", event_date: "2026-12-23", filed_at: "2026-12-23T13:13:23+00:00" }))).toBe("Started operating");
+  });
 });
 
 describe("partiesOf", () => {

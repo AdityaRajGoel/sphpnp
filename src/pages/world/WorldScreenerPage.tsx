@@ -50,7 +50,7 @@ export default function WorldScreenerPage() {
       faq={faq}
     >
       <StockScreener key={market?.slug ?? "world"} market={market} />
-      {market && <MarketDepth key={market.slug} market={market} />}
+      {market && <MarketDepth key={`${market.slug}-depth`} market={market} />}
     </WorldPage>
   );
 }

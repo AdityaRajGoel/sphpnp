@@ -5,7 +5,7 @@
  */
 import { CURRENCIES, type LiveRate } from "./currency-list.ts";
 import type { ItemKind, MarketItem } from "./market-catalog.ts";
-import { chartPoints, fxSymbol, inDollars, type DailyPoint } from "./world-markets.ts";
+import { chartPoints, fxSymbol, inDollars, withoutSpikes, type DailyPoint } from "./world-markets.ts";
 
 export type Returns = { day: number | null; week: number | null; month: number | null; quarter: number | null; year: number | null };
 export type MarketRow = Returns & {
@@ -113,7 +113,7 @@ export type FxSeries = { unitsPerDollar: DailyPoint[] | null; usdInr: DailyPoint
  */
 export function marketRow(item: MarketItem, raw: unknown, fx: FxSeries | null, now: number = Date.now(), sessions: Sessions = SESSIONS): MarketRow | null {
   const { points: all, currency } = chartPoints(raw);
-  const points = usable(all);
+  const points = withoutSpikes(usable(all));
   const last = points[points.length - 1];
   if (!last || now - Date.parse(`${last.date}T00:00:00Z`) > MAX_QUOTE_AGE_DAYS * DAY_MS) return null;
 

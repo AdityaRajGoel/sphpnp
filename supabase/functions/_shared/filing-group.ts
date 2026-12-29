@@ -4,6 +4,8 @@
  * holding company"), so only wordings that state the link to the company itself are taken; a
  * fellow subsidiary or a promoter's firm is the group's business, not this company's.
  */
+import { couldBePerson } from "./filing-privacy.ts";
+
 export type GroupRole = "parent" | "subsidiary" | "associate" | "joint_venture";
 export type GroupMember = { name: string; role: GroupRole };
 export type GroupDeal = { party: string; relationship: string | null; entity: string | null };
@@ -35,7 +37,7 @@ export function groupMembers(deals: readonly GroupDeal[]): GroupMember[] {
   const members = new Map<string, GroupMember>();
   const add = (name: string, role: GroupRole) => {
     const key = memberKey(name);
-    if (key && !members.has(key)) members.set(key, { name: name.trim(), role });
+    if (key && !members.has(key) && !couldBePerson(name)) members.set(key, { name: name.trim(), role });
   };
   for (const deal of deals.filter((d) => d.entity === null)) {
     const role = groupRole(deal.relationship);

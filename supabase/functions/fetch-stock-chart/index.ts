@@ -15,6 +15,7 @@ const INTERVAL_MAP: Record<ChartRange, string> = {
   "6mo": "1d",
   "1y": "1wk",
   "5y": "1mo",
+  "5yw": "1wk",
 };
 
 Deno.serve(async (req) => {

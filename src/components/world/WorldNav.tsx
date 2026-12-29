@@ -14,6 +14,8 @@ export const WORLD_TABS: Tab[] = [
   { label: "Economies", href: `${WORLD_HREF}/economy` },
   { label: "Compare countries", href: `${WORLD_HREF}/compare` },
   { label: "Compare companies", href: `${WORLD_HREF}/compare-companies` },
+  { label: "Moves together", href: `${WORLD_HREF}/moves-together` },
+  { label: "Indian shares abroad", href: `${WORLD_HREF}/indian-shares-abroad` },
   { label: "Invest from India", href: `${WORLD_HREF}/invest` },
 ];
 

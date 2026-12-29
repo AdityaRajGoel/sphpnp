@@ -11,7 +11,7 @@ import { npsFunds, npsPath, type NpsRow } from "./nps-text.ts";
 import { KIND_NAME, trustPath } from "./trust-text.ts";
 import { matchKey } from "./unlisted-sources.ts";
 
-export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "pension" | "trust" | "ipo" | "unlisted" | "director";
+export type SiteKind = "stock" | "fund" | "fund_category" | "etf" | "foreign" | "market" | "index" | "gold_bond" | "pension" | "trust" | "ipo" | "unlisted" | "director" | "bond";
 export type SiteEntry = { kind: SiteKind; code: string; name: string; name_key: string; code_key: string; detail: string | null; path: string; size: number | null };
 
 /** "M&M" -> "m and m", "HDFC Bank Limited" -> "hdfc bank": the plain words two spellings of a name share. */
@@ -27,6 +27,8 @@ export type SiteSources = {
   /** Foreign indices, commodities, currencies, bonds and coins: name and the page the catalog gives them. */
   markets: { symbol: string; market: string; name: string; path: string }[];
   indices: string[];
+  /** Companies and others whose bonds are listed, one row each (view nse_bond_issuers). */
+  bonds: { issuer: string; bonds: number }[];
   etfs: { symbol: string; name: string | null; tracks: string | null; value: number | null }[];
   goldBonds: { symbol: string }[];
   pensions: NpsRow[];
@@ -48,6 +50,15 @@ const indexPage = (name: string): string => {
   return INDEX_PAGES.has(slug) ? `/indices/${slug}` : "/indices";
 };
 const marketName = (slug: string): string => marketBySlug(slug)?.label ?? slug;
+
+/** The company bond list searched for one issuer. It drops brackets and the like from a search, so the words stop before one. */
+export const bondSearchPath = (issuer: string): string => `/bonds/company?q=${encodeURIComponent(issuer.split(/[,()*%\\"]/)[0].trim())}`;
+
+const bondEntry = ({ issuer, bonds }: SiteSources["bonds"][number]): SiteEntry => {
+  const key = nameKey(issuer);
+  // "hdfc bank bonds" has to find it, so the word is part of what is looked up. Never the bare name: that is the share's.
+  return { ...entry("bond", key.replace(/ /g, "-"), issuer, bondSearchPath(issuer), `${bonds} company bond${bonds === 1 ? "" : "s"} on NSE`), name_key: `${key} bonds ncd`, code_key: `${key} bonds ncd` };
+};
 
 const entry = (kind: SiteKind, code: string, name: string, path: string, detail: string | null, size: number | null = null): SiteEntry =>
   ({ kind, code, name: name.replace(/\s+/g, " ").trim(), name_key: nameKey(name), code_key: nameKey(code), detail, path, size });
@@ -77,6 +88,7 @@ export function siteEntries(s: SiteSources): SiteEntry[] {
     ...npsFunds(s.pensions).map((f) => entry("pension", f.plans[0].scheme_id, f.name, npsPath(f.slug), "Pension fund scheme")),
     ...s.ipos.map((x) => entry("ipo", x.slug, x.name, `/ipo/${x.slug}`, x.board === "sme" ? "SME IPO" : "IPO")),
     ...s.directors.map((x) => entry("director", x.slug, x.name, directorPath(x.slug), x.boards > 1 ? `Director, ${x.boards} listed boards` : `Director, ${plainCompany(x.company ?? "a listed company")}`)),
+    ...s.bonds.map(bondEntry),
     // A company that has since listed has its own stock page.
     ...s.unlisted.filter((name) => !listed.has(nameKey(name))).flatMap((name) => { const key = matchKey(name); return SLUG.test(key) ? [entry("unlisted", key, name, `/unlisted-space/${key}`, "Unlisted company")] : []; }),
   ];
@@ -138,7 +150,7 @@ const WELL_KNOWN = 5_000;
 const HINTS: [RegExp, SiteKind[]][] = [
   [/\b(mutual )?funds?\b|\bnav\b|\bsip\b|\b(direct|regular) plan\b/i, ["fund", "fund_category"]], [/\betfs?\b/i, ["etf"]], [/\bnps\b|\bpension\b/i, ["pension"]], [/\breits?\b|\binvits?\b/i, ["trust"]], [/\bipos?\b|allotment|listing/i, ["ipo"]], [/\bunlisted\b|pre-?ipo/i, ["unlisted"]], [/\bsgb\b|gold bonds?/i, ["gold_bond"]],
 ];
-const ORDER: SiteKind[] = ["stock", "trust", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "pension", "gold_bond", "director"];
+const ORDER: SiteKind[] = ["stock", "trust", "index", "market", "foreign", "fund_category", "fund", "ipo", "unlisted", "etf", "pension", "gold_bond", "director", "bond"];
 
 /** The things a question names, in the order it names them: the longest names win, and no word is used twice. */
 export function pickMatches(question: string, rows: readonly SiteMatch[], limit = 4): SiteMatch[] {

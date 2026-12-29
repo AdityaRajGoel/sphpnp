@@ -40,6 +40,9 @@ const INDUSTRY_SECTOR: Record<string, string> = {
   "Utilities": "Infra",
 };
 
+/** Makers of warships, radars and military electronics that NSE files under "Capital Goods" with every other engineer. */
+const DEFENCE_MAKERS = new Set(["GRSE", "DATAPATTNS", "ASTRAMICRO", "PARAS", "ZENTEC"]);
+
 /** NSE files banks, insurers and lenders alike under "Financial Services"; the name tells them apart. */
 export function sectorFor(industry: string | null, company: string | null): string {
   if (industry === "Financial Services") {
@@ -62,7 +65,7 @@ export function mergeUniverse(curated: UniverseStock[], constituents: IndexConst
     const symbol = c.symbol?.trim().toUpperCase();
     if (!symbol || !VALID_SYMBOL.test(symbol) || seen.has(symbol)) continue;
     seen.add(symbol);
-    added.push({ symbol, yahoo: `${symbol}.NS`, name: cleanName(c.company, symbol), sector: sectorFor(c.industry, c.company) });
+    added.push({ symbol, yahoo: `${symbol}.NS`, name: cleanName(c.company, symbol), sector: DEFENCE_MAKERS.has(symbol) ? "Defence" : sectorFor(c.industry, c.company) });
   }
   return [...curated, ...added];
 }

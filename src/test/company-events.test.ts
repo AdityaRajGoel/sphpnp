@@ -45,6 +45,11 @@ describe("partyName", () => {
   });
   it("keeps a company or an authority", () => {
     expect(partyName("M/s. Hindalco Industries Limited")).toBe("Hindalco Industries Limited");
+    expect(partyName("Cemindia Projects Limited (formerly ITD Cementation India Limited). Order to be executed under the EPC contracts")).toBe("Cemindia Projects Limited (formerly ITD Cementation India Limited)");
+    expect(partyName("Daulatram Engineering Services Ltd. Having office at 10/2, NH-12 Simrai")).toBe("Daulatram Engineering Services Ltd.");
+    expect(partyName("K. Raheja Corp Real Estate Pvt Ltd")).toBe("K. Raheja Corp Real Estate Pvt Ltd");
+    expect(partyName("The Purchase Orders have been received from various approved vendors of Prestige Group.")).toBeNull();
+    expect(partyName("Entity/ Organization (This is information is classified and protected from disclosure)")).toBeNull();
     expect(partyName("International Finance Corporation")).toBe("International Finance Corporation");
     expect(partyName("Hindustan Aeronautics Limited")).toBe("Hindustan Aeronautics Limited");
     expect(partyName("National Highways Authority of India")).toBe("National Highways Authority of India");

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
+import FollowsIndex from "@/components/links/FollowsIndex";
 import FundNavChart from "@/components/mutual-funds/FundNavChart";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,10 @@ import { maxDrawdown, volatility } from "@/lib/commodity-research";
 import { isCrawler } from "@/lib/crawler";
 import { plainNumber, signedNumber, signedPercent } from "@/lib/format-market";
 import {
-  calendarYearReturns, comparable, compareWithCategory, fundDescription, fundPath, fundTitle, isEtf, loadFund, navCloses, navText, pageOf,
+  calendarYearReturns, categoryFund, comparable, compareWithCategory, fundDescription, fundPath, fundTitle, isEtf, loadFund, navCloses, navText, otherFunds, pageOf,
   type Fund, type FundRow,
 } from "@/lib/fund-page";
+import { INDEX_FUND_CATEGORIES, indexOfFundName } from "@/lib/index-followers";
 import { shortDate } from "@/lib/market-data";
 import { cleanFundName, getFundHistory } from "@/lib/mutual-funds";
 import { isPrerender } from "@/lib/prerender";
@@ -33,7 +35,7 @@ const TRAIL = [{ name: "Mutual funds", url: "/mutual-funds" }];
 
 const faqOf = (fund: Fund) => [
   { q: "How are the returns worked out?", a: "From NAVs alone: the change in NAV up to a year, and the compound yearly rate over three and five years. They are before tax and exit load, and after the fund's own costs, which the NAV already carries." },
-  { q: "What is the category median?", a: `The middle return when every ${fund.category} fund with a record that long is put in order. Half did better and half did worse. Direct plans are compared with direct plans only, because regular plans cost more.` },
+  { q: "What is the category median?", a: `The middle return when every ${categoryFund(fund.category)} with a record that long is put in order. Half did better and half did worse. Direct plans are compared with direct plans only, because regular plans cost more.` },
   { q: "Why do the direct and regular plans have different NAVs?", a: "They hold the same portfolio. The regular plan also pays the distributor's commission out of the fund, so its NAV grows more slowly." },
   { q: "Can I buy this fund through Rajat Finance?", a: "No. Rajat Finance is not an AMFI-registered mutual fund distributor. This page is for research only." },
 ];
@@ -105,10 +107,10 @@ function PeerTable({ own, peers }: { own: FundRow; peers: FundRow[] }) {
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="peers" className="mt-10">
-      <SectionHeading id="peers" title={`Other ${own.fund_category} funds`} subtitle="In alphabetical order, with the same measures." />
+      <SectionHeading id="peers" title={otherFunds(own.fund_category)} subtitle="In alphabetical order, with the same measures." />
       <Card className="mt-4 overflow-x-auto p-0">
         <table ref={ref} className="stack-table w-full text-sm">
-          <caption className="sr-only">Other {own.fund_category} funds</caption>
+          <caption className="sr-only">{otherFunds(own.fund_category)}</caption>
           <thead className="bg-muted/40 text-xs text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 text-left font-medium">Fund</th>
               {["1 year", "3 years p.a.", "5 years p.a."].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-right font-medium">{h}</th>)}</tr>
@@ -183,7 +185,7 @@ export default function MutualFundPage() {
   return (
     <DataPageShell
       path={fundPath(slug)} seoTitle={fundTitle(fund.name)} seoDescription={fundDescription(fund)} title={fund.name} crumb={fund.name} trail={TRAIL} faq={faqOf(fund)}
-      description={`${[fund.amc, `${fund.category} fund`].filter(Boolean).join(" · ")}. NAV, returns beside its category, and how it has moved.`}
+      description={`${[fund.amc, categoryFund(fund.category)].filter(Boolean).join(" · ")}. NAV, returns beside its category, and how it has moved.`}
     >
       <div data-list-state="ready">
         {fund.direct && fund.regular && !etf && (
@@ -195,9 +197,10 @@ export default function MutualFundPage() {
           { label: "NAV", value: navText(own.nav), note: shortDate(own.nav_date) },
           { label: "1 year", value: signedPercent(own.ret_1y) }, { label: "3 years p.a.", value: signedPercent(own.ret_3y) }, { label: "5 years p.a.", value: signedPercent(own.ret_5y) },
         ]} />
+        {INDEX_FUND_CATEGORIES.includes(fund.category) && <FollowsIndex indexName={indexOfFundName(own.scheme_name, fund.amc)} />}
 
         <section aria-labelledby="against" className="mt-10">
-          <SectionHeading id="against" title="Beside its category" subtitle={`Every ${fund.category} fund${etf ? "" : `'s ${own.plan} plan`} with a record that long.`} />
+          <SectionHeading id="against" title="Beside its category" subtitle={`Every ${categoryFund(fund.category)}${etf ? "" : `'s ${own.plan} plan`} with a record that long.`} />
           <div className="mt-4"><CategoryTable own={own} peers={query.data!.peers} category={fund.category} /></div>
           <p className="mt-2 text-xs text-muted-foreground"><AutoTerm>Place counts from the highest return down, and describes the past only.</AutoTerm></p>
         </section>

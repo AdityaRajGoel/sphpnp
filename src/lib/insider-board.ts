@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { allPages } from "../../supabase/functions/_shared/paging";
 
 /** One open-market insider trade, as the board needs it. */
-export type BoardTrade = { symbol: string; category: string | null; transaction: string; mode: string | null; value: number | null };
+export type BoardTrade = { symbol: string; category: string | null; transaction: string; mode: string | null; value: number | null; traded_to?: string | null };
 
 export type InsiderNet = { symbol: string; bought: number; sold: number; net: number; promoterNet: number; trades: number };
 
@@ -39,7 +39,7 @@ export async function recentInsiderTrades(days = 30): Promise<BoardTrade[]> {
   // Paged: a busy month passes the 1,000 rows one answer carries (1,083 in December 2026).
   return allPages<BoardTrade>((from, to) => (supabase
     .from("nse_insider_trades" as never) as ReturnType<typeof supabase.from>)
-    .select("symbol, category, transaction, mode, value")
+    .select("symbol, category, transaction, mode, value, traded_to")
     .gte("traded_to", since)
     .in("transaction", ["buy", "sell"])
     .ilike("mode", "market%")

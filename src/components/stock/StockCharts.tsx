@@ -26,6 +26,9 @@ type Props = {
   source: string;
 };
 
+/** Below this a figure rounded to a whole crore is more than 1% out, too coarse for a percentage. */
+const EXACT_FROM_CRORE = 50;
+
 // Series colours are the validated --chart-* steps (see markets/chart-kit):
 // revenue the blue, profit the green, a loss the theme's red, and anything a
 // second panel carries the orange. Equity and debt are two series, not good and
@@ -163,7 +166,10 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
   const yoy = (key: "revenue" | "profit") => {
     const now = latestQ?.[key] ?? null;
     const then = yearAgoQ?.[key] ?? null;
-    return now === null || then === null || then <= 0 ? null : (now / then - 1) * 100;
+    if (now === null || then === null || then <= 0) return null;
+    // Whole crores: 14 against 17 reads as -17.6% when the filing, to the rupee, says -21.4%.
+    const rounded = Number.isInteger(now) && Number.isInteger(then) && then < EXACT_FROM_CRORE;
+    return rounded ? null : (now / then - 1) * 100;
   };
   const stats = [
     { label: "Revenue 3Y CAGR", value: cagr(annual, "revenue", 3), growth: true },

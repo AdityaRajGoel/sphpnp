@@ -43,7 +43,7 @@ export const MOVER_LISTS: MoverListConfig[] = [
   {
     slug: "volume-shockers", kind: "volume_gainers", label: "Volume shockers", title: "Volume shockers on NSE today",
     seoTitle: "Volume Shockers Today: NSE Stocks With Volume Spikes", lead: "NSE volume shockers",
-    description: "NSE stocks trading far more shares than usual today, measured against their one-week average volume.",
+    description: "NSE stocks trading far more shares than usual today, measured against NSE's one-week average. That average counts the day itself, so the figure stays below 5 times.",
     columns: ["volume", "volume_vs_week", "value"],
   },
   {

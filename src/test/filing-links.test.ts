@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { groupMembers, groupRole } from "../../supabase/functions/_shared/filing-group";
 import { companyIndex, relatedPartyLinks } from "../../supabase/functions/_shared/filing-links";
-import { RELATIVE, withoutRelatives } from "../../supabase/functions/_shared/filing-privacy";
+import { RELATIVE, couldBePerson, withoutRelatives } from "../../supabase/functions/_shared/filing-privacy";
 import type { RelatedPartyDeal } from "../../supabase/functions/_shared/filing-related-parties";
 
 /** Relationship wordings and names below are as filed for the half year to September 2026, except people's names. */
@@ -121,4 +121,12 @@ describe("family members who are not called a relative", () => {
     kept("Rainbow Children's Foundation", "Enterprises where key managerial personnel along with their relatives exercise significant influence");
     kept("Laxmi Stone", "Enterprises over which KMP and/or Relatives of KMP are able to exercise significant Influence");
   });
+});
+
+describe("couldBePerson", () => {
+  it.each(["Mr. A Example", "Shri. Example Kumar", "Mrs.Jane Roe", "Lt. Gen. John Example Roe", "B C Roe", "JANE K ROE", "Others", "0"])("takes %s out of a group list", (name) => expect(couldBePerson(name)).toBe(true));
+  it.each([
+    "Acme Limited", "ACME PRIVATE LIMTIED", "Siemens AG", "AB SKF", "Pininfarina S.p.A.", "Fluido Slovakia s.r.o", "GuideVision Polska SP. Z O.O.", "Sharda De Mexico S. De RL DE CV", "Anupam Japan GK",
+    "Berger Paints Bahrain W.L.L.", "Jio Estonia OÜ", "NBCC R.K. Milen (AOP)", "Dr. Reddy's And Nestle Health Science", "Indian Railways", "M/s Gravita Infotech", "Alcad", "KPI Green Energy", "Endoks Enerji Anonim Sirketi", "Shree Shantinagar Venture",
+  ])("keeps %s", (name) => expect(couldBePerson(name)).toBe(false));
 });

@@ -90,7 +90,7 @@ export const UNIT_SLIP = 50;
 const HUNDREDTHS = 100;
 /** How far a mended close may still stand from the next one, over a day or a month. */
 const MENDED_WITHIN = 2;
-const timesApart = (a: number, b: number) => Math.max(a / b, b / a);
+export const timesApart = (a: number, b: number) => Math.max(a / b, b / a);
 
 /**
  * Closes in the unit of the newest one, oldest first. Yahoo sent Tel Aviv in shekels until May 2026 and in
@@ -108,6 +108,27 @@ export function inOneUnit(points: DailyPoint[]): DailyPoint[] {
     next = close;
   }
   return kept.reverse();
+}
+
+/** A false spike: this many times away from the day before, over at most this many sessions, and back to within this of it. */
+export const SPIKE_TIMES = 2.5;
+const SPIKE_SESSIONS = 3;
+const BACK_WITHIN = 1.3;
+
+/**
+ * Daily closes without a short run at a level the share never traded at. Yahoo gave Nomura's TOPIX fund a tenth of
+ * its price on 30 and 31 March 2026, which read as a 948% day. For daily closes only: months can really move so far.
+ */
+export function withoutSpikes(points: DailyPoint[]): DailyPoint[] {
+  const kept: DailyPoint[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const before = kept.at(-1)?.close;
+    const away = before !== undefined && timesApart(points[i].close, before) > SPIKE_TIMES;
+    const back = away ? points.slice(i + 1, i + 1 + SPIKE_SESSIONS).findIndex((p) => timesApart(p.close, before) < BACK_WITHIN) : -1;
+    if (back >= 0) i += back;
+    else kept.push(points[i]);
+  }
+  return kept;
 }
 
 /** A volume ratio needs this many earlier sessions with volume to average over. */
@@ -189,15 +210,22 @@ function dateReader(timeZone: string | undefined): (seconds: number) => string {
   }
 }
 
-/** The dated closes in a Yahoo chart response, oldest first. */
+/**
+ * The dated closes in a Yahoo chart response, oldest first. For a day or so after an Asian session
+ * Yahoo sends its bar without a close, while the header of the same answer has the closing price:
+ * without it the Nifty and the Nikkei stood one session behind (30 Dec 2026).
+ */
 export function chartPoints(raw: unknown): { points: DailyPoint[]; currency: string | null } {
   const result = (raw as { chart?: { result?: unknown[] } })?.chart?.result?.[0] as
-    | { meta?: { currency?: string; exchangeTimezoneName?: string }; timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[]; volume?: (number | null)[] }[] } }
+    | { meta?: { currency?: string; exchangeTimezoneName?: string; regularMarketPrice?: number; regularMarketTime?: number }; timestamp?: number[]; indicators?: { quote?: { close?: (number | null)[]; volume?: (number | null)[] }[] } }
     | undefined;
   const quote = result?.indicators?.quote?.[0];
   const dateOf = dateReader(result?.meta?.exchangeTimezoneName);
-  const points = (result?.timestamp ?? []).flatMap((t, i) => {
-    const close = quote?.close?.[i];
+  const times = result?.timestamp ?? [];
+  const { regularMarketPrice: price, regularMarketTime: at } = result?.meta ?? {};
+  const latest = typeof price === "number" && price > 0 && typeof at === "number" && times.length > 0 && dateOf(at) === dateOf(times[times.length - 1]) ? price : null;
+  const points = times.flatMap((t, i) => {
+    const close = quote?.close?.[i] ?? (i === times.length - 1 ? latest : null);
     return typeof close === "number"
       ? [{ date: dateOf(t), close, volume: quote?.volume?.[i] ?? null }]
       : [];

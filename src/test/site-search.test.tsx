@@ -35,6 +35,17 @@ describe("looking names up", () => {
   it("brings the company a nickname stands for first, once, with what the letters also fit", async () => {
     expect((await searchNames("SBI")).map((h) => h.code)).toEqual(["SBIN", "SBILIFE", "sbi-large-cap-fund"]);
   });
+  it("looks for the name alone when nothing fits the name with a topic after it", async () => {
+    expect((await searchNames("infosys results")).map((h) => h.code)).toEqual(["INFY"]);
+    expect((await searchNames("SBI share price")).map((h) => h.code)).toEqual(["SBIN", "SBILIFE", "sbi-large-cap-fund"]);
+    expect((await searchNames("infosys q3 results 2026")).map((h) => h.code)).toEqual(["INFY"]);
+  });
+  it("leaves a name that fits as typed, and a topic with no name before it", async () => {
+    ANSWERS["sbi stock"] = [hit({ code: "X", name: "SBI Stock Fund" })];
+    expect((await searchNames("sbi stock")).map((h) => h.code)).toEqual(["X"]);
+    expect(await searchNames("share price")).toEqual([]);
+    expect(await searchNames("nobody limited")).toEqual([]);
+  });
   it("does not ask for a single letter", async () => {
     expect(await searchNames("t")).toEqual([]);
     expect(rpc).not.toHaveBeenCalled();

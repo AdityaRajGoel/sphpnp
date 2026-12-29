@@ -700,6 +700,11 @@ input[type="range"]::-moz-range-thumb {
     animation: none !important;
     transition: none !important;
   }
+
+  /* On paper: the page itself, without the site's header, footer and floating buttons, which printed on every sheet. */
+  header[role="banner"], body footer, nav, .fixed { display: none !important; }
+  tr, li { break-inside: avoid; }
+  h1, h2, h3, caption, thead { break-after: avoid; }
 }
 
 /* Phones: a wide data table reads as one card per row instead of scrolling

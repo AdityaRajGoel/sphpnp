@@ -4,6 +4,7 @@ import { findPages, pagesForQuestion, SITE_PAGES } from "../../supabase/function
 import { megaMenuItems, menuLinks } from "@/components/header/megaMenuData";
 import { LEARN_SLUGS } from "@/data/learnContent";
 import { marketBySlug } from "../../supabase/functions/_shared/market-catalog";
+import { themeRoutes } from "../../scripts/lib/theme-routes.mjs";
 import { MARKET_MOVER_ROUTES } from "../../scripts/lib/market-list-routes.mjs";
 
 const paths = SITE_PAGES.map((p) => p.path);
@@ -26,7 +27,8 @@ describe("the list of the site's pages", () => {
     const exists = (path: string) => routes.includes(path)
       || (path.startsWith("/learn/") && LEARN_SLUGS.includes(path.slice(7)))
       || (path.startsWith("/global-markets/") && !!marketBySlug(path.slice(16)))
-      || (MARKET_MOVER_ROUTES as string[]).includes(path);
+      || (MARKET_MOVER_ROUTES as string[]).includes(path)
+      || themeRoutes().includes(path);
     expect(paths.filter((p) => !exists(p))).toEqual([]);
   });
 });

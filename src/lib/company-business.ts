@@ -1,5 +1,6 @@
 import type { GroupMember } from "../../supabase/functions/_shared/filing-group";
 import { memberKey } from "../../supabase/functions/_shared/filing-group";
+import { couldBePerson } from "../../supabase/functions/_shared/filing-privacy";
 import type { Business, Holding, YearPair } from "../../supabase/functions/_shared/filing-business";
 import type { Sustainability } from "../../supabase/functions/_shared/filing-sustainability";
 
@@ -10,7 +11,8 @@ export function mergeGroup(members: readonly GroupMember[], holdings: readonly H
   const stakes = new Map(holdings.map((h) => [memberKey(h.name), h]));
   const known = new Set(members.map((m) => memberKey(m.name)));
   const more = holdings.flatMap((h): GroupCompany[] => (h.role && !known.has(memberKey(h.name)) ? [{ name: h.name, role: h.role, pct: h.pct }] : []));
-  return [...members.map((m) => ({ ...m, pct: stakes.get(memberKey(m.name))?.pct ?? null })), ...more];
+  // Rows stored before the job left people out still carry them.
+  return [...members.map((m) => ({ ...m, pct: stakes.get(memberKey(m.name))?.pct ?? null })), ...more].filter((m) => !couldBePerson(m.name));
 }
 
 export type LineOfBusiness = Business["activities"][number];

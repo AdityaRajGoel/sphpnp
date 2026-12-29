@@ -20,6 +20,10 @@ describe("month closes", () => {
     const closes = monthCloses([point("2026-11-01", 90), point("2026-12-01", 95)], [point("2026-12-24", 99)]);
     expect([...closes]).toEqual([["2026-11", 90], ["2026-12", 99]]);
   });
+  it("takes a month's close from its last day when the monthly bar is nowhere near it", () => {
+    const closes = monthCloses([point("2026-10-01", 380), point("2026-11-01", 37.2), point("2026-12-01", 389)], [point("2026-11-28", 377), point("2026-12-24", 390)]);
+    expect([...closes.values()]).toEqual([380, 377, 390]);
+  });
   it("puts a price sent in hundredths into the unit of the rest, and every price from before a change of units", () => {
     expect([...monthCloses([point("2026-09-01", 100), point("2026-10-01", 1.02), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()]).toEqual([100, 102, 104, 105]);
     expect([...monthCloses([point("2026-09-01", 1), point("2026-10-01", 1.1), point("2026-11-01", 104)], [point("2026-12-24", 105)]).values()].map((c) => Number(c.toFixed(2)))).toEqual([100, 110, 104, 105]);
@@ -71,6 +75,13 @@ describe("rupees", () => {
     const broken = new Map([["2010-01", 5], ...months(Array.from({ length: 41 }, () => 100))]);
     expect(growthOfLakh(broken)!.from).toBe("2023-08");
     expect(growthOfLakh(months([1, 2, 3]))).toBeNull();
+  });
+  it("follows a rate against the rupee by its own closes", () => {
+    const monthly = Array.from({ length: 40 }, (_, i) => ({ date: new Date(Date.UTC(2023, i, 1)).toISOString().slice(0, 10), close: 80 + i, volume: null }));
+    const daily = [{ date: "2026-04-28", close: 118, volume: null }, { date: "2026-04-29", close: 119, volume: null }];
+    const input = { kind: "rate" as const, currency: "INR", daily, monthly, rupees: null, home: null, nifty: null };
+    expect(longStats({ ...input, quotedInRupees: true })?.growth).toMatchObject({ from: "2023-01", inr: expect.arrayContaining([100_000]) });
+    expect(longStats(input)?.growth).toBeNull();
   });
   it("has no rupee view for a gauge", () => {
     const stats = longStats(input({ kind: "gauge", rupees: { daily: daily([1, 2]), unitsPerDollar: null, usdInr: months([80, 81]) } }))!;

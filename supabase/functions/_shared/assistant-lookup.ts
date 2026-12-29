@@ -72,7 +72,7 @@ export function categoryFact(category: string, rows: readonly FundRow[]): string
     const value = median(funds.map((f) => f[key]).filter(has).map(Number));
     return [label, value, pct(value)];
   });
-  return line(`${category} funds, median return of ${funds.length} direct plans`, parts);
+  return line(`${/(funds|ETFs)$/i.test(category) ? category : `${category} funds`}, median return of ${funds.length} direct plans`, parts);
 }
 
 export function fundFact(rows: readonly FundRow[]): string {
@@ -221,6 +221,7 @@ function readFact(sb: Sb, m: SiteMatch, withRecord: boolean): Promise<string> {
     case "director": return first(sb.from("directors").select("name,seats").eq("slug", m.code).limit(1), directorFact);
     case "pension": return first(sb.from("nps_scheme_returns").select("*").eq("scheme_id", m.code).limit(1), npsFact);
     case "ipo": return first(sb.from("ipos").select("name,board,status,price_band_min,price_band_max,lot_size,issue_size_crore,open_date,close_date,allotment_date,listing_date,subscription_qib,subscription_nii,subscription_retail,listing_price").eq("slug", m.code).limit(1), ipoFact);
+    case "bond": return Promise.resolve(`${m.name}: ${m.detail} (bonds, not shares). The page linked lists each with its coupon, maturity date and last traded price.`);
     case "unlisted": return Promise.resolve(`${m.name}: an unlisted company, not traded on an exchange. Its page on this site has what is published on it.`);
   }
 }

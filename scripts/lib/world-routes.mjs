@@ -15,7 +15,7 @@ const TITLE_MAX = 60;
 const HOME = '/global-markets';
 
 /** The pages under /global-markets that are about the whole world. */
-export const WORLD_PAGES = ['screener', 'movers', 'sectors', 'results', 'investors', 'economy', 'compare', 'compare-companies', 'invest'].map((p) => `${HOME}/${p}`);
+export const WORLD_PAGES = ['screener', 'movers', 'sectors', 'results', 'investors', 'economy', 'compare', 'compare-companies', 'moves-together', 'indian-shares-abroad', 'invest'].map((p) => `${HOME}/${p}`);
 export const worldSectorRoutes = () => WORLD_SECTORS.map((s) => `${HOME}/sectors/${s.slug}`);
 
 /** The slugs of LISTS in src/lib/world-stocks.ts, read as text; a test holds them together. */

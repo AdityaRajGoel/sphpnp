@@ -22,6 +22,7 @@ import McxOptionsSection from "@/components/markets/McxOptionsSection";
 import McxSpotIndices from "@/components/markets/McxSpotIndices";
 import McxTraders from "@/components/markets/McxTraders";
 import CommodityResearchSection from "@/components/markets/CommodityResearchSection";
+import AssetRatios from "@/components/markets/AssetRatios";
 import { signedPercent } from "@/lib/format-market";
 
 /** "₹1,47,724.00" -> 147724; "+1.10%" -> 1.1. The live feed sends display strings. */
@@ -228,6 +229,8 @@ export default function CommoditiesPage() {
             )}
           </section>
         )}
+
+        <AssetRatios />
 
         <CommodityResearchSection />
 

@@ -19,6 +19,9 @@ describe("readChartRequest", () => {
       expect(readChartRequest({ symbol })).toBeNull();
     });
 
+  it("knows the five-year weekly range the P/E history reads", () => {
+    expect(readChartRequest({ symbol: "TCS", range: "5yw" })).toEqual({ symbol: "TCS", range: "5yw" });
+  });
   it.each([undefined, "forever", 7, "toString"])("falls back to three months for range %j", (range) => {
     expect(readChartRequest({ symbol: "TCS", range })?.range).toBe("3mo");
   });

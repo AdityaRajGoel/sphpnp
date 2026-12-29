@@ -18,6 +18,7 @@ import { displayMetric, METRIC_BY_ID, metricTone, type MetricRow } from "@/lib/s
 import { csvCell, downloadText } from "@/lib/statement-csv";
 import { IllustrationTile } from "@/components/ui/illustration";
 import PageHeader, { HeaderStat } from "@/components/PageHeader";
+import CompanyUpdates from "@/components/watchlist/CompanyUpdates";
 import { AutoTerm } from "@/components/ui/term";
 import { signedPercent } from "@/lib/format-market";
 
@@ -177,6 +178,7 @@ export default function WatchlistPage() {
           </Card>
         )}
         <p className="mt-3 text-xs text-muted-foreground">Saved in this browser only, up to 50 stocks. Figures describe the latest session and filings; not investment advice.</p>
+        <CompanyUpdates items={watchlist} />
       </main>
       <Footer />
     </PageTransition>

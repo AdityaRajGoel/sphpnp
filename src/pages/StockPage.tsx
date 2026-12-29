@@ -55,6 +55,12 @@ const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"))
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
 const AboutBusiness = lazy(() => import("@/components/stock/AboutBusiness"));
 const OrdersAndDeals = lazy(() => import("@/components/stock/OrdersAndDeals"));
+const ThemeChips = lazy(() => import("@/components/themes/ThemeChips"));
+const StockBonds = lazy(() => import("@/components/stock/StockBonds"));
+const ValuationHistory = lazy(() => import("@/components/stock/ValuationHistory"));
+const BesideCommodity = lazy(() => import("@/components/stock/BesideCommodity"));
+const StockEtfs = lazy(() => import("@/components/stock/StockEtfs"));
+const ForeignParent = lazy(() => import("@/components/stock/ForeignParent"));
 const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
 const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
 const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
@@ -71,11 +77,16 @@ import RiskPanel from "@/components/stock/RiskPanel";
 import FundamentalScorePanel from "@/components/stock/FundamentalScorePanel";
 import { useStockAnalytics } from "@/hooks/useStockAnalytics";
 import ShareholdingTable from "@/components/stock/ShareholdingTable";
+import HoldingStreaks from "@/components/stock/HoldingStreaks";
 import StockResearchProfile from "@/components/stock/StockResearchProfile";
 import KeyRatios from "@/components/stock/KeyRatios";
+import ConnectionsLink from "@/components/links/ConnectionsLink";
+import ListedAbroad from "@/components/links/ListedAbroad";
+import { hasFinancingProfit } from "@/lib/stock-statement-rows";
+import WhenNear from "@/components/ui/WhenNear";
 import { useCompanyLinks } from "@/hooks/useCompanyLinks";
 import { useBusinessPeers, useResultReactions } from "@/hooks/useStockContext";
-import { pageFinder } from "@/lib/company-links";
+import { pageFinder, shortCompanyName } from "@/lib/company-links";
 import MobileSection from "@/components/mobile/MobileSection";
 import PeerComparison from "@/components/stock/PeerComparison";
 import EfficiencyDays from "@/components/stock/EfficiencyDays";
@@ -116,6 +127,7 @@ export default function StockPage() {
   // only; the text panels (results, exchange disclosures, profile, peers, news) are baked
   // into the static HTML for search engines (see lib/prerender).
   const interactive = !isPrerender();
+  const lender = Boolean(st.statements.quarter_results && hasFinancingProfit(st.statements.quarter_results));
   // ?ai=1 (the home page's AI research links) opens the report on arrival.
   const [searchParams] = useSearchParams();
   const [askingAI, setAskingAI] = useState(() => interactive && searchParams.get("ai") === "1");
@@ -312,14 +324,24 @@ export default function StockPage() {
                 <LatestResults symbol={s.header.symbol} />
                 <RedFlagsCard symbol={s.header.symbol} />
                 <StockIndexLinks symbol={s.header.symbol} />
+                <Suspense fallback={null}><ThemeChips symbol={s.header.symbol} /></Suspense>
+                <Suspense fallback={null}><ForeignParent symbol={s.header.symbol} /></Suspense>
+                <ConnectionsLink symbol={s.header.symbol} name={shortCompanyName(s.header.name)} />
               </div>
             )}
-            {s.header && interactive && <KeyRatios symbol={s.header.symbol} />}
+            {s.header && <ListedAbroad symbol={s.header.symbol} />}
+            {s.header && interactive && <KeyRatios symbol={s.header.symbol} lender={lender} />}
+            {s.header && interactive && (
+              <WhenNear className="h-[750px] sm:h-[530px]">
+                <Suspense fallback={<Skeleton className="h-[750px] w-full sm:h-[530px]" />}><ValuationHistory symbol={s.header.symbol} pe={s.header.pe || null} /></Suspense>
+              </WhenNear>
+            )}
             {s.header && (
               <MobileSection id="peers" title="Peers and derived metrics" summary="The sector's largest companies side by side, and figures computed from this one's">
                 <StockResearchProfile symbol={s.header.symbol} />
                 <PeerComparison symbol={s.header.symbol} />
                 <Suspense fallback={null}><ClosestCompanies peers={peers} symbol={s.header.symbol} /></Suspense>
+                <Suspense fallback={null}><StockEtfs symbol={s.header.symbol} /></Suspense>
               </MobileSection>
             )}
 
@@ -327,6 +349,7 @@ export default function StockPage() {
               <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, futures and options">
                 <Suspense fallback={null}>
                   <ExchangeHistory symbol={s.header.symbol} />
+                  <BesideCommodity symbol={s.header.symbol} />
                   <StockFnO symbol={s.header.symbol} />
                 </Suspense>
               </MobileSection>
@@ -339,9 +362,10 @@ export default function StockPage() {
             )}
             {s.header && events && events.own.length > 0 && (
               <MobileSection id="orders" title="Orders and deals" summary="Orders won, companies bought and sold, agreements and new plants">
-                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} findPage={findPage} /></Suspense>
+                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} sales={events.sales} findPage={findPage} /></Suspense>
               </MobileSection>
             )}
+            {s.header && <Suspense fallback={null}><StockBonds symbol={s.header.symbol} fold /></Suspense>}
             {s.header && showCompany && (
               <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">
                 <Suspense fallback={null}><AboutBusiness symbol={s.header.symbol} facts={facts} events={events} findPage={findPage} /></Suspense>
@@ -398,6 +422,7 @@ export default function StockPage() {
                 </MobileSection>
                 <MobileSection id="shareholding" title="Shareholding" summary="Promoter, FII, DII and public holding by quarter, and promoter pledges">
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}
+                {st.profile && <HoldingStreaks symbol={s.header.symbol} />}
                 {s.header && <PledgeTrend symbol={s.header.symbol} />}
                 {st.profile?.tickertape && (
                   <AnalystFundView tickertape={st.profile.tickertape} pe={s.header?.pe ?? st.profile.screener?.top_ratios.pe ?? null} />
@@ -436,7 +461,7 @@ export default function StockPage() {
             {(analytics?.price || analytics?.fundamentals) && (
               <MobileSection id="risk" title="Risk and statement ratios" summary="Volatility, beta, drawdowns, and ratios computed from the filed statements">
                 <RiskPanel analytics={analytics?.price ?? null} />
-                <FundamentalScorePanel scores={analytics?.fundamentals ?? null} />
+                <FundamentalScorePanel scores={analytics?.fundamentals ?? null} lender={lender} />
               </MobileSection>
             )}
 

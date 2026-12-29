@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 /*
- * Issue #17: the seven key pages must not scroll sideways on a phone.
+ * Issue #17: the key pages must not scroll sideways on a phone.
  *
  * Verified in a real browser on purpose — the culprits are responsive utility
  * classes, intrinsic table widths and long labels, none of which unit tests can
@@ -18,6 +18,16 @@ const PAGES = [
   { path: "/fii-dii-data", name: "FII & DII data" },
   { path: "/bulk-block-deals", name: "bulk and block deals" },
   { path: "/pricing", name: "pricing" },
+  { path: "/themes", name: "themes" },
+  { path: "/themes/data-centres", name: "a theme" },
+  { path: "/connections?c=TATAPOWER", name: "company connections" },
+  { path: "/large-holders", name: "large holders" },
+  { path: "/insider-trades", name: "insider trades" },
+  { path: "/credit-ratings", name: "credit ratings" },
+  { path: "/past-value-calculator", name: "past value calculator" },
+  { path: "/calendar", name: "market calendar" },
+  { path: "/global-markets/moves-together", name: "how markets move together" },
+  { path: "/global-markets/indian-shares-abroad", name: "Indian shares abroad" },
 ];
 const PHONE_WIDTHS = [390, 360] as const;
 const PHONE_HEIGHT = 844;
