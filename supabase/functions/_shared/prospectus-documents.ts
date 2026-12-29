@@ -53,18 +53,38 @@ function isForIssue(day: string | null, opens: string | null, daysBefore: number
   return before >= -LATE_DAYS && before <= daysBefore;
 }
 
-export function documentFor(ipo: IpoToRead, offers: OfferDocument[]): ProspectusDocument | null {
+/** Every document that may be this issue's, the best first: the exchanges now and then file one under another company's name. */
+export function documentsFor(ipo: IpoToRead, offers: OfferDocument[]): ProspectusDocument[] {
   const key = companyKey(ipo.name);
   const own = key.length < 3 ? [] : offers.filter((o) => companyKey(o.company) === key);
   const linked = (kind: string) => ipo.documents?.find((d) => d.kind === kind && HOSTS.test(d.url) && /bse/.test(d.url))?.url;
-  for (const [kind, attach, date, daysBefore] of KINDS) {
+  return KINDS.flatMap(([kind, attach, date, daysBefore]): ProspectusDocument[] => {
     const found = own
       .map((o) => ({ kind, url: (o[attach] ?? "").trim(), date: filingDay(o[date]) }))
       .filter((d) => HOSTS.test(d.url) && isForIssue(d.date, ipo.open_date, daysBefore))
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
-    if (found) return found;
     const bse = kind === "prospectus" ? undefined : linked(kind);
-    if (bse) return { kind, url: new URL(bse).href, date: null };
-  }
-  return null;
+    return [...(found ? [found] : []), ...(bse ? [{ kind, url: new URL(bse).href, date: null }] : [])];
+  });
+}
+export const documentFor = (ipo: IpoToRead, offers: OfferDocument[]): ProspectusDocument | null => documentsFor(ipo, offers)[0] ?? null;
+
+const COVER_LINES = 160;
+const COMMON_WORDS = /^(?:india|the|and|company|industries|technologies|solutions|limited|enterprises)$/;
+const lettersOf = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Whether the cover names the company: false for another company's document, null when the cover cannot be read (a scan). */
+export function isAbout(laidOut: string, name: string): boolean | null {
+  const cover = lettersOf(laidOut.split("\n", COVER_LINES).join(" "));
+  if (!cover.includes("prospectus") && !cover.includes("limited")) return null;
+  const words = ipoNameKey(name).split(" ").filter((w) => w.length > 2 && !COMMON_WORDS.test(w));
+  if (words.length === 0) return cover.includes(lettersOf(ipoNameKey(name)));
+  // Half of them: a list may shorten the name or spell a word another way.
+  return words.filter((w) => cover.includes(lettersOf(w))).length * 2 >= words.length;
+}
+
+/** An issue without the links that open another company's document, and without facts read from one. */
+export function withoutWrong<D extends { url: string }, F extends { document_url: string; wrong_urls: string[] }>(documents: D[] | null, facts: F | null): { documents: D[] | null; company_facts: Omit<F, "wrong_urls"> | null } {
+  if (!facts) return { documents, company_facts: null };
+  const { wrong_urls: wrong, ...rest } = facts;
+  return { documents: documents?.filter((d) => !wrong.includes(d.url)) ?? null, company_facts: wrong.includes(facts.document_url) ? null : rest };
 }

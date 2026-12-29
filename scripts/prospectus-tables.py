@@ -1,5 +1,6 @@
 """Tables from the pages of an IPO prospectus that list its directors, its legal cases, what the
-money is for and what the issue costs, or the listed companies it compares itself with.
+money is for and what the issue costs, the listed companies it compares itself with, how much of
+its sales and purchases come from its largest customers and suppliers, or who works for it.
 
 Run: python3 -I scripts/prospectus-tables.py prospectus.pdf tables.json
 
@@ -7,9 +8,9 @@ A prospectus runs to 400-900 pages, so the pages are found by their words first 
 those are searched for ruled tables. Each cell keeps its left and right edge, because a
 heading and the figures under it can fall in different columns of the same grid:
   [{ "page": 62, "rows": [[[left, right, "text"], ...], ...] }, ...]
-The money and peer tables also carry their "kind" and "above", the text just over them: the unit is
-often printed there. Read by prospectus-cells.ts, prospectus-money.ts and prospectus-peers.ts in
-supabase/functions/_shared.
+The money, peer, trade and staff tables also carry their "kind" and "above", the text just over them: the unit is
+often printed there. Read by prospectus-cells.ts, prospectus-money.ts, prospectus-peers.ts,
+prospectus-trade.ts and prospectus-staff.ts in supabase/functions/_shared.
 Needs PyMuPDF.
 """
 import json
@@ -29,9 +30,25 @@ FIGURE = re.compile(AMOUNT)
 USES = re.compile(r"general\s+corporate\s+purposes?[^\d\u25cf]{0,30}(?:\(\d\)[^\d\u25cf]{0,12})*(?:\u20b9|Rs\.?)?\s*\d[\d,]*", re.I)
 COSTS = [re.compile(p, re.I) for p in (r"registrar", r"commission|brokerage", r"\btotal\b", r"printing|advertis|underwrit")]
 PEERS = [re.compile(p, re.I) for p in (r"\bpeers?\b", r"P\s*/\s*E|price\s*(?:to|/)\s*earning", r"\bNAV\b|net\s+asset\s+value|book\s+value", r"RoNW|return\s+on\s+net\s*worth", r"\bEPS\b|earnings?\s+per")]
+COUNT = r"(?:one|three|five|ten|twenty|1|3|5|10|20)"
+TOP = r"(?:\btop\s+(?:\(?\d+\)?\s+)?%s\b[^.\d%%]{0,25}|\blargest\s+)(?:%s)"
+CUSTOMERS = re.compile(TOP % (COUNT, "customers?|clients?"), re.I)
+SUPPLIERS = re.compile(TOP % (COUNT, "suppliers?|vendors?"), re.I)
+SHARE = re.compile(r"\b\d{1,3}\.\d{1,2}\b")
+STAFF_HEAD = re.compile(
+    r"(?:number|nos?\.?|total|count|strength)\s+of\s+(?:our\s+)?(?:permanent\s+|full[- ]time\s+|on[- ]roll\s+)*"
+    r"(?:employees|personnel|persons|people|staff|workers|manpower)|manpower|head\s?count|employee\s+strength", re.I)
+# A department with a count beside it or on the next line.
+DEPARTMENT = re.compile(
+    r"\b(?:accounts?|finance|sales|production|marketing|admin\w*|human resources?|hr|operations?|management|purchase|procurement"
+    r"|quality|stores?|engineering|design|legal|maintenance|logistics|technical|information technology|it)\b"
+    r"[^\d\n]{0,60}\n?[^\d\n]{0,20}\n?\s*\d{1,3}(?:,\d{3})?\s*(?:\n|$)", re.I)
+STAFF_TOTAL = re.compile(r"\btotal\b[^\d%]{0,30}\d[\d,]*\s*(?:\n|$)", re.I)
 # How many matching pages to read, and how many after each: tables run on.
-LIMITS = {"board": (3, 3), "cases": (4, 2), "uses": (4, 1), "costs": (4, 1), "peers": (5, 1)}
-FACTS, CAPTIONED = ("board", "cases"), {"money": ("uses", "costs"), "peers": ("peers",)}
+LIMITS = {"board": (3, 3), "cases": (4, 2), "uses": (4, 1), "costs": (4, 1), "peers": (5, 1),
+          "customers": (4, 0), "suppliers": (4, 0), "staff": (4, 1)}
+FACTS = ("board", "cases")
+CAPTIONED = {"money": ("uses", "costs"), "peers": ("peers",), "customers": ("customers",), "suppliers": ("suppliers",), "staff": ("staff",)}
 CAPTION_HEIGHT = 60
 
 
@@ -55,7 +72,20 @@ def is_peers(text):
     return all(p.search(text) for p in PEERS)
 
 
-MATCHES = {"board": is_board, "cases": is_cases, "uses": is_uses, "costs": is_costs, "peers": is_peers}
+def is_customers(text):
+    return len(CUSTOMERS.findall(text)) >= 2 and len(SHARE.findall(text)) >= 4
+
+
+def is_suppliers(text):
+    return len(SUPPLIERS.findall(text)) >= 2 and len(SHARE.findall(text)) >= 4
+
+
+def is_staff(text):
+    return bool(STAFF_HEAD.search(text)) and bool(STAFF_TOTAL.search(text)) and len(DEPARTMENT.findall(text)) >= 3
+
+
+MATCHES = {"board": is_board, "cases": is_cases, "uses": is_uses, "costs": is_costs, "peers": is_peers,
+           "customers": is_customers, "suppliers": is_suppliers, "staff": is_staff}
 
 
 def pages_found(doc):

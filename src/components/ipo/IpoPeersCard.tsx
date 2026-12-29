@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { Users } from "lucide-react";
 import FactsTable, { type FactRow } from "@/components/world/FactsTable";
+import ProspectusSource from "@/components/ipo/ProspectusSource";
 import type { Ipo } from "@/lib/ipo";
-import { PROSPECTUS_NAME } from "@/lib/ipo-company";
-import { shortDate } from "@/lib/market-data";
 import type { PeerRow } from "../../../supabase/functions/_shared/prospectus-peers";
 
 const CRORE = 1e7;
@@ -46,9 +45,7 @@ export default function IpoPeersCard({ ipo }: { ipo: Ipo }) {
       </div>
       <FactsTable caption="Listed companies beside this one" head="Company" columns={columns.map((c) => c.label)} rows={rows} />
       <p className="mt-3 text-xs text-muted-foreground">
-        <span>Figures as printed in the </span>
-        <a href={facts.document_url} target="_blank" rel="noopener noreferrer" className="font-medium text-secondary underline underline-offset-2">{PROSPECTUS_NAME[facts.document_kind]}</a>
-        {facts.document_date && <span>, {shortDate(facts.document_date)}</span>}<span>.</span>{" "}
+        <ProspectusSource facts={facts} />{" "}
         <span>P/E uses each share price from shortly before that date, so it has moved since. A dash means no figure is given.</span>{" "}
         {left > 0 && <span>{left === 1 ? "One more company is left out because its figures there do not fit together." : `${left} more companies are left out because their figures there do not fit together.`}</span>}
       </p>

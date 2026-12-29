@@ -2,12 +2,15 @@
  * What an IPO prospectus says about the company itself, read from `pdftotext -layout` output:
  * its registration number, auditor, board, and the count of legal cases it discloses. What the
  * money is for and the listed companies it compares itself with come from the ruled tables
- * (prospectus-money.ts, prospectus-peers.ts).
+ * (prospectus-money.ts, prospectus-peers.ts), as do its largest customers and suppliers and its staff
+ * (prospectus-trade.ts, prospectus-staff.ts).
  */
 import { parseBoard, type ProspectusDirector } from "./prospectus-board.ts";
 import { type CaseParty, parseCases, type ProspectusCases } from "./prospectus-cases.ts";
 import type { MoneyLine, ProspectusMoney } from "./prospectus-money.ts";
 import type { PeerRow, ProspectusPeers } from "./prospectus-peers.ts";
+import type { ProspectusStaff } from "./prospectus-staff.ts";
+import type { ProspectusTrade, TradeShares } from "./prospectus-trade.ts";
 import { isExchangeDocument, type ProspectusDocument, type ProspectusKind } from "./prospectus-documents.ts";
 
 export interface ProspectusFacts {
@@ -17,6 +20,8 @@ export interface ProspectusFacts {
   cases: ProspectusCases[];
   money: ProspectusMoney;
   peers: ProspectusPeers;
+  trade: ProspectusTrade;
+  staff: ProspectusStaff | null;
 }
 
 /** The cover pages. The tables wanted all come later, and the contents list in between names them. */
@@ -64,21 +69,22 @@ function statutoryAuditors(lines: string[]): string[] {
 
 export function parseProspectus(text: string): ProspectusFacts {
   const lines = text.split(/\r?\n/);
-  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES), money: { uses: [], expenses: [] }, peers: { rows: [], left: 0 } };
+  return { cin: companyNumber(lines), auditors: statutoryAuditors(lines), directors: parseBoard(lines, COVER_LINES), cases: parseCases(lines, COVER_LINES), money: { uses: [], expenses: [] }, peers: { rows: [], left: 0 }, trade: { customers: null, suppliers: null }, staff: null };
 }
 
-export interface ProspectusReading extends ProspectusFacts { slug: string; document: ProspectusDocument }
+/** `tried`: the document asked for first. `wrong`: those that turned out to be another company's; `document` is one of them when no other was found. */
+export interface ProspectusReading extends ProspectusFacts { slug: string; document: ProspectusDocument; tried: string; wrong: string[] }
 
 const KINDS: ProspectusKind[] = ["prospectus", "rhp", "drhp"];
 const PARTIES: CaseParty[] = ["company", "subsidiaries", "promoters", "directors", "leaders"];
 const CIN = /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/;
-const MAX_ROWS = 20;
+const MAX_ROWS = 20, MAX_DEPARTMENTS = 30;
 const MAX_LABEL = 400;
 /** ₹10 lakh crore: more than any issue, so a larger amount is a wrong unit. */
 const MAX_AMOUNT = 1e13;
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" ? value as Record<string, unknown> : {});
-const rows = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.slice(0, MAX_ROWS).map(record) : []);
+const rows = (value: unknown, most = MAX_ROWS): Record<string, unknown>[] => (Array.isArray(value) ? value.slice(0, most).map(record) : []);
 /** Printable text of a sane length with no long run of digits: a number in a name is never a name. */
 const text = (value: unknown, max: number): string | null =>
   typeof value === "string" && value.trim() !== "" && value.length <= max && !/\d{5}|[<>]/.test(value) ? squash(value) : null;
@@ -99,6 +105,25 @@ function peersIn(value: unknown): ProspectusPeers {
     return name ? [{ name, own: r.own === true, revenue: signed(r.revenue), price: figure(r.price), eps: signed(r.eps), pe: figure(r.pe), ronw: signed(r.ronw), nav: signed(r.nav) }] : [];
   });
   return listed.some((r) => !r.own) ? { rows: listed, left: Math.min(MAX_ROWS, Math.round(figure(record(value).left) ?? 0)) } : { rows: [], left: 0 };
+}
+
+const DATE = /^20\d{2}-\d{2}-\d{2}$/;
+const exchangeUrl = (value: unknown): string | null => (typeof value === "string" && isExchangeDocument(value) ? value : null);
+const percent = (value: unknown): number | null => { const n = figure(value); return n !== null && n <= 100.01 ? n : null; };
+/** One side of the trade; null unless every row has a figure for each period, or a null in its place. */
+function sharesIn(value: unknown): TradeShares | null {
+  const input = record(value), periods = rows(input.periods).flatMap((p) => (typeof p.end === "string" && DATE.test(p.end) && typeof p.months === "number" && p.months >= 1 && p.months <= 12 ? [{ end: p.end, months: Math.round(p.months) }] : []));
+  const shares = (list: unknown): (number | null)[] | null => (Array.isArray(list) && list.length === periods.length && list.some((s) => percent(s) !== null) ? list.map(percent) : null);
+  const top = rows(input.top).flatMap((r) => { const read = shares(r.shares), count = figure(r.count); return read && count && count <= 50 ? [{ count, shares: read }] : []; });
+  const named = rows(input.named).flatMap((r) => { const read = shares(r.shares), name = text(r.name, 90); return read && name ? [{ name, shares: read }] : []; });
+  return periods.length > 0 && top.length + named.length > 0 ? { periods, top, named } : null;
+}
+/** All of the departments or none: with one missing the rest would not come to the total. */
+function staffIn(value: unknown): ProspectusStaff | null {
+  const input = record(value), total = figure(input.total);
+  const listed = rows(input.departments, MAX_DEPARTMENTS).flatMap((d) => { const name = text(d.name, 80), count = figure(d.count); return name && count ? [{ name, count }] : []; });
+  if (!total || listed.reduce((sum, d) => sum + d.count, 0) !== total) return null;
+  return { total, on: typeof input.on === "string" && DATE.test(input.on) ? input.on : null, departments: listed };
 }
 
 /** A posted reading, field by field; null when it names no known kind of document. */
@@ -125,9 +150,13 @@ export function cleanReading(value: unknown): ProspectusReading | null {
     }),
     money: { uses: wholeList(record(input.money).uses), expenses: wholeList(record(input.money).expenses) },
     peers: peersIn(input.peers),
+    trade: { customers: sharesIn(record(input.trade).customers), suppliers: sharesIn(record(input.trade).suppliers) },
+    staff: staffIn(input.staff),
+    tried: exchangeUrl(input.tried) ?? document.url, wrong: (Array.isArray(input.wrong) ? input.wrong.slice(0, MAX_ROWS) : []).flatMap((u) => exchangeUrl(u) ?? []),
   };
 }
 
 /** How many of these things a reading found: a later document replaces an earlier one that found no more. */
 export const completeness = (facts: ProspectusFacts): number =>
-  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0, facts.money.uses.length > 0, facts.money.expenses.length > 0, facts.peers.rows.length > 0].filter(Boolean).length;
+  [facts.cin !== null, facts.auditors.length > 0, facts.directors.length > 0, facts.cases.length > 0, facts.money.uses.length > 0, facts.money.expenses.length > 0, facts.peers.rows.length > 0,
+    facts.trade.customers !== null, facts.trade.suppliers !== null, facts.staff !== null].filter(Boolean).length;

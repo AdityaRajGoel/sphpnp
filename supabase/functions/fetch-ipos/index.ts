@@ -58,6 +58,7 @@ const formatDateRange = (ipo: IpoRow) => {
 import { forListing } from "../_shared/ipo-payload.ts";
 import { forPublication } from "../_shared/ipo-publication.ts";
 import { type ExchangeRecord, withExchangeRecord } from "../_shared/ipo-price-band.ts";
+import { withoutWrong } from "../_shared/prospectus-documents.ts";
 
 const client = () => createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -74,8 +75,8 @@ async function exchangeRecords(supabase: ReturnType<typeof client>, slug?: strin
 }
 
 /** Read from the prospectus by sync-ipo-prospectus. The page is complete without it, so a failure is logged and left out. */
-async function companyFactsFor(supabase: ReturnType<typeof client>, slug: string): Promise<Record<string, unknown> | null> {
-  const { data, error } = await supabase.from("ipo_company_facts").select("cin,auditors,directors,cases,money,peers,document_kind,document_url,document_date").eq("ipo_slug", slug).maybeSingle();
+async function companyFactsFor(supabase: ReturnType<typeof client>, slug: string): Promise<{ document_url: string; wrong_urls: string[] } | null> {
+  const { data, error } = await supabase.from("ipo_company_facts").select("cin,auditors,directors,cases,money,peers,trade,staff,document_kind,document_url,document_date,wrong_urls").eq("ipo_slug", slug).maybeSingle();
   if (error) console.error("company facts skipped:", error.message);
   return data;
 }
@@ -137,7 +138,7 @@ Deno.serve(async (req) => {
         ...listingFigures(ipo, perf, page),
         status: deriveIpoStatus(ipo, ipo.status, today),
         type: ipo.board === "sme" ? "SME" : "Mainboard",
-        ...(single ? { company_facts: companyFacts } : {}),
+        ...(single ? withoutWrong(ipo.documents ?? null, companyFacts) : {}),
         price: formatPriceBand(ipo),
         date: formatDateRange(ipo),
         size: ipo.issue_size_crore === null ? "—" : `₹${inr(ipo.issue_size_crore)} Cr`,

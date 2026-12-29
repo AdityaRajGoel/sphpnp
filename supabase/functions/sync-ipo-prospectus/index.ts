@@ -8,6 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { cleanReading, completeness, type ProspectusReading } from "../_shared/prospectus.ts";
 import type { IpoToRead } from "../_shared/prospectus-documents.ts";
 import { withSymbols } from "../_shared/prospectus-peers.ts";
+import { tradeWithSymbols } from "../_shared/prospectus-trade.ts";
 import { allPages } from "../_shared/paging.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -15,7 +16,7 @@ const json = (body: unknown, status = 200) =>
 const MAX_READINGS = 50;
 
 type Client = ReturnType<typeof createClient>;
-type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; money: ProspectusReading["money"]; peers: ProspectusReading["peers"]; tried_url: string };
+type Stored = { ipo_slug: string; cin: string | null; auditors: string[]; directors: ProspectusReading["directors"]; cases: ProspectusReading["cases"]; money: ProspectusReading["money"]; peers: ProspectusReading["peers"]; trade: ProspectusReading["trade"]; staff: ProspectusReading["staff"]; document_url: string; tried_url: string };
 
 async function due(sb: Client): Promise<Response> {
   const [ipos, facts] = await Promise.all([
@@ -41,8 +42,8 @@ async function store(sb: Client, input: unknown[]): Promise<Response> {
   const slugs = readings.map((r) => r.slug);
   const [known, held, companies] = await Promise.all([
     sb.from("ipos").select("slug").in("slug", slugs),
-    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,money,peers,tried_url").in("ipo_slug", slugs),
-    readings.some((r) => r.peers.rows.length > 0) ? listedCompanies(sb) : [],
+    sb.from("ipo_company_facts").select("ipo_slug,cin,auditors,directors,cases,money,peers,trade,staff,document_url,tried_url").in("ipo_slug", slugs),
+    readings.some((r) => r.peers.rows.length > 0 || r.trade.customers?.named.length || r.trade.suppliers?.named.length) ? listedCompanies(sb) : [],
   ]);
   const failed = known.error ?? held.error;
   if (failed) { console.error("sync-ipo-prospectus read failed:", failed); return json({ error: "could not read stored facts" }, 500); }
@@ -52,14 +53,15 @@ async function store(sb: Client, input: unknown[]): Promise<Response> {
   let stored = 0, kept = 0;
   for (const r of readings.filter((x) => listed.has(x.slug))) {
     const old = before.get(r.slug);
-    // A later document that reads less completely than the one held changes nothing but the note that it was tried.
-    const poorer = old !== undefined && completeness(r) < completeness(old);
+    // A later document that reads less completely than the one held changes nothing but the note that it was tried,
+    // unless the one held was another company's.
+    const poorer = old !== undefined && !r.wrong.includes(old.document_url) && completeness(r) < completeness(old);
     const { error } = poorer
-      ? await sb.from("ipo_company_facts").update({ tried_url: r.document.url }).eq("ipo_slug", r.slug)
+      ? await sb.from("ipo_company_facts").update({ tried_url: r.tried, wrong_urls: r.wrong }).eq("ipo_slug", r.slug)
       : await sb.from("ipo_company_facts").upsert({
         ipo_slug: r.slug, cin: r.cin, auditors: r.auditors, directors: r.directors, cases: r.cases, money: r.money,
-        peers: { ...r.peers, rows: withSymbols(r.peers.rows, companies) },
-        document_kind: r.document.kind, document_url: r.document.url, document_date: r.document.date, tried_url: r.document.url, read_at: now,
+        peers: { ...r.peers, rows: withSymbols(r.peers.rows, companies) }, trade: tradeWithSymbols(r.trade, companies), staff: r.staff,
+        document_kind: r.document.kind, document_url: r.document.url, document_date: r.document.date, tried_url: r.tried, wrong_urls: r.wrong, read_at: now,
       });
     if (error) { console.error(`sync-ipo-prospectus write failed for ${r.slug}:`, error); return json({ error: "could not store the facts", stored }, 500); }
     if (poorer) kept += 1; else stored += 1;

@@ -10,8 +10,8 @@ import { add, type CaseParty, cellValue, checked, partyOf, type ProspectusCases,
 
 /** Left edge, right edge, text. */
 export type TableCell = [number, number, string];
-/** `kind` marks the tables found for prospectus-money.ts; `above` is the text just over them, which can hold their unit. */
-export interface PageTable { page: number; rows: TableCell[][]; kind?: "money" | "peers"; above?: string }
+/** `kind` marks the tables found for one parser, such as prospectus-money.ts; `above` is the text just over them, which can hold their unit. */
+export interface PageTable { page: number; rows: TableCell[][]; kind?: "money" | "peers" | "customers" | "suppliers" | "staff"; above?: string }
 
 /** A cell that holds a director number and nothing else: an address can carry an eight-digit telephone number. */
 const DIN = /^\W*(?:DIN\W*)?\d{8}\W*$/i;

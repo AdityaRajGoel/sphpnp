@@ -1,6 +1,8 @@
 import type { ProspectusCases } from "../../supabase/functions/_shared/prospectus-cases";
 import type { ProspectusMoney } from "../../supabase/functions/_shared/prospectus-money";
 import type { ProspectusPeers } from "../../supabase/functions/_shared/prospectus-peers";
+import type { ProspectusStaff } from "../../supabase/functions/_shared/prospectus-staff";
+import type { ProspectusTrade } from "../../supabase/functions/_shared/prospectus-trade";
 import type { ProspectusKind } from "../../supabase/functions/_shared/prospectus-documents";
 import { supabase } from "@/integrations/supabase/client";
 import { forPublication } from "../../supabase/functions/_shared/ipo-publication";
@@ -100,6 +102,8 @@ export type IpoCompanyFacts = {
   /** Missing until the server's functions send it. */
   money?: ProspectusMoney;
   peers?: ProspectusPeers;
+  trade?: ProspectusTrade;
+  staff?: ProspectusStaff | null;
   document_kind: ProspectusKind;
   document_url: string;
   document_date: string | null;

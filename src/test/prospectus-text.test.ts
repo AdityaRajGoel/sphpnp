@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cleanReading, completeness, parseProspectus } from "../../supabase/functions/_shared/prospectus";
 import { parseBoard, tidyTitle } from "../../supabase/functions/_shared/prospectus-board";
 import { parseCases } from "../../supabase/functions/_shared/prospectus-cases";
-import { companyKey, documentFor, isExchangeDocument, type IpoToRead, type OfferDocument } from "../../supabase/functions/_shared/prospectus-documents";
+import { companyKey, documentFor, documentsFor, isAbout, isExchangeDocument, withoutWrong, type IpoToRead, type OfferDocument } from "../../supabase/functions/_shared/prospectus-documents";
 
 /* Laid-out text as pdftotext prints it. Every company, person, address and number here is invented. */
 
@@ -161,6 +161,36 @@ describe("documentFor", () => {
   it("matches names written differently, and only secure exchange addresses", () => {
     expect(companyKey("Sample Widgets (India) Ltd.")).toBe(companyKey("Sample Widgets Limited"));
     expect(isExchangeDocument("https://www.bseindia.com.evil.example/a.pdf")).toBe(false);
+  });
+});
+
+describe("a document filed under the wrong company", () => {
+  const cover = (name: string): string => ["RED HERRING PROSPECTUS", `          ${name}`, "Corporate Identity Number: U12345MH2010PLC123456", ...Array(200).fill(""), "Sample Widgets is a rival"].join("\n");
+  it("is told by the name on its cover", () => {
+    expect(isAbout(cover("SAMPLE WIDGETS INDIA LIMITED"), "Sample Widgets")).toBe(true);
+    expect(isAbout(cover("SAMPLE WIDG ETS LIMITED"), "Sample Widgets India Ltd.")).toBe(true);
+    expect(isAbout(cover("PAN AB SOLUTION LIMITED"), "Pan AB Solutions")).toBe(true);
+    expect(isAbout(cover("MODEL GEARS LIMITED"), "Sample Widgets")).toBe(false);
+  });
+  it("is not called wrong when the cover is a scan", () => {
+    expect(isAbout("", "Sample Widgets")).toBeNull();
+    expect(isAbout("3OHDVHUHDG6HFWLRQ", "Sample Widgets")).toBeNull();
+  });
+  it("leaves the next one to try", () => {
+    const url = (name: string) => `https://nsearchives.nseindia.com/corporate/${name}.pdf`;
+    const ipo: IpoToRead = { slug: "sample-widgets", name: "Sample Widgets", open_date: "2026-12-10", documents: [{ kind: "rhp", url: "https://www.bseindia.com/downloads/ipo/a.zip" }], read_url: null };
+    expect(documentsFor(ipo, [{ company: "Sample Widgets Limited", fpAttach: url("fp"), fpDate: "14-Dec-2026", rhpAttach: url("rhp"), rhpDate: "04-Dec-2026" }]).map((d) => d.url)).toEqual([url("fp"), url("rhp"), "https://www.bseindia.com/downloads/ipo/a.zip"]);
+  });
+  it("is neither linked nor quoted on the page", () => {
+    const documents = [{ kind: "rhp", url: "https://x/a.zip" }, { kind: "company", url: "https://sample.example/" }];
+    expect(withoutWrong(documents, { document_url: "https://x/a.zip", wrong_urls: ["https://x/a.zip"], cin: "U1" })).toEqual({ documents: [documents[1]], company_facts: null });
+    expect(withoutWrong(documents, { document_url: "https://x/b.pdf", wrong_urls: ["https://x/a.zip"], cin: "U1" })).toEqual({ documents: [documents[1]], company_facts: { document_url: "https://x/b.pdf", cin: "U1" } });
+    expect(withoutWrong(documents, null)).toEqual({ documents, company_facts: null });
+  });
+  it("is posted with the reading, exchange addresses only", () => {
+    const posted = { slug: "sample-widgets", document: { kind: "rhp", url: "https://www.bseindia.com/b.pdf", date: null }, tried: "https://www.bseindia.com/a.zip", wrong: ["https://www.bseindia.com/a.zip", "https://evil.example/x", 5] };
+    expect(cleanReading(posted)).toMatchObject({ tried: "https://www.bseindia.com/a.zip", wrong: ["https://www.bseindia.com/a.zip"] });
+    expect(cleanReading({ ...posted, tried: undefined, wrong: undefined })).toMatchObject({ tried: "https://www.bseindia.com/b.pdf", wrong: [] });
   });
 });
 

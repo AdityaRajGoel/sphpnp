@@ -1,14 +1,15 @@
 // Reads the prospectus of each IPO for what it says about the company: registration number,
-// auditors, board, the count of legal cases, what the money is for, and the listed companies it
-// compares itself with. Posts the figures, never the document, to
-// sync-ipo-prospectus. Runs on a GitHub machine (.github/workflows/ipo-prospectus.yml), which
-// has a PDF reader; the server has none.
+// auditors, board, the count of legal cases, what the money is for, the listed companies it
+// compares itself with, its largest customers and suppliers, and its staff. Posts the figures,
+// never the document, to sync-ipo-prospectus. Runs on a GitHub machine
+// (.github/workflows/ipo-prospectus.yml), which has a PDF reader; the server has none.
 //
 // The documents are the exchanges' own copies: NSE's list of offer documents, or the BSE link
 // the issue page gives. SEBI's site is left alone (its content needs written permission to reuse).
 //
 // Each document is read twice: as laid-out text (pdftotext) and as ruled tables turned to JSON
-// (scripts/prospectus-tables.py). A count of cases on which the two differ is not posted.
+// (scripts/prospectus-tables.py). A document whose cover does not name the company is another
+// company's: the exchanges and link lists now and then mix them up, so the next one is tried. A count of cases on which the two differ is not posted.
 //
 // Run: node --experimental-strip-types scripts/ipo-prospectus.mts [--limit 20] [--minutes 40] [--again] [--dry out.json]
 //   --limit    how many documents to read, newest issues first (default 12)
@@ -18,6 +19,8 @@
 // Env: SYNC_URL, SUPABASE_ANON_KEY, MARKET_SYNC_SECRET; KEEP_PDF and KEEP_TEXT name folders that keep
 // what was read, so a changed reader can be tried again without another download. Needs pdftotext,
 // unzip and python3 with PyMuPDF (PYTHON names the interpreter); without PyMuPDF only the text is read.
+// MINERU_PYTHON, when set, names an interpreter that also has MinerU: it is tried on the pages of customers
+// and suppliers that the first reader could not take apart (scripts/prospectus-mineru.py).
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,7 +30,9 @@ import { parseProspectus, type ProspectusFacts } from "../supabase/functions/_sh
 import { agreedBoard, agreedCases, type PageTable, parseTables } from "../supabase/functions/_shared/prospectus-cells.ts";
 import { parseMoney } from "../supabase/functions/_shared/prospectus-money.ts";
 import { parsePeers } from "../supabase/functions/_shared/prospectus-peers.ts";
-import { documentFor, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
+import { parseStaff } from "../supabase/functions/_shared/prospectus-staff.ts";
+import { parseTrade, type ProspectusTrade } from "../supabase/functions/_shared/prospectus-trade.ts";
+import { documentsFor, isAbout, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
 import { bytesOf, get, MAX_BYTES, pdfText, postTo, reason, sleep } from "./lib/pdf-job.mts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
@@ -40,7 +45,9 @@ const keepPdf = process.env.KEEP_PDF;
 const DELAY_MS = 2_000;
 const BUDGET_MS = Number(option("--minutes") ?? 40) * 60_000;
 const PYTHON = process.env.PYTHON ?? "python3";
-const TABLE_READER = join(dirname(fileURLToPath(import.meta.url)), "prospectus-tables.py");
+const MINERU_PYTHON = process.env.MINERU_PYTHON;
+const READ_TIMEOUT_MS = 180_000;
+const [TABLE_READER, MINERU_READER] = ["prospectus-tables.py", "prospectus-mineru.py"].map((name) => join(dirname(fileURLToPath(import.meta.url)), name));
 const NSE = "https://www.nseindia.in";
 
 async function nseDocuments(): Promise<OfferDocument[]> {
@@ -92,11 +99,11 @@ async function pdfOf(url: string, folder: string): Promise<string> {
   return pdf;
 }
 
-/** The board, case, money and peer tables as JSON; none when the reader cannot open the file, which leaves the text to go by. */
-function tablesOf(pdf: string, folder: string): PageTable[] {
+/** The tables wanted as JSON; none when the reader cannot open the file, which leaves the text to go by. */
+function tablesOf(pdf: string, folder: string, python = PYTHON, reader = TABLE_READER): PageTable[] {
   const out = join(folder, "tables.json");
   try {
-    execFileSync(PYTHON, ["-I", TABLE_READER, pdf, out], { stdio: ["ignore", "ignore", "pipe"], timeout: 180_000 });
+    execFileSync(python, ["-I", reader, pdf, out], { stdio: ["ignore", "ignore", "pipe"], timeout: READ_TIMEOUT_MS });
     return JSON.parse(readFileSync(out, "utf8")) as PageTable[];
   } catch (e) {
     console.log(`  tables not read: ${reason(e).split("\n").slice(-2).join(" ").slice(0, 160)}`);
@@ -104,50 +111,76 @@ function tablesOf(pdf: string, folder: string): PageTable[] {
   }
 }
 
+/** Largest customers and suppliers; where the tables give none, from MinerU's reading of the same pages, if it is installed. */
+function tradeOf(tables: PageTable[], pdf: string, folder: string, slug: string): ProspectusTrade {
+  const read = parseTrade(tables, slug);
+  if (!MINERU_PYTHON || (read.customers && read.suppliers)) return read;
+  const second = parseTrade(tablesOf(pdf, folder, MINERU_PYTHON, MINERU_READER), slug);
+  return { customers: read.customers ?? second.customers, suppliers: read.suppliers ?? second.suppliers };
+}
+
 /** What the two readings of one document say together. */
-function together(laidOut: string, tables: PageTable[], slug: string): ProspectusFacts {
+function together(laidOut: string, pdf: string, folder: string, slug: string): ProspectusFacts {
+  const tables = tablesOf(pdf, folder);
   const text = parseProspectus(laidOut);
   const cells = parseTables(tables);
   const cases = agreedCases(cells.cases, text.cases);
   if (cells.cases.length && text.cases.length && !cases.length) console.log("  the two readings of the case table differ: left out");
   const directors = agreedBoard(cells.directors, text.directors, laidOut);
   if ((cells.directors.length || text.directors.length) && !directors.length) console.log("  the names on the board are not sure: left out");
-  return { ...text, directors, cases, money: parseMoney(tables), peers: parsePeers(tables, laidOut, slug) };
+  return { ...text, directors, cases, money: parseMoney(tables), peers: parsePeers(tables, laidOut, slug), trade: tradeOf(tables, pdf, folder, slug), staff: parseStaff(tables) };
 }
 
-async function read(slug: string, document: ProspectusDocument) {
+const NOTHING: ProspectusFacts = parseProspectus("");
+/** What a document says; null when it is another company's. */
+async function read(slug: string, name: string, document: ProspectusDocument, file: string): Promise<ProspectusFacts | null> {
   const folder = mkdtempSync(join(tmpdir(), "prospectus-"));
   try {
-    const kept = keepText ? join(keepText, `${slug}.txt`) : null;
-    if (kept && existsSync(kept)) return { slug, document, ...parseProspectus(readFileSync(kept, "utf8")) };
-    const held = keepPdf ? join(keepPdf, `${slug}.pdf`) : null;
+    const kept = keepText ? join(keepText, `${file}.txt`) : null;
+    if (kept && existsSync(kept)) return parseProspectus(readFileSync(kept, "utf8"));
+    const held = keepPdf ? join(keepPdf, `${file}.pdf`) : null;
     const pdf = held && existsSync(held) ? held : await pdfOf(document.url, folder);
     if (held && pdf !== held) copyFileSync(pdf, held);
     const text = pdfText(pdf, join(folder, "document.txt"), true);
     if (kept) writeFileSync(kept, text);
-    return { slug, document, ...together(text, tablesOf(pdf, folder), slug) };
+    return isAbout(text, name) === false ? null : together(text, pdf, folder, slug);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
 }
-type Reading = Awaited<ReturnType<typeof read>>;
+type Reading = ProspectusFacts & { slug: string; document: ProspectusDocument; tried: string; wrong: string[] };
+/** The first document that is this company's, and those before it that were not. */
+async function readFirst({ slug, name, documents }: Queued): Promise<Reading> {
+  const wrong: string[] = [], [first] = documents;
+  for (const [i, document] of documents.entries()) {
+    const facts = await read(slug, name, document, i === 0 ? slug : `${slug}-${i + 1}`);
+    if (facts) return { ...facts, slug, document, tried: first.url, wrong };
+    console.log(`  ${slug}: ${document.url} is another company's`);
+    wrong.push(document.url);
+    await sleep(DELAY_MS);
+  }
+  return { ...NOTHING, slug, document: first, tried: first.url, wrong };
+}
+type Queued = { slug: string; name: string; documents: ProspectusDocument[] };
 
 const ipos = dry ? (JSON.parse(readFileSync(process.env.IPO_LIST ?? "ipos.json", "utf8")) as IpoToRead[]) : (await post<{ ipos: IpoToRead[] }>({ action: "due" })).ipos;
 const offers = await nseDocuments();
 console.log(`${ipos.length} IPOs, ${offers.length} documents on NSE's list`);
-const queue = ipos.flatMap((ipo) => { const document = documentFor(ipo, offers); return document && (again || document.url !== ipo.read_url) ? [{ slug: ipo.slug, document }] : []; });
+const queue = ipos.flatMap((ipo): Queued[] => { const documents = documentsFor(ipo, offers); return documents.length && (again || documents[0].url !== ipo.read_url) ? [{ slug: ipo.slug, name: ipo.name, documents }] : []; });
 const readings: Reading[] = [];
 const started = Date.now();
 let failed = 0;
 // One document at a time from each exchange.
-const lanes = [queue.filter((q) => q.document.url.includes("bse")), queue.filter((q) => !q.document.url.includes("bse"))];
+const isBse = ({ documents }: Queued): boolean => documents[0].url.includes("bse");
+const lanes = [queue.filter(isBse), queue.filter((q) => !isBse(q))];
 await Promise.all(lanes.map(async (lane) => {
-  for (const { slug, document } of lane) {
+  for (const issue of lane) {
+    const { slug } = issue;
     if (!dry && (readings.length >= LIMIT || Date.now() - started > BUDGET_MS)) return;
     try {
-      const reading = await read(slug, document);
+      const reading = await readFirst(issue);
       readings.push(reading);
-      console.log(`${slug}: ${document.kind} ${reading.cin ?? "no number"}, ${reading.auditors.length} auditors, ${reading.directors.length} directors, ${reading.cases.length} case rows, ${reading.peers.rows.length} compared`);
+      console.log(`${slug}: ${reading.document.kind} ${reading.cin ?? "no number"}, ${reading.auditors.length} auditors, ${reading.directors.length} directors, ${reading.cases.length} case rows, ${reading.peers.rows.length} compared, ${reading.trade.customers ? "customers" : "no customers"}, ${reading.trade.suppliers ? "suppliers" : "no suppliers"}, ${reading.staff?.total ?? "no"} staff`);
       if (dry) writeFileSync(dry, JSON.stringify(readings));
       else await post({ readings: [reading] });
     } catch (e) {

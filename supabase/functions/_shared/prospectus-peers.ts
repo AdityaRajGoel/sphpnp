@@ -41,8 +41,8 @@ const NEEDED: Figure[] = ["eps", "pe", "ronw", "nav"];
 const NOTHING = /^(?:n\.?\s?[am]\.?|nil|not\s+(?:applicable|available|ascertainable|meaningful)|[-\u2013\u2014]+|\[?\s*[\u25cf\u2022.]\s*\]?|\[\s*\])[*^#@$()\d\s]*$/i;
 const NUMBER = /^(?:₹|Rs\.?)?\s*([(-]?)\s*(\d[\d,]*(?:\.\d+)?)\s*(?:%|x|times|\/-)?\s*\)?\s*(?:%|x)?\s*(?:[*^#@$~†]|\(\s*[\divx]{1,3}\s*\))*$/i;
 const SEPARATOR = /\bpeers?\b|\bpeer\s+group\b|listed\s+(?:industry|companies|entit)/i;
-const COMPANY_END = /\s*[,(]?\s*\b(?:private|pvt\.?|limited|ltd\.?|inc\.?|plc|corporation|corp\.?)\b.*$/i;
-const FOOTNOTE = /(?:\s*(?:[*#^@$~†&]|\(\s*[\divx]{1,3}\s*\)|(?<=(?:Limited|Ltd\.?))\d))+$/i;
+export const COMPANY_END = /\s*[,(]?\s*\b(?:private|pvt\.?|limited|ltd\.?|inc\.?|plc|corporation|corp\.?)\b.*$/i;
+export const FOOTNOTE = /(?:\s*(?:[*#^@$~†&]|\(\s*[\divx]{1,3}\s*\)|(?<=(?:Limited|Ltd\.?))\d))+$/i;
 const BASIS = /[\s,(\u2013-]*(?:standalone|consolidated)\)?$/i;
 const LONGEST_NAME = 90;
 const MOST_ROWS = 16;
@@ -50,12 +50,12 @@ const MOST_ROWS = 16;
 const NEAR = { row: 2, table: 1.35, price: 1.25, proof: 1.02 };
 
 const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
-const isUnder = ([left, right]: TableCell, column: { left: number; right: number }): boolean =>
+export const isUnder = ([left, right]: TableCell, column: { left: number; right: number }): boolean =>
   Math.min(right, column.right) - Math.max(left, column.left) > Math.min(right - left, column.right - column.left) / 2;
 
 /** A narrow column breaks a figure too: "13,061.5" and "7" on the line below. */
 const BROKEN = /(\.\d*) (?=\d+\s*(?:%|\)|$))|(,) (?=\d)/;
-const whole = (text: string): string => squash(text).replace(BROKEN, "$1$2");
+export const whole = (text: string): string => squash(text).replace(BROKEN, "$1$2");
 /** null for "NA" or "[●]", undefined for anything that is not a figure. */
 export function peerFigure(text: string): number | null | undefined {
   const cell = whole(text);
@@ -68,7 +68,7 @@ export function peerFigure(text: string): number | null | undefined {
 
 const nameKey = (name: string): string => name.replace(COMPANY_END, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 /** Whether a name is the company whose prospectus this is: its page's address is made from the same words. */
-const isIssuer = (name: string, slug: string): boolean => {
+export const isIssuer = (name: string, slug: string): boolean => {
   if (/^(?:our|the)?company$/i.test(name.replace(/\s/g, ""))) return true;
   const key = nameKey(name).replace(/ /g, "-");
   return /\b(?:our|the)\s+company\b|^issuer\b/i.test(name) || (key.length > 2 && (slug === key || slug.startsWith(`${key}-`) || key.startsWith(`${slug}-`)));
@@ -99,7 +99,7 @@ const figuresIn = (row: TableCell[]): number => fromName(row).slice(1).filter((c
 const nameOf = (row: TableCell[]): string => squash(fromName(row)[0]?.[2] ?? "").replace(/^(?:\d{1,2}[.)]\s*|[a-z][.)]\s+)/i, "").replace(FOOTNOTE, "").trim();
 const isName = (name: string): boolean => name.length >= 3 && name.length <= LONGEST_NAME && /^[A-Z0-9].*[a-z]{2}/i.test(name) && !/average|median|industry|highest|lowest|\btotal\b|source|note|^share|value/i.test(name);
 /** Without "(formerly known as …)", its initials in brackets, or the basis its accounts are on. */
-const cleanName = (name: string): string => name.replace(/\s*\(\s*(?:formerly|earlier|previously|erstwhile|our|the)\b.*$/i, "").replace(BASIS, "").replace(/\s*\([^()]*(?:["\u201c\u201d]|board|20\d\d)[^()]*\)?$/i, "").replace(/(?<=\b(?:limited|ltd\.?))\s*\([A-Z]{2,}\)$/i, "").trim();
+export const cleanName = (name: string): string => name.replace(/\s*\(\s*(?:formerly|earlier|previously|erstwhile|our|the)\b.*$/i, "").replace(BASIS, "").replace(/\s*\([^()]*(?:["\u201c\u201d]|board|20\d\d)[^()]*\)?$/i, "").replace(/(?<=\b(?:limited|ltd\.?))\s*\([A-Z]{2,}\)$/i, "").trim();
 /** One word alone, such as "Unicommer", is a name the column cut off. */
 const isWholeName = (name: string): boolean => COMPANY_END.test(name) || /\S\s+\S/.test(name);
 
@@ -182,9 +182,15 @@ export function parsePeers(tables: PageTable[], laidOut: string, slug: string): 
   return readings.reduce((best, r) => (r.rows.length > best.rows.length ? r : best), NONE);
 }
 
+/** Listed companies by the words of their name; null where two share it. */
+export function byCompany(listed: { symbol: string; name: string }[]): Map<string, { symbol: string; name: string } | null> {
+  const known = new Map<string, { symbol: string; name: string } | null>();
+  for (const company of listed) { const key = companyKey(company.name); if (key) known.set(key, known.has(key) ? null : company); }
+  return known;
+}
+
 /** Each rival with its NSE symbol and the name it is listed under, when just one listed company goes by that name. */
 export function withSymbols(rows: PeerRow[], listed: { symbol: string; name: string }[]): PeerRow[] {
-  const byKey = new Map<string, { symbol: string; name: string } | null>();
-  for (const company of listed) { const key = companyKey(company.name); if (key) byKey.set(key, byKey.has(key) ? null : company); }
+  const byKey = byCompany(listed);
   return rows.map((row) => { const match = row.own ? null : byKey.get(companyKey(row.name)) ?? null; return { ...row, name: match?.name ?? row.name, symbol: match?.symbol ?? null }; });
 }
