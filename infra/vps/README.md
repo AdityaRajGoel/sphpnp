@@ -79,8 +79,8 @@ Settings to keep in the dashboard:
 
 1. **Proxied (orange):** `sphpnp.com`, `www`, `dashboard`, `staging`, `mail` and `webmail`. **DNS only
    (grey):** `api` (some jobs on GitHub run past Cloudflare's 125 seconds, and its answers are not
-   cached), `admin` (ports 8444 to 8452 are not ports Cloudflare proxies), and the old hosting names
-   `cpanel`, `whm`, `webdisk` and `ftp`. There is no `*` record: an unknown name must not resolve.
+   cached), `admin` (ports 8444 to 8452 are not ports Cloudflare proxies), and the old hosting name `ftp`.
+   There is no `*` record: an unknown name must not resolve.
 2. **SSL/TLS mode Full (strict):** the origin has Let's Encrypt certificates.
 3. **Off:** Email Address Obfuscation (it rewrites every address in the prerendered pages), Bot Fight
    Mode (it adds a script to every page and can stop our own GitHub jobs), Precursor (the same kind
@@ -94,7 +94,7 @@ Settings to keep in the dashboard:
    Without it Cloudflare fetches every page from Europe. Pages send `max-age=300` and may be served
    stale for one hour more while Cloudflare fetches the new one, so a release shows within about an hour; errors and the private pages send `no-cache`.
 6. **One Redirect Rule** sends `mail` and `webmail` to Zoho's sign-in page. It only works while both
-   names are proxied.
+   names are proxied. Their address, `192.0.2.0`, is Cloudflare's placeholder: no server is behind them.
 
 Mail is at Zoho (India): MX `mx.zoho.in`, `mx2.zoho.in`, `mx3.zoho.in`; SPF includes `zohomail.in`; DKIM
 selector `zmail`; `_autodiscover._tcp` points to `autodiscover.zoho.in`.
