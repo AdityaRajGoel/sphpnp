@@ -120,3 +120,24 @@ describe("World Bank figures for several countries", () => {
     expect(parseWorldBankCountries([{ message: [{ id: "120" }] }])).toEqual([]);
   });
 });
+
+describe("a year sent in two units", () => {
+  // Optasia, Johannesburg, 30 Dec 2026: rand until May, cents after.
+  const start = Date.UTC(2025, 11, 29) / 1000;
+  const days = Array.from({ length: 365 }, (_, i) => start + i * 86_400 + 36_000);
+  const raw = (closeOf: (i: number) => number, currency = "ZAc") => ({
+    chart: { result: [{ meta: { currency, exchangeTimezoneName: "Africa/Johannesburg" }, timestamp: days, indicators: { quote: [{ close: days.map((_, i) => closeOf(i)) }] } }] },
+  });
+  const now = days[364] * 1000 + 3_600_000;
+
+  it("gives the year's low and return in the newest close's unit", () => {
+    const row = marketRow({ symbol: "OPA.JO", name: "Optasia" }, raw((i) => (i < 130 ? 20 : 1500)), null, now)!;
+    expect([row.last, row.low52, row.high52]).toEqual([1500, 1500, 2000]);
+    expect(row.year).toBeCloseTo(-25, 5);
+  });
+
+  it("leaves a yield alone, which can really be near zero", () => {
+    const row = marketRow({ symbol: "Y", name: "Yield", kind: "yield" }, raw((i) => (i < 130 ? 0.02 : 1.5), "USD"), null, now)!;
+    expect([row.low52, row.high52]).toEqual([0.02, 1.5]);
+  });
+});
