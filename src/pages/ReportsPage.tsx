@@ -169,7 +169,7 @@ const ReportsPage = () => {
         <Header />
         <VisibleBreadcrumbs items={[{ name: "Home", url: "/" }, { name: "Reports & Downloads" }]} />
 
-        {/* Hero */}
+        <main>
         <section className="pt-16 pb-8 md:pt-24 md:pb-14 bg-hero text-primary-foreground text-center">
           <div className="container mx-auto px-4">
             <motion.span
@@ -194,7 +194,7 @@ const ReportsPage = () => {
           </div>
         </section>
 
-        <main className="container mx-auto px-4 py-10 md:py-14 max-w-5xl">
+        <div className="container mx-auto px-4 py-10 md:py-14 max-w-5xl">
           <EODDeliveryPanel />
           {sections.map((section, si) => (
             <motion.section
@@ -255,6 +255,7 @@ const ReportsPage = () => {
               <Link to="/disclaimer" className="text-secondary hover:underline">Disclaimer</Link>.
             </p>
           </div>
+        </div>
         </main>
 
         <Footer />

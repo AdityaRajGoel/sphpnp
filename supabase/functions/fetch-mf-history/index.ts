@@ -3,6 +3,7 @@
 // directly. Responses are cached per scheme for six hours: NAVs publish once a
 // day, and the history is up to a few thousand points.
 
+import { askAgain } from "../_shared/ask-again.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 
 const corsHeaders = {
@@ -12,10 +13,14 @@ const corsHeaders = {
 
 const CACHE_MS = 6 * 60 * 60_000;
 const MAX_CACHED = 60;
+/** Some connections to mfapi.in never answer (29 Dec 2026) while the next one does within a second. */
+const LIMITS_MS = [6_000, 12_000];
 const cache = new Map<string, { at: number; body: string }>();
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const history = (body: string) => new Response(body, { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -25,13 +30,11 @@ Deno.serve(async (req) => {
   if (!/^\d{3,7}$/.test(code)) return json({ success: false, error: "A numeric AMFI scheme code is required" }, 400);
 
   const hit = cache.get(code);
-  if (hit && Date.now() - hit.at < CACHE_MS) {
-    return new Response(hit.body, { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
-  }
+  if (hit && Date.now() - hit.at < CACHE_MS) return history(hit.body);
 
   try {
-    const res = await fetch(`https://api.mfapi.in/mf/${code}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) return json({ success: false, error: `mfapi.in answered HTTP ${res.status}` }, 502);
+    const res = await askAgain(`https://api.mfapi.in/mf/${code}`, { headers: { Accept: "application/json" } }, LIMITS_MS);
+    if (!res.ok) return hit ? history(hit.body) : json({ success: false, error: `mfapi.in answered HTTP ${res.status}` }, 502);
     const upstream = await res.json() as { meta?: Record<string, unknown>; data?: { date: string; nav: string }[] };
     const data = Array.isArray(upstream.data) ? upstream.data : [];
     if (data.length === 0) return json({ success: false, error: "No NAV history for this scheme" }, 404);
@@ -47,8 +50,10 @@ Deno.serve(async (req) => {
     });
     if (cache.size >= MAX_CACHED) cache.delete(cache.keys().next().value!);
     cache.set(code, { at: Date.now(), body });
-    return new Response(body, { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
+    return history(body);
   } catch (e) {
-    return json({ success: false, error: (e as Error).message }, 502);
+    console.warn(`fund history ${code}:`, (e as Error).message);
+    // Yesterday's history beats none.
+    return hit ? history(hit.body) : json({ success: false, error: (e as Error).message }, 502);
   }
 });
