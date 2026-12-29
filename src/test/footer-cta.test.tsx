@@ -38,3 +38,27 @@ describe("Footer CTA band", () => {
     expect(screen.queryByRole("link", { name: /Sitemap/ })).toBeNull();
   });
 });
+
+const linksUnder = (heading: RegExp) => {
+  const column = screen.getByRole("heading", { name: heading }).parentElement!;
+  return [...column.querySelectorAll("li a")].map((a) => a.textContent?.trim());
+};
+
+describe("Footer link groups", () => {
+  it("keeps markets apart from research and tools, so no column runs far past the others", () => {
+    renderAt("/");
+    expect(linksUnder(/^Markets/)).toContain("Mutual Funds");
+    expect(linksUnder(/^Research & Tools/)).toContain("Stock Screener");
+    for (const heading of [/^Invest/, /^Markets/, /^Research & Tools/, /^Company/, /^Important Links/]) {
+      expect(linksUnder(heading).length).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it("lists the phone numbers and the e-mail addresses as two groups", () => {
+    renderAt("/");
+    const phones = screen.getByRole("list", { name: "Phone numbers" });
+    const emails = screen.getByRole("list", { name: "E-mail addresses" });
+    expect([...phones.querySelectorAll("a")].every((a) => a.getAttribute("href")?.startsWith("tel:"))).toBe(true);
+    expect([...emails.querySelectorAll("a")].every((a) => a.getAttribute("href")?.startsWith("mailto:"))).toBe(true);
+  });
+});
