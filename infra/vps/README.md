@@ -79,7 +79,7 @@ Settings to keep in the dashboard:
 
 1. **Proxied (orange):** `sphpnp.com`, `www`, `dashboard`, `staging`, `mail` and `webmail`. **DNS only
    (grey):** `api` (some jobs on GitHub run past Cloudflare's 125 seconds, and its answers are not
-   cached), `admin` (ports 8444 to 8452 are not ports Cloudflare proxies), and the old hosting name `ftp`.
+   cached), and `admin` (ports 8444 to 8452 are not ports Cloudflare proxies).
    There is no `*` record: an unknown name must not resolve.
 2. **SSL/TLS mode Full (strict):** the origin has Let's Encrypt certificates.
 3. **Off:** Email Address Obfuscation (it rewrites every address in the prerendered pages), Bot Fight
