@@ -119,6 +119,8 @@ function labelledRow(lines: readonly string[], i: number): Found | null {
 /** What was spent: the row that names all of it, else imports and other spending together. */
 function spentOf(rows: readonly Found[]): Years | null {
   const whole = rows.find((r) => r.side === "spent" && r.whole);
+  // "Outflow   —" over the lines it is made of is a heading, not a figure of nothing.
+  if (whole && whole.years[0] === 0 && rows.some((r) => r.side !== "earned" && r.years[0] > 0)) return null;
   if (whole) return whole.years;
   const parts = rows.filter((r) => r.side !== "earned");
   if (!parts.some((r) => r.side === "spent")) return null;
@@ -138,8 +140,8 @@ function unitAbove(lines: readonly string[]): string | null {
   return null;
 }
 
-/** "Foreign exchange earnings and outgo was NIL", "There was no foreign exchange earning or outgo". */
-const NEITHER = /foreign\s+(?:exchange|currency)\s+(?:earnings?|earned|inflows?)\s*(?:and|or|&|\/)\s*(?:foreign\s+exchange\s+)?(?:out-?go|out-?flows?|expenditure|used|spent)(?:(?!foreign|earn|in-?flow|out-?(?:go|flow))[^.\d]){0,60}?(?:\b(?:was|were|is|are)|:|-)\s*nil\b|\bno\s+foreign\s+(?:exchange|currency)\s+(?:earnings?|earned|inflows?)\s*(?:and|or|&|\/|nor)\s*(?:foreign\s+exchange\s+)?(?:out-?go|out-?flows?|expenditure|used|spent)/i;
+/** "Foreign exchange earnings and outgo was NIL", "There was no foreign exchange earning or outgo". "S. No" heads a table's numbers. */
+const NEITHER = /foreign\s+(?:exchange|currency)\s+(?:earnings?|earned|inflows?)\s*(?:and|or|&|\/)\s*(?:foreign\s+exchange\s+)?(?:out-?go|out-?flows?|expenditure|used|spent)(?:(?!foreign|earn|in-?flow|out-?(?:go|flow))[^.\d]){0,60}?(?:\b(?:was|were|is|are)|:|-)\s*nil\b|(?<!\bs[rl]?\.?\s*)\bno\s+foreign\s+(?:exchange|currency)\s+(?:earnings?|earned|inflows?)\s*(?:and|or|&|\/|nor)\s*(?:foreign\s+exchange\s+)?(?:out-?go|out-?flows?|expenditure|used|spent)/i;
 
 /** "The foreign exchange earned ... was ₹ 12.50 crore and the outgo ... was Nil." */
 function sentences(text: string): Found[] {

@@ -47,12 +47,28 @@ function customers(v: unknown): LargeCustomers | null {
   return c && (said || c.said === null) && typeof c.count === "number" && Number.isInteger(c.count) && c.count >= 0 && c.count <= MAX_CUSTOMERS ? { count: c.count, said } : null;
 }
 
+/** What a report says, each field checked. */
+export function cleanFacts(input: unknown): ReportFacts {
+  const r = object(input) ?? {};
+  return { foreign: foreign(r.foreign), regions: regions(r.regions), customers: customers(r.customers), research: years(r.research) };
+}
+
+const isYear = (year: unknown): year is number => typeof year === "number" && Number.isInteger(year) && year >= 2015 && year <= 2100;
+
+/** An unlisted company's report, read from its own site: a web address over https, and no account or port in it. */
+export function cleanUnlistedReport(input: unknown): (ReportFacts & { slug: string; fiscal_year: number; url: string }) | null {
+  const r = object(input);
+  if (!r || typeof r.slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(r.slug) || !isYear(r.fiscal_year)) return null;
+  if (typeof r.url !== "string" || r.url.length > 500 || !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s<>"']+$/i.test(r.url)) return null;
+  return { slug: r.slug, fiscal_year: r.fiscal_year, url: r.url, ...cleanFacts(r) };
+}
+
 /** One report's facts, or null when it does not say which company, year and document it is about. */
 export function cleanReport(input: unknown): AnnualReport | null {
   const r = object(input);
   if (!r || typeof r.symbol !== "string" || !SYMBOL.test(r.symbol) || typeof r.url !== "string" || !REPORT_URL.test(r.url)) return null;
-  if (typeof r.fiscal_year !== "number" || !Number.isInteger(r.fiscal_year) || r.fiscal_year < 2015 || r.fiscal_year > 2100) return null;
-  return { symbol: r.symbol, fiscal_year: r.fiscal_year, url: r.url, foreign: foreign(r.foreign), regions: regions(r.regions), customers: customers(r.customers), research: years(r.research) };
+  if (!isYear(r.fiscal_year)) return null;
+  return { symbol: r.symbol, fiscal_year: r.fiscal_year, url: r.url, ...cleanFacts(r) };
 }
 
 export const hasFacts = (r: ReportFacts): boolean => Boolean(r.foreign || r.regions || r.customers || r.research);

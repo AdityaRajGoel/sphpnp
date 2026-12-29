@@ -4,10 +4,13 @@
 //   {"dataset":"filings","days":5}          NSE debt-segment filings made by our companies
 //   {"dataset":"bse-filings","slug":"…","page":{…}}   one company's BSE page, fetched on the host
 //                                           (scripts/host-unlisted-filings.mts): BSE refuses Deno
+//   {"dataset":"report-pages"}              the companies' own investor pages, for scripts/unlisted-reports.mts
+//   {"dataset":"annual-report","report":{…}}  what that job read in one company's newest annual report
 //
 // GLEIF needs no key and allows 60 calls a minute. MCA's data needs the free data.gov.in key in
 // DATA_GOV_IN_API_KEY; without it that part is skipped and the answer says so.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { cleanUnlistedReport } from "../_shared/annual-report-clean.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { fetchNseJsonText } from "../_shared/nse.ts";
 import { allPages } from "../_shared/paging.ts";
@@ -91,7 +94,7 @@ async function findLei(slug: string, name: string, cin: string | null): Promise<
   return { ...match.record, direct_parent, ultimate_parent };
 }
 
-async function storeRegister(db: Db, slug: string, source: "lei" | "mca", data: unknown, source_url: string): Promise<void> {
+async function storeRegister(db: Db, slug: string, source: "lei" | "mca" | "annual-report", data: unknown, source_url: string): Promise<void> {
   const { error } = await db.from("unlisted_registers")
     .upsert({ match_key: slug, source, data, source_url, fetched_at: new Date().toISOString() }, { onConflict: "match_key,source" });
   if (error) throw new Error(`${source} upsert: ${error.message}`);
@@ -174,6 +177,29 @@ async function storeFilings(db: Db, stories: FiledStory[]): Promise<number> {
   return rows.size;
 }
 
+type InvestorPage = { isin: string | null; name_key: string; page: string };
+/** Each company whose own site has an investor page, with the report read from it last time. */
+async function reportPages(db: Db): Promise<Response> {
+  const [companies, profiles, details, read] = await Promise.all([
+    loadCompanies(db),
+    allPages<InvestorPage>((a, b) => db.from("unlisted_profiles").select("isin,name_key,page:profile->>investor_page").not("profile->>investor_page", "is", null).order("page_url").range(a, b)),
+    allPages<{ match_key: string; isin: string | null }>((a, b) => db.from("unlisted_company_details").select("match_key,isin").order("match_key").range(a, b)),
+    allPages<{ match_key: string; source_url: string }>((a, b) => db.from("unlisted_registers").select("match_key,source_url").eq("source", "annual-report").order("match_key").range(a, b)),
+  ]);
+  const isins = new Map(details.map((d) => [d.match_key, d.isin])), held = new Map(read.map((r) => [r.match_key, r.source_url]));
+  const pages = [...companies.keys()].flatMap((slug) => { const [own] = rankProfileRows(slug, isins.get(slug), profiles); return own ? [{ slug, page: own.page, read_url: held.get(slug) ?? null }] : []; });
+  return json({ pages });
+}
+
+async function storeReport(db: Db, input: unknown): Promise<Response> {
+  const report = cleanUnlistedReport(input);
+  if (!report) return json({ error: "not a report" }, 400);
+  const { slug, url, ...data } = report;
+  if (!(await loadCompanies(db)).has(slug)) return json({ error: "unknown company" }, 404);
+  await storeRegister(db, slug, "annual-report", data, url);
+  return json({ dataset: "annual-report", slug, stored: 1 });
+}
+
 const nseDay = (time: number) => new Date(time).toISOString().slice(0, 10).split("-").reverse().join("-");
 
 async function syncNseFilings(db: Db, days: number): Promise<Response> {
@@ -203,7 +229,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     return json({ error: message(err) }, 500);
   }
-  const body = (await req.json().catch(() => ({}))) as { dataset?: unknown; days?: unknown; slug?: unknown; page?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { dataset?: unknown; days?: unknown; slug?: unknown; page?: unknown; report?: unknown };
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   try {
     if (body.dataset === "filings") {
@@ -215,6 +241,8 @@ Deno.serve(async (req) => {
       if (typeof body.slug !== "string" || !SLUG_PATTERN.test(body.slug)) return json({ error: "slug is required" }, 400);
       return json({ dataset: "bse-filings", slug: body.slug, stored: await storeFilings(db, bseDebtStories(body.page, body.slug)) });
     }
+    if (body.dataset === "report-pages") return await reportPages(db);
+    if (body.dataset === "annual-report") return await storeReport(db, body.report);
     if (body.dataset !== undefined) return json({ error: "unknown dataset" }, 400);
     return await syncRegisters(db);
   } catch (err) {

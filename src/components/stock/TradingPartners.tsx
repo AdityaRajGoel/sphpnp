@@ -96,9 +96,9 @@ function InItsWords({ text }: { text: string }) {
 }
 
 /** Whether any one customer brings a tenth of sales, with the sentence the company puts it in. */
-function LargeCustomerNote({ customers }: { customers: NonNullable<AnnualFacts["customers"]> }) {
+export function LargeCustomerNote({ customers }: { customers: NonNullable<AnnualFacts["customers"]> }) {
   return (
-    <div className="border-t border-border pt-4 text-sm">
+    <div className="border-t border-border pt-4 text-sm first:border-0 first:pt-0">
       <p className="flex items-baseline justify-between gap-4"><span>Customers above 10% of sales</span> <span className="shrink-0 font-semibold tabular-nums">{largeCustomers(customers)}</span></p>
       {customers.said && <p className="mt-1 max-w-prose break-words text-xs text-muted-foreground">{customers.said}</p>}
     </div>

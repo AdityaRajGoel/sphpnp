@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { groupUnlistedCompanies, type DealerQuote, type OwnUnlistedShare, type UnlistedCompany } from "@/lib/unlisted";
 import type { CompanyDetails } from "../../supabase/functions/_shared/unlisted-company";
 import type { LeiRecord, McaRecord } from "../../supabase/functions/_shared/unlisted-registers";
+import type { ReportFacts } from "../../supabase/functions/_shared/annual-report";
+import type { AnnualFacts } from "@/lib/annual-report";
 import type { CompanyStory } from "../../supabase/functions/_shared/unlisted-news";
 import { allPages } from "../../supabase/functions/_shared/paging";
 import { companyKey } from "../../supabase/functions/_shared/unlisted-sources";
@@ -126,7 +128,14 @@ export function useUnlistedNews(slug: string) {
   });
 }
 
-export type UnlistedRegisters = { lei: LeiRecord | null; leiUrl: string | null; mca: McaRecord | null; mcaUrl: string | null };
+export type UnlistedRegisters = { lei: LeiRecord | null; leiUrl: string | null; mca: McaRecord | null; mcaUrl: string | null; report: AnnualFacts | null };
+
+/** The register's row in the shape the stock pages use for the same facts. */
+function annualFacts(row: { data: unknown; source_url: string } | undefined): AnnualFacts | null {
+  if (!row) return null;
+  const { foreign, ...rest } = row.data as ReportFacts & { fiscal_year: number };
+  return { ...rest, foreign_exchange: foreign, document_url: row.source_url };
+}
 
 /** What the LEI index and the Ministry of Corporate Affairs' register say about one company (sync-unlisted-registers). */
 export function useUnlistedRegisters(slug: string) {
@@ -141,6 +150,7 @@ export function useUnlistedRegisters(slug: string) {
       return {
         lei: (of("lei")?.data as LeiRecord | undefined) ?? null, leiUrl: of("lei")?.source_url ?? null,
         mca: (of("mca")?.data as McaRecord | undefined) ?? null, mcaUrl: of("mca")?.source_url ?? null,
+        report: annualFacts(of("annual-report")),
       };
     },
     enabled: slug !== "",

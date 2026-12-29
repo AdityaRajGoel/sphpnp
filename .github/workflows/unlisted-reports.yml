@@ -1,0 +1,54 @@
+# Reads the newest annual report each unlisted company publishes on its own investor page, for foreign
+# exchange earned and spent, large customers and research, and posts those figures to
+# sync-unlisted-registers. Shown on the pages under /unlisted-space.
+#
+# On a GitHub machine because reading a PDF needs poppler and PyMuPDF, and the VPS is kept lean. One page
+# and at most one document a company, only where its robots file allows it, once a month.
+#
+# Secrets: VPS_ANON_KEY and VPS_SYNC_SECRET, as in blocked-sources-sync.yml.
+name: Unlisted company reports
+
+on:
+  schedule:
+    - cron: "20 19 3 * *"
+  workflow_dispatch:
+    inputs:
+      again:
+        description: "Also read reports that were read before"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unlisted-reports
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # PyMuPDF is AGPL-3.0, like this repository. It runs here only and is no part of the site.
+      - name: Install the PDF readers
+        run: |
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+          pip install --quiet --only-binary :all: pymupdf==1.28.2
+
+      - name: Read the unlisted companies' annual reports
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.VPS_ANON_KEY }}
+          MARKET_SYNC_SECRET: ${{ secrets.VPS_SYNC_SECRET }}
+          AGAIN: ${{ inputs.again && '--again' || '' }}
+        run: node --experimental-strip-types --no-warnings scripts/unlisted-reports.mts $AGAIN

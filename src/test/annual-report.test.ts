@@ -14,6 +14,14 @@ describe("readForeign", () => {
     const text = "Foreign Exchange Earnings and Outgo (₹ in Lakhs)\nParticulars   2024-25   2025-26\nForeign exchange earned   100.00   250.50\nForeign exchange used   40.00   30.00";
     expect(readForeign(text)).toEqual({ earned: [25_050_000, 100 * LAKH], spent: [30 * LAKH, 40 * LAKH] });
   });
+  it("does not read a heading's dash as nothing spent when its parts follow", () => {
+    expect(readForeign("Foreign exchange earnings and outgo:\n(Amount in millions)\nForeign Exchange Inflow   105.67   ---\nForeign Exchange Outflow   ---   ---\n-Capital Expenditure   6.26   ---\n-Purchase of Goods   40.55   ---\nTotal   54.09   ---"))
+      .toEqual({ earned: [105_670_000, null], spent: null });
+  });
+  it.each(["S. No", "Sr. No", "Sl No", "S.No"])("does not take the heading %s for the word no", (serial) => {
+    expect(readForeign(`3. Foreign exchange earnings and outgo:\n${serial} Foreign Exchange Earnings and Outgo   2025 - 2026   2024-2025\n1.   Earnings in foreign exchange   81,325.19   74,291`)).toBeNull();
+    expect(readForeign("There was no foreign exchange earnings and outgo during the year.")).toEqual({ earned: [0, null], spent: [0, null] });
+  });
   it("reads a rupee sign that came out as another letter, and a unit after the figure", () => {
     expect(readForeign("B. FOREIGN EXCHANGE EARNINGS AND OUTGO:\n(` in Crores)\n• Foreign Exchange Outgo:   H 3,878.09\n• Foreign Exchange Earned (FOB Basis):   H 6,705.74"))
       .toEqual({ earned: [cr(6705.74), null], spent: [cr(3878.09), null] });

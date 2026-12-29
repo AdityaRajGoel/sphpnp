@@ -1,3 +1,4 @@
+import { fiscalYear, type AnnualFacts } from "@/lib/annual-report";
 import { AutoTerm } from "@/components/ui/term";
 import { formatFounders, formatIndustry, splitLeadIn } from "@/components/unlisted/unlisted-text";
 import { formatEps, formatTableCrore, shortFinancialYear } from "@/lib/unlisted-format";
@@ -60,7 +61,7 @@ export function StrengthsRisks({ profile }: { profile: Profile }) {
 
 type FactRow = [label: string, value: string | null, href?: string];
 
-function factRows(f: ProfileFacts, isin: string | null, investorPage: string | null, hasOfferDocument: boolean): FactRow[] {
+function factRows(f: ProfileFacts, isin: string | null, investorPage: string | null, hasOfferDocument: boolean, report: AnnualFacts | null): FactRow[] {
   // A directory's "Not Filed" can be older than the offer document this page lists from SEBI.
   const drhpStatus = hasOfferDocument && /not\s+filed/i.test(f.drhp_status ?? "") ? null : f.drhp_status;
   return [
@@ -70,7 +71,8 @@ function factRows(f: ProfileFacts, isin: string | null, investorPage: string | n
     ["Book value", f.book_value === null ? null : `₹${fmt(f.book_value)}`],
     ["DRHP status", drhpStatus],
     ["Website", f.website ? hostnameOf(f.website) : null, f.website ?? undefined],
-    ["Annual reports", investorPage ? "Investor page" : null, investorPage ?? undefined],
+    ["Latest annual report", report ? fiscalYear(report.fiscal_year) : null, report?.document_url],
+    [report ? "Older reports" : "Annual reports", investorPage ? "Investor page" : null, investorPage ?? undefined],
     ["Founded", f.founded_year == null ? null : String(f.founded_year)],
     ["Headquarters", f.headquarters ?? null],
     ["Founders", formatFounders(f.founders)],
@@ -86,8 +88,8 @@ export const FACT_LIST = "grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl border bg-
 /** Identifiers are read character by character: they never wrap mid-code. */
 const IDENTIFIERS = new Set(["CIN", "ISIN"]);
 
-export function CompanyFacts({ profile, isin, hasOfferDocument = false }: { profile: Profile; isin: string | null; hasOfferDocument?: boolean }) {
-  const rows = factRows(profile.facts, isin, profile.investor_page ?? null, hasOfferDocument).filter((r) => r[1] !== null && r[1].trim() !== "");
+export function CompanyFacts({ profile, isin, hasOfferDocument = false, report = null }: { profile: Profile; isin: string | null; hasOfferDocument?: boolean; report?: AnnualFacts | null }) {
+  const rows = factRows(profile.facts, isin, profile.investor_page ?? null, hasOfferDocument, report).filter((r) => r[1] !== null && r[1].trim() !== "");
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="facts-h" className="space-y-3">

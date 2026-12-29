@@ -22,6 +22,7 @@ import { useUnlistedCompanies, useUnlistedDetails, useUnlistedIpoFilings, useUnl
 import { BoardAndManagement, CompanyFacts, extraAbout, ProfileStatements, StrengthsRisks } from "@/components/unlisted/ProfileSections";
 import { CompanyNews } from "@/components/unlisted/CompanyNews";
 import { RegisterFacts } from "@/components/unlisted/RegisterFacts";
+import { ReportFigures } from "@/components/unlisted/ReportFigures";
 import { IpoFilings } from "@/components/unlisted/IpoFilings";
 import SameBusiness from "@/components/unlisted/SameBusiness";
 import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
@@ -361,11 +362,12 @@ export default function UnlistedCompanyPage() {
                 {littleKnown && <LittleKnown companyName={company.name} investorPage={profile?.investor_page ?? null} />}
                 {news.data && <CompanyNews key={company.slug} stories={news.data} companyName={company.name} />}
                 {filings && <IpoFilings company={filings} />}
-                {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} hasOfferDocument={filings !== null} />}
+                {profile && <CompanyFacts profile={profile} isin={details?.isin ?? null} hasOfferDocument={filings !== null} report={registers?.report ?? null} />}
                 <RegisterFacts registers={registers} profileCin={profile?.facts.cin ?? null} />
                 {profile && <StrengthsRisks profile={profile} />}
                 {details && <Financials details={details} />}
                 {profile && <ProfileStatements profile={profile} withRatios={!details?.financials.length} />}
+                <ReportFigures report={registers?.report ?? null} />
                 {profile && <BoardAndManagement profile={profile} />}
                 <Shareholding title={holders.title} holders={holders.list} />
                 {links && <NamedInFilings links={links.namedBy} name={company.name} />}

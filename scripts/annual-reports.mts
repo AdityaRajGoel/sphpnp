@@ -14,17 +14,15 @@
 // Env: SYNC_URL, SUPABASE_ANON_KEY, MARKET_SYNC_SECRET; KEEP_PDF names a folder that keeps the documents,
 // so a changed reader can be tried again without another download. Needs pdftotext and python3 with
 // PyMuPDF (PYTHON names the interpreter).
-import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { type ReportFacts, type ReportPage, readReport } from "../supabase/functions/_shared/annual-report.ts";
+import { join } from "node:path";
+import type { ReportFacts } from "../supabase/functions/_shared/annual-report.ts";
 import { hasFacts } from "../supabase/functions/_shared/annual-report-clean.ts";
-import { bytesOf, MAX_BYTES, pdfText, postTo, reason, sleep } from "./lib/pdf-job.mts";
+import { bytesOf, MAX_BYTES, postTo, reason, sleep } from "./lib/pdf-job.mts";
+import { factsIn } from "./lib/report-facts.mts";
 
 type Due = { symbol: string; fiscal_year: number; url: string; sales_cr: number | null };
-type Pages = { pages: number; letters: number; found: { page: number; kinds: string[]; text: string }[] };
 type Reading = ReportFacts & { symbol: string; fiscal_year: number; url: string };
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-annual-reports";
@@ -35,17 +33,12 @@ const dry = option("--dry");
 const again = process.argv.includes("--again");
 const keepPdf = process.env.KEEP_PDF;
 const DELAY_MS = 3_000;
-const READ_TIMEOUT_MS = 240_000;
 const CRORE = 1e7;
-/** Fewer letters a page than this and the report is pictures of pages: there is no text to read. */
-const SCANNED = 200;
 /** BSE turning us away this often in a row is an answer: stop, and leave the rest for another day. */
 const REFUSALS = 3;
 /** Trouble with the document itself, not the connection: noted as tried, so that it does not come back every night. */
 const UNREADABLE = /^HTTP (?:404|410)|not a PDF|too large|ETIMEDOUT|Command failed/;
 const NOTHING: ReportFacts = { foreign: null, regions: null, customers: null, research: null };
-const PYTHON = process.env.PYTHON ?? "python3";
-const PAGE_READER = join(dirname(fileURLToPath(import.meta.url)), "annual-report-pages.py");
 
 async function pdfOf(report: Due, folder: string): Promise<string> {
   const held = keepPdf ? join(keepPdf, `${report.symbol}.pdf`) : null;
@@ -57,15 +50,6 @@ async function pdfOf(report: Due, folder: string): Promise<string> {
   writeFileSync(pdf, bytes);
   if (held) copyFileSync(pdf, held);
   return pdf;
-}
-
-function factsIn(pdf: string, folder: string, sales: number | null): ReportFacts & { scanned: boolean } {
-  const out = join(folder, "pages.json");
-  execFileSync(PYTHON, ["-I", PAGE_READER, pdf, out], { stdio: ["ignore", "ignore", "pipe"], timeout: READ_TIMEOUT_MS });
-  const read = JSON.parse(readFileSync(out, "utf8")) as Pages;
-  const others = [true, false].map((layout) => pdfText(pdf, join(folder, `text-${layout}.txt`), layout).split("\f"));
-  const pages = read.found.map((p): ReportPage => ({ kinds: p.kinds, own: p.text, others: others.map((text) => text[p.page - 1] ?? "") }));
-  return { ...readReport(pages, sales), scanned: read.letters < SCANNED * read.pages };
 }
 
 async function read(report: Due): Promise<Reading & { scanned: boolean }> {
