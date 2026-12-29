@@ -68,13 +68,22 @@ function SplitTable({ title, parts, total, scale, named }: { title: string; part
   );
 }
 
+type Props = { name: string; sales: SalesSplit; /** The accounts' own revenue for the year, when it is another figure. */ revenue?: number | null };
+
 /** A company's sales by product, business segment and region, as its yearly report splits them. */
-export default function SalesBreakdown({ name, sales }: { name: string; sales: SalesSplit }) {
+export default function SalesBreakdown({ name, sales, revenue = null }: Props) {
   const shown = SPLITS.flatMap(({ key, title }) => { const parts = sales[key]; return parts ? [{ title, parts, named: key !== "region" }] : []; });
   const scale = scaleFor([sales.total]);
+  const amount = (value: number): string => plain(value / scale.divide, "", scale.digits);
   return (
     <>
       <Figures label={`Sales of ${name}`} figures={headline(sales, scale)} />
+      {revenue !== null && (
+        <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
+          <span>{`These parts add up to ${amount(sales.total)}. The accounts below show ${amount(revenue)} as revenue for the same year.`}</span>{" "}
+          <span>One of the two counts amounts the other leaves out, such as excise duty, interest paid or other income.</span>
+        </p>
+      )}
       <div className={`mt-5 grid gap-5 [&>*]:min-w-0 ${COLUMNS[shown.length - 1]}`}>
         {shown.map(({ title, parts, named }) => <SplitTable key={title} title={title} parts={parts} named={named} total={sales.total} scale={scale} />)}
       </div>

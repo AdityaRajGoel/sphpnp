@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import SalesBreakdown from "@/components/world/SalesBreakdown";
-import type { SalesSplit } from "@/lib/sec-company";
+import { salesFit, type SalesSplit } from "@/lib/sec-company";
 import { REMAINDER } from "../../supabase/functions/_shared/sec-sales";
 
 const B = 1e9;
@@ -47,6 +47,26 @@ describe("where a company's sales come from", () => {
     render(<SalesBreakdown name="Acme" sales={{ ...SPLIT, currency: "JPY", before: null, product: undefined }} />);
     expect(figure(/^Sales in the year to/)).toHaveTextContent(/200\.0 billion yen$/);
     expect(screen.queryByText("Largest part")).toBeNull();
+  });
+
+  const accounts = (revenue: number | null, end = "2026-09-30", currency = "USD") => ({ currency, annual: [{ end: "2025-09-30", revenue: 1 }, { end, revenue }] });
+
+  it("is checked against the revenue in the accounts for the same year", () => {
+    expect(salesFit(SPLIT, accounts(196 * B))).toEqual({ isShown: true, revenue: null });
+    expect(salesFit(SPLIT, accounts(150 * B))).toEqual({ isShown: true, revenue: 150 * B });
+    // MetLife's report splits 3% of its revenue: those shares say nothing about the company.
+    expect(salesFit(SPLIT, accounts(6_000 * B))).toEqual({ isShown: false, revenue: 6_000 * B });
+    // Nothing to compare with: another year, another currency, no figure, no accounts.
+    for (const other of [accounts(6_000 * B, "2025-12-31"), accounts(6_000 * B, "2026-09-30", "EUR"), accounts(null), accounts(0), null]) {
+      expect(salesFit(SPLIT, other)).toEqual({ isShown: true, revenue: null });
+    }
+  });
+
+  it("says so when its total is not the revenue in the accounts", () => {
+    const { rerender } = render(<SalesBreakdown name="Acme" sales={SPLIT} revenue={150 * B} />);
+    expect(screen.getByText("These parts add up to 200.0. The accounts below show 150.0 as revenue for the same year.")).toBeInTheDocument();
+    rerender(<SalesBreakdown name="Acme" sales={SPLIT} revenue={null} />);
+    expect(screen.queryByText(/The accounts below show/)).toBeNull();
   });
 
   it("does not call a leftover group of countries a market", () => {

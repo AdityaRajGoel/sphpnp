@@ -38,3 +38,20 @@ export function filingTitle({ form, items }: SecFiling): string {
 }
 
 export const yearlyLinks = (filings: readonly SecFiling[]): SecFiling[] => filings.filter((f) => FORMS[f.form] === "Yearly report");
+
+/** Shares of less than half the revenue would say nothing about the whole company. */
+const LEAST_COVERED = 0.5;
+const SAME_FIGURE = 0.05;
+const SAME_YEAR_MS = 10 * 86_400_000;
+type Accounts = { currency: string | null; annual: readonly { end: string; revenue: number | null }[] };
+
+/**
+ * The split against the revenue in the accounts on the same page, for the same year. A bank's report
+ * may split only its fees, and a brewer's may count excise duty: `revenue` is given when the two differ.
+ */
+export function salesFit(sales: SalesSplit, accounts: Accounts | null): { isShown: boolean; revenue: number | null } {
+  const isSameYear = (end: string): boolean => Math.abs(Date.parse(end) - Date.parse(sales.end)) <= SAME_YEAR_MS;
+  const revenue = accounts?.currency === sales.currency ? accounts.annual.find((year) => isSameYear(year.end))?.revenue : null;
+  if (!revenue || revenue <= 0 || Math.abs(sales.total / revenue - 1) <= SAME_FIGURE) return { isShown: true, revenue: null };
+  return { isShown: sales.total / revenue >= LEAST_COVERED, revenue };
+}

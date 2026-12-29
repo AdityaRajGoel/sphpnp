@@ -43,7 +43,7 @@ import { currencyPairOf, figureLabel, headingOf, instrumentDescription, instrume
 import { shortDate } from "@/lib/market-data";
 import { LOCAL, changeText, changeTone, convert, getMarketBoard, instrumentAt, instrumentOf, marketHref, money, rowFigure, wholeUnits, type Instrument, type MarketRow } from "@/lib/market-pages";
 import { isPrerender } from "@/lib/prerender";
-import { getSecCompany, type SecCompany } from "@/lib/sec-company";
+import { getSecCompany, salesFit, type SecCompany } from "@/lib/sec-company";
 import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
 import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
@@ -81,15 +81,16 @@ function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyPr
   const company = stored?.company;
   const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
+  const fit = sec?.sales ? salesFit(sec.sales, company ?? null) : null;
   const hasPayouts = !!company && ((company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
   return (
     <>
       {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
       {market === "taiwan" && <MonthlySales name={name} symbol={symbol} />}
-      {sec?.sales && (
+      {sec?.sales && fit?.isShown && (
         <section aria-labelledby="sales" className="mt-12 scroll-mt-28">
           <SectionHeading id="sales" title="Where the sales come from" subtitle="What it sells and where, from its newest yearly report." />
-          <div className="mt-4"><SalesBreakdown name={name} sales={sec.sales} /></div>
+          <div className="mt-4"><SalesBreakdown name={name} sales={sec.sales} revenue={fit.revenue} /></div>
         </section>
       )}
       {sec?.facts && (
