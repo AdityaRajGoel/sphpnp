@@ -62,3 +62,19 @@ describe("Footer link groups", () => {
     expect([...emails.querySelectorAll("a")].every((a) => a.getAttribute("href")?.startsWith("mailto:"))).toBe(true);
   });
 });
+
+describe("Footer listing badge", () => {
+  it("links to the site's own page on Startup Fame, with one badge for each theme", () => {
+    renderAt("/");
+    const badges = screen.getAllByRole("img", { name: "Rajat Finance - Featured on Startup Fame" });
+    expect(badges.map((b) => [b.getAttribute("src"), b.className])).toEqual([
+      ["https://startupfa.me/badges/featured-badge.webp", "dark:hidden"],
+      ["https://startupfa.me/badge?t=classic&theme=dark", "hidden dark:block"],
+    ]);
+    for (const badge of badges) {
+      expect(badge.closest("a")?.getAttribute("href")).toBe("https://startupfa.me/s/rajat-finance?utm_source=www.sphpnp.com");
+      // A fixed size, so nothing moves when it loads; lazy, so the hidden one is never fetched.
+      expect([badge.getAttribute("width"), badge.getAttribute("height"), badge.getAttribute("loading")]).toEqual(["171", "54", "lazy"]);
+    }
+  });
+});

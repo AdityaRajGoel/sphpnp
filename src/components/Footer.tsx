@@ -89,6 +89,16 @@ const socialLinks = [
   { href: BRAND.repoUrl, icon: Github, label: "Source code on GitHub" },
 ];
 
+/** Startup Fame's own badges for this site's page there, one per theme; the images are served by them. */
+const LISTING_BADGE = {
+  href: "https://startupfa.me/s/rajat-finance?utm_source=www.sphpnp.com",
+  images: [
+    { src: "https://startupfa.me/badges/featured-badge.webp", shown: "dark:hidden" },
+    { src: "https://startupfa.me/badge?t=classic&theme=dark", shown: "hidden dark:block" },
+  ],
+  alt: "Rajat Finance - Featured on Startup Fame",
+} as const;
+
 // Collapsible on mobile, always open on md+
 const FooterColumn = ({
   title, open, onToggle, delay, children,
@@ -235,6 +245,12 @@ const Footer = () => {
                 </a>
               ))}
             </div>
+            <a href={LISTING_BADGE.href} target="_blank" rel="noopener" className="mt-5 inline-block rounded-lg">
+              {/* Lazy, so the browser fetches only the one its theme shows. */}
+              {LISTING_BADGE.images.map((image) => (
+                <img key={image.src} src={image.src} alt={LISTING_BADGE.alt} width={171} height={54} loading="lazy" decoding="async" className={image.shown} />
+              ))}
+            </a>
           </motion.div>
 
           <FooterColumn title={t("footer.col.invest")} open={!!openSections.invest} onToggle={() => toggleSection("invest")} delay={0.05}>
