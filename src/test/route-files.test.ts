@@ -32,6 +32,13 @@ describe("routes and the files behind them", () => {
     expect(routes.filter((route) => !served.has(route))).toEqual([]);
   });
 
+  it("keeps the security headers wherever a location sets a header of its own, which drops the shared ones", () => {
+    const blocks = read("infra/vps/nginx/sphpnp-com.conf").match(/^ {4}location [^{]+\{[\s\S]*?(?:\}$|^ {4}\})/gm) ?? [];
+    const own = blocks.filter((block) => block.includes("add_header"));
+    expect(own.length).toBeGreaterThan(6);
+    expect(own.filter((block) => !block.includes("snippets/sphpnp-headers.conf")).map((block) => block.split("{")[0].trim())).toEqual([]);
+  });
+
   it("gives every screen its own file", () => {
     expect(screenRoutes()).toEqual(SCREENS.map((screen) => `/screens/${screen.id}`));
   });
