@@ -25,16 +25,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
 
-    // index.html preconnects to api.sphpnp.com. A build pointed at another
-    // backend preconnects to that instead.
-    {
-      name: "supabase-preconnect",
-      transformIndexHtml(html: string) {
-        const url = process.env.VITE_SUPABASE_URL;
-        return url ? html.replace("https://api.sphpnp.com", new URL(url).origin) : html;
-      },
-    },
-
     // Core Web Vitals on phones (scripts/lib/head-order.mjs explains each):
     // Plex Sans with font-display: optional, so swapping the prerendered page
     // for the live app is not a new largest paint ...

@@ -71,7 +71,7 @@ for a year. `/sw.js` is sent as `no-cache`: it is what tells a returning visitor
 ### Cloudflare (nameservers moved 29 Dec 2026)
 
 Visitors are mostly in India and the server is in Europe, so `www` goes through Cloudflare's free
-proxy. `nginx/cloudflare-realip.conf` (in `/etc/nginx/conf.d/`) restores the visitor IP from
+proxy. `nginx/cloudflare-realip.conf` (live as `/etc/nginx/conf.d/sphpnp-cloudflare-realip.conf`) restores the visitor IP from
 `CF-Connecting-IP` for Cloudflare ranges only, so rate limits and logs keep working. The server
 reaches its own names through `/etc/hosts`, so the prerender and the sync jobs never leave it.
 
@@ -95,6 +95,17 @@ Settings to keep in the dashboard:
    stale for one hour more while Cloudflare fetches the new one, so a release shows within about an hour; errors and the private pages send `no-cache`.
 6. **One Redirect Rule** sends `mail` and `webmail` to Zoho's sign-in page. It only works while both
    names are proxied. Their address, `192.0.2.0`, is Cloudflare's placeholder: no server is behind them.
+
+**The site's data also goes through Cloudflare:** `www` serves `/rest/v1/` and `/functions/v1/` from the
+same gateway as `api`, and the browser uses them (`src/lib/site-fetch.ts`). On its own address a page asks
+no CORS permission before each call and opens no second connection: from an Airtel line on 29 Dec 2026 a
+stock page had half its data after 2.3 seconds instead of 3.3. Cloudflare may not keep these answers.
+If `www` answers with a web page saying 403 or 404 (a filter, or a server without the route), the browser
+goes to `api` for the rest of the visit.
+
+**Which city answers** is the visitor's internet provider's choice, not a setting. Measured on 29 Dec 2026:
+ACT, Excitel and BSNL reach Cloudflare in India (1 to 48 ms), Jio took 85 ms, and Airtel goes to Marseille
+(139 to 184 ms; the server itself is 222 ms away). `https://www.sphpnp.com/cdn-cgi/trace` shows it as `colo`.
 
 Mail is at Zoho (India): MX `mx.zoho.in`, `mx2.zoho.in`, `mx3.zoho.in`; SPF includes `zohomail.in`; DKIM
 selector `zmail`; `_autodiscover._tcp` points to `autodiscover.zoho.in`.
