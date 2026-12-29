@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { fundFilers, fundFiling, fundFileUrl, fundReports, markOf, seriesIn } from "../../supabase/functions/_shared/fund-filings";
 
-type Line = { pct: string; kind?: string; issuer?: string; country?: string; currency?: string; due?: string; rate?: string; profile?: string };
+type Line = { pct: string; kind?: string; issuer?: string; country?: string; currency?: string; due?: string; rate?: string; profile?: string; other?: string };
 /** One line of a fund's report as the regulator publishes it. An invented fund. */
-const line = ({ pct, kind = "EC", issuer = "CORP", country = "US", currency = "USD", due, rate, profile = "Long" }: Line) => `
+const line = ({ pct, kind = "EC", issuer = "CORP", country = "US", currency = "USD", due, rate, profile = "Long", other = "x" }: Line) => `
   <invstOrSec><name>Sample Corp</name><title>Sample</title><balance>10</balance><units>NS</units>
     ${currency === "USD" ? "<curCd>USD</curCd>" : `<currencyConditional curCd="${currency}" exchangeRt="83.1"/>`}
     <valUSD>1000</valUSD><pctVal>${pct}</pctVal><payoffProfile>${profile}</payoffProfile>
-    ${kind === "OTHER" ? '<assetConditional desc="x" assetCat="OTHER"/>' : `<assetCat>${kind}</assetCat>`}<issuerCat>${issuer}</issuerCat><invCountry>${country}</invCountry>
+    ${kind === "OTHER" ? `<assetConditional desc="${other}" assetCat="OTHER"/>` : `<assetCat>${kind}</assetCat>`}<issuerCat>${issuer}</issuerCat><invCountry>${country}</invCountry>
     ${due ? `<debtSec><maturityDt>${due}</maturityDt><couponKind>${rate ? "Fixed" : "None"}</couponKind><annualizedRt>${rate ?? "0"}</annualizedRt></debtSec>` : ""}
   </invstOrSec>`;
 const FLOWS = '<mon1Flow redemption="100.4" reinvestment="0.00" sales="250.2"/><mon2Flow redemption="300" reinvestment="5" sales="200"/><mon3Flow redemption="0" reinvestment="0" sales="N/A"/>';
@@ -21,6 +21,14 @@ describe("what a US-listed fund reports about itself", () => {
     expect(filing).toMatchObject({ date: "2026-09-30", assets: 1001, count: 5, topTen: 98.75, bonds: null });
     expect(filing?.countries).toEqual([{ key: "IN", pct: 60.25 }, { key: "KY", pct: 35.5 }]);
     expect(filing?.currencies).toEqual([{ key: "INR", pct: 63.25 }, { key: "HKD", pct: 35.5 }]);
+  });
+  it("counts shares held as receipts, which some funds file under other things", () => {
+    const filing = read([{ pct: "60", country: "TH", currency: "THB", kind: "OTHER", other: "DEPOSITORY RECEIPT" }, { pct: "39", country: "TH", currency: "THB" }, { pct: "0.2", country: "TH", currency: "THB", kind: "OTHER", other: "currency" }]);
+    expect(filing).toMatchObject({ count: 2, topTen: 99, countries: [{ key: "TH", pct: 99 }] });
+  });
+  it("counts government bills filed as short-term holdings, but not a cash fund or a bank deposit", () => {
+    const filing = read([{ pct: "60", kind: "STIV", issuer: "UST", due: "2026-10-20" }, { pct: "39.5", kind: "STIV", issuer: "UST", due: "2026-11-24" }, { pct: "0.9", kind: "STIV", issuer: "RF" }, { pct: "0.3", kind: "STIV", issuer: "CORP", due: "2026-10-01" }]);
+    expect(filing).toMatchObject({ count: 2, topTen: 99.5, bonds: { kinds: [{ key: "treasury", pct: 99.5 }], due: [{ key: "under-1", pct: 99.5 }], coupon: null } });
   });
   it("adds up only the ten largest for the top ten", () => {
     expect(read(Array.from({ length: 12 }, (_, i) => ({ pct: String(i + 1) })))?.topTen).toBe(75);

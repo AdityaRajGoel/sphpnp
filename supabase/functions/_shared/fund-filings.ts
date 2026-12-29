@@ -23,6 +23,7 @@ const MOSTLY = 50, YEAR_MS = 365.25 * 86_400_000;
 /** Each group reaches up to this many years; the last has no end. */
 const DUE: readonly [string, number][] = [["under-1", 1], ["1-3", 3], ["3-5", 5], ["5-10", 10], ["10-20", 20], ["over-20", Infinity]];
 const ISSUERS: Record<string, string> = { UST: "treasury", USGA: "agency", USGSE: "agency", MUN: "municipal", NUSS: "sovereign", CORP: "company" };
+const GOVERNMENT = new Set(["UST", "USGA", "USGSE", "MUN", "NUSS"]);
 
 const round = (n: number, places = 2): number => Number(n.toFixed(places));
 const inner = (xml: string, tag: string): string | null => new RegExp(`<${tag}>\\s*([^<]*?)\\s*</${tag}>`).exec(xml)?.[1] ?? null;
@@ -61,13 +62,22 @@ export function fundFilers(symbols: readonly string[], fundList: unknown, compan
 /** "N/A" and "XX" stand for a place the fund did not give. */
 const countryCode = (code: string | null): string | null => (code && /^(?!XX)[A-Z]{2}$/.test(code) ? code : null);
 
+/** What a line is. Some funds file Treasury bills under short-term cash, and shares held as receipts (as in Thailand) under other things. */
+function kindOf(one: string, issuer: string): string {
+  const filed = inner(one, "assetCat") ?? attribute(one, "assetConditional", "assetCat") ?? "";
+  if (filed === "STIV" && GOVERNMENT.has(issuer) && inner(one, "maturityDt")) return "DBT";
+  if (filed === "OTHER" && /\breceipts?\b/i.test(attribute(one, "assetConditional", "desc") ?? "")) return "EC";
+  return filed;
+}
+
 type Held = { pct: number; kind: string; issuer: string; country: string | null; currency: string | null; due: string | null; rate: number | null };
 function holdingsIn(xml: string): Held[] {
   return [...xml.matchAll(/<invstOrSec>([\s\S]*?)<\/invstOrSec>/g)].flatMap(([, one]) => {
-    const pct = amount(inner(one, "pctVal")), kind = inner(one, "assetCat") ?? attribute(one, "assetConditional", "assetCat") ?? "";
+    const issuer = inner(one, "issuerCat") ?? attribute(one, "issuerConditional", "issuerCat") ?? "";
+    const pct = amount(inner(one, "pctVal")), kind = kindOf(one, issuer);
     if (pct === null || pct <= 0 || !HOLDING.test(kind) || inner(one, "payoffProfile") === "Short") return [];
     return [{
-      pct, kind, issuer: inner(one, "issuerCat") ?? attribute(one, "issuerConditional", "issuerCat") ?? "", country: countryCode(inner(one, "invCountry")),
+      pct, kind, issuer, country: countryCode(inner(one, "invCountry")),
       currency: inner(one, "curCd") ?? attribute(one, "currencyConditional", "curCd"),
       due: inner(one, "maturityDt"), rate: inner(one, "couponKind") === "Fixed" ? amount(inner(one, "annualizedRt")) : null,
     }];
