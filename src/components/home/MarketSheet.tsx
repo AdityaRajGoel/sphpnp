@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { latestIndexValuations, shortDate, type IndexValuation } from "@/lib/market-data";
-import { indexPath } from "@/lib/market-lists";
+import { INDEX_NAMES, indexPath } from "@/lib/market-lists";
 import { useStagger } from "@/components/ui/stagger";
 import Sparkline from "@/components/ui/sparkline";
 import { ChangeChip, fmt, useIndexSparks } from "@/components/home/HomeHero";
@@ -34,7 +34,7 @@ export default function MarketSheet() {
           <h2 className="text-h3">Indices at the close{asOf ? `, ${shortDate(asOf)}` : ""}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">Each index is a basket of stocks. P/E is price ÷ earnings: how many years of profit the price pays for.</p>
         </div>
-        <Link to="/indices" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary underline-offset-4 hover:underline md:min-h-0">All 22 indices</Link>
+        <Link to="/indices" className="inline-flex min-h-11 items-center text-sm font-semibold text-secondary underline-offset-4 hover:underline md:min-h-0">{`All ${INDEX_NAMES.length} indices`}</Link>
       </div>
       <div className="overflow-x-auto">
         <table className="data-table w-full font-sans text-[0.9375rem] tabular-nums">
