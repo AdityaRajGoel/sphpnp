@@ -91,8 +91,8 @@ Settings to keep in the dashboard:
 4. **Browser Cache TTL:** Respect Existing Headers.
 5. **One Cache Rule** for `http.host eq "www.sphpnp.com"` and not `starts_with(http.request.uri.path, "/api/")`:
    eligible for cache, edge TTL "use cache-control header if present, bypass cache if not".
-   Without it Cloudflare fetches every page from Europe. Pages send `max-age=300`, so a new release
-   shows within 5 minutes; errors and the private pages send `no-cache`.
+   Without it Cloudflare fetches every page from Europe. Pages send `max-age=300` and may be served
+   stale for one hour more while Cloudflare fetches the new one, so a release shows within about an hour; errors and the private pages send `no-cache`.
 6. **One Redirect Rule** sends `mail` and `webmail` to Zoho's sign-in page. It only works while both
    names are proxied.
 
