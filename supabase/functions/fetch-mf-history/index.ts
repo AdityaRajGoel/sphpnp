@@ -4,6 +4,7 @@
 // day, and the history is up to a few thousand points.
 
 import { askAgain } from "../_shared/ask-again.ts";
+import { isCrawler } from "../_shared/crawler.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 
 const corsHeaders = {
@@ -31,6 +32,9 @@ Deno.serve(async (req) => {
 
   const hit = cache.get(code);
   if (hit && Date.now() - hit.at < CACHE_MS) return history(hit.body);
+  // mfapi.in stops answering under a burst of requests, and four in ten came from robots (30 Dec 2026). The page skips
+  // them too, but some give their name only in the request.
+  if (isCrawler(req.headers.get("user-agent") ?? undefined)) return json({ success: false, error: "Price history is not fetched for robots" }, 403);
 
   try {
     const res = await askAgain(`https://api.mfapi.in/mf/${code}`, { headers: { Accept: "application/json" } }, LIMITS_MS);

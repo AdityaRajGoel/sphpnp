@@ -154,7 +154,8 @@ the site. The sitemap and the page writer stop the build on purpose while no fun
 
 - `scripts/lib/fund-routes.mjs` writes one small saved page per fund, without a browser.
 - The NAV chart, yearly returns and risk figures come from `fetch-mf-history` (mfapi.in, cached six hours), asked for
-  only on a reader's own visit: never by a crawler or the site build.
+  only on a reader's own visit: never by a crawler or the site build. The function checks too, because some crawlers
+  give their name only in the request.
 - A plan whose NAV is more than 31 days behind the usual date is wound up, so it gets no page and is left out of medians.
 - AMFI marks ETFs direct or regular at random, so ETFs are compared with every ETF of their kind. Other funds are
   compared within the same plan, because a direct plan costs less.

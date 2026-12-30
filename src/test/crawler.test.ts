@@ -19,6 +19,21 @@ describe("isCrawler", () => {
   });
 });
 
+describe("fund price history", () => {
+  // OpenAI's and Exa's robots name themselves to the server and not to the page's own script, so the page asked for them.
+  it("turns a robot away on the server before the outside source is asked, and still gives it a copy already held", () => {
+    const source = read("supabase/functions/fetch-mf-history/index.ts");
+    const [held, guard, asks] = ["return history(hit.body);", "if (isCrawler(req.headers.get(\"user-agent\")", "askAgain(`"].map((t) => source.indexOf(t));
+    expect(held).toBeGreaterThan(0);
+    expect(guard).toBeGreaterThan(held);
+    expect(asks).toBeGreaterThan(guard);
+  });
+  it("knows the robots that came through", () => {
+    expect(isCrawler("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 (compatible; ExaSearchBot/1.0)")).toBe(true);
+  });
+});
+
 describe("the slow lane for ShapBot", () => {
   it("asks for a delay in robots.txt, in a group with the same rules as everyone else", () => {
     const group = read("public/robots.txt").split(/\n\s*\n/).find((g) => /^User-agent: ShapBot$/m.test(g)) ?? "";
