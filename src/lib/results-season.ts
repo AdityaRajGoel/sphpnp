@@ -2,8 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { addDays } from "@/lib/results-calendar";
 
 /**
- * "The results season, added up": the results_season view (migration 20261230170000), which
- * holds the rules (same companies in both quarters, one basis, mergers left out). Crore.
+ * "The results season, added up": the results_season view, stored and refreshed hourly (migration
+ * 20261231110000), which holds the rules (same companies in both quarters, one basis, mergers left out). Crore.
  */
 
 export type SeasonRow = {

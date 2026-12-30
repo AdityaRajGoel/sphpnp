@@ -163,6 +163,7 @@ India's unemployment (MoSPI, monthly)|select max(as_of) from market_reports wher
 Mandi prices (Agmarknet)|select max(price_date) from mandi_prices|7
 Ships through the sea routes (IMF, weekly)|select coalesce(max(period), current_date) from macro_monthly where source = 'portwatch'|21
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
+Results season totals - stored summary|select max(fetched_at) from results_season|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3
 Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3

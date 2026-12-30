@@ -102,6 +102,9 @@ J=/opt/sphpnp/jobs/sync.sh
 # NPS scheme NAVs (/nps): NPS Trust's daily file holds the latest NAV date only, so each run
 # adds that day; twice a day so a late publication or a failed run is picked up the same day.
 45 9,21 * * *   deploy flock -n /tmp/sync-nps.lock $J once sync-nps '{}' 90
+# The results season's totals (/results, /sectors/*) are stored, not worked out on each visit: about a second
+# an hour. Results arrive at night, and a quarter joins the list the day after it ends.
+20 *  * * *     deploy flock -n /tmp/results-season.lock docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qc 'refresh materialized view concurrently results_season' >/dev/null || echo "$(date '+\%F \%T') results-season refresh FAILED" >> "/var/log/sphpnp-sync/$(date +\%F).log"
 10 8  * * *     deploy flock -n /tmp/build-screener.lock $J once build-screener-fundamentals '{}' 150
 40 23 * * *     deploy flock -n /tmp/sync-scores.lock $J loop sync-fundamental-scores 12
 35 9,12,15,18 * * 1-6 deploy flock -n /tmp/sync-announcements.lock $J once sync-announcements '{}' 120
