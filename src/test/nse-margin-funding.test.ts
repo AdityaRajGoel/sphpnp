@@ -24,6 +24,20 @@ describe("parseMarginFunding", () => {
     expect(() => parseMarginFunding(csv(rows), "2026-12-29")).toThrow(/2026-12-28/);
   });
 
+  it("takes the revised figures from a file NSE has revised", () => {
+    const revised = [
+      ",,,,,,Data Revised for reporting date 08-NOV-2026 to include late member submissions,,,", "SEBI REPORT AS ON 08-NOV-2026,,,,,,,,,",
+      ",,As on Reporting Date 08-NOV-2026,,,,,,As on Current Date 11-NOV-2026 for reporting date 08-NOV-2026,",
+      ...[["1", "28.00", "28.50"], ["2", "5.00", "5.10"], ["3", "2.50", "2.60"], ["4", "10.25", "31.00"]].map(([n, was, is]) => `,${n},Line ${n},${was},,,,${n},Line ${n},${is}`),
+      ",,,,,,,,,", "Symbol,Name,Qty Fin,Amt Fin,,,Symbol,Name,Qty Fin,Amt Fin",
+      "AAA,AAA LTD,100,10.25,,,AAA,AAA LTD,105,10.75", ",,,,,,BBB,BBB, THE COMPANY,200,20.25", "GONE,GONE LTD,1,0.01,,,,,,", ",,,,,,,,,",
+    ].join("\r\n");
+    expect(parseMarginFunding(revised, "2026-11-08")).toEqual({
+      totals: { as_of: "2026-11-08", opening: 28.5, fresh: 5.1, liquidated: 2.6, closing: 31, stocks: 2 },
+      rows: [{ symbol: "AAA", as_of: "2026-11-08", shares: 105, amount: 10.75 }, { symbol: "BBB", as_of: "2026-11-08", shares: 200, amount: 20.25 }],
+    });
+  });
+
   it("builds the archive's address from the day", () => {
     expect(marginUrl("2026-12-28")).toBe("https://nsearchives.nseindia.in/content/equities/mrg_trading_281226.zip");
   });

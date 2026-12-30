@@ -12,9 +12,18 @@ export const marginUrl = (day: string) =>
 
 const amountOf = (s: string | undefined) => (s && /^\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : null);
 
+/**
+ * A file NSE has revised holds the first figures on the left and the revised ones on the right, three commas
+ * apart. Only the right half is kept: it includes what brokers sent in late.
+ */
+function currentLines(csv: string): string[] {
+  const lines = csv.split(/\r?\n/);
+  return /^,*Data Revised/im.test(csv) ? lines.map((l) => l.slice(l.lastIndexOf(",,,") + 3)) : lines;
+}
+
 /** The four numbered market-wide lines, in the file's order. */
 function totalsOf(lines: string[]): number[] {
-  const out = [1, 2, 3, 4].map((n) => amountOf(lines.find((l) => l.startsWith(`${n},`))?.split(",").at(-2)));
+  const out = [1, 2, 3, 4].map((n) => amountOf(lines.find((l) => l.startsWith(`${n},`))?.split(",").filter((c) => c.trim()).at(-1)));
   if (out.some((v) => v === null)) throw new Error("margin funding file has no market totals");
   return out as number[];
 }
@@ -33,8 +42,8 @@ function rowsOf(lines: string[], as_of: string): MarginRow[] {
 
 /** Throws unless the file is for `day` and its stock rows add up to its own market total. */
 export function parseMarginFunding(csv: string, day: string): { totals: MarginTotals; rows: MarginRow[] } {
-  const lines = csv.split(/\r?\n/);
-  const as_of = nseDate(/Reporting date (\d{1,2}-[A-Za-z]{3}-\d{4})/.exec(csv)?.[1]);
+  const lines = currentLines(csv);
+  const as_of = nseDate(/Reporting date (\d{1,2}-[A-Za-z]{3}-\d{4})/i.exec(csv)?.[1]);
   if (as_of !== day) throw new Error(`margin funding file for ${day} is dated ${as_of ?? "nothing"}`);
   const [opening, fresh, liquidated, closing] = totalsOf(lines);
   const rows = rowsOf(lines, as_of);
