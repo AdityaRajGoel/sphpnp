@@ -64,6 +64,9 @@ const ForeignParent = lazy(() => import("@/components/stock/ForeignParent"));
 const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
 const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
 const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
+const HolderDetail = lazy(() => import("@/components/stock/HolderDetail"));
+const MarginFunding = lazy(() => import("@/components/stock/MarginFunding"));
+const ShareIssues = lazy(() => import("@/components/stock/ShareIssues"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
@@ -346,9 +349,10 @@ export default function StockPage() {
             )}
 
             {s.header && interactive && (
-              <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, futures and options">
+              <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, margin funding, futures and options">
                 <Suspense fallback={null}>
                   <ExchangeHistory symbol={s.header.symbol} />
+                  <MarginFunding symbol={s.header.symbol} />
                   <BesideCommodity symbol={s.header.symbol} />
                   <StockFnO symbol={s.header.symbol} />
                 </Suspense>
@@ -422,6 +426,7 @@ export default function StockPage() {
                 </MobileSection>
                 <MobileSection id="shareholding" title="Shareholding" summary="Promoter, FII, DII and public holding by quarter, and promoter pledges">
                 {st.profile && <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />}
+                {s.header && <Suspense fallback={null}><HolderDetail symbol={s.header.symbol} /></Suspense>}
                 {st.profile && <HoldingStreaks symbol={s.header.symbol} />}
                 {s.header && <PledgeTrend symbol={s.header.symbol} />}
                 {st.profile?.tickertape && (
@@ -482,6 +487,7 @@ export default function StockPage() {
             {disclosures && <BseAnnouncements items={disclosures.announcements} bseCode={st.profile?.bse_code ?? null} />}
             {s.header && interactive && <LegalWatch symbol={s.header.symbol} />}
             {s.header && <Suspense fallback={null}><MoneyRaisedReports symbol={s.header.symbol} /></Suspense>}
+            {s.header && <Suspense fallback={null}><ShareIssues symbol={s.header.symbol} /></Suspense>}
             {s.header && <SebiActionsList symbol={s.header.symbol} />}
             {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
             </MobileSection>

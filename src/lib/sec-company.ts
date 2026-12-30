@@ -3,14 +3,16 @@ import { supabase } from "@/integrations/supabase/client";
 import type { RecordYear } from "../../supabase/functions/_shared/sec-accounts";
 import type { SecFiling } from "../../supabase/functions/_shared/sec-filings";
 import type { NowAndBefore, ReportFacts } from "../../supabase/functions/_shared/sec-facts";
+import type { PayYear } from "../../supabase/functions/_shared/sec-pay";
 import type { SalesPart, SalesSplit } from "../../supabase/functions/_shared/sec-sales";
+import type { Stake } from "../../supabase/functions/_shared/sec-stakes";
 
 export type { NowAndBefore, RecordYear, ReportFacts, SalesPart, SalesSplit, SecFiling };
-export type SecCompany = { years: RecordYear[] | null; filings: SecFiling[] | null; sales: SalesSplit | null; facts: ReportFacts | null };
+export type SecCompany = { cik: number; pay: PayYear[] | null; stakes: Stake[] | null; years: RecordYear[] | null; filings: SecFiling[] | null; sales: SalesSplit | null; facts: ReportFacts | null };
 
 /** Null before the first run has reached the company. */
 export async function getSecCompany(symbol: string): Promise<SecCompany | null> {
-  const { data, error } = await supabase.from("sec_companies" as never).select("years,filings,sales,facts").eq("symbol", symbol).maybeSingle();
+  const { data, error } = await supabase.from("sec_companies" as never).select("cik,years,filings,sales,facts,pay,stakes").eq("symbol", symbol).maybeSingle();
   if (error) throw new Error(error.message);
   return data as SecCompany | null;
 }

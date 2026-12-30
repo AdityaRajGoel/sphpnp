@@ -21,6 +21,9 @@ import MovedWith from "@/components/world/MovedWith";
 import MonthByMonth from "@/components/world/MonthByMonth";
 import CompanyAccounts from "@/components/world/CompanyAccounts";
 import CompanyPayouts from "@/components/world/CompanyPayouts";
+import CryptoDerivatives from "@/components/world/CryptoDerivatives";
+import RupeeOffshore from "@/components/world/RupeeOffshore";
+import { ChiefExecutivePay, Insiders, LargeHolders } from "@/components/world/SecPeople";
 import { LongRecord, SecFilings } from "@/components/world/SecRecord";
 import { About, Filings, InsiderDealing, Ownership } from "@/components/world/CompanyProfile";
 import CryptoMood from "@/components/world/CryptoMood";
@@ -50,7 +53,7 @@ import { shortDate } from "@/lib/market-data";
 import { LOCAL, changeText, changeTone, convert, getMarketBoard, instrumentAt, instrumentOf, marketHref, money, rowFigure, wholeUnits, type Instrument, type MarketRow } from "@/lib/market-pages";
 import { isPrerender } from "@/lib/prerender";
 import { getSecCompany, salesFit, type SecCompany } from "@/lib/sec-company";
-import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
+import { NIFTY, getBenchmarks, getInstrument, nextDividend, type Profile, type StoredInstrument } from "@/lib/world-instruments";
 import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
 import { FUTURES_NAMES } from "../../supabase/functions/_shared/world-reports";
@@ -88,7 +91,8 @@ function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyPr
   const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
   const fit = sec?.sales ? salesFit(sec.sales, company ?? null) : null;
-  const hasPayouts = !!company && ((company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
+  const next = market === "us" ? nextDividend(profile) : null;
+  const hasPayouts = !!company && (!!next || (company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
   return (
     <>
       {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
@@ -120,11 +124,13 @@ function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyPr
       {hasPayouts && (
         <section aria-labelledby="payouts" className="mt-12 scroll-mt-28">
           <SectionHeading id="payouts" title="Dividends and splits" />
-          <div className="mt-4"><CompanyPayouts company={company} /></div>
+          <div className="mt-4"><CompanyPayouts company={company} next={next} /></div>
         </section>
       )}
       {profile && <Ownership name={name} profile={profile} />}
-      {profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
+      {sec?.stakes?.length ? <LargeHolders name={name} stakes={sec.stakes} /> : null}
+      {market === "us" && sec?.filings?.length ? <Insiders name={name} cik={sec.cik} profile={profile ?? null} /> : profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
+      {sec?.pay && <ChiefExecutivePay name={name} years={sec.pay} />}
       {stock && <Peers stock={stock} />}
       {sec?.filings?.length ? (
         <section aria-labelledby="filings" className="mt-12 scroll-mt-28">
@@ -257,6 +263,8 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
             <WhereFrom symbol={instrument.item.symbol} />
             <CompaniesInLine symbol={item.symbol} />
             <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
+            <CryptoDerivatives symbol={item.symbol} />
+            <RupeeOffshore symbol={item.symbol} />
             {kind === "company" && <CompanySections name={name} symbol={item.symbol} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>
         )}

@@ -5,34 +5,11 @@
 // support and resistance) and the near-month future's price and open-interest
 // change, which classify the day's positioning (long build-up and so on).
 //
-// Pure apart from DecompressionStream (a web standard in Deno and Node).
+// Pure.
 
 import { summariseChain, type OptionRow } from "./option-chain.ts";
 
-/** The first file in a zip archive, as text. Reads the central directory, so a data-descriptor zip works too. */
-export async function unzipFirstFile(bytes: Uint8Array): Promise<string> {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let eocd = -1;
-  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65_557); i--) {
-    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd === -1) throw new Error("not a zip archive");
-  const cd = view.getUint32(eocd + 16, true);
-  if (view.getUint32(cd, true) !== 0x02014b50) throw new Error("zip central directory not found");
-  const method = view.getUint16(cd + 10, true);
-  const compressedSize = view.getUint32(cd + 20, true);
-  const localOffset = view.getUint32(cd + 42, true);
-  if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("zip local header not found");
-  const start = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
-  const data = bytes.subarray(start, start + compressedSize);
-  if (method === 0) return new TextDecoder().decode(data);
-  if (method !== 8) throw new Error(`unsupported zip compression ${method}`);
-  // BufferSource, not Uint8Array: TS 5.9 types DecompressionStream's input that way and
-  // rejected the Uint8Array stream (Dependabot PR #2). Valid under 5.8 too.
-  const source = new ReadableStream<BufferSource>({ start(controller) { controller.enqueue(data.slice()); controller.close(); } });
-  const stream = source.pipeThrough(new DecompressionStream("deflate-raw"));
-  return await new Response(stream).text();
-}
+export { unzipFirstFile } from "./unzip.ts";
 
 export type FoContract = {
   type: "IDF" | "IDO" | "STF" | "STO"; symbol: string; expiry: string; strike: number | null; option: "CE" | "PE" | null;

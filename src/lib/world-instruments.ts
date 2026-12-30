@@ -10,6 +10,11 @@ import type { LongReturns, LongStats, StoredStats } from "../../supabase/functio
 
 export type { Company, Facts, Fund, GasStorage, LongReturns, LongStats, Mood, Positions, Profile, Statement, StoredStats };
 export type Extra = { positions?: Positions[]; gas?: GasStorage; mood?: Mood; fund?: Fund };
+/** The dividend a company has set, until its ex-dividend day has passed. */
+export function nextDividend(profile: Profile | null | undefined, today: string = new Date().toISOString().slice(0, 10)): Profile["dividend"] {
+  return profile?.dividend && profile.dividend.ex >= today ? profile.dividend : null;
+}
+
 export type StoredInstrument = { symbol: string; stats: StoredStats | null; company: Company | null; facts: Facts | null; extra: Extra | null; profile: Profile | null };
 /** What a table of several instruments needs, without anyone's accounts. */
 export type LongRow = { symbol: string; name: string; returns: LongReturns | null; inr: LongReturns | null; years: LongStats["years"] | null; risk: LongStats["risk"] | null; facts: Facts | null };

@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import CountryEconomy from "@/components/world/CountryEconomy";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
+import MonthlyEconomy from "@/components/world/MonthlyEconomy";
 import { CountryRates } from "@/components/world/InterestRates";
 import UsDebt from "@/components/world/UsDebt";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
@@ -34,6 +35,7 @@ export default function MarketEconomyPage() {
     >
       <div className="[&>section:first-child]:mt-0">
         <CountryEconomy market={market} />
+        <MonthlyEconomy key={code} code={code} place={market.slug === "europe" ? "Euro area" : market.label} />
         <CountryRates market={market} />
         {code === "USA" && <UsDebt />}
       </div>

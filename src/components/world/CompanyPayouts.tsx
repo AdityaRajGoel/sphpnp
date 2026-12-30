@@ -1,18 +1,18 @@
 import { Card } from "@/components/ui/card";
 import { shortDate } from "@/lib/market-data";
 import { money } from "@/lib/market-pages";
-import { dividendsByYear, type Company } from "@/lib/world-instruments";
+import { dividendsByYear, type Company, type Profile } from "@/lib/world-instruments";
 
 const YEARS_SHOWN = 10;
 const LATEST_SHOWN = 6;
 
 /** Dividends by year and the latest payments, with any share splits. */
-export default function CompanyPayouts({ company }: { company: Company }) {
+export default function CompanyPayouts({ company, next = null }: { company: Company; /** A dividend already set. */ next?: Profile["dividend"] }) {
   const { dividends, splits, dividend_currency: currency } = company;
   const years = dividendsByYear(dividends).slice(0, YEARS_SHOWN);
   const largest = Math.max(...years.map((y) => y.total));
   const thisYear = new Date().getUTCFullYear();
-  if ((years.length === 0 || !currency) && splits.length === 0) return null;
+  if ((years.length === 0 || !currency) && splits.length === 0 && !next) return null;
   return (
     <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
       {years.length > 0 && currency && (
@@ -30,6 +30,7 @@ export default function CompanyPayouts({ company }: { company: Company }) {
         </Card>
       )}
       <Card className="p-4 sm:p-5">
+        {next && <p className="mb-4 text-sm">Next ex-dividend date: <span className="font-medium">{shortDate(next.ex)}</span>{next.paid && <>, paid on {shortDate(next.paid)}</>}. Shares bought on or after the ex-dividend date do not carry that dividend.</p>}
         {dividends.length > 0 && currency && (
           <>
             <h3 className="text-sm font-semibold">Latest dividends</h3>

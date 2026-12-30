@@ -26,6 +26,7 @@ import MarketSummary from "@/components/world/MarketSummary";
 import { MarketSales } from "@/components/world/MonthlySales";
 import Shipping from "@/components/world/Shipping";
 import TreasuryCurve from "@/components/world/TreasuryCurve";
+import UsListings from "@/components/world/UsListings";
 import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
 import { marketDescription, marketFaq } from "@/lib/market-page-copy";
@@ -161,6 +162,7 @@ export default function MarketPage() {
 
         {market.slug === "etfs" && <FundCosts market={market} />}
         {market.slug === "taiwan" && <MarketSales />}
+        {market.slug === "us" && <UsListings />}
         {wide ? <MarketSummary key={`summary-${market.slug}`} market={market} /> : <MarketDepth key={`depth-${market.slug}`} market={market} />}
 
         {market.type === "country" && <CountryIndiaLinks key={`india-${market.slug}`} slug={market.slug} />}

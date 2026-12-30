@@ -19,6 +19,12 @@ describe("a company's profile", () => {
     expect(profile).toMatchObject({ industry: "Consumer Electronics", city: "Cupertino", employees: 167_000, website: "https://www.apple.com", insiders: 1.69, institutions: 66.54, institution_count: 7814 });
     expect(JSON.stringify(profile)).not.toContain("designs");
   });
+  it("keeps the dividend already set, and a payment day only when it follows it", () => {
+    const set = (calendarEvents: object) => parseProfile(answer({ calendarEvents }), NOW)!.dividend;
+    expect(set({ exDividendDate: at("2027-01-04"), dividendDate: at("2027-01-20") })).toEqual({ ex: "2027-01-04", paid: "2027-01-20" });
+    expect(set({ exDividendDate: at("2027-01-04"), dividendDate: at("2026-10-21") })).toEqual({ ex: "2027-01-04", paid: null });
+    expect(set({})).toBeNull();
+  });
   it("lists holders of a real stake, and insiders' own purchases and sales of the past year", () => {
     const profile = parseProfile(answer(), NOW)!;
     expect(profile.holders).toEqual([{ name: "Blackrock Inc.", pct: 7.96, as_of: "2026-09-30" }]);

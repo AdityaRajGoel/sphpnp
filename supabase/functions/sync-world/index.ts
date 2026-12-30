@@ -8,6 +8,9 @@
 //   {"step":"funds"}         cost, size and holdings of the exchange-traded funds
 //   {"step":"reports"}      CFTC futures positions, EIA gas storage, OECD interest rates, Fear & Greed, US debt,
 //                           and ships through the sea routes once SHIPPING_FEED=on
+//   {"step":"monthly"}      OECD inflation, unemployment, leading indicator and house prices by country
+//   {"step":"producers"}    crude oil by country (JODI), US bond auctions (TreasuryDirect), crops by country (USDA PSD),
+//                           rupee forwards abroad (DTCC), coin futures and options (Deribit)
 //   {"step":"supply"}       oil (EIA), crops (USDA), the Bitcoin network, India's reserves (RBI), mandi prices (Agmarknet) and Taiwanese companies' monthly sales
 //
 // Protected by SYNC_SECRET; writes use the service-role key. What each step stores is
@@ -27,6 +30,8 @@ import { parsePolicyRates, POLICY_RATES_URL, POLICY_SOURCE, unzipPolicyRates } f
 import { PROFILE_MODULES, parseProfile } from "../_shared/world-profile.ts";
 import { listedCompanies, MAX_DROP_SHARE, MIN_DROP, syncStocks } from "./stocks.ts";
 import { syncFunds } from "./funds.ts";
+import { syncMonthly } from "./monthly.ts";
+import { syncProducers } from "./producers.ts";
 import { syncSupply } from "./supply.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 import { fillMonths, hasMissingMonth, longStats, monthCloses, type MonthCloses, type StoredStats } from "../_shared/world-stats.ts";
@@ -340,7 +345,7 @@ async function syncReports(db: Db, observation: SyncObservation): Promise<Outcom
   return { written, failed, blocked: written === 0 };
 }
 
-const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { stocks: syncStocks, prices: syncPrices, history: syncHistory, companies: syncCompanies, funds: syncFunds, reports: syncReports, supply: syncSupply };
+const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = { stocks: syncStocks, prices: syncPrices, history: syncHistory, companies: syncCompanies, funds: syncFunds, reports: syncReports, supply: syncSupply, monthly: syncMonthly, producers: syncProducers };
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {

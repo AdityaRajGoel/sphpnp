@@ -57,6 +57,13 @@ J=/opt/sphpnp/jobs/sync.sh
 50 3  * * *     deploy flock -w 300 /tmp/sync-world.lock $J repeat sync-world 3 170 '{"step":"history"}'
 50 9  * * *     deploy flock -n /tmp/sync-world.lock $J once sync-world '{"step":"reports"}' 170
 20 10 * * *     deploy flock -w 300 /tmp/sync-world.lock $J once sync-world '{"step":"supply"}' 170
+# Inflation, unemployment, leading indicators and house prices by country (OECD): monthly figures, ten years
+# rewritten each run because the OECD revises them, so three times a week is plenty.
+5 10  * * 1,3,5 deploy flock -w 300 /tmp/sync-world.lock $J once sync-world '{"step":"monthly"}' 170
+# Crude oil by country (JODI, asked once a week: its two files take over a minute), US bond auctions
+# (TreasuryDirect, two requests a day) and crops by country (USDA, once a week, only with USDA_PSD_API_KEY set);
+# rupee forwards abroad (DTCC) and coin futures and options (Deribit).
+40 10 * * *     deploy flock -w 300 /tmp/sync-world.lock $J once sync-world '{"step":"producers"}' 170
 # US companies at their regulator (SEC): the filings of a week's turn of them each night, and the yearly
 # accounts back to 2008 on Sundays. The SEC asks for a contact address, which SEC_USER_AGENT holds.
 10 1  * * *     deploy flock -n /tmp/sync-sec.lock $J repeat sync-sec 2 170 '{}'
@@ -65,6 +72,13 @@ J=/opt/sphpnp/jobs/sync.sh
 30 1  * * *     deploy flock -w 300 /tmp/sync-sec.lock $J repeat sync-sec 2 170 '{"step":"sales"}'
 # Who holds crypto, and large investors' quarterly forms: a form already held is not read again.
 45 1  * * *     deploy flock -w 600 /tmp/sync-sec.lock $J once sync-sec '{"step":"holders"}' 170
+# What insiders buy and sell (the day's list is out by 08:30 IST), then new meeting papers for the chief
+# executive's pay and new forms of holders above 5%, both listed by the filings run above.
+30 9  * * 2-6   deploy flock -w 300 /tmp/sync-sec.lock $J repeat sync-sec 4 170 '{"step":"insiders"}'
+45 9  * * *     deploy flock -w 600 /tmp/sync-sec.lock $J once sync-sec '{"step":"pay"}' 170
+50 9  * * *     deploy flock -w 600 /tmp/sync-sec.lock $J repeat sync-sec 2 170 '{"step":"stakes"}'
+# Companies new to a US exchange, from the same daily lists.
+55 9  * * 2-6   deploy flock -w 600 /tmp/sync-sec.lock $J once sync-sec '{"step":"listings"}' 170
 # What each US-listed fund holds, by its own quarterly report: only reports filed since the last look.
 0 2   * * 6     deploy flock -w 600 /tmp/sync-sec.lock $J repeat sync-sec 3 170 '{"step":"funds"}'
 # The ministry publishes at 12:00 and 16:00; the morning run picks up what the evening one missed.
@@ -114,6 +128,10 @@ J=/opt/sphpnp/jobs/sync.sh
 10 23 * * *     deploy flock -n /tmp/sync-stock-filings.lock bash -c '$J once sync-stock-filings "{\"dataset\":\"list\",\"days\":5}" 170; $J once sync-stock-filings "{\"dataset\":\"votes\",\"days\":10}" 170; $J once sync-stock-filings "{\"dataset\":\"events\",\"days\":4}" 170; $J once sync-stock-filings "{\"dataset\":\"events\",\"history\":true}" 170; $J loop sync-stock-filings 40; $J once sync-stock-filings "{\"dataset\":\"links\"}" 170; $J once sync-stock-filings "{\"dataset\":\"directors\"}" 170'
 # Verify the day's equity closes against NSE's MCP; corrects mismatches and gaps (Mon-Fri, after the evening bhavcopy).
 30 21 * * 1-5   deploy flock -n /tmp/nse-mcp-crosscheck.lock /opt/sphpnp/jobs/nse-mcp-crosscheck.sh
+
+# Shares bought with borrowed money (NSE's margin trading file, out the evening after the session) and new
+# shares sold to large investors (QIP and preferential issues).
+40 8,22 * * 1-6 deploy flock -n /tmp/sync-nse-extras.lock $J once sync-nse-extras '{}' 170
 
 # Insider trades for the whole market from one corporates-pit-gg call (3-day window, so a missed run heals);
 # the per-stock walk in the 02:00 pass alone took days to see a new filing.

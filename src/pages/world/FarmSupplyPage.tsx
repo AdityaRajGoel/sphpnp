@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/markets/chart-kit";
 import FactsTable, { ReportNotice } from "@/components/world/FactsTable";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
 import { CropBalance, CropCountries, seasonName } from "@/components/world/supply/Crops";
+import IndiaCrops from "@/components/world/supply/IndiaCrops";
 import { shortDate } from "@/lib/market-data";
 import { instrumentPath, marketBySlug } from "@/lib/market-pages";
 import { changeIn, getReport, type FarmCrop } from "@/lib/market-reports";
@@ -47,7 +48,7 @@ export default function FarmSupplyPage() {
       state={stateOf(report)}
       updatedAt={farm?.released}
       stats={farm && <HeaderStat label="Report of" value={shortDate(farm.released)} />}
-      source="Figures from the World Agricultural Supply and Demand Estimates of the US Department of Agriculture, which come out once a month."
+      source="Figures from the World Agricultural Supply and Demand Estimates of the US Department of Agriculture, which come out once a month. Where further crops are shown, they are from the USDA Foreign Agricultural Service, PSD."
       faq={[
         { q: "What do estimate and projection mean?", a: "They are the US department's own words. An estimate is for a season whose harvest is mostly in. A projection is what the department expects of a season still under way, and it changes the figure every month as fields are surveyed. Neither is our view." },
         { q: "Why does what is left over matter?", a: "It is the cushion for a bad harvest. Traders compare it with a year's use: a low share means a poor crop would be felt sooner." },
@@ -74,6 +75,7 @@ export default function FarmSupplyPage() {
           })}
         </>
       ) : <ReportNotice loading={report.isLoading} />}
+      <IndiaCrops />
       <p className="mt-8 text-sm text-muted-foreground">
         What Indian farmers are paid: <Link to="/commodities/mandi-prices" className="underline underline-offset-4 hover:text-secondary">mandi prices</Link>.
       </p>

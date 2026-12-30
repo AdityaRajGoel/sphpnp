@@ -3,7 +3,7 @@
  * Pure; sync-world does the network. Facts only: the source's written company
  * description is someone's text and is not stored, nor are ratings or targets.
  */
-export const PROFILE_MODULES = "assetProfile,majorHoldersBreakdown,institutionOwnership,insiderTransactions,secFilings";
+export const PROFILE_MODULES = "assetProfile,majorHoldersBreakdown,institutionOwnership,insiderTransactions,secFilings,calendarEvents";
 
 export type Holder = { name: string; pct: number; as_of: string | null };
 export type InsiderTrade = { date: string; name: string; role: string | null; kind: "bought" | "sold"; shares: number; value: number | null };
@@ -21,6 +21,8 @@ export type Profile = {
   holders: Holder[];
   insider_trades: InsiderTrade[];
   filings: Filing[];
+  /** The newest dividend the company has set: the first day without it, and the day it is paid. Profiles read before 31 Dec 2026 lack it. */
+  dividend?: { ex: string; paid: string | null } | null;
 };
 
 const HOLDERS = 10;
@@ -93,11 +95,14 @@ export function parseProfile(json: unknown, now: number = Date.now()): Profile |
     const [date, type, title, url] = [text(f.date), text(f.type), text(f.title), secFolder(f.edgarUrl)];
     return date && type && title && url && REPORTS.test(type) ? [{ date, type, title, url }] : [];
   }).slice(0, FILINGS);
+  const events = object(result.calendarEvents), ex = day(events.exDividendDate), paid = day(events.dividendDate);
   const profile: Profile = {
     industry: text(about.industry), city: text(about.city), country: text(about.country),
     employees: number(about.fullTimeEmployees), website: secureUrl(about.website),
     insiders: percent(split.insidersPercentHeld), institutions: percent(split.institutionsPercentHeld), institution_count: number(split.institutionsCount),
     holders, insider_trades: trades(list(object(result.insiderTransactions).transactions), now), filings,
+    // A payment day before the ex-dividend day belongs to the dividend before.
+    dividend: ex ? { ex, paid: paid && paid >= ex ? paid : null } : null,
   };
   return profile.industry || profile.country || profile.institutions !== null ? profile : null;
 }
