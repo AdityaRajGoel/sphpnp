@@ -264,6 +264,8 @@ yet; see [`anythingmcp/README.md`](anythingmcp/README.md).
 - The same file slows two crawlers to 12 pages a minute each: ShapBot, and an unnamed scraper that uses one Linux browser
   from a proxy pool. The second rule leaves out India and anyone who arrives from a link. If it changes its browser, change
   the pattern there; the test in `src/test/crawler.test.ts` lists who must never be slowed.
+- Visits from robots are answered as if saved and dropped before the database (`$sphpnp_uncounted_visit`, same file, used by
+  both `www` and `api`), because some robots hide their name from the page. `src/test/page-tracking.test.ts` lists the cases.
 - Changing a zone's key or size needs `systemctl restart nginx`: a reload fails and nginx
   keeps the old config even though `nginx -t` passes. Check `error.log` after reloads.
 
