@@ -50,6 +50,25 @@ describe("the slow lane for ShapBot", () => {
     expect(limited("/stock/RELIANCE", "Mozilla/5.0 (Macintosh) Chrome/150.0.0.0 Safari/537.36")).toBe(false);
   });
 
+  it("slows a scraper that hides behind a proxy pool, and no reader in India or arriving from a link", () => {
+    const LINUX = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+    const limits = read("infra/vps/nginx/rate-limits.conf");
+    const source = /"~(\^\(\?!IN[^"]+)"/.exec(limits)?.[1] ?? "(?!)";
+    const limited = (country: string, from: string, uri: string, agent = LINUX) => new RegExp(source).test(`${country}|${from}|${uri} ${agent}`);
+    // Its pages: any country but India, no page before it. A newer version of the same browser is still the same visitor.
+    expect(["/directors/asha-rao", "/mutual-funds/hdfc-defence-fund", "/", "/screener?sector=IT"].every((u) => limited("US", "", u))).toBe(true);
+    expect(limited("", "", "/nps/sbi")).toBe(true);
+    expect(limited("US", "", "/stock/TCS", LINUX.replace("159", "160"))).toBe(true);
+    // Readers: in India, from a search or a link on the site, or on another machine. The files of an allowed page always load.
+    expect(limited("IN", "", "/directors/asha-rao")).toBe(false);
+    expect(limited("US", "https://www.google.com/", "/directors/asha-rao")).toBe(false);
+    expect(limited("US", "", "/assets/index-Chj1Yo2D.js")).toBe(false);
+    expect(limited("US", "", "/stock/TCS", LINUX.replace("X11; Linux x86_64", "Windows NT 10.0; Win64; x64"))).toBe(false);
+    expect(limited("US", "", "/stock/TCS", `${LINUX} (compatible; Googlebot/2.1)`)).toBe(false);
+    // Both crawlers share the zone, each with its own count.
+    expect(limits).toMatch(/default\s+\$sphpnp_hidden_crawler_key;/);
+  });
+
   it("keeps share images out of the offline cache every first visit downloads", () => {
     expect(read("vite.config.ts")).toMatch(/globIgnores: \[[^\]]*'og\/\*\*'/);
   });
