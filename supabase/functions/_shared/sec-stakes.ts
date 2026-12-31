@@ -3,6 +3,8 @@
  * (public domain; tagged data since December 2024). A 13G is a passive holder's form, a 13D that
  * of one who may seek influence. Pure; sync-sec does the network.
  */
+import { decodeEntities } from "./html-entities.ts";
+
 export type StakeFiling = { accession: string; form: string; date: string };
 export type Stake = {
   accession: string; cik: number; holder: string; /** Others who report the same shares on this form. */ others: number;
@@ -33,7 +35,7 @@ export const stakeUrl = (cik: number, accession: string): string => `https://www
 /** The same form as a reader sees it. */
 export const stakePageUrl = (cik: number, accession: string): string => `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replaceAll("-", "")}/${accession}-index.htm`;
 
-const plainText = (text: string): string => text.replace(/&amp;/g, "&").replace(/&apos;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const plainText = (text: string): string => decodeEntities(text).replace(/\s+/g, " ").trim();
 const first = (xml: string, ...tags: string[]): string | null => { for (const tag of tags) { const m = new RegExp(`<(?:\\w+:)?${tag}>\\s*([^<]*?)\\s*<`).exec(xml); if (m?.[1]) return plainText(m[1]); } return null; };
 const amount = (text: string | null): number | null => { const n = Number(text?.replace(/[,%\s]/g, "")); return text && Number.isFinite(n) ? n : null; };
 /** "03/31/2026" */

@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { activeStreams, collapseItems, DEFAULT_FILTERS, filtersFromParams, HUB_MAX_PAGE, periodStart, searchText, type HubItem } from "@/lib/updates-hub";
+import { activeStreams, collapseItems, DEFAULT_FILTERS, filtersFromParams, HUB_MAX_PAGE, periodStart, searchText, totalLabel, type HubItem } from "@/lib/updates-hub";
 
 const item = (over: Partial<HubItem>): HubItem => ({
   key: "nse|a", source: "nse", tag: "Results", at: "2026-12-11T10:00:00.000Z", symbol: "RELIANCE", company: null, title: "t", links: [], alsoOn: [], ...over,
+});
+
+describe("totalLabel", () => {
+  it("gives the number the server counted, and no more than a bound where it guessed", () => {
+    expect([10, 1000, 23_654].map(totalLabel)).toEqual(["10", "1,000", "over 1,000"]);
+  });
 });
 
 describe("collapseItems", () => {

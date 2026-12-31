@@ -3,6 +3,7 @@
  * the "pay versus performance" table every company tags in its yearly shareholder meeting papers
  * (form DEF 14A, public domain). Pure; sync-sec does the network.
  */
+import { decodeEntities } from "./html-entities.ts";
 import { MEETING, type SecFiling } from "./sec-filings.ts";
 
 export type ChiefPay = { name: string | null; /** Salary, bonus and shares valued on the day they were given. */ total: number | null; /** The regulator's "actually paid": the same shares at later prices. */ paid: number | null };
@@ -38,7 +39,7 @@ function factsIn(xml: string): Fact[] {
   return [...xml.matchAll(new RegExp(`<ecd:(${TAGS.join("|")})\\b([^>]*)>([^<]*)</`, "g"))].flatMap(([, tag, attributes, text]): Fact[] => {
     const context = contexts.get(/\bcontextRef="([^"]+)"/.exec(attributes)?.[1] ?? "");
     if (!context || !text.trim() || (!context.isYear && !SINCE_START.includes(tag as Tag))) return [];
-    return [{ end: context.end, person: context.person, tag: tag as Tag, text: text.replace(/&amp;/g, "&").replace(/&#8217;|&#x2019;/gi, "’").replace(/&#160;|&#xa0;/gi, " ").replace(/\s+/g, " ").trim() }];
+    return [{ end: context.end, person: context.person, tag: tag as Tag, text: decodeEntities(text).replace(/\s+/g, " ").trim() }];
   });
 }
 

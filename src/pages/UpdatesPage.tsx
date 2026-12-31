@@ -24,6 +24,7 @@ import { isPrerender } from "@/lib/prerender";
 import {
   DEFAULT_FILTERS, filtersFromParams, HUB_MAX_PAGE, HUB_PAGE_SIZE, loadHub, SOURCE_FULL, SOURCE_NAME,
   type HubFilters, type HubItem, type HubPeriod, type HubSource, type HubType,
+  totalLabel,
 } from "@/lib/updates-hub";
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -177,7 +178,7 @@ export default function UpdatesPage() {
         <section aria-labelledby="updates-heading" className="mt-6">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 id="updates-heading" className="font-heading text-base font-semibold">
-              Feed{total > 0 && <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{total.toLocaleString("en-IN")} {filtered ? "match" : "stored"}</span>}
+              Feed{total > 0 && <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">{totalLabel(total)} {filtered ? "match" : "stored"}</span>}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               {newest && <span className="text-xs text-muted-foreground">Newest item {istTime(newest)} IST</span>}

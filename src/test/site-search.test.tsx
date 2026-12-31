@@ -62,7 +62,9 @@ const where = () => screen.getByTestId("where").textContent;
 const picked = () => document.querySelector("[cmdk-item][data-selected=true]")?.textContent;
 
 describe("the search box", () => {
-  beforeAll(() => {
+  beforeAll(async () => {
+    // Loaded on demand in the app; here first, so that a busy machine does not outlast the wait for the box.
+    await import("@/components/search/SiteSearchDialog");
     Element.prototype.scrollIntoView = () => {};
     globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
   });

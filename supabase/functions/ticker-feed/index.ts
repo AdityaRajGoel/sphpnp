@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
       .limit(200),
     supabase.from("screener_stocks").select("symbol,name,price,change_pct,market_cap,updated_at").limit(1000),
     supabase.from("nse_corporate_actions").select("company,purpose,ex_date").gte("ex_date", today).lte("ex_date", addDays(today, 10)).order("ex_date").limit(200),
-    supabase.from("nse_announcements").select("company,subject,attachment_url,published_at").not("published_at", "is", null).order("published_at", { ascending: false }).limit(150),
+    supabase.from("nse_announcements").select("company,subject,attachment_url,published_at").not("published_at", "is", null).order("published_at", { ascending: false, nullsFirst: false }).limit(150),
     marketNews().catch((e: Error) => { console.error("ticker news", e.message); return [] as TickerItem[]; }),
     supabase.from("global_markets_daily").select("ticker,trade_date,close").in("ticker", TICKER_GLOBALS).gte("trade_date", addDays(today, -10)).order("trade_date"),
   ]);

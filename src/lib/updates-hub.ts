@@ -22,6 +22,10 @@ export type HubItem = {
 export const HUB_PAGE_SIZE = 40;
 /** PostgREST answers at most 1,000 rows a request: page n reads (n+1) x 40 from each stream, so the last page is 24. */
 export const HUB_MAX_PAGE = 24;
+/** How many rows of a stream the server counts before it guesses (PostgREST's db-max-rows). */
+const COUNTED = 1_000;
+/** "340", or "over 1,000" where the number is a guess. */
+export const totalLabel = (total: number): string => (total > COUNTED ? `over ${COUNTED.toLocaleString("en-IN")}` : total.toLocaleString("en-IN"));
 export const SOURCE_NAME: Record<HubSource, string> = { nse: "NSE", bse: "BSE", sebi: "SEBI", rbi: "RBI" };
 export const SOURCE_FULL: Record<HubSource, string> = { nse: "National Stock Exchange", bse: "BSE (Bombay Stock Exchange)", sebi: "Securities and Exchange Board of India", rbi: "Reserve Bank of India" };
 export const DEFAULT_FILTERS: HubFilters = { source: "all", type: "all", stock: "", q: "", period: "30d", routine: false, page: 0 };
@@ -89,6 +93,11 @@ async function run(query: PromiseLike<{ data: unknown; error: { message: string 
   return { rows: (data ?? []) as Record<string, unknown>[], count: count ?? 0 };
 }
 
+/** Exact up to COUNTED rows, a guess above: counting a month of filings through the subject filters took over a second. */
+const COUNT = { count: "estimated" } as const;
+/** The order the index keeps. Asked for undated rows first, the database sorted the whole month instead. */
+const NEWEST = { ascending: false, nullsFirst: false } as const;
+
 const link = (label: TimelineLink["label"], url: unknown): TimelineLink[] => {
   const href = typeof url === "string" ? webHref(url) : undefined;
   return href ? [{ label, url: href }] : [];
@@ -96,7 +105,7 @@ const link = (label: TimelineLink["label"], url: unknown): TimelineLink[] => {
 const pdfOrFiling = (url: unknown): TimelineLink["label"] => (typeof url === "string" && /\.pdf(\?|$)/i.test(url) ? "PDF" : "Filing");
 
 async function nseStream(f: HubFilters, n: number): Promise<Stream> {
-  const { rows, count } = await run(filingsQuery(table("nse_announcements").select("attachment_url,symbol,company,subject,published_at", { count: "exact" }), f).order("published_at", { ascending: false }).range(0, n - 1) as never);
+  const { rows, count } = await run(filingsQuery(table("nse_announcements").select("attachment_url,symbol,company,subject,published_at", COUNT), f).order("published_at", NEWEST).range(0, n - 1) as never);
   return {
     count,
     items: rows.map((r) => ({
@@ -108,7 +117,7 @@ async function nseStream(f: HubFilters, n: number): Promise<Stream> {
 }
 
 async function bseStream(f: HubFilters, n: number): Promise<Stream> {
-  const { rows, count } = await run(filingsQuery(table("bse_announcements").select("news_id,symbol,subject,attachment_url,published_at", { count: "exact" }), f).order("published_at", { ascending: false }).range(0, n - 1) as never);
+  const { rows, count } = await run(filingsQuery(table("bse_announcements").select("news_id,symbol,subject,attachment_url,published_at", COUNT), f).order("published_at", NEWEST).range(0, n - 1) as never);
   return {
     count,
     items: rows.map((r) => ({

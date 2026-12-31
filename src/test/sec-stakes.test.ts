@@ -13,6 +13,10 @@ describe("a form on a holding above 5%", () => {
     });
   });
 
+  it("reads an ampersand written twice over only once", () => {
+    expect(parseStake(passive(person("A &amp;lt;B&amp;gt; Fund", "7")), 320193, FORM)?.holder).toBe("A &lt;B&gt; Fund");
+  });
+
   it("reads a 13D, which names its fields otherwise, with a prefix or without", () => {
     const xml = "<s:edgarSubmission><s:dateOfEvent>06/16/2026</s:dateOfEvent><s:issuerCIK>0000320193</s:issuerCIK><s:reportingPersonInfo><s:reportingPersonName>A Founder</s:reportingPersonName><s:aggregateAmountOwned>50.00</s:aggregateAmountOwned><s:percentOfClass>19.9</s:percentOfClass></s:reportingPersonInfo></s:edgarSubmission>";
     expect(parseStake(xml, 320193, { ...FORM, form: "SCHEDULE 13D/A" })).toMatchObject({ holder: "A Founder", percent: 19.9, shares: 50, as_of: "2026-06-16", active: true });
