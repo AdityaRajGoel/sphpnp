@@ -305,7 +305,7 @@ readings agree or the rows add up to their printed total. See [docs/data-sources
 and [docs/data-feeds.md](docs/data-feeds.md).
 
 **This site uses [MinerU](https://github.com/opendatalab/MinerU)** to read tables of customers and suppliers in
-IPO prospectuses that the other readers cannot take apart. It runs on a developer's machine, not on the server.
+IPO prospectuses that the other readers cannot take apart. It runs on GitHub Actions, not on the server.
 
 A stock page loads in two steps: HTML first, data second.
 

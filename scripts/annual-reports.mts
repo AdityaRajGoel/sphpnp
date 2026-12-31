@@ -36,8 +36,8 @@ const DELAY_MS = 3_000;
 const CRORE = 1e7;
 /** BSE turning us away this often in a row is an answer: stop, and leave the rest for another day. */
 const REFUSALS = 3;
-/** Trouble with the document itself, not the connection: noted as tried, so that it does not come back every night. */
-const UNREADABLE = /^HTTP (?:404|410)|not a PDF|too large|ETIMEDOUT|Command failed/;
+/** Trouble with the document itself (a reader that ran out of time on it included), not the connection: noted as tried, so that it does not come back every night. */
+const UNREADABLE = /^HTTP (?:404|410)|not a PDF|too large|^spawnSync .*ETIMEDOUT|^Command failed/;
 const NOTHING: ReportFacts = { foreign: null, regions: null, customers: null, research: null };
 
 async function pdfOf(report: Due, folder: string): Promise<string> {

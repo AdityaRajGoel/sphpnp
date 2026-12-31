@@ -10,7 +10,11 @@ const TEXT_TIMEOUT_MS = 120_000;
 const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36";
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-export const reason = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/** What went wrong, with what lay behind it: "fetch failed" alone does not say whether the site refused, or never answered. */
+export const reason = (e: unknown): string => {
+  if (!(e instanceof Error)) return String(e);
+  return e.cause instanceof Error ? `${e.message} (${e.cause.message})` : e.message;
+};
 
 export async function get(url: string, headers: Record<string, string>): Promise<Response> {
   const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9", ...headers }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });

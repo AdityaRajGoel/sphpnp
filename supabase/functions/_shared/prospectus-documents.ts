@@ -35,6 +35,9 @@ export const companyKey = (name: string): string =>
 /** An exchange's own copy, over https: the only addresses read or linked. */
 export const isExchangeDocument = (url: string): boolean => HOSTS.test(url);
 
+/** Where a machine reads a document from: BSE's site for small companies does not answer GitHub's, and its main site holds the same files. */
+export const readableFrom = (url: string): string => url.replace(/^https:\/\/www\.bsesme\.com\/download\//, "https://www.bseindia.com/corporates/download/");
+
 /** "24-Dec-2026" -> "2026-12-24". */
 export function filingDay(text: string | null | undefined): string | null {
   const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(text ?? "");
@@ -57,14 +60,15 @@ function isForIssue(day: string | null, opens: string | null, daysBefore: number
 export function documentsFor(ipo: IpoToRead, offers: OfferDocument[]): ProspectusDocument[] {
   const key = companyKey(ipo.name);
   const own = key.length < 3 ? [] : offers.filter((o) => companyKey(o.company) === key);
-  const linked = (kind: string) => ipo.documents?.find((d) => d.kind === kind && HOSTS.test(d.url) && /bse/.test(d.url))?.url;
+  const linked = (kind: string) => ipo.documents?.find((d) => d.kind === kind && HOSTS.test(d.url))?.url;
   return KINDS.flatMap(([kind, attach, date, daysBefore]): ProspectusDocument[] => {
     const found = own
       .map((o) => ({ kind, url: (o[attach] ?? "").trim(), date: filingDay(o[date]) }))
       .filter((d) => HOSTS.test(d.url) && isForIssue(d.date, ipo.open_date, daysBefore))
       .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
-    const bse = kind === "prospectus" ? undefined : linked(kind);
-    return [...(found ? [found] : []), ...(bse ? [{ kind, url: new URL(bse).href, date: null }] : [])];
+    // The issue page's own link comes second: NSE's list can leave a document out, or name one it no longer holds.
+    const link = kind === "prospectus" ? undefined : linked(kind);
+    return [...(found ? [found] : []), ...(link && link !== found?.url ? [{ kind, url: new URL(link).href, date: null }] : [])];
   });
 }
 export const documentFor = (ipo: IpoToRead, offers: OfferDocument[]): ProspectusDocument | null => documentsFor(ipo, offers)[0] ?? null;

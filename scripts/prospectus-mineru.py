@@ -1,9 +1,9 @@
 """The tables of largest customers and suppliers in a prospectus, read by MinerU: a second reader for pages
 whose tables prospectus-tables.py could not take apart (no ruled lines, headings over several columns).
 
-MinerU (https://github.com/opendatalab/MinerU) looks at a picture of the page with a model of 2.7 GB, a few
-seconds a page on a Mac with Apple silicon, so it is not part of the nightly job: ipo-prospectus.mts calls it
-only when MINERU_PYTHON names an interpreter that has it. Everything runs on this machine.
+MinerU (https://github.com/opendatalab/MinerU) looks at a picture of the page with models of 1.6 GB: 7 to 9
+seconds a document on a GitHub machine, now and then a minute and a half. ipo-prospectus.mts calls it only when
+MINERU_PYTHON names an interpreter that has it. Everything runs on this machine.
 
 A model can misread a digit. A table is kept only when every figure in it also stands in the page's own text,
 and _shared/prospectus-trade.ts then checks that the shares follow from the amounts.
@@ -103,26 +103,32 @@ def stands_on(rows, text):
     return all(figure in printed for row in rows for cell in row for figure in re.findall(r"\d+(?:\.\d+)?", cell[2].replace(",", "")))
 
 
+def blocks_of(doc, pages):
+    """What MinerU sees on each of these pages (counted from 0)."""
+    if not pages:
+        return []
+    from mineru import parse
+
+    with tempfile.TemporaryDirectory() as folder:
+        cut = pymupdf.open()
+        for page in pages:
+            cut.insert_pdf(doc, from_page=page, to_page=page)
+        path = str(Path(folder) / "pages.pdf")
+        cut.save(path)
+        read = json.loads(parse(path, tier=TIER).to_json())["pages"]
+    return [(page, p["blocks"]) for page, p in zip(pages, read, strict=True)]
+
+
 def main(source, target):
     finder, doc = page_finder(), pymupdf.open(source)
     found = finder.pages_found(doc)
     wanted = {kind: finder.pages_wanted(doc, found, (kind,))[:MOST_PAGES] for kind in KINDS}
     pages = sorted({page for some in wanted.values() for page in some})
     tables = []
-    if pages:
-        from mineru import parse
-
-        with tempfile.TemporaryDirectory() as folder:
-            cut = pymupdf.open()
-            for page in pages:
-                cut.insert_pdf(doc, from_page=page, to_page=page)
-            path = str(Path(folder) / "pages.pdf")
-            cut.save(path)
-            read = json.loads(parse(path, tier=TIER).to_json())["pages"]
-        for page, blocks in zip(pages, (p["blocks"] for p in read)):
-            text = doc[page].get_text()
-            good = [(above, rows) for above, rows in tables_in(blocks) if rows and stands_on(rows, text)]
-            tables += [{"page": page + 1, "kind": kind, "above": above, "rows": rows} for kind in KINDS if page in wanted[kind] for above, rows in good]
+    for page, blocks in blocks_of(doc, pages):
+        text = doc[page].get_text()
+        good = [(above, rows) for above, rows in tables_in(blocks) if rows and stands_on(rows, text)]
+        tables += [{"page": page + 1, "kind": kind, "above": above, "rows": rows} for kind in KINDS if page in wanted[kind] for above, rows in good]
     Path(target).write_text(json.dumps(tables, ensure_ascii=False), encoding="utf-8")
 
 

@@ -32,7 +32,7 @@ import { parseMoney } from "../supabase/functions/_shared/prospectus-money.ts";
 import { parsePeers } from "../supabase/functions/_shared/prospectus-peers.ts";
 import { parseStaff } from "../supabase/functions/_shared/prospectus-staff.ts";
 import { parseTrade, type ProspectusTrade } from "../supabase/functions/_shared/prospectus-trade.ts";
-import { documentsFor, isAbout, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
+import { documentsFor, isAbout, readableFrom, type IpoToRead, type OfferDocument, type ProspectusDocument } from "../supabase/functions/_shared/prospectus-documents.ts";
 import { bytesOf, get, MAX_BYTES, pdfText, postTo, reason, sleep } from "./lib/pdf-job.mts";
 
 const SYNC_URL = process.env.SYNC_URL ?? "https://api.sphpnp.com/functions/v1/sync-ipo-prospectus";
@@ -47,6 +47,8 @@ const BUDGET_MS = Number(option("--minutes") ?? 40) * 60_000;
 const PYTHON = process.env.PYTHON ?? "python3";
 const MINERU_PYTHON = process.env.MINERU_PYTHON;
 const READ_TIMEOUT_MS = 180_000;
+/** MinerU looks at each page as a picture, which takes a machine without a graphics card far longer. */
+const MINERU_TIMEOUT_MS = 15 * 60_000;
 const [TABLE_READER, MINERU_READER] = ["prospectus-tables.py", "prospectus-mineru.py"].map((name) => join(dirname(fileURLToPath(import.meta.url)), name));
 const NSE = "https://www.nseindia.in";
 
@@ -100,10 +102,10 @@ async function pdfOf(url: string, folder: string): Promise<string> {
 }
 
 /** The tables wanted as JSON; none when the reader cannot open the file, which leaves the text to go by. */
-function tablesOf(pdf: string, folder: string, python = PYTHON, reader = TABLE_READER): PageTable[] {
+function tablesOf(pdf: string, folder: string, python = PYTHON, reader = TABLE_READER, timeout = READ_TIMEOUT_MS): PageTable[] {
   const out = join(folder, "tables.json");
   try {
-    execFileSync(python, ["-I", reader, pdf, out], { stdio: ["ignore", "ignore", "pipe"], timeout: READ_TIMEOUT_MS });
+    execFileSync(python, ["-I", reader, pdf, out], { stdio: ["ignore", "ignore", "pipe"], timeout, maxBuffer: MAX_BYTES });
     return JSON.parse(readFileSync(out, "utf8")) as PageTable[];
   } catch (e) {
     console.log(`  tables not read: ${reason(e).split("\n").slice(-2).join(" ").slice(0, 160)}`);
@@ -115,7 +117,10 @@ function tablesOf(pdf: string, folder: string, python = PYTHON, reader = TABLE_R
 function tradeOf(tables: PageTable[], pdf: string, folder: string, slug: string): ProspectusTrade {
   const read = parseTrade(tables, slug);
   if (!MINERU_PYTHON || (read.customers && read.suppliers)) return read;
-  const second = parseTrade(tablesOf(pdf, folder, MINERU_PYTHON, MINERU_READER), slug);
+  const started = Date.now();
+  const second = parseTrade(tablesOf(pdf, folder, MINERU_PYTHON, MINERU_READER, MINERU_TIMEOUT_MS), slug);
+  const added = (["customers", "suppliers"] as const).filter((kind) => !read[kind] && second[kind]);
+  console.log(`  ${slug}: MinerU took ${Math.round((Date.now() - started) / 1000)} s and added ${added.join(" and ") || "nothing"}`);
   return { customers: read.customers ?? second.customers, suppliers: read.suppliers ?? second.suppliers };
 }
 
@@ -139,7 +144,7 @@ async function read(slug: string, name: string, document: ProspectusDocument, fi
     const kept = keepText ? join(keepText, `${file}.txt`) : null;
     if (kept && existsSync(kept)) return parseProspectus(readFileSync(kept, "utf8"));
     const held = keepPdf ? join(keepPdf, `${file}.pdf`) : null;
-    const pdf = held && existsSync(held) ? held : await pdfOf(document.url, folder);
+    const pdf = held && existsSync(held) ? held : await pdfOf(readableFrom(document.url), folder);
     if (held && pdf !== held) copyFileSync(pdf, held);
     const text = pdfText(pdf, join(folder, "document.txt"), true);
     if (kept) writeFileSync(kept, text);
@@ -149,16 +154,30 @@ async function read(slug: string, name: string, document: ProspectusDocument, fi
   }
 }
 type Reading = ProspectusFacts & { slug: string; document: ProspectusDocument; tried: string; wrong: string[] };
+/** An exchange can list a document it does not hold; the next one is then read instead. */
+const isMissing = (e: unknown): boolean => reason(e) === "HTTP 404";
 /** The first document that is this company's, and those before it that were not. */
 async function readFirst({ slug, name, documents }: Queued): Promise<Reading> {
   const wrong: string[] = [], [first] = documents;
+  let missing: unknown = null;
   for (const [i, document] of documents.entries()) {
-    const facts = await read(slug, name, document, i === 0 ? slug : `${slug}-${i + 1}`);
-    if (facts) return { ...facts, slug, document, tried: first.url, wrong };
+    let facts: ProspectusFacts | null;
+    try {
+      facts = await read(slug, name, document, i === 0 ? slug : `${slug}-${i + 1}`);
+    } catch (e) {
+      if (!isMissing(e)) throw e;
+      missing = e;
+      console.log(`  ${slug}: ${document.url} is not there`);
+      await sleep(DELAY_MS);
+      continue;
+    }
+    // With an earlier document missing, only this one counts as tried: the earlier is asked for again next time.
+    if (facts) return { ...facts, slug, document, tried: missing ? document.url : first.url, wrong };
     console.log(`  ${slug}: ${document.url} is another company's`);
     wrong.push(document.url);
     await sleep(DELAY_MS);
   }
+  if (missing) throw missing;
   return { ...NOTHING, slug, document: first, tried: first.url, wrong };
 }
 type Queued = { slug: string; name: string; documents: ProspectusDocument[] };

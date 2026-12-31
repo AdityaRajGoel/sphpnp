@@ -1,0 +1,23 @@
+# MinerU (https://github.com/opendatalab/MinerU) reads tables off a picture of the page. About a minute to set
+# up: 750 MB of packages and 1.6 GB of models. Not cached: the download takes 12 seconds and the repository's
+# 10 GB of cache is in use. MINERU_PYTHON is set only once everything is in place, so when a download fails the
+# job goes on with its other readers.
+name: Set up MinerU
+description: Installs MinerU for a machine without a graphics card and names its interpreter in MINERU_PYTHON
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/mineru"
+        # jieba is published as source only.
+        "$RUNNER_TEMP/mineru/bin/pip" install --quiet --only-binary :all: --no-binary jieba jieba==0.42.1 mineru==4.5.6 pymupdf==1.28.2
+        export MINERU_HOME="$RUNNER_TEMP/mineru-home" MINERU_TELEMETRY_DISABLED=1
+        mkdir -p "$MINERU_HOME"
+        printf 'model:\n  source: huggingface\n  small_backend: onnx\n  onnx_device: cpu\n  vlm:\n    engine: llama-cpp\n' > "$MINERU_HOME/config.yaml"
+        "$RUNNER_TEMP/mineru/bin/mineru-kit" models download --tier standard --small-backend onnx --vlm-engine llama-cpp > /dev/null
+        {
+          echo "MINERU_HOME=$MINERU_HOME"
+          echo "MINERU_TELEMETRY_DISABLED=1"
+          echo "MINERU_PYTHON=$RUNNER_TEMP/mineru/bin/python"
+        } >> "$GITHUB_ENV"

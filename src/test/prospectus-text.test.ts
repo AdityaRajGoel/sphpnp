@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cleanReading, completeness, parseProspectus } from "../../supabase/functions/_shared/prospectus";
 import { parseBoard, tidyTitle } from "../../supabase/functions/_shared/prospectus-board";
 import { parseCases } from "../../supabase/functions/_shared/prospectus-cases";
-import { companyKey, documentFor, documentsFor, isAbout, isExchangeDocument, withoutWrong, type IpoToRead, type OfferDocument } from "../../supabase/functions/_shared/prospectus-documents";
+import { companyKey, documentFor, documentsFor, isAbout, isExchangeDocument, readableFrom, withoutWrong, type IpoToRead, type OfferDocument } from "../../supabase/functions/_shared/prospectus-documents";
 
 /* Laid-out text as pdftotext prints it. Every company, person, address and number here is invented. */
 
@@ -161,6 +161,25 @@ describe("documentFor", () => {
   it("matches names written differently, and only secure exchange addresses", () => {
     expect(companyKey("Sample Widgets (India) Ltd.")).toBe(companyKey("Sample Widgets Limited"));
     expect(isExchangeDocument("https://www.bseindia.com.evil.example/a.pdf")).toBe(false);
+  });
+});
+
+describe("the issue page's own link", () => {
+  const held = "https://nsearchives.nseindia.com/content/ipo/RHP_SAMPLE.zip";
+  const ipo: IpoToRead = { slug: "sample-widgets", name: "Sample Widgets", open_date: "2026-12-10", read_url: null, documents: [{ kind: "rhp", url: held }] };
+  it("is read before a draft when NSE's list leaves the later document out, and once when the list has it too", () => {
+    const draft = { company: "Sample Widgets Limited", drhpAttach: "https://nsearchives.nseindia.com/draft.zip", drhpDate: "04-Sep-2026" };
+    expect(documentsFor(ipo, [draft]).map((d) => d.kind)).toEqual(["rhp", "drhp"]);
+    expect(documentsFor(ipo, [{ company: "Sample Widgets Limited", rhpAttach: held, rhpDate: "04-Dec-2026" }]).map((d) => d.url)).toEqual([held]);
+  });
+});
+
+describe("readableFrom", () => {
+  it("reads a small company's document from BSE's main site, which holds the same file", () => {
+    expect(readableFrom("https://www.bsesme.com/download/327529/SME_IPO%20Open/a.pdf")).toBe("https://www.bseindia.com/corporates/download/327529/SME_IPO%20Open/a.pdf");
+  });
+  it("leaves every other address alone", () => {
+    for (const url of ["https://www.bseindia.com/downloads/ipo/a.pdf", "https://nsearchives.nseindia.com/content/ipo/a.zip"]) expect(readableFrom(url)).toBe(url);
   });
 });
 
