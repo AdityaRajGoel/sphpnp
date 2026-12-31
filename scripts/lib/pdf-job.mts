@@ -56,9 +56,15 @@ export function pdfText(pdf: string, target: string, layout: boolean): string {
 
 /** Sends to one of the site's sync functions. Env: SUPABASE_ANON_KEY, MARKET_SYNC_SECRET. */
 export async function postTo<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const send = () => fetch(url, {
     method: "POST", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), body: JSON.stringify(body),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`, "x-sync-secret": process.env.MARKET_SYNC_SECRET ?? "" },
+  });
+  // Reading a long document holds everything else up, so a connection the site closed meanwhile is only
+  // noticed on sending. The second try opens a new one; what is sent replaces the same row, so twice is safe.
+  const res = await send().catch((e: unknown) => {
+    if (e instanceof TypeError) return send();
+    throw e;
   });
   if (!res.ok) throw new Error(`${new URL(url).pathname.split("/").pop()}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
