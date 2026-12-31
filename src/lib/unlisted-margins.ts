@@ -44,3 +44,8 @@ export function statementTitle(raw: string): string {
   const name = raw.replace(/(?:\s+-?\d[\d,]*\.?\d*){2,}\s*$/, "").trim() || raw;
   return SPELLING.reduce((s, [wrong, right]) => s.replace(wrong, right), name);
 }
+
+type Capital = { net_worth: Value; borrowings: Value; roe: Value; roce: Value };
+/** A loss over a negative net worth divides to a handsome return (458.9% for a company that owed more than it owned). */
+export const returnOnEquity = (y: Capital): number | null => (typeof y.net_worth === "number" && y.net_worth <= 0 ? null : y.roe ?? null);
+export const returnOnCapital = (y: Capital): number | null => (typeof y.net_worth === "number" && y.net_worth + (y.borrowings ?? 0) <= 0 ? null : y.roce ?? null);

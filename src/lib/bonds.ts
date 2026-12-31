@@ -19,7 +19,7 @@ const GOLD_COLUMNS = "symbol,matures_month,issue_price,week52_high,week52_low,ch
 
 const NUMERIC = ["coupon", "face_value", "paid_up", "outstanding", "price", "prev_close", "change_pct", "volume", "value", "issue_price", "week52_high", "week52_low", "change_1y_pct"];
 /** Postgres sends numeric columns as text when they are long. */
-const withNumbers = <T,>(row: object): T => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, NUMERIC.includes(k) && v !== null ? Number(v) : v])) as T;
+export const withNumbers = <T,>(row: object): T => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, NUMERIC.includes(k) && v !== null ? Number(v) : v])) as T;
 
 export async function fetchBondSummary(): Promise<BondSummary[]> {
   const { data, error } = await table("nse_bond_summary").select("kind,listed,traded_on,traded,value,outstanding");

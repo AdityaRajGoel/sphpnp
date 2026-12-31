@@ -37,11 +37,15 @@ const LEADING = /^(?:m\/s\.?|messrs\.?)\s*/i;
 /** The short name a filing gives a party for its own use: ("LMB"), ("Target Company"), (hereinafter ...). */
 const DEFINED_AS = /\s*[([]\s*(?:(?:hereinafter|hereafter|the|collectively|together)\b[^)\]]*|["'“”‘’][^)\]]*)[)\]]/gi;
 /** A sentence about the parties, not a name. */
-const SENTENCE = /\b(?:has|have) been (?:executed|entered|signed)\b|\bagreements? (?:is|are|was|were|between|among)\b/i;
+const SENTENCE = /\b(?:has|have) been (?:executed|entered|signed|received)\b|\byet to be incorporated\b|\bprotected from disclosure\b|\bagreements? (?:is|are|was|were|between|among)\b/i;
+
+/** A company's name with a sentence about the order after it: "X Limited (formerly Y). Order to be executed under ...". */
+const NAME_THEN_SENTENCE = /^(.{3,90}?\b(?:Limited|Ltd|LLP|Inc|Corporation|GmbH)\b\.?(?:\s*\([^)]*\))?)\.?\s+(?=(?:Order|LOA|Having|The|This|Contract|Work|It|For)\b)/;
 
 /** A company or authority by name. A private person is never named. */
 export function partyName(value: string | undefined | null): string | null {
-  const text = said(value)?.replace(LEADING, "").replace(DEFINED_AS, "").trim().replace(/[.,;:\s]+$/, (end) => (/^\./.test(end) ? "." : ""));
+  const whole = said(value)?.replace(LEADING, "").replace(DEFINED_AS, "").trim();
+  const text = (whole?.match(NAME_THEN_SENTENCE)?.[1] ?? whole)?.replace(/[.,;:\s]+$/, (end) => (/^\./.test(end) ? "." : ""));
   if (!text || SENTENCE.test(text) || UNNAMED.test(text) || PERSON.test(text)) return null;
   const { party } = withoutRelatives(text, null);
   if (party !== text) return null;

@@ -77,6 +77,9 @@ verify_jwt = false
 [functions.sync-nse-disclosures]
 verify_jwt = false
 
+[functions.sync-nse-extras]
+verify_jwt = false
+
 [functions.sync-screener-in]
 verify_jwt = false
 

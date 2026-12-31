@@ -131,7 +131,7 @@ const NSE_SYMBOLS: { symbol: string; yahoo: string; name: string; sector: string
   { symbol: "BHARTIARTL", yahoo: "BHARTIARTL.NS", name: "Bharti Airtel", sector: "Telecom" },
   { symbol: "IDEA", yahoo: "IDEA.NS", name: "Vodafone Idea", sector: "Telecom" },
   { symbol: "ZEEL", yahoo: "ZEEL.NS", name: "Zee Entertainment", sector: "Telecom" },
-  { symbol: "DELHIVERY", yahoo: "DELHIVERY.NS", name: "Delhivery", sector: "Telecom" },
+  { symbol: "DELHIVERY", yahoo: "DELHIVERY.NS", name: "Delhivery", sector: "Infra" },
 
   // Insurance
   { symbol: "SBILIFE", yahoo: "SBILIFE.NS", name: "SBI Life Insurance", sector: "Insurance" },
@@ -162,11 +162,11 @@ const NSE_SYMBOLS: { symbol: string; yahoo: string; name: string; sector: string
   // Defence & PSU
   { symbol: "HAL", yahoo: "HAL.NS", name: "Hindustan Aeronautics", sector: "Defence" },
   { symbol: "BEL", yahoo: "BEL.NS", name: "Bharat Electronics", sector: "Defence" },
-  { symbol: "BHEL", yahoo: "BHEL.NS", name: "Bharat Heavy Electricals", sector: "Defence" },
-  { symbol: "IRFC", yahoo: "IRFC.NS", name: "Indian Railway Finance", sector: "Defence" },
-  { symbol: "RECLTD", yahoo: "RECLTD.NS", name: "REC Ltd", sector: "Defence" },
-  { symbol: "PFC", yahoo: "PFC.NS", name: "Power Finance Corp", sector: "Defence" },
-  { symbol: "CONCOR", yahoo: "CONCOR.NS", name: "Container Corp", sector: "Defence" },
+  { symbol: "BHEL", yahoo: "BHEL.NS", name: "Bharat Heavy Electricals", sector: "Infra" },
+  { symbol: "IRFC", yahoo: "IRFC.NS", name: "Indian Railway Finance", sector: "NBFC" },
+  { symbol: "RECLTD", yahoo: "RECLTD.NS", name: "REC Ltd", sector: "NBFC" },
+  { symbol: "PFC", yahoo: "PFC.NS", name: "Power Finance Corp", sector: "NBFC" },
+  { symbol: "CONCOR", yahoo: "CONCOR.NS", name: "Container Corp", sector: "Infra" },
 
   // Tech / New Age
   { symbol: "PAYTM", yahoo: "PAYTM.NS", name: "One97 Communications", sector: "Tech" },
@@ -208,8 +208,8 @@ const NSE_SYMBOLS: { symbol: string; yahoo: string; name: string; sector: string
   { symbol: "HONAUT", yahoo: "HONAUT.NS", name: "Honeywell Automation", sector: "Infra" },
   { symbol: "OFSS", yahoo: "OFSS.NS", name: "Oracle Financial Services", sector: "IT" },
   { symbol: "IRB", yahoo: "IRB.NS", name: "IRB Infrastructure", sector: "Infra" },
-  { symbol: "RVNL", yahoo: "RVNL.NS", name: "Rail Vikas Nigam", sector: "Defence" },
-  { symbol: "IRCON", yahoo: "IRCON.NS", name: "Ircon International", sector: "Defence" },
+  { symbol: "RVNL", yahoo: "RVNL.NS", name: "Rail Vikas Nigam", sector: "Infra" },
+  { symbol: "IRCON", yahoo: "IRCON.NS", name: "Ircon International", sector: "Infra" },
   { symbol: "MAZDOCK", yahoo: "MAZDOCK.NS", name: "Mazagon Dock Shipbuilders", sector: "Defence" },
   { symbol: "COCHINSHIP", yahoo: "COCHINSHIP.NS", name: "Cochin Shipyard", sector: "Defence" },
   { symbol: "HUDCO", yahoo: "HUDCO.NS", name: "HUDCO", sector: "NBFC" },

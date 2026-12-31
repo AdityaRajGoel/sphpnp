@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { revealSection } from "@/lib/motion";
@@ -71,6 +72,7 @@ export default function InsiderTrades({ trades }: { trades: InsiderTrade[] }) {
         </table>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">Disclosures filed with NSE under SEBI (Prohibition of Insider Trading) Regulations. Pledges and releases are not trades and are not counted above.</p>
+      <Link to="/insider-trades" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-secondary">Insider trades at every company</Link>
     </motion.section>
   );
 }

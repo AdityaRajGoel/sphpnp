@@ -30,7 +30,7 @@ import { Term, AutoTerm } from "@/components/ui/term";
 import RangeBar from "@/components/stock/RangeBar";
 import { useCompanyLinks } from "@/hooks/useCompanyLinks";
 import { useBusinessPeers, useResultReactions } from "@/hooks/useStockContext";
-import { pageFinder } from "@/lib/company-links";
+import { pageFinder, shortCompanyName } from "@/lib/company-links";
 import MobileSection from "@/components/mobile/MobileSection";
 import BseAnnouncements from "@/components/stock/BseAnnouncements";
 import CompanyDocuments from "@/components/stock/CompanyDocuments";
@@ -47,6 +47,8 @@ import PledgeTrend from "@/components/stock/PledgeTrend";
 import RedFlagsCard from "@/components/stock/RedFlagsCard";
 import SebiActionsList from "@/components/stock/SebiActionsList";
 import ShareholdingTable from "@/components/stock/ShareholdingTable";
+import HoldingStreaks from "@/components/stock/HoldingStreaks";
+import ConnectionsLink from "@/components/links/ConnectionsLink";
 import StockDeals from "@/components/stock/StockDeals";
 import StockExchangeFilings from "@/components/stock/StockExchangeFilings";
 import StockIndexLinks from "@/components/stock/StockIndexLinks";
@@ -59,6 +61,10 @@ const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"))
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
 const AboutBusiness = lazy(() => import("@/components/stock/AboutBusiness"));
 const OrdersAndDeals = lazy(() => import("@/components/stock/OrdersAndDeals"));
+const ThemeChips = lazy(() => import("@/components/themes/ThemeChips"));
+const StockBonds = lazy(() => import("@/components/stock/StockBonds"));
+const StockEtfs = lazy(() => import("@/components/stock/StockEtfs"));
+const ForeignParent = lazy(() => import("@/components/stock/ForeignParent"));
 const LongTermGrowth = lazy(() => import("@/components/stock/LongTermGrowth"));
 const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
 const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
@@ -207,13 +213,17 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
               <LatestResults symbol={symbol} />
               <RedFlagsCard symbol={symbol} />
               <StockIndexLinks symbol={symbol} />
+              <Suspense fallback={null}><ThemeChips symbol={symbol} /></Suspense>
+              <Suspense fallback={null}><ForeignParent symbol={symbol} /></Suspense>
+              <ConnectionsLink symbol={symbol} name={shortCompanyName(name)} />
             </div>
 
             {events && events.own.length > 0 && (
               <MobileSection id="orders" title="Orders and deals" summary="Orders won, companies bought and sold, agreements and new plants">
-                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} findPage={findPage} /></Suspense>
+                <Suspense fallback={null}><OrdersAndDeals events={events.own} since={events.since} sales={events.sales} findPage={findPage} /></Suspense>
               </MobileSection>
             )}
+            <Suspense fallback={null}><StockBonds symbol={symbol} fold /></Suspense>
             {showCompany && <MobileSection id="company" title="Company profile" summary="What it does, its customers and suppliers, its board and its group">
               <Suspense fallback={null}><AboutBusiness symbol={symbol} facts={facts} events={events} findPage={findPage} /></Suspense>
               <CompanyProfileCard symbol={symbol} hasBoardCard={Boolean(facts?.governance)} />
@@ -231,6 +241,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
                 <Suspense fallback={null}><ClosestCompanies peers={peers} symbol={symbol} /></Suspense>
               </MobileSection>
             )}
+            <Suspense fallback={null}><StockEtfs symbol={symbol} /></Suspense>
 
             <MobileSection id="news" title="News and filings" summary="Headlines and exchange filings, newest first">
               <NewsFilingsTimeline symbol={symbol} name={name} />
@@ -267,6 +278,7 @@ export default function LiteStockPage({ symbol }: { symbol: string }) {
             {st.profile && st.profile.shareholding.length > 0 && (
               <MobileSection id="shareholding" title="Shareholding" summary="Promoter, FII, DII and public holding by quarter, and promoter pledges">
                 <ShareholdingTable shareholding={st.profile.shareholding} filing={disclosures?.shareholding ?? null} />
+                <HoldingStreaks symbol={symbol} />
                 <PledgeTrend symbol={symbol} />
               </MobileSection>
             )}

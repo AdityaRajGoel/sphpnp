@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import FundNavChart from "@/components/mutual-funds/FundNavChart";
+import StockBonds from "@/components/stock/StockBonds";
 import PayoutTable from "@/components/trusts/PayoutTable";
 import TrustTable, { unitPrice } from "@/components/trusts/TrustTable";
 import { Card } from "@/components/ui/card";
@@ -99,6 +100,7 @@ export default function TrustPage() {
 
         <Payouts trust={trust} />
         <PriceRecord trust={trust} />
+        <StockBonds key={trust.symbol} symbol={trust.symbol} className="mt-10" />
 
         {peers.length > 1 && (
           <section aria-labelledby="peers" className="mt-10">

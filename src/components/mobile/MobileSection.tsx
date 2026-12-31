@@ -4,6 +4,9 @@ import { ChevronDown } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isPrerender } from "@/lib/prerender";
 
+/** Links to a section inside a folded group (the results calendar's) open the group that holds it, on either share page. */
+const OPENED_BY: Record<string, string[]> = { "#reactions-heading": ["moves", "risk"] };
+
 /**
  * On phones, a group of long panels folds into one row: a title, a line saying
  * what is inside, and the panels themselves only once opened (they mount then,
@@ -13,9 +16,10 @@ import { isPrerender } from "@/lib/prerender";
  */
 export default function MobileSection({ id, title, summary, children }: { id: string; title: string; summary: string; children: ReactNode }) {
   const phone = useIsMobile();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const key = `sphpnp:open:${pathname}:${id}`;
   const [open, setOpen] = useState(() => {
+    if (OPENED_BY[hash]?.includes(id)) return true;
     try { return sessionStorage.getItem(key) === "1"; } catch { return false; }
   });
   const panelId = useId();

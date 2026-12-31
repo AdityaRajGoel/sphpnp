@@ -28,7 +28,7 @@ import SameBusiness from "@/components/unlisted/SameBusiness";
 import { LittleKnown, SiteAbout } from "@/components/unlisted/SiteAbout";
 import NamedInFilings from "@/components/stock/NamedInFilings";
 import { useCompanyLinks } from "@/hooks/useCompanyLinks";
-import { growthPct, shareOfRevenue } from "@/lib/unlisted-margins";
+import { growthPct, returnOnCapital, returnOnEquity, shareOfRevenue } from "@/lib/unlisted-margins";
 import type { Profile } from "../../supabase/functions/_shared/unlisted-profile";
 import { returnRatios, unlistedFigures } from "@/lib/unlisted-figures";
 import { getIpos, type Ipo } from "@/lib/ipo";
@@ -189,8 +189,8 @@ function Financials({ details }: { details: UnlistedDetails }) {
     ["EPS", (y) => (y.eps === null ? "–" : formatEps(y.eps))],
     ["Net worth", (y) => tableCrore(y.net_worth)],
     ["Borrowings", (y) => tableCrore(y.borrowings)],
-    ["ROE", (y) => pct(y.roe)],
-    ["ROCE", (y) => pct(y.roce)],
+    ["ROE", (y) => pct(returnOnEquity(y))],
+    ["ROCE", (y) => pct(returnOnCapital(y))],
   ];
   // A lender files no revenue or EBITDA the way a factory does: a row of dashes says nothing.
   const rows = all.filter(([, cell]) => years.some((y, i) => cell(y, i) !== "–"));

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import EconomyShell, { type FaqEntry } from "@/components/economy/EconomyShell";
 import TrendChart from "@/components/economy/TrendChart";
+import MonthlyEconomy from "@/components/world/MonthlyEconomy";
 import { DataCard, Figure, Loaded, Section, monthLabel, monthYear, pct, shortDate } from "@/components/economy/parts";
 import { CHART } from "@/components/markets/chart-kit";
 import { crore, fpiDaily, fpiEquityNet, macroSeries, type MacroPoint } from "@/lib/market-data";
@@ -19,7 +20,7 @@ const LATEST_UPDATES = 5;
 const WB = { cpi: "FP.CPI.TOTL.ZG", growth: "NY.GDP.MKTP.KD.ZG" } as const;
 
 const FAQ_ITEMS: FaqEntry[] = [
-  { q: "Where do these figures come from?", a: "Retail (CPI), wholesale (WPI) and industrial output (IIP) come from MoSPI's data service, as do quarterly GDP and the monthly unemployment rate. Annual GDP growth is the World Bank's series for India. Policy rates are from the Reserve Bank of India's Monetary Policy Committee resolutions, and foreign flows are NSDL's FPI reports. Each chart names its source and the month it runs to." },
+  { q: "Where do these figures come from?", a: "Retail (CPI), wholesale (WPI) and industrial output (IIP) come from MoSPI's data service, as do quarterly GDP and the monthly unemployment rate. Annual GDP growth is the World Bank's series for India. Policy rates are from the Reserve Bank of India's Monetary Policy Committee resolutions, and foreign flows are NSDL's FPI reports. The leading indicator and house prices are the OECD's. Each chart names its source and the month it runs to." },
   { q: "How often is GDP published?", a: "Every quarter, about two months after it ends. The growth page shows each quarter by industry and by kind of spending." },
   { q: "Why does the latest inflation figure lag the calendar?", a: "MoSPI publishes CPI around the 12th of the following month and IIP about six weeks after the month ends. The newest month is the latest MoSPI has released, not the current month." },
   { q: "What does year-on-year change mean?", a: "The index for a month compared with the same month a year earlier. It removes seasonal swings, so a month is read against the same month of the previous year." },
@@ -107,6 +108,8 @@ export default function EconomyPage() {
           </DataCard>
         </div>
       </Section>
+
+      {live && <MonthlyEconomy code="IND" place="India" />}
 
       <Section id="jobs" title="Jobs" subtitle="People aged 15 and over who want work and have none, from the ministry's monthly survey." link={{ to: "/economy/jobs", label: "By state and age" }}>
         <DataCard title="Unemployment" measure="Share of those working or looking for work" source="MoSPI" asOf={jobs.data ? monthName(jobs.data.period) : null}>

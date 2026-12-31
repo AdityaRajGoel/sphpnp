@@ -19,7 +19,7 @@ const STALE_MS = 10 * 60_000;
 const PREVIEW_ROWS = 5;
 const countLabel = (n: number) => (n >= MAX_ROWS ? `${MAX_ROWS}+` : n.toLocaleString("en-IN"));
 
-/** The gallery runs twelve lists at once, so its captured page leaves them out; a screen's own page is captured with its rows. */
+/** The gallery runs every list at once, so its captured page leaves them out; a screen's own page is captured with its rows. */
 function useScreen(def: ScreenDef, capture = false) {
   const qc = useQueryClient();
   return useQuery({ queryKey: ["screen", def.id], queryFn: () => def.load(qc), staleTime: STALE_MS, enabled: capture || !isPrerender() });
@@ -40,7 +40,7 @@ function ScreenCard({ def }: { def: ScreenDef }) {
         {q.isLoading ? <Skeleton className="h-28 w-full" /> : q.isError ? <p className="text-xs text-muted-foreground">Could not load this list. Try again shortly.</p> : rows.length === 0 ? <p className="text-xs text-muted-foreground">No stocks meet this rule right now.</p> : (
           <ul className="divide-y divide-border/60 text-sm">
             {rows.slice(0, PREVIEW_ROWS).map((r) => (
-              <li key={`${r.symbol}-${r.name}`} className="relative flex items-baseline justify-between gap-3 py-1.5">
+              <li key={`${r.symbol}-${r.name}-${r.detail}`} className="relative flex items-baseline justify-between gap-3 py-1.5">
                 {stockLink(r, "row-link min-w-0 truncate font-medium hover:text-secondary hover:underline underline-offset-2")}
                 <span className="shrink-0 tabular-nums text-muted-foreground">{r.display}</span>
               </li>
@@ -55,7 +55,7 @@ function ScreenCard({ def }: { def: ScreenDef }) {
 
 const FAQ_ITEMS = [
   { q: "Are these recommendations?", a: "No. Each list applies one stated rule to published data, such as exchange filings or end-of-day prices, and shows what meets it. A stock appearing on a list is a fact about the data, not a view on the company or its share price. Rajat Finance does not give investment advice." },
-  { q: "How current is the data?", a: "Each card shows the date of the underlying data. Shareholding and pledge lists change once a quarter when companies file; price, deal and derivative lists update after each trading day." },
+  { q: "How current is the data?", a: "Each card shows the date of the underlying data. Promoter, FII, DII, pledge and results lists change once a quarter when companies file, and the dividend list once a year; price, deal and derivative lists update after each trading day." },
   { q: "Why do some lists stop at 200?", a: "Each list keeps at most 200 rows, ordered as its rule says, to stay quick to load. The count shows 200+ when a list is longer." },
 ];
 
@@ -64,9 +64,9 @@ function Gallery() {
     <DataPageShell
       path="/screens" crumb="Screens"
       seoTitle="NSE Stock Screens: Promoter, Pledge, 52-Week High"
-      seoDescription="Named lists of NSE stocks from public data, each with its rule in plain words: promoter holding, pledge, delivery, 52-week highs, deals and F&O open interest."
+      seoDescription="Named lists of NSE stocks from public data, each with its rule in plain words: promoter, FII and DII holding, orders, results, dividends, delivery, 52-week highs, deals and F&O interest."
       title="Stock screens by metric and disclosure"
-      description="Twelve lists, each one rule applied to published data and shown as it is. Open a card for the full table and a CSV download."
+      description={`${SCREENS.length} lists, each one rule applied to published data and shown as it is. Open a card for the full table and a CSV download.`}
       faq={FAQ_ITEMS}
     >
       {SCREEN_GROUPS.map((g) => (
@@ -105,7 +105,7 @@ function Detail({ def }: { def: ScreenDef }) {
       </div>
       {q.isLoading ? <Skeleton className="h-64 w-full" /> : q.isError ? <EmptyState text="This list could not be loaded. Please refresh in a moment." /> : rows.length === 0 ? <EmptyState text="No stocks meet this rule right now." /> : (
         <Card className="overflow-x-auto p-0">
-          <table aria-label={def.title} className="w-full text-sm">
+          <table aria-label={def.title} className="stack-table w-full text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-2.5 text-left font-medium">Stock</th>
@@ -120,8 +120,8 @@ function Detail({ def }: { def: ScreenDef }) {
                     {stockLink(r, "font-semibold hover:text-secondary hover:underline underline-offset-2")}
                     {r.name && r.symbol && <div className="max-w-[16rem] truncate text-xs text-muted-foreground">{r.name}</div>}
                   </th>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{r.display}</td>
-                  <td className="min-w-48 px-4 py-2 text-muted-foreground">{r.detail}</td>
+                  <td data-label={def.metricLabel} className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{r.display}</td>
+                  <td className="stack-wide min-w-48 px-4 py-2 text-muted-foreground">{r.detail}</td>
                 </tr>
               ))}
             </tbody>

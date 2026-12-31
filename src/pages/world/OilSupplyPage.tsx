@@ -8,6 +8,7 @@ import CountryName from "@/components/world/CountryName";
 import FactsTable, { ReportNotice } from "@/components/world/FactsTable";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
 import { OilFigures, OilProducers } from "@/components/world/supply/Oil";
+import OilCountries from "@/components/world/supply/OilCountries";
 import { marketBySlug } from "@/lib/market-pages";
 import { changeIn, getReport, monthName, type OilSupply } from "@/lib/market-reports";
 import { plain, signed } from "@/lib/world-instruments";
@@ -93,7 +94,7 @@ export default function OilSupplyPage() {
       state={stateOf(report)}
       updatedAt={oil?.updated ?? undefined}
       stats={oil && <HeaderStat label={`World supply, ${monthName(oil.month)}`} value={barrels(oil.world.now)} />}
-      source="Figures from the US Energy Information Administration's Short-Term Energy Outlook, which comes out once a month. Its forecasts are left out: only months it marks as past are shown."
+      source="Figures from the US Energy Information Administration's Short-Term Energy Outlook, which comes out once a month. Its forecasts are left out: only months it marks as past are shown. The country-by-country crude oil table is from the JODI Oil World Database."
       faq={[
         { q: "Why does this matter in India?", a: "India buys most of its crude oil from abroad and pays for it in dollars. When oil gets dearer, the import bill rises, and that weighs on the rupee, inflation and companies that use a lot of fuel." },
         { q: "Why are the figures a few months old?", a: "Countries report their output late. The page shows the last month the US agency treats as known for every producer, not its forecasts for the months after." },
@@ -102,6 +103,7 @@ export default function OilSupplyPage() {
       ]}
     >
       {oil ? <Report oil={oil} /> : <ReportNotice loading={report.isLoading} />}
+      <OilCountries />
       <p className="mt-8 text-sm text-muted-foreground">
         Prices: <Link to="/global-markets/commodities/brent-crude" className="underline underline-offset-4 hover:text-secondary">Brent crude</Link> and{" "}
         <Link to="/global-markets/commodities/wti-crude" className="underline underline-offset-4 hover:text-secondary">WTI crude</Link>.

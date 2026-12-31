@@ -5,6 +5,7 @@ import { SCREENS } from "@/lib/screens";
 import { LISTS, hasStocks, listHref, sectorHref } from "@/lib/world-stocks";
 import { PARTY_INDEX_ROUTE } from "../../scripts/lib/deal-party-routes.mjs";
 import { MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from "../../scripts/lib/market-list-routes.mjs";
+import { themeRoutes } from "../../scripts/lib/theme-routes.mjs";
 import { assetTabRoutes, countryTabRoutes, worldInvestorRoutes, worldListRoutes, worldRoutes, worldSectorRoutes } from "../../scripts/lib/world-routes.mjs";
 import { INVESTORS } from "../../supabase/functions/_shared/investors";
 import { WORLD_SECTORS } from "../../supabase/functions/_shared/world-stocks";
@@ -24,6 +25,7 @@ describe("routes and the files behind them", () => {
       ...matches(read("scripts/prerender.js"), /^\s*'(\/[a-z0-9/-]*)',?$/gm),
       ...MARKET_MOVER_ROUTES,
       ...worldRoutes(),
+      ...themeRoutes(),
       // The hub pages of the lists the prerender script reads from the database.
       PARTY_INDEX_ROUTE, "/indices",
       ...matches(read("infra/vps/nginx/sphpnp-com.conf"), /location = (\/[a-z0-9/-]+) /g),
@@ -72,7 +74,7 @@ describe("routes and the files behind them", () => {
     const kinds = matches(read("src/App.tsx"), /path="(\/[a-z0-9/:-]*\/):[a-z]+"/g);
     const built: Record<string, string> = {
       "/bulk-block-deals/investor/": "fetchDealPartyRoutes", "/global-markets/": "worldMarketRoutes", "/global-markets/:market/": "fetchInstrumentRoutes", "/global-markets/sectors/": "worldSectorRoutes", "/global-markets/investors/": "worldInvestorRoutes", "/global-markets/lists/": "worldListRoutes", "/indices/": "fetchMarketListRoutes", "/sectors/": "fetchMarketListRoutes",
-      "/directors/": "fetchDirectors", "/etfs/": "fetchEtfs", "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/mutual-funds/": "fetchFunds", "/nps/": "fetchNpsFunds", "/reits/": "fetchTrusts", "/screens/": "screenRoutes",
+      "/directors/": "fetchDirectors", "/etfs/": "fetchEtfs", "/ipo/": "fetchIpoRoutes", "/learn/": "learnArticleRoutes", "/markets/": "MARKET_MOVER_ROUTES", "/mutual-funds/": "fetchFunds", "/nps/": "fetchNpsFunds", "/reits/": "fetchTrusts", "/screens/": "screenRoutes", "/themes/": "themeRoutes", "/daily/": "fetchDailyRoutes",
       "/stock/": "fetchStockRoutes", "/unlisted-space/": "fetchUnlistedRoutes",
     };
     expect([...new Set(kinds)].sort()).toEqual(Object.keys(built).sort());

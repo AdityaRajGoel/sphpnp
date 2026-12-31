@@ -49,6 +49,16 @@ describe("one listing", () => {
     expect(parseListings([quote(slipped)], "israel", "technology", using)[0]).toMatchObject({ price: 18.25, high52: 20.24, low52: null, off_low: null, year: null, vs_ma50: null, vs_ma200: null });
     expect(parseListings([quote({ ...slipped, fiftyTwoWeekLow: 1100, fiftyTwoWeekChangePercent: 20 })], "israel", "technology", using)[0]).toMatchObject({ low52: 11, year: 20, vs_ma200: 60.93 });
   });
+  it("gives a share listed six weeks ago no figure for a year or for 200 sessions", () => {
+    const averages = { fiftyTwoWeekChangePercent: 61.6, fiftyDayAverage: 100, twoHundredDayAverage: 100 };
+    const listed = (days: number) => parse([quote({ ...averages, firstTradeDateMilliseconds: NOW - days * 86_400_000 })])[0];
+    expect(listed(41)).toMatchObject({ year: null, vs_ma50: null, vs_ma200: null });
+    expect(listed(100).vs_ma50).not.toBeNull();
+    expect(listed(100).vs_ma200).toBeNull();
+    expect(listed(4000)).toMatchObject({ year: 61.6 });
+    expect(parse([quote(averages)])[0].year).toBe(61.6);
+  });
+
   it("keeps a share that really rose seventeen times, and drops a high from before its shares were merged", () => {
     expect(parse([quote({ regularMarketPrice: 30.9, fiftyTwoWeekHigh: 31.4, fiftyTwoWeekLow: 1.604, fiftyTwoWeekChangePercent: 1651.7 })])[0]).toMatchObject({ low52: 1.604, year: 1651.7 });
     expect(parse([quote({ regularMarketPrice: 10.76, fiftyTwoWeekHigh: 34_496_828, fiftyTwoWeekLow: 0, fiftyTwoWeekChangePercent: -73.9, twoHundredDayAverage: 1_079_627 })])[0]).toMatchObject({ high52: null, off_high: null, year: null, vs_ma200: null });

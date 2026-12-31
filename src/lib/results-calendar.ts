@@ -117,3 +117,17 @@ export function fetchFoSymbols(): Promise<Set<string>> {
       .select("symbol").order("symbol").range(a, b) as unknown as PromiseLike<{ data: { symbol: string }[] | null; error: { message: string } | null }>,
   ).then((r) => new Set(r.map((x) => x.symbol)));
 }
+
+/** Which of these companies have stored results dates, so their page can show the price around past results. */
+export async function fetchSymbolsWithPastResults(symbols: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  // In groups, to keep the address short; a company has at most a few dozen quarters.
+  for (let i = 0; i < symbols.length; i += 100) {
+    const rows = await allPages<{ symbol: string }>((a, b) =>
+      (supabase.from("stock_result_dates" as never) as ReturnType<typeof supabase.from>)
+        .select("symbol").in("symbol", symbols.slice(i, i + 100)).order("symbol").order("period_end").range(a, b) as unknown as PromiseLike<{ data: { symbol: string }[] | null; error: { message: string } | null }>,
+    );
+    for (const r of rows) out.add(r.symbol);
+  }
+  return out;
+}

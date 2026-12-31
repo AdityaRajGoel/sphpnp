@@ -40,7 +40,10 @@ const outcome = (passed: boolean | null) =>
 
 type Metric = { label: string; value: string; hint?: string };
 
-export default function FundamentalScorePanel({ scores }: { scores: FundamentalScores | null }) {
+/** Lending is a lender's operating cash flow and debt its raw material: these said a growing one had a -48% yield. */
+const NOT_FOR_LENDERS = new Set(["Free cash flow", "FCF yield", "Cash conversion", "Accruals ratio", "Net debt", "Net debt / equity", "EV / sales", "Capex intensity"]);
+
+export default function FundamentalScorePanel({ scores, lender = false }: { scores: FundamentalScores | null; lender?: boolean }) {
   if (!scores) return null;
 
   const hasScore = scores.piotroski_score !== null && scores.piotroski_testable !== null;
@@ -60,7 +63,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
     { label: "Profit CAGR", value: formatPct(scores.profit_cagr_3y) },
   ];
 
-  const shown = metrics.filter((metric) => metric.value !== "—");
+  const shown = metrics.filter((metric) => metric.value !== "—" && !(lender && NOT_FOR_LENDERS.has(metric.label)));
 
   return (
     <motion.section {...revealSection} aria-labelledby="statement-ratios-heading">
@@ -73,6 +76,7 @@ export default function FundamentalScorePanel({ scores }: { scores: FundamentalS
               <p className="text-xs text-muted-foreground">
                 From {scores.basis} statements to {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(scores.period_end))}.
               </p>
+              {lender && <p className="mt-1 text-xs text-muted-foreground">Cash-flow and net-debt ratios are left out for a bank or finance company, where giving loans is the business itself.</p>}
             </div>
           </div>
           <Badge variant="outline">{SOURCE_LABEL}</Badge>

@@ -5,7 +5,7 @@ const NOTES: Record<BondKind, string> = {
   government: YIELD_NOTE,
   state: YIELD_NOTE,
   treasury_bill: "Yield is our own calculation: the gain from the last traded price to ₹100, scaled to a year. It is left out for trades under ₹10,000 of face value and in a bill's last 30 days.",
-  company: "NSE does not publish interest dates for company bonds, so no yield is worked out here. The price includes the interest built up so far. Check the current credit rating with the rating agency: NSE's list carries the one from the listing day, so it is not shown.",
+  company: "NSE does not publish interest dates for company bonds, so no yield is worked out here. The price includes the interest built up so far. A rating under a bond's name is the latest each agency filed with NSE for it, on the date shown; Not on record means we hold no such filing, not that the bond is unrated. Check the current rating with the agency.",
 };
 
 export default function BondNotes({ kind }: { kind: BondKind }) {

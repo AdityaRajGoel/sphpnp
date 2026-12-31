@@ -6,6 +6,7 @@
  * upstream sends them. Nothing here converts units; it only decides how each
  * figure is written and which columns fit.
  */
+import { formatEps } from "@/lib/unlisted-format";
 
 export type IndianApiKind = "quarter_results" | "yoy_results" | "balancesheet" | "cashflow" | "ratios";
 export type GoogleFinanceKind =
@@ -45,7 +46,7 @@ const grouped = (n: number, digits: number) =>
 export function formatStatementValue(label: string, value: number | null): string {
   if (value === null || !Number.isFinite(value)) return ABSENT;
   if (label.trim().endsWith("%")) return `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
-  if (/^EPS/i.test(label)) return `₹${value.toFixed(2)}`;
+  if (/^EPS/i.test(label)) return formatEps(value);
   return grouped(value, Number.isInteger(value) ? 0 : 2);
 }
 
@@ -102,7 +103,7 @@ export function analyticsAverages(a: { sma_20: number | null; sma_50: number | n
 const metric = (km: KeyMetrics, group: string, key: string): number | null => km[group]?.[key] ?? null;
 const fixed = (n: number | null, digits: number, suffix = "") => (n === null ? ABSENT : `${n.toFixed(digits)}${suffix}`);
 const fiscalLabel = (periodEnd: string) => `FY${periodEnd.slice(2, 4)}`;
-const rupeesOrAbsent = (n: number | null) => (n === null ? ABSENT : `₹${n.toFixed(2)}`);
+const rupeesOrAbsent = (n: number | null) => (n === null ? ABSENT : formatEps(n));
 
 /**
  * The headline ratios, each from the most direct source available. ROE is

@@ -4,7 +4,7 @@
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
 //          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
 //          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "trusts" | "site_index"
-//          | "gift_nifty" | "macro_ingest", backfill?: true, rows?: [...] }
+//          | "gift_nifty" | "daily_edition" | "macro_ingest", backfill?: true, since?: "YYYY-MM-DD", rows?: [...] }
 //
 // A daily call takes the latest file; `backfill` walks back through dates from
 // a cursor (sync_cursors "backfill:<dataset>") and answers `wrapped` when it
@@ -35,6 +35,7 @@ import { syncTrusts } from "./trusts.ts";
 import { readSiteSources } from "../_shared/site-index-read.ts";
 import { parseEtfList, parseEtfs } from "../_shared/nse-etf.ts";
 import { allPages } from "../_shared/paging.ts";
+import { parseLargeHolders, weekWindows } from "../_shared/large-holders.ts";
 import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
 import { aroundSpot, contractInfoUrl, INDEX_UNDERLYINGS, isAfterClose, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain } from "../_shared/option-chain.ts";
@@ -108,6 +109,8 @@ async function latestFile(urlFor: (iso: string) => string, days = 7, headers?: R
   return null;
 }
 
+/** Calendar days of sessions the /daily pages are recomputed for: about seven sessions. */
+const DAILY_EDITION_DAYS = 10;
 const MIN_BONDS = 4000;
 const MIN_GOLD_BONDS = 20;
 /** NSE lists about 370 ETFs. */
@@ -170,6 +173,35 @@ async function syncSiteIndex(sb: SupabaseClient) {
 }
 
 type Ctx = { sb: SupabaseClient; started: number };
+
+const LARGE_HOLDER_DAYS = 10;
+/** The furthest back `since` may reach: 14 months. */
+const LARGE_HOLDER_MAX_DAYS = 427;
+
+/**
+ * Regulation 29 disclosures, a week at a time, oldest first. A week that NSE does not answer
+ * fails the call; a long `since` that outlasts the run answers `next_since` to carry on from.
+ */
+async function syncLargeHolders(ctx: Ctx, today: string, asked: unknown) {
+  if (asked !== undefined && !(typeof asked === "string" && /^\d{4}-\d{2}-\d{2}$/.test(asked))) throw new Error("since must be YYYY-MM-DD");
+  const floor = daysAgo(LARGE_HOLDER_MAX_DAYS);
+  const since = typeof asked === "string" ? (asked < floor ? floor : asked) : daysAgo(LARGE_HOLDER_DAYS - 1);
+  let rows = 0, skipped = 0;
+  for (const [from, to] of weekWindows(since, today)) {
+    if (Date.now() - ctx.started > RUN_BUDGET_MS) return { rows, skipped, since, next_since: from };
+    const url = `https://www.nseindia.in/api/corporate-sast-reg29?index=equities&from_date=${ddmmyyyyDash(from)}&to_date=${ddmmyyyyDash(to)}`;
+    try {
+      const parsed = parseLargeHolders(await fetchJson(url));
+      const fetched_at = new Date().toISOString();
+      rows += await upsert(ctx.sb, "large_holder_changes", parsed.rows.map((r) => ({ ...r, fetched_at })), "application_no");
+      skipped += parsed.skipped;
+    } catch (e) {
+      throw new Error(`large holders from ${from} (${rows} rows stored before it): ${(e as Error).message}`);
+    }
+    await sleep(1200);
+  }
+  return { rows, skipped, since };
+}
 
 /** Walk back through dates from the stored cursor, `perCall` files a call, to `limitDays` of history. */
 async function backfill(ctx: Ctx, dataset: string, limitDays: number, perCall: number, handle: (date: string) => Promise<number>) {
@@ -570,6 +602,8 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       // Sets symbol on rows the RSS sync wrote without one, and adds filings the feed has not carried yet.
       return { rows: await upsert(sb, "nse_announcements", rows, "attachment_url"), days };
     }
+    case "large_holders":
+      return await syncLargeHolders(ctx, today, body.since);
     case "credit_ratings": {
       const securities = await allPages<{ symbol: string; name: string; isin: string | null }>((from, to) =>
         sb.from("nse_securities").select("symbol,name,isin").order("symbol").range(from, to));
@@ -593,6 +627,14 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
     }
     case "site_index":
       return await syncSiteIndex(sb);
+    case "daily_edition": {
+      // The /daily pages. Flows, deals and filings arrive hours after prices, so the last
+      // sessions are worked out again on every run; `since` reaches further back by hand.
+      const since = typeof body.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.since) ? body.since : daysAgo(DAILY_EDITION_DAYS);
+      const { data, error } = await sb.rpc("refresh_daily_editions", { p_since: since });
+      if (error) throw new Error(`refresh_daily_editions: ${error.message}`);
+      return { rows: data as number, since };
+    }
     case "lot_sizes": {
       const rows = parseLotSizes(await fetchText(`${ARCHIVE}/content/fo/fo_mktlots.csv`)).map((r) => ({ ...r, as_of: today }));
       return { rows: await upsert(sb, "fo_lot_sizes", [...new Map(rows.map((r) => [r.symbol, r])).values()], "symbol") };

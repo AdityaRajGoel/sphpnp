@@ -169,7 +169,7 @@ export default function ActivitySection() {
         {snaps.isLoading ? <><Skeleton className="h-72" /><Skeleton className="h-72" /></> : (
           <>
             <MoverList title="Most active by value" note={`NSE${byKind("most_active_value")?.as_of ? `, ${new Date(byKind("most_active_value")!.as_of!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}` : ""}`} movers={byKind("most_active_value")?.payload ?? []} tracked={tracked.data} mode="value" />
-            <MoverList title="Volume shockers" note="Volume against the stock's one-week average" movers={byKind("volume_gainers")?.payload ?? []} tracked={tracked.data} mode="volume" />
+            <MoverList title="Volume shockers" note="Volume against NSE's one-week average, which counts the day itself" movers={byKind("volume_gainers")?.payload ?? []} tracked={tracked.data} mode="volume" />
           </>
         )}
       </div>
@@ -179,6 +179,7 @@ export default function ActivitySection() {
       <div>
         <h3 className="font-semibold">Insider buying and selling, last 30 days</h3>
         <p className="mb-3 text-xs text-muted-foreground">Net open-market trades by promoters, directors and employees, from SEBI insider-trading filings to NSE. Option exercises, gifts and transfers are left out.</p>
+        <p className="mb-3 text-sm"><Link to="/insider-trades" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-secondary">All insider trades</Link></p>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {insiders.isLoading ? <><Skeleton className="h-72" /><Skeleton className="h-72" /></> : (
             <>

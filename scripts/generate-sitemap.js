@@ -12,6 +12,8 @@ import { fetchNpsFunds, npsRoute } from './lib/nps-routes.mjs';
 import { fetchFunds, fundRoute } from './lib/fund-routes.mjs';
 import { fetchWorldStocks, worldRoutes, worldStockRoute } from './lib/world-routes.mjs';
 import { fetchDealPartyRoutes, PARTY_INDEX_ROUTE } from './lib/deal-party-routes.mjs';
+import { fetchDailyRoutes } from './lib/daily-routes.mjs';
+import { themeRoutes } from './lib/theme-routes.mjs';
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { fetchMarketListRoutes, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
 
@@ -36,6 +38,7 @@ const ipoRoutes = await fetchIpoRoutes();
 const listRoutes = await fetchMarketListRoutes();
 // The investors index and the top ~300 deal parties by value traded; the rest render client-side.
 const partyRoutes = await fetchDealPartyRoutes();
+const dailyRoutes = await fetchDailyRoutes();
 // One page per unlisted company (dealer feed plus our own list).
 const unlistedRoutes = await fetchUnlistedRoutes();
 // One page per foreign index, company, commodity, currency, bond and coin with stored figures.
@@ -94,6 +97,8 @@ const urls = [
   ...screenRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.6', lastmod: today })),
   ...MARKET_MOVER_ROUTES.map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   { loc: '/market-pulse',        changefreq: 'daily',   priority: '0.9',  lastmod: today },
+  { loc: '/daily',               changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  ...dailyRoutes.map(route => ({ loc: route, changefreq: 'monthly', priority: '0.5', lastmod: route.slice('/daily/'.length) })),
   { loc: '/commodities',         changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/fii-dii-data',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/bulk-block-deals',    changefreq: 'daily',   priority: '0.8',  lastmod: today },
@@ -107,6 +112,11 @@ const urls = [
   { loc: '/economy/calendar', changefreq: 'daily', priority: '0.7', lastmod: today },
   { loc: '/regulatory-updates',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/updates',             changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/calendar',            changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/connections',         changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/credit-ratings',      changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/insider-trades',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
+  { loc: '/large-holders',       changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/results-calendar',    changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/before-results',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/etfs',                changefreq: 'daily',   priority: '0.7',  lastmod: today },
@@ -123,6 +133,7 @@ const urls = [
   ...worldRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   ...worldMarketRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   { loc: '/orders-and-deals',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  ...themeRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.8', lastmod: today })),
   { loc: '/directors',           changefreq: 'weekly',  priority: '0.7',  lastmod: null },
   { loc: '/mutual-funds',        changefreq: 'daily',   priority: '0.8',  lastmod: today },
   { loc: '/reits',               changefreq: 'daily',   priority: '0.7',  lastmod: today },
@@ -134,6 +145,7 @@ const urls = [
   { loc: '/sip-calculator',      changefreq: 'monthly', priority: '0.7',  lastmod: null },
   { loc: '/calculators', changefreq: 'monthly', priority: '0.7', lastmod: '2026-09-29' },
   { loc: '/lumpsum-calculator', changefreq: 'monthly', priority: '0.7', lastmod: '2026-09-29' },
+  { loc: '/past-value-calculator', changefreq: 'daily', priority: '0.7', lastmod: today },
   { loc: '/step-up-sip-calculator', changefreq: 'monthly', priority: '0.7', lastmod: '2026-09-29' },
   { loc: '/swp-calculator', changefreq: 'monthly', priority: '0.7', lastmod: '2026-09-29' },
   { loc: '/cagr-calculator', changefreq: 'monthly', priority: '0.7', lastmod: '2026-09-29' },

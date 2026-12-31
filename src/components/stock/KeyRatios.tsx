@@ -10,11 +10,13 @@ import { AutoTerm } from "@/components/ui/term";
 const AREAS: RatioArea[] = ["Profitability", "Growth", "Balance sheet", "Valuation", "Price action"];
 
 /** The latest ratios, grouped, each with what it measures. No ticks, thresholds or tally. */
-export default function KeyRatios({ symbol }: { symbol: string }) {
+export default function KeyRatios({ symbol, lender = false }: { symbol: string; lender?: boolean }) {
   const { data } = useScreenerUniverse();
   const items = useMemo(
-    () => buildKeyRatios(data?.get(symbol.toUpperCase()), sectorPeers(data, symbol)?.median.pe ?? null),
-    [data, symbol],
+    () => buildKeyRatios(data?.get(symbol.toUpperCase()), sectorPeers(data, symbol)?.median.pe ?? null)
+      // A lender's operating cash flow is the loans it gave out, so its accruals say nothing about its profit.
+      .filter((ratio) => !(lender && ratio.id === "accruals")),
+    [data, symbol, lender],
   );
   if (items.length < 3) return null;
 

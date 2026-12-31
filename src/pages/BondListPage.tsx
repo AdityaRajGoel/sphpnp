@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import DataPageShell from "@/components/DataPageShell";
 import BondNotes from "@/components/bonds/BondNotes";
@@ -42,16 +43,28 @@ const FAQ_BY_KIND: Record<BondKind, { q: string; a: string }[]> = {
   company: [
     { q: "What does the price per ₹100 owed mean?", a: "Bonds come with face values from ₹100 to ₹1 lakh. Dividing the price by what the company still owes on one bond puts them all on one scale. Above ₹100 can mean interest has built up, or that the coupon is higher than new bonds pay." },
     { q: "Why is there no yield?", a: "A yield needs the dates interest is paid on, and NSE's list does not carry them for company bonds. A guess could be wrong by a full percentage point, so it is left out." },
-    { q: "Where do I find the credit rating?", a: "On the website of the agency that rated it, such as CRISIL, ICRA, CARE or India Ratings. NSE's list shows the rating from the day the bond was listed, which may have changed since." },
+    { q: "Where do I find the credit rating?", a: "Under the bond's name, where an agency has filed one with NSE, with the date of the filing. Where it says Not on record, look on the website of the agency that rated it, such as CRISIL, ICRA, CARE or India Ratings." },
   ],
 };
 
 /** One kind of bond: everything NSE lists, searchable, the ones that traded first. */
 export default function BondListPage({ section }: { section: BondSection }) {
-  const [term, setTerm] = useState("");
-  const [tradedOnly, setTradedOnly] = useState(true);
+  // A link to one borrower ("?q=REC Limited") shows all its bonds, most of which rarely trade.
+  const [params] = useSearchParams();
+  const [term, setTerm] = useState(params.get("q") ?? "");
+  const [tradedOnly, setTradedOnly] = useState(!params.has("q"));
   const [sort, setSort] = useState<BondSort>("traded");
   const [limit, setLimit] = useState(PAGE);
+  // The site search can lead here again, for another borrower, while the page is open.
+  const asked = params.get("q");
+  const [followed, setFollowed] = useState(asked);
+  if (asked !== followed) {
+    setFollowed(asked);
+    setTerm(asked ?? "");
+    setTradedOnly(asked === null);
+    setSort("traded");
+    setLimit(PAGE);
+  }
   const word = useDeferredValue(term);
   const q = useQuery({
     queryKey: ["bonds", section.kind, word, tradedOnly, sort, limit], staleTime: STALE_MS, placeholderData: keepPreviousData,

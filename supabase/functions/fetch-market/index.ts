@@ -11,7 +11,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { catalogItem, marketBySlug, marketItems, type Market } from "../_shared/market-catalog.ts";
 import { EVERY_DAY_SESSIONS, liveRates, marketRow, quotedAt, rupeeRate, treasuryCurve, type FxSeries, type MarketBoard, type TreasuryCurve } from "../_shared/market-board.ts";
 import { CURRENCIES } from "../_shared/currency-list.ts";
-import { chartPoints, fxSymbol, inOneUnit } from "../_shared/world-markets.ts";
+import { chartPoints, fxSymbol, inOneUnit, withoutSpikes } from "../_shared/world-markets.ts";
 import { fetchCharts, YAHOO_UA } from "../_shared/yahoo-batch.ts";
 import { readJsonObject } from "../_shared/request-body.ts";
 
@@ -159,7 +159,8 @@ Deno.serve(async (req) => {
       const range = typeof asked.range === "string" && Object.hasOwn(CHART_INTERVALS, asked.range) ? asked.range : "1y";
       const answer = await answerFor(`chart:${symbol}:${range}`, CHART_CACHE_MS, async () => {
         const charts = await fetchCharts([symbol], range, CHART_INTERVALS[range]);
-        const closes = inOneUnit(chartPoints(charts.get(symbol)).points).map((p) => [p.date, p.close]);
+        const points = inOneUnit(chartPoints(charts.get(symbol)).points);
+        const closes = (CHART_INTERVALS[range] === "1d" ? withoutSpikes(points) : points).map((p) => [p.date, p.close]);
         return { size: closes.length, payload: { symbol, range, closes } };
       });
       return respond(answer.body, 200, 300);

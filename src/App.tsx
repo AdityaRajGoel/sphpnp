@@ -74,6 +74,7 @@ const SIPCalculatorPage = lazy(() => import("./pages/SIPCalculatorPage"));
 const CalculatorsHubPage = lazy(() => import("./pages/calculators/CalculatorsHubPage"));
 const LumpsumCalculatorPage = lazy(() => import("./pages/calculators/LumpsumCalculatorPage"));
 const StepUpSipCalculatorPage = lazy(() => import("./pages/calculators/StepUpSipCalculatorPage"));
+const PastValueCalculatorPage = lazy(() => import("./pages/PastValueCalculatorPage"));
 const SwpCalculatorPage = lazy(() => import("./pages/calculators/SwpCalculatorPage"));
 const CagrCalculatorPage = lazy(() => import("./pages/calculators/CagrCalculatorPage"));
 const XirrCalculatorPage = lazy(() => import("./pages/calculators/XirrCalculatorPage"));
@@ -110,6 +111,16 @@ const EtfPage = lazy(() => import("./pages/EtfPage"));
 const DirectorsPage = lazy(() => import("./pages/DirectorsPage"));
 const DirectorPage = lazy(() => import("./pages/DirectorPage"));
 const OrdersDealsPage = lazy(() => import("./pages/OrdersDealsPage"));
+const DailyPage = lazy(() => import("./pages/DailyPage"));
+const ConnectionsPage = lazy(() => import("./pages/ConnectionsPage"));
+const LargeHoldersPage = lazy(() => import("./pages/LargeHoldersPage"));
+const InsiderTradesPage = lazy(() => import("./pages/InsiderTradesPage"));
+const CreditRatingsPage = lazy(() => import("./pages/CreditRatingsPage"));
+const MarketCalendarPage = lazy(() => import("./pages/MarketCalendarPage"));
+const MovesTogetherPage = lazy(() => import("./pages/world/MovesTogetherPage"));
+const SharesAbroadPage = lazy(() => import("./pages/world/SharesAbroadPage"));
+const ThemesPage = lazy(() => import("./pages/ThemesPage"));
+const ThemePage = lazy(() => import("./pages/ThemePage"));
 const TrustsPage = lazy(() => import("./pages/TrustsPage"));
 const TrustPage = lazy(() => import("./pages/TrustPage"));
 const NpsSchemePage = lazy(() => import("./pages/NpsSchemePage"));
@@ -308,6 +319,8 @@ const AnimatedRoutes = () => {
         <Route path="/global-markets/sectors/:sector" element={<WorldSectorPage />} />
         <Route path="/global-markets/results" element={<WorldResultsPage />} />
         <Route path="/global-markets/lists/:list" element={<WorldListPage />} />
+        <Route path="/global-markets/moves-together" element={<MovesTogetherPage />} />
+        <Route path="/global-markets/indian-shares-abroad" element={<SharesAbroadPage />} />
         <Route path="/global-markets/compare-companies" element={<CompareCompaniesPage />} />
         <Route path="/global-markets/invest" element={<WorldInvestPage />} />
         {/* Pages beside an asset class's overview: ASSET_TABS in the market catalog lists them for the menu and the build. */}
@@ -338,6 +351,15 @@ const AnimatedRoutes = () => {
         <Route path="/directors" element={<DirectorsPage />} />
         <Route path="/directors/:slug" element={<DirectorPage />} />
         <Route path="/orders-and-deals" element={<OrdersDealsPage />} />
+        <Route path="/daily" element={<DailyPage />} />
+        <Route path="/daily/:date" element={<DailyPage />} />
+        <Route path="/connections" element={<ConnectionsPage />} />
+        <Route path="/large-holders" element={<LargeHoldersPage />} />
+        <Route path="/insider-trades" element={<InsiderTradesPage />} />
+        <Route path="/credit-ratings" element={<CreditRatingsPage />} />
+        <Route path="/calendar" element={<MarketCalendarPage />} />
+        <Route path="/themes" element={<ThemesPage />} />
+        <Route path="/themes/:slug" element={<ThemePage />} />
         <Route path="/reits" element={<TrustsPage />} />
         <Route path="/reits/:symbol" element={<TrustPage />} />
         <Route path="/nps" element={<NpsPage />} />
@@ -376,6 +398,7 @@ const AnimatedRoutes = () => {
         <Route path="/calculators" element={<CalculatorsHubPage />} />
         <Route path="/lumpsum-calculator" element={<LumpsumCalculatorPage />} />
         <Route path="/step-up-sip-calculator" element={<StepUpSipCalculatorPage />} />
+        <Route path="/past-value-calculator" element={<PastValueCalculatorPage />} />
         <Route path="/swp-calculator" element={<SwpCalculatorPage />} />
         <Route path="/cagr-calculator" element={<CagrCalculatorPage />} />
         <Route path="/xirr-calculator" element={<XirrCalculatorPage />} />

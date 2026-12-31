@@ -225,3 +225,139 @@ export function parseShpPledge(xml: string): { promoter_shares: number; promoter
   const pledged = fact("NumberOfSharesEncumberedUnderPledged") ?? 0;
   return { promoter_shares: held, promoter_pledged_shares: pledged, promoter_pledged_pct: (pledged / held) * 100 };
 }
+
+export type HolderGroup = { key: string; pct: number; holders: number };
+export type NamedHolder = { name: string; group: string; pct: number };
+export type ForeignLimit = { date: string; held_pct: number; limit_pct: number };
+export type ShareholdingDetail = {
+  shares: number | null;
+  holders: number;
+  public_holders: number | null;
+  public_pct: number | null;
+  /** Null when the groups do not add up to the public total. */
+  groups: HolderGroup[] | null;
+  named: NamedHolder[];
+  /** Newest first: the report date and the four quarter ends before it. */
+  foreign: ForeignLimit[];
+};
+
+/** The finest groups of the public shareholding, so that together they are the public total. */
+const PUBLIC_GROUPS = [
+  "MutualFundsOrUTI", "VentureCapitalFunds", "AlternativeInvestmentFunds", "Banks", "InsuranceCompanies",
+  "ProvidentFundsOrPensionFunds", "AssetReconstructionCompanies", "SovereignWealthFundsDomestic", "NBFCsRegisteredWithRBI",
+  "OtherFinancialInstitutions", "OtherInstitutionsDomestic",
+  "ForeignDirectInvestment", "ForeignVentureCapitalInvestors", "SovereignWealthFundsForeign",
+  "InstitutionsForeignPortfolioInvestorCategoryOne", "InstitutionsForeignPortfolioInvestorCategoryTwo",
+  "OverseasDepositories", "OtherInstitutionsForeign",
+  "Governments",
+  "AssociateCompaniesOrSubsidiaries", "DirectorsAndDirectorsRelatives", "KeyManagerialPersonnel",
+  "RelativesOfPromotersOtherThanPromoterGroup", "InvestorEducationAndProtectionFund",
+  "ResidentIndividualShareholdersHoldingNominalShareCapitalUpToRsTwoLakh",
+  "ResidentIndividualShareholdersHoldingNominalShareCapitalInExcessOfRsTwoLakh",
+  "NonResidentIndians", "ForeignNationals", "ForeignCompanies", "BodiesCorporate", "OtherNonInstitutions",
+];
+/** How far, in percentage points, the groups may be from the public total. */
+const SPLIT_TOLERANCE = 0.1;
+/** Holders may be named only from these groups: institutions, and companies. */
+const NAMEABLE = new Set([
+  "MutualFundsOrUTI", "VentureCapitalFunds", "AlternativeInvestmentFunds", "Banks", "InsuranceCompanies",
+  "ProvidentFundsOrPensionFunds", "AssetReconstructionCompanies", "SovereignWealthFundsDomestic", "NBFCsRegisteredWithRBI",
+  "OtherFinancialInstitutions", "OtherInstitutionsDomestic", "ForeignDirectInvestment", "ForeignVentureCapitalInvestors",
+  "SovereignWealthFundsForeign", "InstitutionsForeignPortfolioInvestorCategoryOne",
+  "InstitutionsForeignPortfolioInvestorCategoryTwo", "OtherInstitutionsForeign", "BodiesCorporate", "ForeignCompanies",
+]);
+/** Where any holder that is not a person lands: only a plain company name is let through. */
+const COMPANY_GROUPS = new Set(["BodiesCorporate", "ForeignCompanies"]);
+/** A person can be filed in any group, so a name must also say it is an organisation. */
+const ORGANISATION = /\b(funds?|limited|ltd|llp|llc|inc|plc|pte|corporation|corp|company|co|bank|insurance|assurance|government|authority|trust|trustees?|pension|etf|scheme|investments?|capital|holdings?|mutual|society|board|undertaking|portfolio|series|bv|gmbh|sicav|ucits|icav|index|partners|management|lic)\b/i;
+const PERSONAL = /\b(huf|family|karta|estate of)\b|^(mr|mrs|ms|miss|shri|smt|dr)\b/i;
+const COMPANY = /\b(limited|ltd|llp|llc|inc|plc|pte|corporation|company|bv|gmbh)\b/i;
+
+/** Only these elements are ever read out of a filing; it also holds PANs, which are not. */
+const DETAIL_FACT = /<[\w-]+:(NumberOfShareholders|NumberOfShares|ShareholdingAsAPercentageOfTotalNumberOfShares|NameOfTheShareholder|WhetherACategoryOrMoreThan1PercentageOfShareholding|PercentageOfLimitsUtilized|PercentageOfBoardApprovedLimits)\b[^>]*?contextRef="([^"]+)"[^>]*>([^<]*)</g;
+
+type Facts = Map<string, Record<string, string>>;
+
+function detailFacts(xml: string): Facts {
+  const facts: Facts = new Map();
+  for (const [, name, ctx, value] of xml.matchAll(DETAIL_FACT)) {
+    facts.set(ctx, { ...facts.get(ctx), [name]: value.trim() });
+  }
+  return facts;
+}
+
+/** A filed fraction (0.1031) as a percentage (10.31). */
+const percent = (v: string | undefined) => {
+  const n = num(v);
+  return n === null ? null : Math.round(n * 1e6) / 1e4;
+};
+
+function splitOf(facts: Facts, publicPct: number | null): HolderGroup[] | null {
+  const groups = PUBLIC_GROUPS.flatMap((key) => {
+    const f = facts.get(`${key}_ContextI`);
+    const pct = percent(f?.ShareholdingAsAPercentageOfTotalNumberOfShares);
+    return pct === null ? [] : [{ key, pct, holders: num(f?.NumberOfShareholders) ?? 0 }];
+  });
+  const sum = groups.reduce((a, g) => a + g.pct, 0);
+  if (publicPct === null || groups.length === 0 || Math.abs(sum - publicPct) > SPLIT_TOLERANCE + 1e-9) return null;
+  return groups;
+}
+
+/** "DetailsOfSharesHeldByInstitutionsForeignPortfolioInvestorOne" and "MutualFundsOrUTI" to the group's total name. */
+const groupOfDetail = (name: string) =>
+  name.replace(/^DetailsOfSharesHeldBy/, "").replace(/PortfolioInvestor(One|Two)$/, "PortfolioInvestorCategory$1");
+
+const unescapeXml = (s: string) => s.replace(/&apos;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
+
+function mayName(name: string, group: string): boolean {
+  if (!NAMEABLE.has(group) || PERSONAL.test(name)) return false;
+  return COMPANY_GROUPS.has(group) ? COMPANY.test(name) && !/\btrust/i.test(name) : ORGANISATION.test(name);
+}
+
+function namedOf(facts: Facts): NamedHolder[] {
+  const out: NamedHolder[] = [];
+  for (const [ctx, f] of facts) {
+    const m = /^D_(.+?)_Context_?(\d+)$/.exec(ctx);
+    if (!m || !f.NameOfTheShareholder || f.WhetherACategoryOrMoreThan1PercentageOfShareholding === "Category") continue;
+    const name = unescapeXml(f.NameOfTheShareholder);
+    const group = groupOfDetail(m[1]);
+    const pct = percent(facts.get(`${m[1]}_Context${m[2]}`)?.ShareholdingAsAPercentageOfTotalNumberOfShares);
+    if (pct !== null && pct >= 1 && mayName(name, group)) out.push({ name, group, pct });
+  }
+  return out.sort((a, b) => b.pct - a.pct);
+}
+
+/** Each filed value of the foreign limit, dated by its own context (MainI, MainPYI, ...). */
+function foreignOf(xml: string, facts: Facts): ForeignLimit[] {
+  const contexts = xml.matchAll(/<(?:xbrli:)?context id="(MainP*Y?I)">[\s\S]*?<(?:xbrli:)?instant>(\d{4}-\d{2}-\d{2})</g);
+  const out: ForeignLimit[] = [];
+  for (const [, id, date] of contexts) {
+    const held_pct = percent(facts.get(id)?.PercentageOfLimitsUtilized);
+    const limit_pct = percent(facts.get(id)?.PercentageOfBoardApprovedLimits);
+    // Zero is how a company with nothing to report files it; over 100 is a mistyped unit.
+    if (held_pct !== null && held_pct <= 100 && limit_pct !== null && limit_pct > 0 && limit_pct <= 100) out.push({ date, held_pct, limit_pct });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** A refusal page can arrive as a normal answer; read as a filing, it would wipe the figures held. */
+export const isXbrl = (text: string): boolean => /<(?:[\w-]+:)?xbrl[\s>]/.test(text);
+
+/** Who owns the company, from the same filing as the pledge. Null when it has no shareholding total. */
+export function parseShpDetail(xml: string): ShareholdingDetail | null {
+  const facts = detailFacts(xml);
+  const all = facts.get("ShareholdingPattern_ContextI");
+  const holders = num(all?.NumberOfShareholders);
+  if (holders === null) return null;
+  const pub = facts.get("PublicShareholding_ContextI");
+  const public_pct = percent(pub?.ShareholdingAsAPercentageOfTotalNumberOfShares);
+  return {
+    shares: num(all?.NumberOfShares),
+    holders,
+    public_holders: num(pub?.NumberOfShareholders),
+    public_pct,
+    groups: splitOf(facts, public_pct),
+    named: namedOf(facts),
+    foreign: foreignOf(xml, facts),
+  };
+}

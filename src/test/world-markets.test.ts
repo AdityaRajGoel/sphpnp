@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { BOARD, INDIA_ETFS, INDIA_SECTORS, WORLD_INDICES, summariseChart, summariseSeries, fxSymbol, inDollars, inOneUnit } from "../../supabase/functions/_shared/world-markets";
+import { BOARD, INDIA_ETFS, INDIA_SECTORS, WORLD_INDICES, summariseChart, summariseSeries, fxSymbol, inDollars, inOneUnit, withoutSpikes } from "../../supabase/functions/_shared/world-markets";
 
 const chart = (closes: (number | null)[], volumes?: (number | null)[]) => ({
   chart: {
@@ -109,6 +109,20 @@ describe("returns in US dollars", () => {
     expect(fxSymbol("GBp")).toBe("GBP=X");
     expect(fxSymbol("ILA")).toBe("ILS=X");
     expect(fxSymbol(null)).toBeNull();
+  });
+});
+
+describe("withoutSpikes", () => {
+  const closes = (list: number[]) => withoutSpikes(list.map((close, i) => ({ date: `2026-03-${String(i + 1).padStart(2, "0")}`, close, volume: null }))).map((p) => p.close);
+  it("leaves out days at a tenth of the price, and a day at two and a half times it", () => {
+    expect(closes([378, 377.4, 37.14, 37.2, 389.2, 390])).toEqual([378, 377.4, 389.2, 390]);
+    expect(closes([16, 42, 16.1, 16.2])).toEqual([16, 16.1, 16.2]);
+  });
+  it("keeps a real jump that holds, a fall that holds, and a last day it cannot judge yet", () => {
+    expect(closes([10, 28, 27, 29, 30])).toEqual([10, 28, 27, 29, 30]);
+    expect(closes([100, 24, 23, 25, 26])).toEqual([100, 24, 23, 25, 26]);
+    expect(closes([10, 11, 30])).toEqual([10, 11, 30]);
+    expect(closes([])).toEqual([]);
   });
 });
 

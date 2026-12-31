@@ -7,6 +7,10 @@
 //                           its largest customers, orders in hand, research, and the debt that falls due
 //   {"step":"holders"}      companies and funds that hold crypto, and large investors' quarterly forms, into market_reports
 //   {"step":"funds"}        what each US-listed fund reports holding, and the money in and out, into market_reports
+//   {"step":"insiders"}     what directors and managers buy and sell: a year of quarterly archives, then day by day
+//   {"step":"pay"}          the chief executive's pay, from each new set of yearly meeting papers
+//   {"step":"stakes"}       holders above 5%, from the forms the filings step has listed
+//   {"step":"listings"}     companies new to a US exchange, from the daily lists of forms, into market_reports
 //
 // The SEC asks automated readers to name themselves with a contact address and to stay under ten
 // requests a second (sec.gov/os/accessing-edgar-data): SEC_USER_AGENT holds "Name address", and
@@ -22,14 +26,13 @@ import { companyNumbers, filingsUrl, isTurnedAway, parseFilings, TICKERS_URL } f
 import { foreignCandidates, isTheSameCompany } from "../_shared/sec-foreign.ts";
 import { reportFacts } from "../_shared/sec-facts.ts";
 import { reportFiles, salesDue, salesSplit, unreadNames } from "../_shared/sec-sales.ts";
+import { stakeFilings } from "../_shared/sec-stakes.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
+import { syncListings } from "./listings.ts";
+import { syncInsiders, syncPay, syncStakes } from "./people.ts";
+import { AT_ONCE, PACE_MS, paced, read, readStart, readText } from "./reader.ts";
 
 const TABLE = "sec_companies";
-const AT_ONCE = 4;
-/** Each of the four waits this long from one request to the next: about five a second between them. */
-const PACE_MS = 800;
-const TIMEOUT_MS = 30_000;
-const START_LENGTH = 3000;
 const FILINGS_PER_RUN = 160;
 /** Reports run to 40 MB and a function has ten seconds of processor time, so few at a time. */
 const REPORTS_PER_RUN = 60;
@@ -41,40 +44,6 @@ const FILINGS_FRESH_MS = 6 * 86_400_000;
 const MAX_FAILED_FRAMES = 5;
 
 type Held = { symbol: string; annual: Listed["annual"] | null };
-
-const ask = (url: string): Promise<Response> => fetch(url, { headers: { "User-Agent": Deno.env.get("SEC_USER_AGENT") ?? "" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-async function readText(url: string): Promise<{ status: number; text: string | null }> {
-  const res = await ask(url);
-  if (!res.ok) { await res.body?.cancel(); return { status: res.status, text: null }; }
-  return { status: res.status, text: await res.text() };
-}
-
-/** The first characters of a file. The SEC has no partial answers, so the rest is turned away as it comes. */
-async function readStart(url: string): Promise<string> {
-  const res = await ask(url);
-  if (!res.ok || !res.body) { await res.body?.cancel(); throw new Error(`HTTP ${res.status}`); }
-  let start = "";
-  // Leaving the loop cancels the download.
-  for await (const piece of res.body.pipeThrough(new TextDecoderStream())) { start += piece; if (start.length >= START_LENGTH) break; }
-  return start;
-}
-
-async function read(url: string): Promise<{ status: number; body: unknown }> {
-  const { status, text } = await readText(url);
-  return { status, body: text === null ? null : JSON.parse(text) };
-}
-
-/** Runs the work a few at a time, each worker pausing so that the site is asked at a steady pace. */
-async function paced<T>(items: readonly T[], work: (item: T) => Promise<void>, atOnce = AT_ONCE): Promise<void> {
-  const queue = items.values();
-  await Promise.all(Array.from({ length: atOnce }, async () => {
-    for (const item of queue) {
-      const next = Date.now() + PACE_MS;
-      await work(item);
-      await new Promise((resolve) => setTimeout(resolve, Math.max(0, next - Date.now())));
-    }
-  }));
-}
 
 /** The US companies on the site that file with the SEC, with the accounts already held. */
 async function filers(db: Db): Promise<Map<string, Listed>> {
@@ -133,7 +102,7 @@ async function syncFilings(db: Db, observation: SyncObservation): Promise<Outcom
   await paced(batch, async ([symbol, { cik, market }]) => {
     const { body } = await read(filingsUrl(cik)).catch(() => ({ body: null }));
     const isOurs = market === undefined || isTheSameCompany(body, market, stamp.slice(0, 10));
-    if (body) rows.push({ symbol, cik, filings: isOurs ? parseFilings(body, cik) : [], filings_at: stamp });
+    if (body) rows.push({ symbol, cik, filings: isOurs ? parseFilings(body, cik) : [], stake_forms: isOurs ? stakeFilings(body, new Date()) : [], filings_at: stamp });
     else failed.push(symbol);
   });
   const errors = await store(db, TABLE, rows, "symbol", observation);
@@ -241,6 +210,7 @@ async function syncFunds(db: Db, observation: SyncObservation): Promise<Outcome>
 
 const STEPS: Record<string, (db: Db, observation: SyncObservation) => Promise<Outcome>> = {
   filings: syncFilings, accounts: syncAccounts, sales: syncSales, holders: syncHolders, funds: syncFunds,
+  insiders: syncInsiders, pay: syncPay, stakes: syncStakes, listings: syncListings,
 };
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 

@@ -8,7 +8,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { NSE_DELAY_MS, NSE_HEADERS, fetchCorporateActions, fetchNseJsonText, parseCorporateActions, sleep } from "../_shared/nse.ts";
-import { parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShareholdingMaster, parseShpPledge } from "../_shared/nse-disclosures.ts";
+import { isXbrl, parseInsiderTrades, parseInsiderXbrl, parsePitFilings, parsePitWindow, parseShareholdingMaster, parseShpDetail, parseShpPledge } from "../_shared/nse-disclosures.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { allPages } from "../_shared/paging.ts";
 
@@ -186,16 +186,20 @@ Deno.serve(async (req) => {
           .upsert(filings.map((f) => ({ ...f, fetched_at: fetchedAt })), { onConflict: "symbol,quarter_end" });
         if (error) throw new Error(error.message);
         counts.shareholding += filings.length;
-        // The promoter pledge, once per quarter: only the newest filing, only until read.
+        // The promoter pledge and who owns the rest, once per quarter: only the newest filing, only until read.
         const latest = filings[0];
-        const { data: row } = await supabase.from("nse_shareholding_filings").select("promoter_shares").eq("symbol", symbol).eq("quarter_end", latest.quarter_end).maybeSingle();
-        if (latest.xbrl_url && row && row.promoter_shares === null) {
+        const { data: row, error: rowError } = await supabase.from("nse_shareholding_filings").select("promoter_shares, detail").eq("symbol", symbol).eq("quarter_end", latest.quarter_end).maybeSingle();
+        if (rowError) throw new Error(rowError.message);
+        if (latest.xbrl_url && row && (row.promoter_shares === null || row.detail === null)) {
           await sleep(NSE_DELAY_MS);
           const res = await fetch(latest.xbrl_url, { headers: NSE_HEADERS, signal: AbortSignal.timeout(20_000) });
           if (!res.ok) throw new Error(`shareholding XBRL HTTP ${res.status}`);
-          // No promoter total (a company with no promoter) is recorded as 0 so it is not re-read every run.
-          const pledge = parseShpPledge(await res.text()) ?? { promoter_shares: 0, promoter_pledged_shares: null, promoter_pledged_pct: null };
-          const { error: pErr } = await supabase.from("nse_shareholding_filings").update(pledge).eq("symbol", symbol).eq("quarter_end", latest.quarter_end);
+          const xml = await res.text();
+          if (!isXbrl(xml)) throw new Error("shareholding XBRL: the answer is not a filing");
+          // No promoter total (a company with no promoter) is recorded as 0, and a filing with
+          // nothing else to read as {}, so neither is fetched again every run.
+          const pledge = row.promoter_shares !== null ? {} : parseShpPledge(xml) ?? { promoter_shares: 0, promoter_pledged_shares: null, promoter_pledged_pct: null };
+          const { error: pErr } = await supabase.from("nse_shareholding_filings").update({ ...pledge, detail: parseShpDetail(xml) ?? {} }).eq("symbol", symbol).eq("quarter_end", latest.quarter_end);
           if (pErr) throw new Error(pErr.message);
           counts.pledges++;
         }

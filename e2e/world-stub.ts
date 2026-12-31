@@ -52,6 +52,8 @@ const breadth = { companies: 100, rose: 60, fell: 40, cap_usd: 1e12, day: 0.4, y
 export async function stubWorldStocks(page: Page): Promise<void> {
   await page.route("**/rest/v1/world_stocks*", answerStocks);
   const answer = (rows: object[]) => (route: Route) => route.fulfill({ status: 200, headers: HEADERS, json: route.request().method() === "OPTIONS" ? {} : rows });
+  // Left empty, so a page shows only what its test supplies; unanswered, these would come from the live site.
+  for (const table of ["sec_companies", "sec_insider_trades", "market_reports", "macro_monthly"]) await page.route(`**/rest/v1/${table}*`, answer([]));
   await page.route("**/rest/v1/world_breadth*", answer([{ ...breadth, market: "japan", sector: null }, { ...breadth, market: "uk", sector: null }]));
   await page.route("**/rest/v1/world_sector_breadth*", answer([{ ...breadth, sector: "technology" }, { ...breadth, sector: "energy", companies: 50 }]));
 }

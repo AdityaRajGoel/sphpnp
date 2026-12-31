@@ -165,6 +165,11 @@ export function isInSession(quotes: unknown[]): boolean {
   return open > quotes.length / 2;
 }
 
+/** Calendar days a share must have been listed for a figure over that many sessions to mean it. */
+const DAYS_OF_50_SESSIONS = 73;
+const DAYS_OF_200_SESSIONS = 290;
+const YEAR_DAYS = 360;
+
 /** A sector this small can halve overnight. */
 const FEW = 5;
 /** Whether an answer holds so much less than we do that it is a fault: an empty list, or a currency without a rate. */
@@ -204,6 +209,10 @@ export function parseListings(quotes: unknown[], market: string, sector: WorldSe
     const low = isSlip(last, quotedLow) ? null : quotedLow;
     // One end of the year in another unit means the averages and the year's change mix the two.
     const mixed = high !== quotedHigh || low !== quotedLow;
+    // Yahoo gives a share listed six weeks ago a "year" and a 200-day average made of those six weeks.
+    const firstTrade = finite(q.firstTradeDateMilliseconds);
+    const daysListed = firstTrade === null ? Infinity : (now - firstTrade) / DAY_MS;
+    const average = (value: unknown, days: number) => (mixed || daysListed < days ? null : against(last, positive(value)));
     const day = finite(q.regularMarketChangePercent);
     const offset = finite(q.gmtOffSetMilliseconds) ?? 0;
     const reports = typeof q.financialCurrency === "string" ? q.financialCurrency : null;
@@ -214,11 +223,11 @@ export function parseListings(quotes: unknown[], market: string, sector: WorldSe
       symbol, market, sector, legal_name: legal, currency, reports_in: reports,
       price: round(price, price < 1 ? 6 : 4)!,
       day: day !== null && Math.abs(day) <= MAX_DAY_MOVE ? round(day) : null,
-      year: mixed ? null : round(finite(q.fiftyTwoWeekChangePercent)),
+      year: mixed || daysListed < YEAR_DAYS ? null : round(finite(q.fiftyTwoWeekChangePercent)),
       high52: high && round(high / unit, 4), low52: low && round(low / unit, 4),
       off_high: high === null ? null : Math.min(0, against(last, high)!),
       off_low: low === null ? null : Math.max(0, against(last, low)!),
-      vs_ma50: mixed ? null : against(last, positive(q.fiftyDayAverage)), vs_ma200: mixed ? null : against(last, positive(q.twoHundredDayAverage)),
+      vs_ma50: average(q.fiftyDayAverage, DAYS_OF_50_SESSIONS), vs_ma200: average(q.twoHundredDayAverage, DAYS_OF_200_SESSIONS),
       cap_usd: Math.round(cap), cap_inr: inr && Math.round(cap * inr), price_inr: inr && round((price / rate) * inr, 4),
       avg_volume: volume, turnover_usd: Math.round(turnover),
       volume_ratio: volume !== null && traded !== null ? round(traded / volume) : null,

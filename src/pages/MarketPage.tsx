@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
+import CountryIndiaLinks from "@/components/world/CountryIndiaLinks";
 import CryptoMood from "@/components/world/CryptoMood";
 import CryptoRules, { CryptoNotice } from "@/components/world/CryptoRules";
 import CurrencyConverter from "@/components/world/CurrencyConverter";
@@ -25,6 +26,7 @@ import MarketSummary from "@/components/world/MarketSummary";
 import { MarketSales } from "@/components/world/MonthlySales";
 import Shipping from "@/components/world/Shipping";
 import TreasuryCurve from "@/components/world/TreasuryCurve";
+import UsListings from "@/components/world/UsListings";
 import WorldNav from "@/components/world/WorldNav";
 import { useLiveRates } from "@/hooks/use-live-rates";
 import { marketDescription, marketFaq } from "@/lib/market-page-copy";
@@ -78,9 +80,13 @@ function CryptoSections() {
 
 /** What one unit of the market's currency costs in rupees now, and how that has moved in a year. */
 function RupeeStat({ code, year }: { code: string; year: number | null }) {
-  const rate = convert(1, code, "INR", useLiveRates().data?.rates);
+  const rates = useLiveRates();
+  const rate = convert(1, code, "INR", rates.data?.rates);
+  const label = `1 ${code} in rupees`;
+  // The card keeps one width while the rate and the year's change load, or it wraps late and pushes the page down.
+  if (rates.isLoading) return <HeaderStat label={label} value={<span className="inline-block min-w-44">—</span>} />;
   if (rate === null) return null;
-  return <HeaderStat label={`1 ${code} in rupees`} value={<>{money(rate, "INR")}{year !== null && <span className="ml-1.5 font-normal text-muted-foreground">{changeText(year, "rate")} in a year</span>}</>} />;
+  return <HeaderStat label={label} value={<span className="inline-block min-w-44">{money(rate, "INR")}{year !== null && <span className="ml-1.5 font-normal text-muted-foreground">{changeText(year, "rate")} in a year</span>}</span>} />;
 }
 
 /** /global-markets/:market - one country's or asset class's prices, hours, currency and economy, with a switch to the others. */
@@ -156,7 +162,10 @@ export default function MarketPage() {
 
         {market.slug === "etfs" && <FundCosts market={market} />}
         {market.slug === "taiwan" && <MarketSales />}
+        {market.slug === "us" && <UsListings />}
         {wide ? <MarketSummary key={`summary-${market.slug}`} market={market} /> : <MarketDepth key={`depth-${market.slug}`} market={market} />}
+
+        {market.type === "country" && <CountryIndiaLinks key={`india-${market.slug}`} slug={market.slug} />}
 
         {market.hours && (
           <div className="mt-12 grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">

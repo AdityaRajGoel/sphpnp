@@ -20,6 +20,11 @@ describe("bar dates", () => {
     const { points } = sydney([Date.UTC(2026, 11, 22, 23) / 1000, Date.UTC(2026, 11, 23, 23) / 1000, Date.UTC(2026, 11, 24, 3, 18) / 1000], [8968, 9026.9, 9026.9]);
     expect(points.map((p) => p.date)).toEqual(["2026-12-23", "2026-12-24"]);
   });
+  it("takes the last price for a session whose close Yahoo has not filled in yet, and only for that session", () => {
+    const nifty = (at: number) => chartPoints({ chart: { result: [{ meta: { currency: "INR", exchangeTimezoneName: "Asia/Kolkata", regularMarketPrice: 25274.85, regularMarketTime: at }, timestamp: [1798429500, 1798515900], indicators: { quote: [{ close: [25390.65, null] }] } }] } }).points;
+    expect(nifty(1798539077).map((p) => [p.date, p.close])).toEqual([["2026-12-28", 25390.65], ["2026-12-29", 25274.85]]);
+    expect(nifty(1798439077).map((p) => p.date)).toEqual(["2026-12-28"]);
+  });
   it("falls back to UTC for a zone it does not know", () => {
     expect(chartPoints({ chart: { result: [{ meta: { exchangeTimezoneName: "Mars/Olympus" }, timestamp: [NOW / 1000], indicators: { quote: [{ close: [1] }] } }] } }).points[0].date).toBe("2026-12-24");
   });
@@ -113,5 +118,26 @@ describe("World Bank figures for several countries", () => {
     const json = [{ page: 1 }, [row("GBR", "2025", 1.4), row("ARE", "2025", 6.2), row("", "2025", 9), row("GBR", "2024", null)]];
     expect(parseWorldBankCountries(json)).toEqual([{ country: "GBR", year: 2025, value: 1.4 }, { country: "ARE", year: 2025, value: 6.2 }]);
     expect(parseWorldBankCountries([{ message: [{ id: "120" }] }])).toEqual([]);
+  });
+});
+
+describe("a year sent in two units", () => {
+  // Optasia, Johannesburg, 30 Dec 2026: rand until May, cents after.
+  const start = Date.UTC(2025, 11, 29) / 1000;
+  const days = Array.from({ length: 365 }, (_, i) => start + i * 86_400 + 36_000);
+  const raw = (closeOf: (i: number) => number, currency = "ZAc") => ({
+    chart: { result: [{ meta: { currency, exchangeTimezoneName: "Africa/Johannesburg" }, timestamp: days, indicators: { quote: [{ close: days.map((_, i) => closeOf(i)) }] } }] },
+  });
+  const now = days[364] * 1000 + 3_600_000;
+
+  it("gives the year's low and return in the newest close's unit", () => {
+    const row = marketRow({ symbol: "OPA.JO", name: "Optasia" }, raw((i) => (i < 130 ? 20 : 1500)), null, now)!;
+    expect([row.last, row.low52, row.high52]).toEqual([1500, 1500, 2000]);
+    expect(row.year).toBeCloseTo(-25, 5);
+  });
+
+  it("leaves a yield alone, which can really be near zero", () => {
+    const row = marketRow({ symbol: "Y", name: "Yield", kind: "yield" }, raw((i) => (i < 130 ? 0.02 : 1.5), "USD"), null, now)!;
+    expect([row.low52, row.high52]).toEqual([0.02, 1.5]);
   });
 });

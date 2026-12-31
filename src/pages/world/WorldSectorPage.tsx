@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HeaderStat } from "@/components/PageHeader";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import BreadthTable, { type BreadthLine } from "@/components/world/BreadthTable";
+import SectorInIndia from "@/components/world/SectorInIndia";
 import LinkTabs from "@/components/world/LinkTabs";
 import StockListSection from "@/components/world/StockListSection";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
@@ -56,6 +57,7 @@ export default function WorldSectorPage() {
       <StockListSection id="largest" title="Largest companies" query={{ sector: sector.slug, sort: "cap_usd", count: 25 }} columns={["price", "day", "year", "cap", "pe", "yield"]} numbered more={{ to: `${WORLD_HREF}/screener?sector=${sector.slug}`, label: `All ${lower} companies on the screener` }} className="mt-8" />
       <StockListSection id="up" title={up.title} subtitle="Companies worth over $5 billion, last session." query={{ ...up.query, limits: [...up.query.limits!, LARGE], sector: sector.slug, count: 5 }} columns={up.columns} more={{ to: `${WORLD_HREF}/movers?sector=${sector.slug}`, label: "More rises" }} />
       <StockListSection id="down" title={down.title} subtitle="Companies worth over $5 billion, last session." query={{ ...down.query, limits: [...down.query.limits!, LARGE], sector: sector.slug, count: 5 }} columns={down.columns} more={{ to: `${WORLD_HREF}/movers?list=down&sector=${sector.slug}`, label: "More falls" }} />
+      <SectorInIndia sector={sector.slug} />
       {countries.data && countries.data.length > 0 && (
         <section aria-labelledby="countries" className="mt-12 scroll-mt-28">
           <SectionHeading id="countries" title="By country" subtitle="Countries with at least three such companies on our list. Tap a heading to sort." />

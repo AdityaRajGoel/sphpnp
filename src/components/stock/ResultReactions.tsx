@@ -13,7 +13,8 @@ const pct = (v: number) => signedPercent(v, 1);
 export default function ResultReactions({ reactions }: { reactions: ResultReaction[] }) {
   if (reactions.length === 0) return null;
   return (
-    <motion.section {...revealSection} aria-labelledby="reactions-heading">
+    // The margin keeps the heading clear of the fixed header when a link (#reactions-heading) lands on it.
+    <motion.section {...revealSection} aria-labelledby="reactions-heading" className="[&_h2]:scroll-mt-48">
       <SectionHeader compact id="reactions-heading" title="Price around results" className="mb-4"
         description="From the close before each quarter's results were filed to the close of the session after." />
       <Card tabIndex={0} className="overflow-x-auto p-0">

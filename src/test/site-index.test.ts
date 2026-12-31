@@ -17,6 +17,7 @@ const SOURCES: SiteSources = {
   ],
   foreign: [{ symbol: "AAPL", market: "us", slug: "apple", name: "Apple", cap_usd: 5e12 }, { symbol: "GOOGL", market: "us", slug: "alphabet", name: "Alphabet", cap_usd: 4e12 }],
   markets: [{ symbol: "GC=F", market: "commodities", name: "Gold", path: "/global-markets/commodities/gold" }, { symbol: "INR=X", market: "currencies", name: "US dollar", path: "/global-markets/currencies/us-dollar" }],
+  bonds: [{ issuer: "National Housing Bank", bonds: 12 }, { issuer: "HDFC Bank Limited", bonds: 1 }],
   indices: ["Nifty 50", "Nifty Bank", "Nifty Healthcare Index", "Nifty Oil & Gas", "Nifty Tata Group"], trusts: [{ symbol: "EMBASSY", name: "Embassy Office Parks REIT", kind: "reit", turnover_lacs: 3128 }],
   pensions: [{ scheme_id: "SM008001", scheme_name: "HDFC PENSION SCHEME E - TIER I", pfm: "HDFC", pfm_short: "HDFC", scheme_group: "Tier I", asset_class: "E", plan: "regular", nav_date: "2026-12-24", nav: 52, history_from: "2016-12-09", ret_1d: null, ret_1m: null, ret_3m: null, ret_6m: null, ret_1y: null, ret_3y: null, ret_5y: null }],
   etfs: [{ symbol: "GOLDBEES", name: "Nippon India ETF Gold BeES", tracks: "Gold", value: 1e9 }], goldBonds: [{ symbol: "SGBAUG28V" }],
@@ -28,6 +29,17 @@ const entries = siteEntries(SOURCES);
 const answer = (question: string): SiteMatch[] => questionTerms(question).flatMap(({ term }) => entries
   .map((e: SiteEntry) => ({ ...e, term, fit: e.code_key === term ? 0 : e.name_key === term ? 1 : e.name_key.startsWith(`${term} `) ? 2 : 9 })).filter((e) => e.fit < 9));
 const named = (question: string) => pickMatches(question, answer(question)).map((m) => m.code);
+
+describe("bond issuers", () => {
+  const bonds = entries.filter((e) => e.kind === "bond");
+  it("are found by name, with or without the word bond", () => {
+    expect(bonds.map((e) => [e.code, e.name_key, e.detail, e.path])).toEqual([
+      ["national-housing-bank", "national housing bank bonds ncd", "12 company bonds on NSE", "/bonds/company?q=National%20Housing%20Bank"],
+      ["hdfc-bank", "hdfc bank bonds ncd", "1 company bond on NSE", "/bonds/company?q=HDFC%20Bank%20Limited"],
+    ]);
+  });
+  it("do not take the place of the company itself in a question", () => expect(named("What is the price of HDFC Bank?")).toEqual(["HDFCBANK"]));
+});
 
 describe("reading the tables", () => {
   const TABLES: Record<string, unknown[]> = {

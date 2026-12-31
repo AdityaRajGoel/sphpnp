@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ReportNotice } from "@/components/world/FactsTable";
+import UsAuctions from "@/components/world/UsAuctions";
 import UsDebt from "@/components/world/UsDebt";
 import WorldPage, { stateOf } from "@/components/world/WorldPage";
 import { marketBySlug } from "@/lib/market-pages";
@@ -18,7 +19,7 @@ export default function UsDebtPage() {
       market={marketBySlug("bonds")}
       crumb="US debt"
       state={stateOf(debt)}
-      source="Figures from the US Department of the Treasury."
+      source="Figures from the US Department of the Treasury; auctions from TreasuryDirect."
       faq={[
         { q: "Why does US debt matter to an Indian investor?", a: "US government bonds are what most of the world's savings are measured against. When the US has to pay more to borrow, money tends to leave markets such as India's for its bonds, which weighs on shares and the rupee." },
         { q: "Why does India hold US bonds?", a: "The Reserve Bank keeps most of the country's foreign exchange reserves in assets that can be sold quickly, and US government bonds are the largest market of that kind." },
@@ -26,6 +27,7 @@ export default function UsDebtPage() {
       ]}
     >
       <div className="[&>section:first-child]:mt-0">{debt.data ? <UsDebt /> : <ReportNotice loading={debt.isLoading} />}</div>
+      <UsAuctions />
     </WorldPage>
   );
 }

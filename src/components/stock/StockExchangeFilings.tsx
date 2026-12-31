@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { revealSection } from "@/lib/motion";
@@ -39,6 +40,7 @@ function Sast({ rows }: { rows: StockFilings["sast"] }) {
         </table>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">Disclosures under Regulation 29 of SEBI&apos;s takeover code, filed with NSE by anyone whose holding crosses 5% or moves by 2%. Holding is a share of paid-up capital.</p>
+      <Link to="/large-holders" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-secondary">Every company&apos;s filings</Link>
     </section>
   );
 }
@@ -68,6 +70,7 @@ function Ratings({ rows }: { rows: StockFilings["ratings"] }) {
         </ul>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">Ratings of the company&apos;s debt instruments as disclosed to NSE by the company. A rating is the agency&apos;s opinion, not ours.</p>
+      <Link to="/credit-ratings" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-secondary">Every company&apos;s ratings</Link>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import EconomyShell, { type FaqEntry } from "@/components/economy/EconomyShell";
 import { Section } from "@/components/economy/parts";
+import CropCompanies from "@/components/links/CropCompanies";
 import FactsTable, { ReportNotice } from "@/components/world/FactsTable";
 import { shortDate } from "@/lib/market-data";
 import { getMandiPrices, type MandiLine } from "@/lib/market-reports";
@@ -55,6 +56,7 @@ export default function MandiPricesPage() {
       dataset={{ name: "All-India average mandi prices", description: "Daily average wholesale prices and arrivals of 24 crops in India's regulated markets, with minimum support prices.", url: "https://www.sphpnp.com/commodities/mandi-prices", isBasedOn: ["https://agmarknet.gov.in"] }}
     >
       <div className="mt-6">{lines.length > 0 ? <Crops lines={lines} /> : <ReportNotice loading={found.isLoading} />}</div>
+      <CropCompanies />
       <p className="mt-8 text-xs text-muted-foreground">
         Source: <a href="https://agmarknet.gov.in" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Agmarknet</a>, Directorate of Marketing and Inspection, Government of India. See also{" "}
         <Link to="/global-markets/commodities/farm-supply" className="underline underline-offset-2">world crops</Link> and <Link to="/commodities" className="underline underline-offset-2">MCX prices</Link>.

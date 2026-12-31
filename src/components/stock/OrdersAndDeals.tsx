@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import SectionHeader from "@/components/ui/section-header";
 import { Segment, segmentTrack } from "@/components/ui/segmented";
 import TileGrid from "@/components/ui/tile-grid";
-import { inTopic, orderYear, TOPICS, type EventTopic, type StoredEvent } from "@/lib/company-events";
+import { inTopic, orderYear, TOPICS, type EventTopic, type StoredEvent, type YearlySales } from "@/lib/company-events";
 import type { PageFinder } from "@/lib/company-links";
 import { revealSection } from "@/lib/motion";
 import { istDay } from "@/lib/ist";
@@ -26,7 +26,7 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
 }
 
 /** Orders won, companies bought and sold, agreements, and new plants and products, as the company announced them. */
-export default function OrdersAndDeals({ events, since, findPage }: { events: StoredEvent[]; since: string | null; findPage: PageFinder }) {
+export default function OrdersAndDeals({ events, since, sales, findPage }: { events: StoredEvent[]; since: string | null; sales?: YearlySales; findPage: PageFinder }) {
   const group = useId();
   const [topic, setTopic] = useState<EventTopic>("all");
   const [all, setAll] = useState(false);
@@ -57,7 +57,7 @@ export default function OrdersAndDeals({ events, since, findPage }: { events: St
             ))}
           </div>
         )}
-        <ul className="divide-y divide-border">{shown.map((e) => <EventRow key={e.event_key} event={e} findPage={findPage} />)}</ul>
+        <ul className="divide-y divide-border">{shown.map((e) => <EventRow key={e.event_key} event={e} sales={sales} findPage={findPage} />)}</ul>
         {chosen.length > ROWS_SHOWN && (
           <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-3 min-h-11 text-sm font-medium text-secondary underline-offset-2 hover:underline md:min-h-0">
             {all ? "Show fewer" : `Show all ${chosen.length}`}

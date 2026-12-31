@@ -12,6 +12,7 @@ import SEOHead from "@/components/SEOHead";
 import StockTicker from "@/components/StockTicker";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import FAQ from "@/components/FAQ";
+import SeasonTotals from "@/components/results/SeasonTotals";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ import { EmptyState } from "@/components/markets/chart-kit";
 import { istToday, shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 import {
-  TYPE_FILTERS, TYPE_LABEL, addDays, fetchFoSymbols, fetchWeekEvents, filterEvents, filtersToParams, groupByDay, parseFilters, weekDays,
+  TYPE_FILTERS, TYPE_LABEL, addDays, fetchFoSymbols, fetchSymbolsWithPastResults, fetchWeekEvents, filterEvents, filtersToParams, groupByDay, parseFilters, weekDays,
   type CalendarItem, type EventFilters,
 } from "@/lib/results-calendar";
 
@@ -50,14 +51,21 @@ const weekdayShort = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateS
 const dayNumber = (iso: string) => Number(iso.slice(8));
 const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-function EventRow({ e }: { e: CalendarItem }) {
+function EventRow({ e, past }: { e: CalendarItem; past: boolean }) {
   return (
     <li className="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         {e.symbol ? (
-          <Link to={`/stock/${encodeURIComponent(e.symbol)}`} className="min-h-11 py-2 text-sm font-semibold hover:text-secondary hover:underline underline-offset-2 md:min-h-0 md:py-0">
-            {e.company}<span className="ml-2 font-normal text-muted-foreground">{e.symbol}</span>
-          </Link>
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <Link to={`/stock/${encodeURIComponent(e.symbol)}`} className="min-h-11 py-2 text-sm font-semibold hover:text-secondary hover:underline underline-offset-2 md:min-h-0 md:py-0">
+              {e.company}<span className="ml-2 font-normal text-muted-foreground">{e.symbol}</span>
+            </Link>
+            {past && (
+              <Link to={`/stock/${encodeURIComponent(e.symbol)}#reactions-heading`} aria-label={`Price around past results: ${e.company}`} className="inline-flex min-h-11 items-center text-xs font-medium text-secondary underline-offset-2 hover:underline md:min-h-0">
+                Price around past results
+              </Link>
+            )}
+          </span>
         ) : (
           <span className="text-sm font-semibold">{e.company}</span>
         )}
@@ -94,6 +102,8 @@ export default function ResultsCalendarPage() {
   const foPending = filters.fo && fo.isPending && live;
   const byDay = useMemo(() => groupByDay(filterEvents(week.data ?? NO_EVENTS, filters, fo.data ?? NO_SYMBOLS)), [week.data, filters, fo.data]);
   const dayEvents = byDay.get(filters.day) ?? NO_EVENTS;
+  const resultSymbols = dayEvents.flatMap((e) => (e.symbol && e.types.includes("results") ? [e.symbol] : []));
+  const past = useQuery({ queryKey: ["past-results", ...resultSymbols], queryFn: () => fetchSymbolsWithPastResults(resultSymbols), staleTime: STALE_MS, enabled: resultSymbols.length > 0 });
   const weekTotal = [...byDay.values()].reduce((n, d) => n + d.length, 0);
   const loading = !live || week.isPending || foPending;
   const crumbs = [{ name: "Home", url: "/" }, { name: "Market Pulse", url: "/market-pulse" }, { name: "Results and events calendar" }];
@@ -115,7 +125,10 @@ export default function ResultsCalendarPage() {
           description="Board-meeting dates the exchanges have published for quarterly results, dividends, bonus issues, splits, buybacks, AGMs and fund raising. Pick a day to see the companies."
         />
 
-        <div className="mt-6 flex flex-wrap items-end gap-x-5 gap-y-3">
+        <SeasonTotals />
+
+        <h2 className="mt-10 font-heading text-xl font-semibold">Dates by day</h2>
+        <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
           <Segmented label="Event type">
             {TYPE_FILTERS.map((t) => (
               <button key={t.id} type="button" aria-pressed={filters.type === t.id} onClick={() => update({ type: t.id })} className={segmentItem(filters.type === t.id)}>{t.label}</button>
@@ -182,7 +195,7 @@ export default function ResultsCalendarPage() {
             <EmptyState text={`No events match these filters on ${shortDate(filters.day)}. The exchanges publish dates a few weeks ahead, so later weeks fill in over time.`} />
           ) : (
             <Card className="p-0">
-              <ul>{dayEvents.map((e) => <EventRow key={e.event_key} e={e} />)}</ul>
+              <ul>{dayEvents.map((e) => <EventRow key={e.event_key} e={e} past={e.types.includes("results") && (past.data?.has(e.symbol ?? "") ?? false)} />)}</ul>
             </Card>
           )}
         </section>

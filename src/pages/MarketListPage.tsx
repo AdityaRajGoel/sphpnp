@@ -13,6 +13,11 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import NotFound from "@/pages/NotFound";
 import IndexOverview from "@/components/markets/IndexOverview";
+import IndexFollowers from "@/components/links/IndexFollowers";
+import SectorBlocks, { SectorBlocksLoading } from "@/components/sectors/SectorBlocks";
+import SectorNav from "@/components/sectors/SectorNav";
+import SectorSeason from "@/components/results/SectorSeason";
+import { IndexMonths } from "@/components/world/MonthByMonth";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib/screener-metrics";
 import { fixed2, marketCapFormatter } from "@/lib/format-market";
@@ -149,20 +154,32 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
         <VisibleBreadcrumbs items={crumbs} />
         <main className="container mx-auto px-4 py-8 max-sm:pt-4" data-list-state={loading ? "loading" : rows.length ? "ready" : "empty"}>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{heading}</h1>
-          {loading ? <Skeleton className="mt-4 h-16 w-full max-w-3xl" /> : <p className="mt-4 max-w-3xl text-lg leading-relaxed">{answer}</p>}
-          {(indexName === "NIFTY 50" || indexName === "NIFTY 500") && (
+          {/* An index page's loading block runs past the fold: its answer, overview and table all
+              land at once, so nothing on screen has to move for them. */}
+          {loading ? <Skeleton className={`mt-4 w-full max-w-3xl ${kind === "index" ? "h-[44rem]" : "h-16"}`} /> : <p className="mt-4 max-w-3xl text-lg leading-relaxed">{answer}</p>}
+          {!loading && (indexName === "NIFTY 50" || indexName === "NIFTY 500") && (
             <p className="mt-2 text-sm">
               <Link to="/markets/gift-nifty" className="text-primary underline underline-offset-4">GIFT Nifty today</Link>{" "}shows the futures level and its gap to the Nifty 50's last close.
             </p>
           )}
 
-          {kind === "index" && (
+          {kind === "sector" && (loading || !sectorName ? <SectorBlocksLoading /> : (
+            <>
+              <p className="mt-3 text-sm"><a href="#constituents" className="font-medium underline underline-offset-4">{`Go to the list of ${rows.length} stocks`}</a></p>
+              <SectorBlocks sector={sectorName} rows={rows} />
+              <SectorSeason sector={sectorName} />
+            </>
+          ))}
+
+          {kind === "index" && !loading && (
             <IndexOverview
               indexName={indexName!}
               title={title}
               movers={rows.map((r) => ({ symbol: r.symbol, name: r.name, change_pct: r.metrics ? METRIC_BY_ID.get("change_pct")!.get(r.metrics) : null, linked: Boolean(r.metrics) }))}
             />
           )}
+
+          {kind === "index" && <IndexMonths indexName={indexName!} name={title} days={history.data} />}
 
           {industries.length > 1 && (
             <section aria-labelledby="industries" className="mt-8">
@@ -176,7 +193,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
           )}
 
           <section aria-labelledby="constituents" className="mt-8">
-            <h2 id="constituents" className="text-h3">{kind === "index" ? `${title} constituents` : `All ${sectorName} stocks`}, by market cap</h2>
+            <h2 id="constituents" className="scroll-mt-24 text-h3">{kind === "index" ? `${title} constituents` : `All ${sectorName} stocks`}, by market cap</h2>
             <p className="mt-1 text-sm text-muted-foreground">Select a company to open its stock page: price history, financials, shareholding and research profile.</p>
             <Card className="mt-3 overflow-hidden p-0">
               {loading ? <Skeleton className="h-96 w-full" /> : (
@@ -218,6 +235,10 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
               Prices are end-of-day snapshots and refresh live on each stock's page. Not investment advice.
             </p>
           </section>
+
+          {kind === "index" && <IndexFollowers indexName={indexName!} title={title} />}
+
+          {kind === "sector" && sectorName && universe.data && <SectorNav sector={sectorName} universe={universe.data} />}
 
           <nav aria-label="Other indices" className="mt-10">
             <h2 className="text-h3">Other NSE indices</h2>

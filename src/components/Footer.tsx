@@ -24,7 +24,7 @@ const investLinks: FooterLink[] = [
   { label: "Mobile & Desktop Apps", href: "/apps" },
 ];
 
-const toolLinks: FooterLink[] = [
+const marketLinks: FooterLink[] = [
   { label: "Market Pulse", href: "/market-pulse" },
   { label: "Indices", href: "/indices" },
   { label: "Commodities", href: "/commodities" },
@@ -35,6 +35,9 @@ const toolLinks: FooterLink[] = [
   { label: "Bonds", href: "/bonds" },
   { label: "REITs and InvITs", href: "/reits" },
   { label: "NPS", href: "/nps" },
+];
+
+const toolLinks: FooterLink[] = [
   { label: "Stock Screener", href: "/screener" },
   { label: "Orders & Deals", href: "/orders-and-deals" },
   { label: "Directors", href: "/directors" },
@@ -86,6 +89,16 @@ const socialLinks = [
   { href: BRAND.repoUrl, icon: Github, label: "Source code on GitHub" },
 ];
 
+/** Startup Fame's own badges for this site's page there, one per theme; the images are served by them. */
+const LISTING_BADGE = {
+  href: "https://startupfa.me/s/rajat-finance?utm_source=www.sphpnp.com",
+  images: [
+    { src: "https://startupfa.me/badges/featured-badge.webp", shown: "dark:hidden" },
+    { src: "https://startupfa.me/badge?t=classic&theme=dark", shown: "hidden dark:block" },
+  ],
+  alt: "Rajat Finance - Featured on Startup Fame",
+} as const;
+
 // Collapsible on mobile, always open on md+
 const FooterColumn = ({
   title, open, onToggle, delay, children,
@@ -108,8 +121,11 @@ const FooterColumn = ({
   </motion.div>
 );
 
+const FOOTER_LINK_CLASS =
+  "inline-flex min-h-6 items-center gap-1 text-primary-foreground/70 transition-colors hover:text-secondary max-md:min-h-11";
+
 const FooterLinks = ({ links }: { links: FooterLink[] }) => (
-  <ul className="space-y-2 text-sm">
+  <ul className="text-sm md:space-y-1">
     {links.map((link) => (
       <li key={link.label} className="hover:translate-x-1 transition-transform">
         {link.external ? (
@@ -118,7 +134,7 @@ const FooterLinks = ({ links }: { links: FooterLink[] }) => (
             target="_blank"
             rel="noopener noreferrer"
             title={link.title}
-            className="text-primary-foreground/70 hover:text-secondary transition-colors inline-flex items-center gap-1"
+            className={FOOTER_LINK_CLASS}
           >
             {link.label}
             <ExternalLink className="w-3 h-3 opacity-50" />
@@ -126,11 +142,21 @@ const FooterLinks = ({ links }: { links: FooterLink[] }) => (
         ) : (
           <Link
             to={link.href}
-            className="text-primary-foreground/70 hover:text-secondary transition-colors inline-flex items-center gap-1"
+            className={FOOTER_LINK_CLASS}
           >
             {link.label}
           </Link>
         )}
+      </li>
+    ))}
+  </ul>
+);
+
+const ContactList = ({ label, items }: { label: string; items: { href: string; text: string }[] }) => (
+  <ul aria-label={label} className="mt-2 flex flex-wrap gap-x-4 text-sm">
+    {items.map((item) => (
+      <li key={item.href}>
+        <a href={item.href} className="inline-flex min-h-8 items-center transition-colors hover:text-secondary">{item.text}</a>
       </li>
     ))}
   </ul>
@@ -173,13 +199,13 @@ const Footer = () => {
             <div className="flex items-center gap-3 flex-wrap justify-center">
               <a
                 href={`tel:${BRAND.phone.href}`}
-                className="inline-flex items-center gap-2 border border-primary-foreground/25 hover:border-secondary hover:text-secondary px-4 py-2.5 text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-primary-foreground/25 hover:border-secondary hover:text-secondary px-4 py-2.5 text-sm font-semibold transition-colors"
               >
                 <Phone className="w-4 h-4" /> {BRAND.phone.display}
               </a>
               <Link
                 to="/open-account"
-                className="inline-flex items-center gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-5 py-2.5 transition-transform"
+                className="inline-flex items-center gap-2 rounded-md bg-secondary hover:bg-secondary/90 text-secondary-foreground font-bold px-5 py-2.5 transition-transform"
               >
                 {t("footer.ctaBand")} <ArrowRight className="w-4 h-4" />
               </Link>
@@ -192,25 +218,19 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* Phones: the four collapsed link groups stack as one tight list of 44px rows,
             divided by rules, instead of 84px apart (gap + heading margin). */}
-        <div className="mb-8 grid gap-6 max-md:gap-y-0 md:grid-cols-2 lg:grid-cols-6 md:gap-8">
+        <div className="mb-8 grid gap-6 max-md:gap-y-0 md:grid-cols-4 md:gap-8 lg:grid-cols-6">
           {/* Brand and branch */}
-          <motion.div {...revealSection} className="max-md:mb-6 lg:col-span-2 lg:pr-6">
+          <motion.div {...revealSection} className="max-md:mb-6 md:col-span-4 lg:col-span-2 lg:pr-6">
             <BrandLogo tone="inverse" size={48} className="mb-4" />
             <p className="mb-5 max-w-xs text-sm text-primary-foreground/70">
               {BRAND.tagline}.
             </p>
             <h3 className="mb-2 font-heading text-sm font-semibold">{t("footer.col.branch")}</h3>
             <address className="text-sm not-italic text-primary-foreground/70">
-              {BRAND.name}, {BRAND.address.street},<br />{BRAND.address.locality} - {BRAND.address.postalCode}
+              {BRAND.name}, {BRAND.address.street}, <br className="lg:max-xl:hidden" />{BRAND.address.locality} - {BRAND.address.postalCode}
             </address>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {BRAND.phones.map((ph) => (
-                <a key={ph.href} href={`tel:${ph.href}`} className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">{ph.display}</a>
-              ))}
-              {BRAND_EMAILS.map((e) => (
-                <a key={e} href={`mailto:${e}`} className="inline-flex min-h-[32px] items-center transition-colors hover:text-secondary">{e}</a>
-              ))}
-            </div>
+            <ContactList label="Phone numbers" items={BRAND.phones.map((ph) => ({ href: `tel:${ph.href}`, text: ph.display }))} />
+            <ContactList label="E-mail addresses" items={BRAND_EMAILS.map((e) => ({ href: `mailto:${e}`, text: e }))} />
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               {socialLinks.map((item) => (
                 <a
@@ -225,20 +245,32 @@ const Footer = () => {
                 </a>
               ))}
             </div>
+            <a href={LISTING_BADGE.href} target="_blank" rel="noopener" className="mt-5 inline-block rounded-lg">
+              {/* Lazy, so the browser fetches only the one its theme shows. */}
+              {LISTING_BADGE.images.map((image) => (
+                <img key={image.src} src={image.src} alt={LISTING_BADGE.alt} width={171} height={54} loading="lazy" decoding="async" className={image.shown} />
+              ))}
+            </a>
           </motion.div>
 
           <FooterColumn title={t("footer.col.invest")} open={!!openSections.invest} onToggle={() => toggleSection("invest")} delay={0.05}>
             <FooterLinks links={investLinks} />
           </FooterColumn>
-          <FooterColumn title={t("footer.col.tools")} open={!!openSections.tools} onToggle={() => toggleSection("tools")} delay={0.1}>
+          <FooterColumn title={t("footer.col.markets")} open={!!openSections.markets} onToggle={() => toggleSection("markets")} delay={0.1}>
+            <FooterLinks links={marketLinks} />
+          </FooterColumn>
+          <FooterColumn title={t("footer.col.tools")} open={!!openSections.tools} onToggle={() => toggleSection("tools")} delay={0.15}>
             <FooterLinks links={toolLinks} />
           </FooterColumn>
-          <FooterColumn title={t("footer.col.company")} open={!!openSections.company} onToggle={() => toggleSection("company")} delay={0.15}>
-            <FooterLinks links={companyLinks} />
-          </FooterColumn>
-          <FooterColumn title={t("footer.col.important")} open={!!openSections.important} onToggle={() => toggleSection("important")} delay={0.2}>
-            <FooterLinks links={importantLinks} />
-          </FooterColumn>
+          {/* The two short groups share a column, so the four columns end near the same line. */}
+          <div className="md:space-y-8">
+            <FooterColumn title={t("footer.col.company")} open={!!openSections.company} onToggle={() => toggleSection("company")} delay={0.2}>
+              <FooterLinks links={companyLinks} />
+            </FooterColumn>
+            <FooterColumn title={t("footer.col.important")} open={!!openSections.important} onToggle={() => toggleSection("important")} delay={0.2}>
+              <FooterLinks links={importantLinks} />
+            </FooterColumn>
+          </div>
         </div>
 
         {/* Compliance & Grievance */}
@@ -248,24 +280,25 @@ const Footer = () => {
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-primary-foreground/5 p-5">
+            <div className="rounded-lg bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="w-4 h-4 text-secondary" />
                 <h4 className="font-semibold text-sm">Who we act for</h4>
               </div>
               <ApDisclosure />
-              <p className="mt-2 text-primary-foreground/60 text-sm leading-relaxed">
-                Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`} className="tap-area hover:text-secondary transition-colors">{GRIEVANCE_EMAIL}</a>,{" "}
-                <a href={`tel:${BRAND.phone.href}`} className="tap-area hover:text-secondary transition-colors">{BRAND.phone.display}</a>. Mon–Fri 9AM–6PM, Sat 9AM–4PM.
-              </p>
             </div>
 
-            <div className="bg-primary-foreground/5 p-5">
+            <div className="rounded-lg bg-primary-foreground/5 p-5">
               <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-4 h-4 text-brand-gold" />
+                <AlertCircle className="w-4 h-4 text-secondary" />
                 <h4 className="font-semibold text-sm">Grievance Redressal</h4>
               </div>
-              <p className="text-primary-foreground/60 text-sm leading-relaxed">
+              <p className="text-sm leading-relaxed text-primary-foreground/70">
+                Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`} className="tap-area whitespace-nowrap transition-colors hover:text-secondary">{GRIEVANCE_EMAIL}</a>,{" "}
+                <a href={`tel:${BRAND.phone.href}`} className="tap-area whitespace-nowrap transition-colors hover:text-secondary">{BRAND.phone.display}</a>.{" "}
+                <span>Mon–Fri 9AM–6PM, Sat 9AM–4PM.</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">
                 If your grievance is not resolved within 30 days, escalate it on{" "}
                 <a href="https://scores.sebi.gov.in" target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline font-semibold">
                   SEBI SCORES
@@ -295,12 +328,13 @@ const Footer = () => {
           </motion.svg>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="text-center text-sm text-primary-foreground/50 max-w-3xl">
+        {/* Bottom bar. The space under it is where the floating buttons rest at the end of a page (Ask AI,
+            WhatsApp; higher on tablets, above the tab bar): they used to cover the copyright line. */}
+        <div className="pt-6 md:pb-20 lg:pb-14">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:items-start">
+            <div className="max-w-3xl text-center text-sm text-primary-foreground/60 md:text-left">
               <nav aria-label="Legal">
-                <ul className="mb-2 flex flex-wrap justify-center gap-x-1 text-primary-foreground/70 [&>li+li]:before:mx-2 [&>li+li]:before:text-primary-foreground/30 [&>li+li]:before:content-['·']">
+                <ul className="mb-2 flex flex-wrap justify-center gap-x-5 text-primary-foreground/70 md:justify-start">
                   {LEGAL_LINKS.map((l) => (
                     <li key={l.label}>
                       {l.href === "#cookies" ? (

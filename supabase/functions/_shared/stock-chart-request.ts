@@ -1,7 +1,8 @@
 // What fetch-stock-chart accepts from a visitor and the Yahoo symbol it becomes.
 // Kept apart from the handler so it can be tested.
 
-const RANGES = ["1d", "5d", "1mo", "3mo", "6mo", "1y", "5y"] as const;
+/** "5yw" is five years by the week, for the P/E history; Yahoo itself only knows "5y". */
+const RANGES = ["1d", "5d", "1mo", "3mo", "6mo", "1y", "5y", "5yw"] as const;
 export type ChartRange = typeof RANGES[number];
 const DEFAULT_RANGE: ChartRange = "3mo";
 
@@ -47,7 +48,7 @@ const YAHOO_TIMEOUT_MS = 10_000;
  */
 export async function fetchYahooChart(yahooSymbol: string, range: ChartRange, interval: string, doFetch: typeof fetch = fetch): Promise<Response> {
   const ask = (host: string) => doFetch(
-    `https://${host}/v8/finance/chart/${yahooSymbol}?range=${range}&interval=${interval}&includePrePost=false`,
+    `https://${host}/v8/finance/chart/${yahooSymbol}?range=${range === "5yw" ? "5y" : range}&interval=${interval}&includePrePost=false`,
     { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(YAHOO_TIMEOUT_MS) },
   );
   const first = await ask(YAHOO_HOSTS[0]).catch(() => null);

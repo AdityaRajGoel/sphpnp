@@ -9,6 +9,8 @@ import { writeRenamedStockPages } from './lib/renamed-stocks.mjs';
 import { fetchUnlistedRoutes, assertUnlistedPageCaptured } from './lib/unlisted-routes.mjs';
 import { fetchInstrumentRoutes } from './lib/instrument-routes.mjs';
 import { fetchMarketListRoutes, assertListPageCaptured, MARKET_MOVER_ROUTES, screenRoutes, worldMarketRoutes } from './lib/market-list-routes.mjs';
+import { assertDailyCaptured, fetchDailyRoutes } from './lib/daily-routes.mjs';
+import { themeRoutes } from './lib/theme-routes.mjs';
 import { readLearnArticles } from './lib/learn-articles.mjs';
 import { routeToFilePath } from './lib/route-paths.mjs';
 import { writeLiteStockPages } from './lib/lite-stock-page.mjs';
@@ -46,6 +48,7 @@ const routes = [
   '/52-week-tracker',
   ...MARKET_MOVER_ROUTES,
   '/market-pulse',
+  '/daily',
   '/commodities',
   '/commodities/mandi-prices',
   '/fii-dii-data',
@@ -63,6 +66,11 @@ const routes = [
   '/economy/jobs',
   '/regulatory-updates',
   '/updates',
+  '/calendar',
+  '/connections',
+  '/large-holders',
+  '/insider-trades',
+  '/credit-ratings',
   '/results-calendar',
   '/before-results',
   '/etfs',
@@ -79,6 +87,7 @@ const routes = [
   ...worldRoutes(),
   ...worldMarketRoutes(),
   '/orders-and-deals',
+  ...themeRoutes(),
   '/directors',
   '/mutual-funds',
   '/nps',
@@ -94,6 +103,7 @@ const routes = [
   '/calculators',
   '/lumpsum-calculator',
   '/step-up-sip-calculator',
+  '/past-value-calculator',
   '/swp-calculator',
   '/cagr-calculator',
   '/xirr-calculator',
@@ -239,7 +249,7 @@ async function captureOnce(browser, port, route) {
         .catch(() => {});
     }
 
-    if (route === '/indices' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/reits' || route === '/orders-and-deals' || route === '/directors' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route === '/calendar' || route === '/connections' || route === '/large-holders' || route === '/insider-trades' || route === '/credit-ratings' || route === '/before-results' || route === '/commodities' || route === '/fii-dii-data' || route === '/mutual-funds' || route === '/nps' || route === '/reits' || route === '/orders-and-deals' || route.startsWith('/daily') || route.startsWith('/themes') || route === '/directors' || route === '/bonds' || route.startsWith('/bonds/') || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/screens/') || isDealPartyRoute(route)) {
       await page.waitForSelector('[data-list-state="ready"]', { timeout: 25000 }).catch(() => {});
     }
     // Foreign prices come from a source that can be down. The page then says so and the
@@ -291,10 +301,13 @@ async function captureOnce(browser, port, route) {
     if (route.startsWith('/unlisted-space/')) {
       assertUnlistedPageCaptured(route, html);
     }
+    if (route.startsWith('/daily')) {
+      assertDailyCaptured(route, html);
+    }
     if (route === '/ipo' || route === '/ipo-pipeline' || route.startsWith('/ipo/')) {
       assertIpoPageCaptured(route, html);
     }
-    if (route === '/indices' || route.startsWith('/indices/') || route.startsWith('/sectors/') || isDealPartyRoute(route)) {
+    if (route === '/indices' || route.startsWith('/indices/') || route.startsWith('/sectors/') || route.startsWith('/themes/') || isDealPartyRoute(route)) {
       assertListPageCaptured(route, html);
     }
     return html;
@@ -396,6 +409,8 @@ async function prerender() {
       console.log(`Derived ${listRoutes.length} index and sector list routes.`);
       const partyRoutes = await fetchDealPartyRoutes();
       console.log(`Derived ${partyRoutes.length} bulk and block deal investor routes (index plus top parties).`);
+      const dailyRoutes = await fetchDailyRoutes();
+      console.log(`Derived ${dailyRoutes.length} daily market routes.`);
       const unlistedRoutes = await fetchUnlistedRoutes();
       console.log(`Derived ${unlistedRoutes.length} unlisted company routes.`);
       const instrumentRoutes = await fetchInstrumentRoutes();
@@ -434,7 +449,7 @@ async function prerender() {
       // so a page that is not ready fails the build rather than shipping.
       // PRERENDER_ONLY=/,/screener captures just those routes, for checking a change locally.
       const only = process.env.PRERENDER_ONLY?.split(',').map((r) => r.trim()).filter(Boolean);
-      const queue = only?.length ? only : [...routes, ...listRoutes, ...partyRoutes, ...unlistedRoutes, ...instrumentRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
+      const queue = only?.length ? only : [...routes, ...dailyRoutes, ...listRoutes, ...partyRoutes, ...unlistedRoutes, ...instrumentRoutes, ...stockRoutes, ...liteRoutes, ...ipoRoutes, ERROR_ROUTE];
       const total = queue.length;
       let next = 0;
       let done = 0;

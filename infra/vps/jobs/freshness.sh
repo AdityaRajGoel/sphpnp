@@ -46,6 +46,9 @@ Insider trades - newest disclosure|select max(disclosed_at) from nse_insider_tra
 Insider trades - sync|select max(fetched_at) from nse_insider_trades|3
 Shareholding filings - sync|select max(fetched_at) from nse_shareholding_filings|3
 Promoter pledge (shareholding XBRL)|select max(quarter_end) from nse_shareholding_filings where promoter_pledged_pct is not null|140
+Shareholders in full (shareholding XBRL)|select max(quarter_end) from nse_shareholding_filings where detail ? 'holders'|140
+Shares bought with borrowed money (NSE)|select max(as_of) from nse_margin_funding_totals|7
+New shares sold to large investors (NSE) - sync|select min(newest) from (select max(fetched_at) as newest from nse_share_issues group by kind) k|3
 NSE pledge feed - sync|select max(fetched_at) from pledge_snapshots|3
 Quarterly results - newest filing|select max(filing_date) from fundamentals_filings|110
 Income statements - sync ran|select updated_at from sync_cursors where job = 'fundamentals'|3
@@ -53,6 +56,7 @@ NSE results, smaller stocks - sync ran|select updated_at from sync_cursors where
 Fundamental scores|select max(computed_at) from stock_fundamental_scores|3
 Price analytics|select max(computed_at) from stock_price_analytics|4
 SAST Reg 29 disclosures|select max(disclosed_at) from nse_sast_disclosures|7
+Large holder disclosures (NSE Reg 29)|select max(filed_at) from large_holder_changes|7
 Credit ratings|select max(broadcast_at) from nse_credit_ratings|5
 NSE announcements - symbol filled|select max(published_at) from nse_announcements where symbol is not null|4
 ETF board (NSE)|select max(updated_at) from nse_etfs|4
@@ -99,6 +103,7 @@ FII/DII flows (NSE)|select max(activity_date) from market_flows|4
 FII derivatives stats|select max(trade_date) from fii_derivatives_daily|4
 Participant OI|select max(trade_date) from participant_oi_daily|4
 Market breadth|select max(trade_date) from market_breadth_daily|4
+Daily market page|select max(trade_date) from daily_editions|4
 Currency options (NSE)|select max(trade_date) from cd_options_daily|4
 Legacy bhavcopy (sync-bhavcopy)|select max(trade_date) from bhavcopy_eod|4
 52-week levels|select max(as_of) from week52_levels|4
@@ -125,9 +130,21 @@ Foreign markets - 95% of instruments current|select percentile_disc(0.05) within
 US company filings (SEC)|select max(filings_at) from sec_companies|3
 US company yearly record (SEC, weekly)|select max(years_at) from sec_companies|9
 US company sales splits (SEC, new yearly reports)|select max(sales_at) from sec_companies|45
+Insiders' own dealing in US companies (SEC)|select max(fetched_at) from market_reports where key = 'insider-forms-read'|6
+Chief executives' pay (SEC, yearly meeting papers)|select max(pay_at) from sec_companies|60
+Holders above 5% of US companies (SEC)|select max(stakes_at) from sec_companies|30
+New US listings (SEC)|select max(as_of) from market_reports where key = 'us-listings'|6
 Foreign ETFs - cost and holdings|select max(extra_at) from world_instruments where extra ? 'fund'|4
 Commodity futures positions (CFTC, weekly)|select max((extra->'positions'->-1->>0)::date) from world_instruments|14
-Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where source = 'oecd'|90
+Interest rates by country (OECD, monthly)|select max(period) from macro_monthly where series like 'OECD10Y:%'|90
+Inflation by country (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDCPI:%'|80
+Unemployment by country (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDUNE:%'|100
+Leading indicators (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDCLI:%'|80
+House prices by country (OECD, quarterly)|select max(period) from macro_monthly where series like 'OECDHPI:%'|300
+Crude oil by country (JODI, monthly)|select max(as_of) from market_reports where key = 'oil-by-country'|135
+US bond auctions (several a week)|select max(as_of) from market_reports where key = 'us-auctions'|10
+Rupee forwards abroad (DTCC)|select max(as_of) from market_reports where key = 'rupee-offshore'|6
+Bitcoin and Ether futures and options (Deribit)|select min(as_of) from market_reports where key like 'crypto-derivatives:%'|3
 US government debt (US Treasury)|select max(period) from macro_monthly where series = 'USDEBT'|7
 US bonds held abroad (US Treasury, monthly)|select max(period) from macro_monthly where series = 'USHOLDER:Grand Total'|110
 Real exchange rates (OECD, monthly)|select max(period) from macro_monthly where series like 'OECDREER:%'|100
@@ -146,6 +163,7 @@ India's unemployment (MoSPI, monthly)|select max(as_of) from market_reports wher
 Mandi prices (Agmarknet)|select max(price_date) from mandi_prices|7
 Ships through the sea routes (IMF, weekly)|select coalesce(max(period), current_date) from macro_monthly where source = 'portwatch'|21
 Company statements - sync|select max(fetched_at) from stock_statements where source = 'screener_in'|3
+Results season totals - stored summary|select max(fetched_at) from results_season|3
 Company statements - 95% of stocks have the quarter ended|select percentile_disc(0.05) within group (order by latest) from (select (select max(d) from unnest(period_ends) d) as latest from stock_statements where statement = 'quarter_results') q where latest is not null|165
 Stock news|select max(fetched_at) from stock_news|3
 Unlisted share quotes|select max(fetched_at) from unlisted_market_quotes|3

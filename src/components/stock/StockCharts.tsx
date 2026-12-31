@@ -4,6 +4,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, Pie, PieChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { formatEps } from "@/lib/unlisted-format";
 import { CHART, axisTick, tooltipStyle } from "@/components/markets/chart-kit";
 import { Card } from "@/components/ui/card";
 import TileGrid from "@/components/ui/tile-grid";
@@ -25,6 +26,9 @@ type Props = {
   /** Who served the statements, as the page credits it. */
   source: string;
 };
+
+/** Below this a figure rounded to a whole crore is more than 1% out, too coarse for a percentage. */
+const EXACT_FROM_CRORE = 50;
 
 // Series colours are the validated --chart-* steps (see markets/chart-kit):
 // revenue the blue, profit the green, a loss the theme's red, and anything a
@@ -63,7 +67,7 @@ function roundTicksIn(values: (number | null)[], steps: number) {
 const LINE = { strokeWidth: 2, dot: false, activeDot: { r: 4, strokeWidth: 2, stroke: "hsl(var(--card))" }, connectNulls: true } as const;
 const crore = (v: unknown) => (typeof v === "number" ? `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr` : "—");
 const pct = (v: unknown) => (typeof v === "number" ? `${v.toFixed(1)}%` : "—");
-const perShare = (v: unknown) => (typeof v === "number" ? `₹${v.toFixed(2)}` : "—");
+const perShare = (v: unknown) => (typeof v === "number" ? formatEps(v) : "—");
 const dayDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const quarterDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -163,7 +167,10 @@ export default function StockCharts({ statements, shareholding, roeHistory, acti
   const yoy = (key: "revenue" | "profit") => {
     const now = latestQ?.[key] ?? null;
     const then = yearAgoQ?.[key] ?? null;
-    return now === null || then === null || then <= 0 ? null : (now / then - 1) * 100;
+    if (now === null || then === null || then <= 0) return null;
+    // Whole crores: 14 against 17 reads as -17.6% when the filing, to the rupee, says -21.4%.
+    const rounded = Number.isInteger(now) && Number.isInteger(then) && then < EXACT_FROM_CRORE;
+    return rounded ? null : (now / then - 1) * 100;
   };
   const stats = [
     { label: "Revenue 3Y CAGR", value: cagr(annual, "revenue", 3), growth: true },

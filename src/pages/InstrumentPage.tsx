@@ -15,8 +15,15 @@ import LiveIndicator from "@/components/ui/live-indicator";
 import { LoadingNotice } from "@/components/ui/loading-notice";
 import { SectionHeading } from "@/components/markets/chart-kit";
 import StockSectionNav from "@/components/stock/StockSectionNav";
+import AssetRatios from "@/components/markets/AssetRatios";
+import ListedInMumbai from "@/components/links/ListedInMumbai";
+import MovedWith from "@/components/world/MovedWith";
+import MonthByMonth from "@/components/world/MonthByMonth";
 import CompanyAccounts from "@/components/world/CompanyAccounts";
 import CompanyPayouts from "@/components/world/CompanyPayouts";
+import CryptoDerivatives from "@/components/world/CryptoDerivatives";
+import RupeeOffshore from "@/components/world/RupeeOffshore";
+import { ChiefExecutivePay, Insiders, LargeHolders } from "@/components/world/SecPeople";
 import { LongRecord, SecFilings } from "@/components/world/SecRecord";
 import { About, Filings, InsiderDealing, Ownership } from "@/components/world/CompanyProfile";
 import CryptoMood from "@/components/world/CryptoMood";
@@ -30,6 +37,8 @@ import FuturesPositions, { GasInStorage } from "@/components/world/FuturesPositi
 import InstrumentLinks from "@/components/world/InstrumentLinks";
 import KeyFigures from "@/components/world/KeyFigures";
 import MarketChart from "@/components/world/MarketChart";
+import CompaniesInLine from "@/components/links/CompaniesInLine";
+import ListedInIndia from "@/components/links/ListedInIndia";
 import { MarketStatusLine } from "@/components/world/MarketHours";
 import Peers from "@/components/world/Peers";
 import Performance from "@/components/world/Performance";
@@ -44,7 +53,7 @@ import { shortDate } from "@/lib/market-data";
 import { LOCAL, changeText, changeTone, convert, getMarketBoard, instrumentAt, instrumentOf, marketHref, money, rowFigure, wholeUnits, type Instrument, type MarketRow } from "@/lib/market-pages";
 import { isPrerender } from "@/lib/prerender";
 import { getSecCompany, salesFit, type SecCompany } from "@/lib/sec-company";
-import { NIFTY, getBenchmarks, getInstrument, type Profile, type StoredInstrument } from "@/lib/world-instruments";
+import { NIFTY, getBenchmarks, getInstrument, nextDividend, type Profile, type StoredInstrument } from "@/lib/world-instruments";
 import { hasStocks, instrumentFor, rowOf, sectorName, stockAt, stockOf, type WorldStock } from "@/lib/world-stocks";
 import { WORLD_NOTES } from "@/lib/world-notes";
 import { FUTURES_NAMES } from "../../supabase/functions/_shared/world-reports";
@@ -82,7 +91,8 @@ function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyPr
   const profile = stored?.profile;
   const hasAccounts = !!company && company.annual.length + company.quarterly.length > 0;
   const fit = sec?.sales ? salesFit(sec.sales, company ?? null) : null;
-  const hasPayouts = !!company && ((company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
+  const next = market === "us" ? nextDividend(profile) : null;
+  const hasPayouts = !!company && (!!next || (company.dividends.length > 0 && !!company.dividend_currency) || company.splits.length > 0);
   return (
     <>
       {profile && <About name={name} sector={stock ? sectorName(stock.sector) : null} profile={profile} />}
@@ -114,11 +124,13 @@ function CompanySections({ name, symbol, market, stock, stored, sec }: CompanyPr
       {hasPayouts && (
         <section aria-labelledby="payouts" className="mt-12 scroll-mt-28">
           <SectionHeading id="payouts" title="Dividends and splits" />
-          <div className="mt-4"><CompanyPayouts company={company} /></div>
+          <div className="mt-4"><CompanyPayouts company={company} next={next} /></div>
         </section>
       )}
       {profile && <Ownership name={name} profile={profile} />}
-      {profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
+      {sec?.stakes?.length ? <LargeHolders name={name} stakes={sec.stakes} /> : null}
+      {market === "us" && sec?.filings?.length ? <Insiders name={name} cik={sec.cik} profile={profile ?? null} /> : profile && <InsiderDealing profile={profile} inDollars={market === "us"} />}
+      {sec?.pay && <ChiefExecutivePay name={name} years={sec.pay} />}
       {stock && <Peers stock={stock} />}
       {sec?.filings?.length ? (
         <section aria-labelledby="filings" className="mt-12 scroll-mt-28">
@@ -231,6 +243,8 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
               </section>
             )}
             <KeyFigures name={name} row={row} facts={stored.data?.facts ?? null} valuation={stored.data?.company?.valuation ?? null} stock={stock} />
+            {kind === "company" && <ListedInMumbai symbol={item.symbol} />}
+            <ListedInIndia symbol={item.symbol} />
             <section aria-labelledby="chart" className="mt-12 scroll-mt-28">
               <SectionHeading id="chart" title={item.kind === "yield" ? "Yield history" : "Price history"} />
               <div className="mt-4"><MarketChart rows={[row]} /></div>
@@ -242,9 +256,15 @@ function InstrumentView({ instrument, listed }: { instrument: Instrument; listed
                 <div className="mt-4"><Figures label={`Risk of ${name}`} figures={risk} /></div>
               </section>
             )}
+            {(item.symbol === "GC=F" || item.symbol === "SI=F") && <AssetRatios symbol={item.symbol} />}
+            {kind !== "company" && <MovedWith symbol={item.symbol} />}
+            <MonthByMonth symbol={item.symbol} name={name} stats={stats} />
             {stored.data?.extra?.fund && <><FundDetails name={name} fund={stored.data.extra.fund} /><FundReport name={name} symbol={item.symbol} /></>}
             <WhereFrom symbol={instrument.item.symbol} />
+            <CompaniesInLine symbol={item.symbol} />
             <ReportSections name={FUTURES_NAMES[instrument.item.symbol] ?? name} extra={stored.data?.extra ?? null} />
+            <CryptoDerivatives symbol={item.symbol} />
+            <RupeeOffshore symbol={item.symbol} />
             {kind === "company" && <CompanySections name={name} symbol={item.symbol} market={instrument.market.slug} stock={stock} stored={stored.data ?? null} sec={sec.data ?? null} />}
           </>
         )}
