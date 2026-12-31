@@ -1,16 +1,20 @@
-// Two market-wide NSE files the per-stock walk has no place for:
+// Market-wide NSE files the per-stock walk has no place for:
 //
 //   {"dataset":"margin"}   the margin trading facility file of each of the last
 //                          days not yet stored (published a day behind)
 //   {"dataset":"issues"}   the newest QIP and preferential issues; "from" and "to"
 //                          (DD-MM-YYYY) read an older stretch of preferential ones
-//   {}                     both
+//   {"dataset":"lending"}  shares lent and borrowed on each of the last days not yet stored
+//   {"dataset":"rates"}    the least a buyer must put up for each share, newest day only
+//   {}                     all four
 //
 // Protected by SYNC_SECRET; writes use the service-role key.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { NSE_DELAY_MS, NSE_HEADERS, fetchNseJsonText, sleep } from "../_shared/nse.ts";
 import { marginUrl, parseMarginFunding } from "../_shared/nse-margin-funding.ts";
+import { marginRatesUrl, parseMarginRates } from "../_shared/nse-margin-rates.ts";
+import { lendingUrl, parseShareLending } from "../_shared/nse-share-lending.ts";
 import { type IssueKind, parseShareIssues, settleIssues, type ShareIssue, type StoredIssue } from "../_shared/nse-share-issues.ts";
 import { unzipFirstFile } from "../_shared/unzip.ts";
 import { allPages } from "../_shared/paging.ts";
@@ -27,12 +31,19 @@ const json = (body: unknown, status = 200) =>
 const FUNDING = "nse_margin_funding";
 const TOTALS = "nse_margin_funding_totals";
 const ISSUES = "nse_share_issues";
+const LENDING = "nse_share_lending";
+const RATES = "nse_margin_rates";
+const DATASETS = ["margin", "issues", "lending", "rates"] as const;
+type Dataset = typeof DATASETS[number];
 const CHUNK = 500;
 const KEEP_DAYS = 90;
 /** A week back heals missed runs; the most one call may be asked to backfill. */
 const DEFAULT_DAYS = 7;
 const MAX_DAYS = KEEP_DAYS;
-const RUN_BUDGET_MS = 100_000;
+/** For each of the two daily files, so one catching up leaves time for the rest. */
+const DAYS_BUDGET_MS = 50_000;
+/** The rate file of the last session is at most this old, over the longest run of holidays. */
+const RATES_BACK_DAYS = 7;
 const DAY_MS = 86_400_000;
 
 // deno-lint-ignore no-explicit-any
@@ -49,12 +60,18 @@ async function upsert(db: Db, table: string, rows: unknown[], onConflict: string
   observation.recordWrite(table, rows.length);
 }
 
-/** One day's file, or 0 when NSE has none for it (a holiday, or not published yet). */
-async function syncMarginDay(db: Db, day: string, observation: SyncObservation): Promise<number> {
-  const res = await fetch(marginUrl(day), { headers: NSE_HEADERS, signal: AbortSignal.timeout(30_000) });
-  if (res.status === 404) { await res.body?.cancel(); return 0; }
-  if (!res.ok) { await res.body?.cancel(); throw new Error(`HTTP ${res.status}`); }
-  const bytes = new Uint8Array(await res.arrayBuffer());
+/** One day's file, or null when NSE has none for it (a holiday, or not published yet). */
+async function dayFile(url: string): Promise<Uint8Array | null> {
+  const res = await fetch(url, { headers: NSE_HEADERS, signal: AbortSignal.timeout(30_000) });
+  if (res.ok) return new Uint8Array(await res.arrayBuffer());
+  await res.body?.cancel();
+  if (res.status === 404) return null;
+  throw new Error(`HTTP ${res.status}`);
+}
+
+async function storeMarginDay(db: Db, day: string, observation: SyncObservation): Promise<number> {
+  const bytes = await dayFile(marginUrl(day));
+  if (!bytes) return 0;
   const csv = await unzipFirstFile(bytes).catch(() => {
     throw new Error(`the file is cut or not ready (${bytes.length} bytes, not a complete zip)`);
   });
@@ -65,28 +82,74 @@ async function syncMarginDay(db: Db, day: string, observation: SyncObservation):
   return rows.length;
 }
 
-async function syncMargin(db: Db, observation: SyncObservation, days: number): Promise<Outcome> {
-  const now = Date.now(), started = now;
-  const { data, error } = await db.from(TOTALS).select("as_of").gte("as_of", daysAgo(now, days));
-  if (error) throw new Error(`${TOTALS}: ${error.message}`);
-  const stored = new Set((data ?? []).map((r: { as_of: string }) => r.as_of));
+/** A day is under 500 rows, so it is stored in one write: whole or not at all. */
+async function storeLendingDay(db: Db, day: string, observation: SyncObservation): Promise<number> {
+  const bytes = await dayFile(lendingUrl(day));
+  if (!bytes) return 0;
+  const rows = parseShareLending(new TextDecoder().decode(bytes), day);
+  await upsert(db, LENDING, rows, "symbol,as_of,returns_on", observation);
+  return rows.length;
+}
+
+type DailyFile = { name: string; key: Dataset; tables: string[]; stored: (db: Db, since: string) => Promise<string[]>; store: typeof storeMarginDay };
+
+const daysIn = (data: unknown): string[] => [...new Set(((data ?? []) as { as_of: string }[]).map((r) => r.as_of))];
+const MARGIN: DailyFile = {
+  name: "margin funding", key: "margin", tables: [FUNDING, TOTALS], store: storeMarginDay,
+  stored: async (db, since) => {
+    const { data, error } = await db.from(TOTALS).select("as_of").gte("as_of", since);
+    if (error) throw new Error(`${TOTALS}: ${error.message}`);
+    return daysIn(data);
+  },
+};
+const LENT: DailyFile = {
+  name: "share lending", key: "lending", tables: [LENDING], store: storeLendingDay,
+  stored: async (db, since) => daysIn(await allPages((a, b) => db.from(LENDING).select("as_of").gte("as_of", since).order("as_of").order("symbol").order("returns_on").range(a, b))),
+};
+
+/** Each of the last days not held yet, oldest first; days past the ones kept are dropped. */
+async function syncDays(db: Db, observation: SyncObservation, days: number, file: DailyFile): Promise<Outcome> {
+  const now = Date.now();
+  const stored = new Set(await file.stored(db, daysAgo(now, days)));
   const todo = Array.from({ length: days }, (_, i) => daysAgo(now, days - i)).filter((d) => !stored.has(d));
   const outcome: Outcome = { written: 0, failed: [] };
   for (const day of todo) {
-    if (Date.now() - started > RUN_BUDGET_MS) break;
+    if (Date.now() - now > DAYS_BUDGET_MS) break;
     try {
-      outcome.written += await syncMarginDay(db, day, observation);
+      outcome.written += await file.store(db, day, observation);
     } catch (e) {
-      outcome.failed.push(`margin funding ${day}: ${errorText(e)}`);
-      observation.recordFailure("margin", 1);
+      outcome.failed.push(`${file.name} ${day}: ${errorText(e)}`);
+      observation.recordFailure(file.key, 1);
     }
     await sleep(NSE_DELAY_MS);
   }
-  for (const table of [FUNDING, TOTALS]) {
-    const { error: e } = await db.from(table).delete().lt("as_of", daysAgo(now, KEEP_DAYS));
-    if (e) throw new Error(`${table}: ${e.message}`);
+  for (const table of file.tables) {
+    const { error } = await db.from(table).delete().lt("as_of", daysAgo(now, KEEP_DAYS));
+    if (error) throw new Error(`${table}: ${error.message}`);
   }
   return outcome;
+}
+
+/** The newest day's rates in place of the day before's; a stock no longer in the file is dropped. */
+async function syncRates(db: Db, observation: SyncObservation): Promise<Outcome> {
+  const now = Date.now();
+  try {
+    for (let back = 0; back <= RATES_BACK_DAYS; back++) {
+      const day = daysAgo(now, back);
+      const bytes = await dayFile(marginRatesUrl(day));
+      if (!bytes) { await sleep(NSE_DELAY_MS); continue; }
+      const rows = parseMarginRates(new TextDecoder().decode(bytes), day);
+      if (rows.length === 0) throw new Error(`no rates in the file for ${day}`);
+      await upsert(db, RATES, rows, "symbol", observation);
+      const { error } = await db.from(RATES).delete().lt("as_of", day);
+      if (error) throw new Error(`${RATES}: ${error.message}`);
+      return { written: rows.length, failed: [] };
+    }
+    throw new Error(`no file in ${RATES_BACK_DAYS} days`);
+  } catch (e) {
+    observation.recordFailure("rates", 1);
+    return { written: 0, failed: [`margin rates: ${errorText(e)}`] };
+  }
 }
 
 async function storeIssues(db: Db, issues: ShareIssue[], observation: SyncObservation) {
@@ -138,19 +201,27 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const body = (await req.json().catch(() => ({}))) as Body;
   const dataset = body.dataset ?? "all";
-  if (!["all", "margin", "issues"].includes(dataset)) return json({ ok: false, error: "unknown dataset" }, 400);
+  const wanted: readonly Dataset[] = dataset === "all" ? DATASETS : DATASETS.filter((d) => d === dataset);
+  if (wanted.length === 0) return json({ ok: false, error: "unknown dataset" }, 400);
 
   const observation = new SyncObservation(db, `nse-extras-${dataset}`);
   await observation.open({ dataset });
   try {
     const days = Math.min(Math.max(Math.floor(Number(body.days) || DEFAULT_DAYS), 1), MAX_DAYS);
-    const margin = dataset === "issues" ? null : await syncMargin(db, observation, days);
-    const issues = dataset === "margin" ? null : await syncIssues(db, observation, nseDayParam(body.from), nseDayParam(body.to));
-    const failed = [...margin?.failed ?? [], ...issues?.failed ?? []];
-    const written = (margin?.written ?? 0) + (issues?.written ?? 0);
+    const read: Record<Dataset, () => Promise<Outcome>> = {
+      margin: () => syncDays(db, observation, days, MARGIN),
+      issues: () => syncIssues(db, observation, nseDayParam(body.from), nseDayParam(body.to)),
+      lending: () => syncDays(db, observation, days, LENT),
+      rates: () => syncRates(db, observation),
+    };
+    const outcomes: Partial<Record<Dataset, Outcome>> = {};
+    for (const name of wanted) outcomes[name] = await read[name]();
+    const failed = wanted.flatMap((name) => outcomes[name]?.failed ?? []);
+    const written = wanted.reduce((sum, name) => sum + (outcomes[name]?.written ?? 0), 0);
     const blocked = written === 0 && failed.length > 0;
+    const count = (name: Dataset) => outcomes[name]?.written ?? null;
     await observation.close({ status: blocked ? "failed" : "ok", detail: { written, failed }, error: blocked ? failed.slice(0, 5).join("; ") : undefined });
-    return json({ ok: !blocked, marginRows: margin?.written ?? null, issues: issues?.written ?? null, failed }, blocked ? 502 : 200);
+    return json({ ok: !blocked, marginRows: count("margin"), issues: count("issues"), lendingRows: count("lending"), rates: count("rates"), failed }, blocked ? 502 : 200);
   } catch (e) {
     const message = errorText(e);
     await observation.close({ status: "failed", error: message });

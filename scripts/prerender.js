@@ -83,6 +83,8 @@ const routes = [
   '/markets/currency',
   '/markets/volatility',
   '/markets/delivery',
+  '/markets/borrowing',
+  '/us-drug-approvals',
   '/global-markets',
   ...worldRoutes(),
   ...worldMarketRoutes(),

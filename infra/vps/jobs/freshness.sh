@@ -48,6 +48,9 @@ Shareholding filings - sync|select max(fetched_at) from nse_shareholding_filings
 Promoter pledge (shareholding XBRL)|select max(quarter_end) from nse_shareholding_filings where promoter_pledged_pct is not null|140
 Shareholders in full (shareholding XBRL)|select max(quarter_end) from nse_shareholding_filings where detail ? 'holders'|140
 Shares bought with borrowed money (NSE)|select max(as_of) from nse_margin_funding_totals|7
+Shares lent out (NSE)|select max(as_of) from nse_share_lending|5
+Exchange margin on each share (NSE Clearing)|select max(as_of) from nse_margin_rates|5
+US drug approvals and recalls (openFDA)|select min(read) from (select max(fetched_at)::date as read from us_drug_records group by symbol) c|6
 New shares sold to large investors (NSE) - sync|select min(newest) from (select max(fetched_at) as newest from nse_share_issues group by kind) k|3
 NSE pledge feed - sync|select max(fetched_at) from pledge_snapshots|3
 Quarterly results - newest filing|select max(filing_date) from fundamentals_filings|110
@@ -112,6 +115,7 @@ F&O combined OI (MWPL)|select max(as_of) from fo_mwpl|4
 F&O OI spurts|select max(trade_date) from fo_oi_spurts|4
 F&O lot sizes|select max(as_of) from fo_lot_sizes|10
 Index constituents|select max(as_of) from index_constituents|10
+Weights in the Nifty 50 and Next 50|select max(as_of) from index_weights|45
 Securities master (weekly)|select max(updated_at) from nse_securities|10
 FPI sector flows (fortnightly)|select max(fortnight_end) from fpi_sector_fortnightly|30
 NSE IPO board|select max(fetched_at) from nse_ipos|4

@@ -47,6 +47,18 @@ export async function loadConstituents(indexName: string): Promise<Constituent[]
   return (data ?? []) as Constituent[];
 }
 
+/** The indices whose weights NSE Indices publishes as a spreadsheet (WEIGHT_FILES in _shared/index-weights.ts). */
+export const WEIGHTED_INDICES = ["NIFTY 50", "NIFTY NEXT 50"];
+export type IndexWeights = { as_of: string; bySymbol: Map<string, number> };
+
+/** Each member's weight at the last month end, in per cent; null for an index without them. */
+export async function loadIndexWeights(indexName: string): Promise<IndexWeights | null> {
+  const { data, error } = await supabase.from("index_weights" as never).select("symbol,as_of,weight").eq("index_name", indexName).limit(200);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as unknown as { symbol: string; as_of: string; weight: number }[];
+  return rows[0] ? { as_of: rows[0].as_of, bySymbol: new Map(rows.map((r) => [r.symbol, Number(r.weight)])) } : null;
+}
+
 /** Latest close and valuation. That table writes names in title case ("Nifty 50"), hence ilike. */
 export async function loadIndexValuation(indexName: string): Promise<IndexValuation | null> {
   const { data, error } = await supabase.from("index_valuation_daily" as never)

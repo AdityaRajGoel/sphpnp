@@ -12,6 +12,8 @@ export const SITE_PAGES: readonly SitePage[] = [
   page("/market-pulse", "Market Pulse", "Valuations, FII flows and deals", "market today, share market, how is the market"),
   page("/markets/top-gainers", "Market movers", "Gainers, losers, circuits, 52-week highs", "top gainers, gainers, top losers, losers, upper circuit, lower circuit, movers"),
   page("/markets/delivery", "Most active and delivery", "Top traded stocks and delivery %", "delivery percentage, most active, most traded"),
+  page("/markets/borrowing", "Margin funding and share lending", "Stocks held with borrowed money, and shares lent out", "mtf, margin trading facility, margin funding, share lending, slb, slbm, stock lending, borrow shares, leverage"),
+  page("/us-drug-approvals", "US drug approvals and recalls", "What the US regulator approved and what was recalled, by Indian drug maker", "usfda, us fda, fda approval, anda, drug recall, pharma, generic approval, class i recall"),
   page("/markets/gift-nifty", "GIFT Nifty", "Pre-market cue and pre-open prices", "gift nifty, sgx nifty, pre market, pre open"),
   page("/fii-dii-data", "FII and DII data", "Daily institutional buying and selling", "fii, dii, fpi, foreign investors, institutional flows"),
   page("/bulk-block-deals", "Bulk and block deals", "Large trades and who made them", "bulk deal, bulk deals, block deal, block deals"),

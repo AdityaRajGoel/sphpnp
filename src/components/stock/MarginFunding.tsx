@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
+import { ExtraFigure } from "@/components/stock/ExtraFigure";
 import { useHolders } from "@/components/stock/HolderDetail";
 import { isPrerender } from "@/lib/prerender";
 import { fundingChange, loadMarginFunding, type FundingDay } from "@/lib/stock-extras";
@@ -11,18 +13,10 @@ import { shortRupees } from "@/lib/stock-disclosures";
 const LAKH = 100_000;
 const PERIODS = [{ label: "Over a week", back: 7 }, { label: "Over a month", back: 30 }];
 
-const Figure = ({ label, value, note }: { label: string; value: string; note?: string }) => (
-  <div className="min-w-0 rounded-xl bg-muted/60 px-3 py-2.5">
-    <dt className="text-xs text-muted-foreground">{label}</dt>
-    <dd className="mt-0.5 font-mono text-sm font-medium tabular-nums">{value}</dd>
-    {note && <dd className="text-xs text-muted-foreground">{note}</dd>}
-  </div>
-);
-
 function Changes({ days, shareCountChanged }: { days: FundingDay[]; shareCountChanged: string | null }) {
   return PERIODS.map(({ label, back }) => {
     const change = fundingChange(days, back, shareCountChanged);
-    return change && <Figure key={back} label={label} value={signedNumber(change.pct, 1, "%")} note={`in shares, since ${shortDate(change.since)}`} />;
+    return change && <ExtraFigure key={back} label={label} value={signedNumber(change.pct, 1, "%")} note={`in shares, since ${shortDate(change.since)}`} />;
   });
 }
 
@@ -42,13 +36,14 @@ export default function MarginFunding({ symbol }: { symbol: string }) {
         Under the margin trading facility a buyer pays part of the price and a broker lends the rest. This is what was still borrowed against this stock.
       </p>
       <dl className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Figure label="Shares funded" value={latest.shares.toLocaleString("en-IN")}
+        <ExtraFigure label="Shares funded" value={latest.shares.toLocaleString("en-IN")}
           note={ofCompany === null ? undefined : `${ofCompany < 0.01 ? "under 0.01" : ofCompany.toFixed(2)}% of the company's shares`} />
-        <Figure label="Amount lent" value={shortRupees(latest.amount * LAKH)} />
+        <ExtraFigure label="Amount lent" value={shortRupees(latest.amount * LAKH)} />
         <Changes days={data.days} shareCountChanged={data.shareCountChanged} />
       </dl>
       <p className="mt-3 text-xs text-muted-foreground">
-        NSE&apos;s margin trading file for {shortDate(latest.as_of)}. Across all stocks: {shortRupees(data.marketAmount * LAKH)}.
+        NSE&apos;s margin trading file for {shortDate(latest.as_of)}. Across all stocks: {shortRupees(data.marketAmount * LAKH)}.{" "}
+        <Link to="/markets/borrowing" className="underline underline-offset-4 hover:text-secondary">See every stock</Link>
       </p>
     </Card>
   );

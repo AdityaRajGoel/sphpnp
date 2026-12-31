@@ -22,7 +22,7 @@ import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { displayMetric, formatMetric, METRIC_BY_ID, type MetricRow } from "@/lib/screener-metrics";
 import { fixed2, marketCapFormatter } from "@/lib/format-market";
 import { median } from "@/lib/stock-peers";
-import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, tally } from "@/lib/market-lists";
+import { INDEX_NAMES, indexBySlug, indexTitle, listSlug, loadConstituents, loadIndexHistory, loadIndexValuation, loadIndexWeights, tally, WEIGHTED_INDICES } from "@/lib/market-lists";
 import { AutoTerm } from "@/components/ui/term";
 import { indexMetaDescription, indexPageTitle } from "@/lib/seo-title";
 
@@ -33,6 +33,7 @@ const columnVisibility = (id: string) => (PHONE_COLUMNS.has(id) ? "" : "hidden s
 const BASE = "https://www.sphpnp.com";
 
 type Row = { symbol: string; name: string; industry: string | null; metrics: MetricRow | undefined };
+const TOP = 10;
 
 const fmtDate = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const cap = (r: Row) => r.metrics?.quote?.market_cap ?? 0;
@@ -75,6 +76,14 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
     staleTime: 60 * 60_000,
   });
 
+  const weighted = useQuery({
+    queryKey: ["index-weights", indexName],
+    queryFn: () => loadIndexWeights(indexName!),
+    enabled: indexName !== null && WEIGHTED_INDICES.includes(indexName),
+    staleTime: 60 * 60_000,
+    retry: 1,
+  });
+
   const sectorName = useMemo(() => {
     if (kind !== "sector" || !universe.data) return null;
     for (const r of universe.data.values()) {
@@ -92,7 +101,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
     return list.sort((a, b) => cap(b) - cap(a) || a.name.localeCompare(b.name));
   }, [kind, constituents.data, universe.data, sectorName]);
 
-  const loading = universe.isLoading || constituents.isLoading || valuation.isLoading || history.isLoading;
+  const loading = universe.isLoading || constituents.isLoading || valuation.isLoading || history.isLoading || weighted.isLoading;
   if (kind === "index" && !indexName) return <NotFound />;
   if (kind === "sector" && !loading && !sectorName) return <NotFound />;
 
@@ -102,6 +111,13 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
   const leaders = rows.filter((r) => cap(r) > 0).slice(0, 3).map((r) => r.name);
   const industries = kind === "index" ? tally(rows, (r) => r.industry) : [];
   const v = valuation.data;
+  const weights = weighted.data ?? null;
+  const heaviest = weights ? rows.flatMap((r) => { const w = weights.bySymbol.get(r.symbol); return w === undefined ? [] : [{ name: r.name, weight: w }]; }).sort((a, b) => b.weight - a.weight) : [];
+  const topShare = heaviest.slice(0, TOP).reduce((sum, r) => sum + r.weight, 0);
+  // Whether to say it at all: a list whose names no longer match the month's file would give a wrong total.
+  const weightLine = weights && heaviest.length > TOP
+    ? `${heaviest[0].name} has the largest weight, ${heaviest[0].weight.toFixed(2)}%, and the top ${TOP} stocks make up ${topShare.toFixed(1)}% of the index as of ${fmtDate(weights.as_of)}.`
+    : "";
   const metricOf = (id: string) => rows.map((r) => (r.metrics ? METRIC_BY_ID.get(id)!.get(r.metrics) : null));
   const formatCap = marketCapFormatter(metricOf("market_cap"));
   // Only a positive P/E is a multiple, the same rule as the peer medians.
@@ -113,6 +129,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
         `The ${title} has ${rows.length} stocks${asOf ? ` as of ${fmtDate(asOf)}` : ""}.`,
         v?.close ? `It closed at ${fixed2(v.close)} on ${fmtDate(v.trade_date)}${v.pe ? `, at a P/E of ${v.pe.toFixed(2)}` : ""}${v.pb ? `, P/B of ${v.pb.toFixed(2)}` : ""}${v.div_yield ? ` and a dividend yield of ${v.div_yield.toFixed(2)}%` : ""}.` : "",
         leaders.length ? `The largest by market capitalisation are ${listNames(leaders)}.` : "",
+        weightLine,
         industries.length > 1 ? `${industries[0].name} is its biggest industry, with ${industries[0].count} of the ${rows.length} stocks.` : "",
       ].filter(Boolean).join(" ")
     : [
@@ -126,10 +143,14 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
       ? { q: `How many stocks are in the ${title}?`, a: `${rows.length} stocks${asOf ? `, per the constituent list NSE Indices published for ${fmtDate(asOf)}` : ""}. The list is reviewed twice a year, so names change.` }
       : { q: `How many ${sectorName} stocks are listed on NSE?`, a: `This page covers the ${rows.length} ${sectorName} companies in the universe we track, not every listed company in the sector.` },
     ...(leaders.length ? [{ q: `Which are the largest ${kind === "index" ? `${title} stocks` : `${sectorName} companies`}?`, a: `By market capitalisation: ${listNames(leaders)}.` }] : []),
+    ...(weightLine ? [{ q: `Which stock has the highest weightage in the ${title}?`, a: `${weightLine} The next are ${listNames(heaviest.slice(1, 5).map((r) => `${r.name} (${r.weight.toFixed(2)}%)`))}. A weight follows the value of the shares open to public trading, so it moves with prices.` }] : []),
     ...(kind === "index" && v?.pe ? [{ q: `What is the P/E ratio of the ${title}?`, a: `${v.pe.toFixed(2)} on ${fmtDate(v.trade_date)}, from NSE's daily index data${v.pb ? `, with a P/B of ${v.pb.toFixed(2)}` : ""}.` }] : []),
     ...(kind === "sector" && medPe !== null ? [{ q: `What is the average P/E of ${sectorName} stocks?`, a: `The median P/E across the ${rows.length} tracked ${sectorName} stocks is ${medPe.toFixed(1)}, counting profitable companies only.` }] : []),
     ...(industries.length > 1 ? [{ q: `Which industries make up the ${title}?`, a: industries.slice(0, 5).map((i) => `${i.name} (${i.count})`).join(", ") + "." }] : []),
   ];
+
+  /** On a phone the weight takes the place of the market cap. */
+  const visibility = (id: string) => (weightLine && id === "market_cap" ? "hidden sm:table-cell" : columnVisibility(id));
 
   const indexFacts = { title, count: rows.length, close: v?.close ?? null, changePct: v?.change_pct ?? null, pe: v?.pe ?? null, tradeDate: v?.trade_date ?? asOf ?? null };
   const crumbs = [{ name: "Home", url: "/" }, { name: "Indices & sectors", url: "/indices" }, { name: title }];
@@ -205,7 +226,8 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                         <th scope="col" className="sticky left-0 z-10 bg-card p-3 text-left font-medium">Company</th>
                         {/* Industry is the widest column and the least needed on a phone. */}
                         {kind === "index" && <th scope="col" className="hidden p-3 text-left font-medium sm:table-cell">Industry</th>}
-                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className={`whitespace-nowrap p-3 text-right font-medium ${columnVisibility(m.id)}`}><AutoTerm>{m.label}</AutoTerm></th>)}
+                        {weightLine && <th scope="col" title="Share of the index at the last month end" className="whitespace-nowrap p-3 text-right font-medium">Weight</th>}
+                        {COLUMNS.map((m) => <th key={m.id} scope="col" title={m.title} className={`whitespace-nowrap p-3 text-right font-medium ${visibility(m.id)}`}><AutoTerm>{m.label}</AutoTerm></th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -222,7 +244,8 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
                             {r.metrics && <ChevronRight className="ml-1 hidden sm:inline h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-secondary" aria-hidden />}
                           </th>
                           {kind === "index" && <td className="hidden p-3 text-muted-foreground sm:table-cell">{r.industry ?? "—"}</td>}
-                          {COLUMNS.map((m) => <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${columnVisibility(m.id)}`}>{m.id === "market_cap" ? formatCap(r.metrics ? m.get(r.metrics) : null) : r.metrics ? displayMetric(m, r.metrics) : formatMetric(null, m.unit)}</td>)}
+                          {weightLine && <td className="whitespace-nowrap p-3 text-right tabular-nums">{weights?.bySymbol.has(r.symbol) ? `${weights.bySymbol.get(r.symbol)!.toFixed(2)}%` : "—"}</td>}
+                          {COLUMNS.map((m) => <td key={m.id} className={`whitespace-nowrap p-3 text-right tabular-nums ${visibility(m.id)}`}>{m.id === "market_cap" ? formatCap(r.metrics ? m.get(r.metrics) : null) : r.metrics ? displayMetric(m, r.metrics) : formatMetric(null, m.unit)}</td>)}
                         </tr>
                       ))}
                     </tbody>
@@ -231,7 +254,7 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
               )}
             </Card>
             <p className="mt-2 text-xs text-muted-foreground">
-              {kind === "index" ? "Constituents from NSE Indices; figures for the stocks we track, updated daily. " : "Sector as classified in our tracked universe. "}
+              {kind === "index" ? `Constituents${weightLine && weights ? ` and weights at ${fmtDate(weights.as_of)}` : ""} from NSE Indices; figures for the stocks we track, updated daily. ` : "Sector as classified in our tracked universe. "}
               Prices are end-of-day snapshots and refresh live on each stock's page. Not investment advice.
             </p>
           </section>

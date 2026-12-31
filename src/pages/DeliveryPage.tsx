@@ -136,7 +136,7 @@ export default function DeliveryPage() {
         </p>
       </Loaded>
       <Lookup live={live} />
-      <p className="mt-10 text-xs text-muted-foreground">Information only, not investment advice or a recommendation to buy or sell any security. See also <Link to="/markets/top-gainers" className="underline underline-offset-4 hover:text-secondary">market movers</Link> and <Link to="/bulk-block-deals" className="underline underline-offset-4 hover:text-secondary">bulk and block deals</Link>.</p>
+      <p className="mt-10 text-xs text-muted-foreground">Information only, not investment advice or a recommendation to buy or sell any security. See also <Link to="/markets/borrowing" className="underline underline-offset-4 hover:text-secondary">borrowed money and borrowed shares</Link>, <Link to="/markets/top-gainers" className="underline underline-offset-4 hover:text-secondary">market movers</Link> and <Link to="/bulk-block-deals" className="underline underline-offset-4 hover:text-secondary">bulk and block deals</Link>.</p>
     </DataPageShell>
   );
 }

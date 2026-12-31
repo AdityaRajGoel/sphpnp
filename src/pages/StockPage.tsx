@@ -50,6 +50,7 @@ import { useFilingFacts } from "@/hooks/useFilingFacts";
 import { hasCompanySection, useCompanyProfile } from "@/hooks/use-company-profile";
 import StockProvenance from "@/components/stock/StockProvenance";
 import SymbolSwitcher from "@/components/stock/SymbolSwitcher";
+import { US_DRUG_NAMES } from "../../supabase/functions/_shared/us-drugs";
 const BusinessSegments = lazy(() => import("@/components/stock/BusinessSegments"));
 const BoardGovernance = lazy(() => import("@/components/stock/BoardGovernance"));
 const SustainabilityFacts = lazy(() => import("@/components/stock/SustainabilityFacts"));
@@ -66,7 +67,10 @@ const IpoOrigin = lazy(() => import("@/components/stock/IpoOrigin"));
 const MoneyRaisedReports = lazy(() => import("@/components/stock/MoneyRaisedReports"));
 const HolderDetail = lazy(() => import("@/components/stock/HolderDetail"));
 const MarginFunding = lazy(() => import("@/components/stock/MarginFunding"));
+const ShareLending = lazy(() => import("@/components/stock/ShareLending"));
+const MarginRate = lazy(() => import("@/components/stock/MarginRate"));
 const ShareIssues = lazy(() => import("@/components/stock/ShareIssues"));
+const UsDrugRecords = lazy(() => import("@/components/stock/UsDrugRecords"));
 const RelatedPartyDeals = lazy(() => import("@/components/stock/RelatedPartyDeals"));
 const GroupCompanies = lazy(() => import("@/components/stock/GroupCompanies"));
 const NamedInFilings = lazy(() => import("@/components/stock/NamedInFilings"));
@@ -349,10 +353,12 @@ export default function StockPage() {
             )}
 
             {s.header && interactive && (
-              <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, margin funding, futures and options">
+              <MobileSection id="trading" title="Trading, delivery and F&O" summary="Daily price and delivery history, margin funding, share lending, futures and options">
                 <Suspense fallback={null}>
                   <ExchangeHistory symbol={s.header.symbol} />
                   <MarginFunding symbol={s.header.symbol} />
+                  <ShareLending symbol={s.header.symbol} />
+                  <MarginRate symbol={s.header.symbol} />
                   <BesideCommodity symbol={s.header.symbol} />
                   <StockFnO symbol={s.header.symbol} />
                 </Suspense>
@@ -488,6 +494,7 @@ export default function StockPage() {
             {s.header && interactive && <LegalWatch symbol={s.header.symbol} />}
             {s.header && <Suspense fallback={null}><MoneyRaisedReports symbol={s.header.symbol} /></Suspense>}
             {s.header && <Suspense fallback={null}><ShareIssues symbol={s.header.symbol} /></Suspense>}
+            {s.header && US_DRUG_NAMES[s.header.symbol] && <Suspense fallback={null}><UsDrugRecords symbol={s.header.symbol} /></Suspense>}
             {s.header && <SebiActionsList symbol={s.header.symbol} />}
             {st.profile?.screener && <CompanyDocuments documents={st.profile.screener.documents} />}
             </MobileSection>

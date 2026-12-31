@@ -2,7 +2,7 @@
 //
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
-//          | "constituents" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
+//          | "constituents" | "index_weights" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
 //          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "trusts" | "site_index"
 //          | "gift_nifty" | "daily_edition" | "macro_ingest", backfill?: true, since?: "YYYY-MM-DD", rows?: [...] }
 //
@@ -38,6 +38,8 @@ import { allPages } from "../_shared/paging.ts";
 import { parseLargeHolders, weekWindows } from "../_shared/large-holders.ts";
 import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
+import { isZip, parseIndexWeights, WEIGHT_FILES, weightUrls } from "../_shared/index-weights.ts";
+import { unzipFile } from "../_shared/unzip.ts";
 import { aroundSpot, contractInfoUrl, INDEX_UNDERLYINGS, isAfterClose, optionChainUrl, parseContractInfo, parseOptionChainV3, summariseChain } from "../_shared/option-chain.ts";
 
 const cors = {
@@ -544,6 +546,22 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
         await sleep(700);
       }
       return counts;
+    }
+    case "index_weights": {
+      for (const url of weightUrls(today)) {
+        const zip = await fetchBytes(url);
+        await sleep(700);
+        if (!isZip(zip)) continue;
+        // Both are read before either is stored, so the two always show the same month.
+        const parsed = await Promise.all(Object.entries(WEIGHT_FILES).map(async ([index, file]) => parseIndexWeights(await unzipFile(zip, file), index)));
+        const rows = parsed.flat();
+        const stored = await upsert(sb, "index_weights", rows, "index_name,symbol");
+        // A stock that left an index still carries an earlier month.
+        const { error } = await sb.from("index_weights").delete().lt("as_of", rows[0].as_of);
+        if (error) throw new Error(`index_weights: ${error.message}`);
+        return { as_of: rows[0].as_of, rows: stored };
+      }
+      throw new Error("index_weights: no file for the last three months");
     }
     case "surveillance": {
       // The ban list is published the evening before the trade date it applies to.

@@ -130,6 +130,8 @@ const GoldBondsPage = lazy(() => import("./pages/GoldBondsPage"));
 const CurrencyDerivativesPage = lazy(() => import("./pages/CurrencyDerivativesPage"));
 const FoVolatilityPage = lazy(() => import("./pages/FoVolatilityPage"));
 const DeliveryPage = lazy(() => import("./pages/DeliveryPage"));
+const BorrowingPage = lazy(() => import("./pages/BorrowingPage"));
+const UsDrugsPage = lazy(() => import("./pages/UsDrugsPage"));
 const GlobalMarketsPage = lazy(() => import("./pages/GlobalMarketsPage"));
 const MarketPage = lazy(() => import("./pages/MarketPage"));
 const MarketComparePage = lazy(() => import("./pages/MarketComparePage"));
@@ -311,6 +313,8 @@ const AnimatedRoutes = () => {
         <Route path="/markets/currency" element={<CurrencyDerivativesPage />} />
         <Route path="/markets/volatility" element={<FoVolatilityPage />} />
         <Route path="/markets/delivery" element={<DeliveryPage />} />
+        <Route path="/markets/borrowing" element={<BorrowingPage />} />
+        <Route path="/us-drug-approvals" element={<UsDrugsPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
         <Route path="/global-markets/compare" element={<MarketComparePage />} />
         <Route path="/global-markets/screener" element={<WorldScreenerPage />} />

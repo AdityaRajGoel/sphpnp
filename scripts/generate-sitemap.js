@@ -129,6 +129,8 @@ const urls = [
   { loc: '/markets/currency',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/volatility',  changefreq: 'daily',   priority: '0.7',  lastmod: today },
   { loc: '/markets/delivery',    changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/markets/borrowing',   changefreq: 'daily',   priority: '0.7',  lastmod: today },
+  { loc: '/us-drug-approvals',   changefreq: 'weekly',  priority: '0.7',  lastmod: today },
   { loc: '/global-markets',      changefreq: 'daily',   priority: '0.8',  lastmod: today },
   ...worldRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),
   ...worldMarketRoutes().map(route => ({ loc: route, changefreq: 'daily', priority: '0.7', lastmod: today })),

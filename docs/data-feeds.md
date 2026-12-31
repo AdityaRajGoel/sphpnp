@@ -229,9 +229,13 @@ about 200 issues, and a table still cut short says so and has no chart.
   name. On 29 Dec 2026: customers in 213 of 254 documents that have such a page, suppliers in 177 of 244.
 - **Staff:** `_shared/prospectus-staff.ts`, shown as "Who works there". The departments must add up to the printed
   total (192 of 235 documents), and "Total (Administration)" or "Total (A)" is one part, not the company.
-- **A second reader, by hand:** with `MINERU_PYTHON` set, `scripts/prospectus-mineru.py` reads the customer and
-  supplier pages the first reader could not take apart (18 more tables of 102). It needs MinerU and 2.7 GB of models, so
-  the nightly job does without. Every figure must also stand in the page's own text.
+- **A second reader:** `scripts/prospectus-mineru.py` reads the customer and supplier pages the first reader could not
+  take apart (18 more tables of 102, by hand on 28 Dec 2026), with MinerU. `.github/actions/mineru` sets it up in the nightly
+  job in about a minute; a document then takes 7 to 9 seconds, the slowest of five 97. Every figure must also stand in the
+  page's own text. When the setup fails the job goes on without it. By hand, set `MINERU_PYTHON`.
+- **Links that do not answer:** `www.bsesme.com` does not answer GitHub's machines, so its files are read from
+  `www.bseindia.com/corporates/download/`, which holds the same ones (`readableFrom`). When the exchange lists a document it
+  does not have (HTTP 404), the next is read and the missing one is asked for again the next night.
 - **Whose document it is:** the cover must name the company (`isAbout`). On 29 Dec 2026 NSE's list had Laser Power's
   final prospectus under Happy Steels, and the BSE link given for Cloud Interiors opened Milestone Gears'. The next
   document is tried instead; the wrong address goes into `wrong_urls` and `fetch-ipos` no longer links it.
@@ -294,9 +298,9 @@ parsers in `_shared/nse-filings.ts` and `_shared/nse-etf.ts`, migration `2026121
 **A price belongs to a session, not to its refresh time.** Rows are refreshed overnight and at weekends, so `updated_at` can name a day the market was shut. Use `priceSession()` in `src/lib/price-session.ts` for any date shown beside a price.
 
 Already ingested before this pass (no work needed): MWPL (`fo_mwpl`), OI spurts (`fo_oi_spurts`),
-most active by value (`market_snapshots`), index constituents, the event calendar (`corporate_calendar`).
-Not built: BSE bulk/block and SAST (no public JSON found; guessed endpoints fail), NSE index weights
-(`/api/equity-stockIndices` answers 404 from here), board meetings (duplicates `corporate_calendar`).
+most active by value (`market_snapshots`), index constituents, index weights of the Nifty 50 and Next 50
+(`index_weights`, monthly; the other indices' weights are PDFs locked against copying, so they are not read), the event calendar (`corporate_calendar`).
+Not built: BSE bulk/block and SAST (no public JSON found; guessed endpoints fail), board meetings (duplicates `corporate_calendar`).
 
 ## Economy feeds (11 Dec 2026)
 
@@ -411,8 +415,11 @@ the first day covered (`_shared/event-coverage.ts`) and says "since" that day un
 | Data | Written by | Shown on | Notes |
 |---|---|---|---|
 | `nse_shareholding_filings.detail` | `sync-nse-disclosures` | stock page, Shareholding | From the same XBRL as the pledge: number of shareholders, the public's shares by group, the foreign limit, and institutions and companies with 1% or more. PANs are never read; individuals and promoters are never named. The split is left out when its groups are over 0.1 points from the public total |
-| `nse_margin_funding`, `nse_margin_funding_totals` | `sync-nse-extras` | stock page, Trading | `mrg_trading_DDMMYY.zip`, a day behind, Rs lakh, 90 days kept. The newest file can be cut short for a while: it is refused and tried again |
+| `nse_margin_funding`, `nse_margin_funding_totals` | `sync-nse-extras` | stock page, Trading; `/markets/borrowing` | `mrg_trading_DDMMYY.zip`, a day behind, Rs lakh, 90 days kept. The newest file can be cut short for a while: it is refused and tried again |
+| `nse_share_lending` | `sync-nse-extras` | stock page, Trading; `/markets/borrowing` | `SLBM_BC_DDMMYYYY.DAT`, same evening, 90 days kept. No heading line; prices are the fee for one share until it goes back. Series with the same return day are added together. A line whose average fee falls outside its own high and low is left out |
+| `nse_margin_rates` | `sync-nse-extras` | stock page, Trading | `C_VAR1_DDMMYYYY_6.DAT`, the last of the day's six files, newest day only. Total = value at risk + extreme loss + extra |
 | `nse_share_issues` | `sync-nse-extras` | stock page, filings | Newest 100 QIP and 100 preferential issues a call. The amount is left out when it is over 2% from shares times price: about one preferential row in ten is mistyped |
+| `us_drug_records` | `sync-us-drugs` | stock page, filings (35 drug makers); `/us-drug-approvals` | openFDA (public domain, no key), five years, Tuesday and Friday. Companies are matched by the names in `_shared/us-drugs.ts`, kept by hand: add a subsidiary only when its parent names it in a filing. An unclassified recall has no number yet, so its event and product stand in |
 
 Apply the migrations of 31 Dec 2026 before the functions and before the site. Without the `detail` column the pledge read is skipped silently; without `sec_companies.pay` and `stakes` the company pages lose every section that comes from the SEC. To fill in history, call `sync-nse-extras` with `{"dataset":"margin","days":90}` until `marginRows` is 0, and with `{"dataset":"issues","from":"DD-MM-YYYY","to":"DD-MM-YYYY"}` for older preferential issues (the QIP list takes no dates).
 

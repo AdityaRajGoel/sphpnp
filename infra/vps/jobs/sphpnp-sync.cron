@@ -135,6 +135,10 @@ J=/opt/sphpnp/jobs/sync.sh
 # Shares bought with borrowed money (NSE's margin trading file, out the evening after the session) and new
 # shares sold to large investors (QIP and preferential issues).
 40 8,22 * * 1-6 deploy flock -n /tmp/sync-nse-extras.lock $J once sync-nse-extras '{}' 170
+# Weights in the Nifty 50 and Next 50 at the last month end, out a few days into the month.
+10 7 2-12 * *   deploy flock -n /tmp/sync-index-weights.lock $J once sync-market-data '{"dataset":"index_weights"}' 120
+# US drug approvals and recalls of Indian drug makers (openFDA, which adds recalls once a week).
+25 6 * * 2,5    deploy flock -n /tmp/sync-us-drugs.lock $J once sync-us-drugs '{}' 170
 
 # Insider trades for the whole market from one corporates-pit-gg call (3-day window, so a missed run heals);
 # the per-stock walk in the 02:00 pass alone took days to see a new filing.
