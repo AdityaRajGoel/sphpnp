@@ -86,3 +86,18 @@ export function isOrphanIpo(ipo: { status: IpoStatus; open_date: string | null; 
   return ipo.status !== "listed" && ipo.open_date === null && Date.parse(ipo.data_as_of) <= now - ORPHAN_AFTER_MS;
 }
 
+/** Long enough for a list that is down for a run or two, short enough to act before a postponed issue's first day. */
+const DROPPED_AFTER_MS = 30 * 3_600_000;
+/** No list has carried the issue for over a day. */
+export const isOffTheLists = (dataAsOf: string | null, now: Date = new Date()): boolean => dataAsOf !== null && now.getTime() - Date.parse(dataAsOf) > DROPPED_AFTER_MS;
+export type SeenIpo = { slug: string; open_date: string | null; data_as_of: string | null };
+
+/**
+ * Issues both lists stopped carrying before they were due to open. They were postponed or withdrawn,
+ * so their dates no longer stand: Utazzo Services, put off on 24 Dec 2026, went on to read "closed"
+ * and "lists on 4 January". One the exchange has on record (`onExchange`) did open, whatever the lists say.
+ */
+export function droppedBeforeOpening(stored: readonly SeenIpo[], seen: ReadonlySet<string>, onExchange: ReadonlySet<string>, now: Date = new Date()): string[] {
+  return stored.filter((ipo) => ipo.open_date && ipo.data_as_of && !seen.has(ipo.slug) && !onExchange.has(ipo.slug)
+    && isOffTheLists(ipo.data_as_of, now) && istDate(new Date(ipo.data_as_of)) < ipo.open_date).map((ipo) => ipo.slug);
+}

@@ -16,7 +16,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { detailDocuments, parseChittorgarhDetail, parseChittorgarhSubscription, subscriptionUrl, type IpoDetail, type IpoDocument, type IpoSubscription } from "../_shared/ipo-detail.ts";
 import { ipoNewsQuery, parseGoogleNewsRss, type NewsItem } from "../_shared/google-news.ts";
 import { CHITTORGARH_ISSUE_URL } from "../_shared/ipo-parse.ts";
-import { deriveIpoStatus, istDate } from "../_shared/ipo-status.ts";
+import { deriveIpoStatus, istDate, isOffTheLists } from "../_shared/ipo-status.ts";
 import { listingFigures, peerListings } from "../_shared/ipo-listing-day.ts";
 import type { DetailSection } from "../_shared/ipo-detail.ts";
 import { publishableSections } from "../_shared/ipo-publication.ts";
@@ -50,7 +50,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type Row = {
   id: string; slug: string; name: string; status: "upcoming" | "open" | "closed" | "listed";
-  detail_url: string | null; open_date: string | null; close_date: string | null; listing_date: string | null;
+  detail_url: string | null; data_as_of: string | null; open_date: string | null; close_date: string | null; listing_date: string | null;
   registrar: string | null; allotment_date: string | null;
   lot_size: number | null; price_band_min: number | null; price_band_max: number | null;
   details_fetched_at: string | null; details_attempted_at: string | null;
@@ -177,6 +177,8 @@ function updateFor(row: Row, detail: IpoDetail, source: string, now: string): Re
   } else {
     set("price_band_min", widerBand(row, f).price_band_min);
   }
+  // The page of an issue put off before it opened keeps the old dates, which sync-ipos has cleared.
+  if (row.status === "upcoming" && isOffTheLists(row.data_as_of)) return update;
   if (!row.open_date) set("open_date", f.open_date);
   if (!row.close_date) set("close_date", f.close_date);
   if (!row.listing_date) set("listing_date", f.listing_date);
@@ -195,7 +197,7 @@ Deno.serve(async (req) => {
   const apifyToken = Deno.env.get("APIFY_API_KEY") ?? null;
 
   const { data, error } = await supabase.from("ipos").select(
-    "id,slug,name,status,detail_url,open_date,close_date,listing_date,registrar,allotment_date,lot_size,price_band_min,price_band_max,details_fetched_at,details_attempted_at,subscription_as_of,news_fetched_at",
+    "id,slug,name,status,data_as_of,detail_url,open_date,close_date,listing_date,registrar,allotment_date,lot_size,price_band_min,price_band_max,details_fetched_at,details_attempted_at,subscription_as_of,news_fetched_at",
   ).not("detail_url", "is", null);
   if (error) return json({ error: error.message }, 500);
 

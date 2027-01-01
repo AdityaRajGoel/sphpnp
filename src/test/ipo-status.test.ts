@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deriveIpoStatus, istDate, advanceStatus, isOrphanIpo } from "../../supabase/functions/_shared/ipo-status";
+import { deriveIpoStatus, istDate, advanceStatus, droppedBeforeOpening, isOrphanIpo } from "../../supabase/functions/_shared/ipo-status";
 
 /*
  * An IPO's lifecycle is fixed by its calendar: it opens on open_date, stops
@@ -86,3 +86,18 @@ describe("isOrphanIpo", () => {
   });
 });
 
+
+describe("an issue put off before it opened", () => {
+  const now = new Date("2026-12-28T04:00:00Z");
+  const row = { slug: "utazzo-services", open_date: "2026-12-28", data_as_of: "2026-12-24T13:20:31Z" };
+  const dropped = (changes: Partial<typeof row>, seen: string[] = [], onExchange: string[] = []) => droppedBeforeOpening([{ ...row, ...changes }], new Set(seen), new Set(onExchange), now);
+  it("is found once no list has carried it for over a day", () => {
+    expect(dropped({})).toEqual(["utazzo-services"]);
+    expect(dropped({ data_as_of: "2026-12-27T13:20:00Z" })).toEqual([]);
+  });
+  it("is not one a list still carries, one the exchange has on record, or one last seen on or after its first day", () => {
+    expect(dropped({}, ["utazzo-services"])).toEqual([]);
+    expect(dropped({}, [], ["utazzo-services"])).toEqual([]);
+    expect(dropped({ open_date: "2026-12-24" })).toEqual([]);
+  });
+});

@@ -22,7 +22,7 @@ import {
   toCatalogueRow,
 } from "../_shared/ipo-parse.ts";
 import { reconcileIpos } from "../_shared/ipo-reconcile.ts";
-import { deriveIpoStatus, istDate } from "../_shared/ipo-status.ts";
+import { deriveIpoStatus, droppedBeforeOpening, istDate, type SeenIpo } from "../_shared/ipo-status.ts";
 import { adoptStoredIdentity, FILLABLE, planIpoMerges, preferFullName, resolveSlug, type IpoMerge, type StoredIpo } from "../_shared/ipo-identity.ts";
 import { sanitizeChittorgarhRows, sanitizeInvestorGainRows } from "../_shared/ipo-ingest.ts";
 import { errorText } from "../_shared/errors.ts";
@@ -147,6 +147,22 @@ async function applyMerge(supabase: Db, merge: IpoMerge): Promise<string | null>
 
   const { error: deleteErr } = await supabase.from("ipos").delete().eq("id", merge.fromId);
   return deleteErr ? `deleting duplicate: ${deleteErr.message}` : null;
+}
+
+/** Takes the dates off issues that were put off before they opened; a list that names one again brings them back. */
+async function clearDropped(supabase: Db, seen: ReadonlySet<string>): Promise<string[]> {
+  const [stored, exchange] = await Promise.all([
+    supabase.from("ipos").select("slug,open_date,data_as_of").eq("status", "upcoming").not("open_date", "is", null),
+    supabase.from("nse_ipos").select("ipo_slug").not("ipo_slug", "is", null).order("issue_start", { ascending: false }).limit(1000),
+  ]);
+  if (stored.error || exchange.error) throw new Error(`reading dropped IPOs failed: ${(stored.error ?? exchange.error)!.message}`);
+  const onExchange = new Set(((exchange.data ?? []) as { ipo_slug: string }[]).map((row) => row.ipo_slug));
+  const dropped = droppedBeforeOpening((stored.data ?? []) as SeenIpo[], seen, onExchange);
+  if (dropped.length === 0) return [];
+  const { error } = await supabase.from("ipos").update({ open_date: null, close_date: null, listing_date: null }).in("slug", dropped);
+  if (error) throw new Error(`clearing dropped IPOs failed: ${error.message}`);
+  console.log(`sync-ipos: dates cleared, no list carries them: ${dropped.join(", ")}`);
+  return dropped;
 }
 
 Deno.serve(async (req) => {
@@ -303,8 +319,12 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Only when both lists answered: one that is down says nothing about an issue.
+    const datesCleared = reports.every((r) => r.ok) ? await clearDropped(supabase, written) : [];
+
     return json({
       ok: true,
+      datesCleared,
       ipos: resolved.length,
       merged: merges.length - mergeFailures.length,
       mergeFailures,
