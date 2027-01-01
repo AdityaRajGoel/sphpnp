@@ -157,7 +157,7 @@ export default function EconomyPage() {
           </ul>
         </Loaded>
       </Section>
-      <p className="mt-8 text-xs text-muted-foreground">Rajat Finance reports published statistics only. See <Link to="/economy/rates" className="underline underline-offset-2">rates and currency</Link> for the rupee and US yields, <Link to="/economy/reserves" className="underline underline-offset-2">foreign exchange reserves</Link> for what the RBI holds, and the <Link to="/economy/calendar" className="underline underline-offset-2">release calendar</Link> for upcoming dates.</p>
+      <p className="mt-8 text-xs text-muted-foreground">Rajat Finance reports published statistics only. See <Link to="/economy/rates" className="underline underline-offset-2">rates and currency</Link> for the rupee and US yields, <Link to="/economy/reserves" className="underline underline-offset-2">foreign exchange reserves</Link> for what the RBI holds, <Link to="/economy/government" className="underline underline-offset-2">government finances</Link> for tax, spending and the deficit, and the <Link to="/economy/calendar" className="underline underline-offset-2">release calendar</Link> for upcoming dates.</p>
     </EconomyShell>
   );
 }

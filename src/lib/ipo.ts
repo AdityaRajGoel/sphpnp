@@ -55,6 +55,8 @@ export type Ipo = {
   latest_close?: number | null;
   latest_close_date?: string | null;
   gain_since_issue_pct?: number | null;
+  /** What one share of the IPO has become through splits and bonus shares; 1 when there were none. */
+  shares_since_issue?: number | null;
   nse_symbol?: string | null;
   source: string;
   source_url: string | null;

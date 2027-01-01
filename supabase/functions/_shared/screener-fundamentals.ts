@@ -5,6 +5,7 @@
 // supports is null, never estimated.
 //
 // Pure: no fetch, no Deno APIs. build-screener-fundamentals does the I/O.
+import { headlineRoe, meaningfulRoe } from "./headline-roe.ts";
 
 type Grid = { periods: string[]; period_ends: (string | null)[]; rows: { label: string; values: (number | null)[] }[] };
 type KeyMetrics = Record<string, Record<string, number | null>>;
@@ -89,8 +90,9 @@ export function summariseFundamentals(input: SummaryInput): FundamentalsSummary 
     const borrowings = valueAtLatest(balance, /^Borrowings?$/);
     return {
       source,
-      roe: roeHistory && roeHistory.length > 0 ? roeHistory[roeHistory.length - 1].roe : sr?.roe ?? null,
-      roce: lastValue(row(ratios, /^ROCE %$/)?.values) ?? sr?.roce ?? null,
+      roe: headlineRoe(roeHistory)?.roe ?? meaningfulRoe(sr?.roe),
+      // The latest year's own figure: an older one (70% from 2023 for Dish TV) is not this year's.
+      roce: valueAtLatest(ratios, /^ROCE %$/) ?? sr?.roce ?? null,
       // A bank's "Financing Margin %" is not an operating margin (HDFC Bank's
       // reads -17%) and would mislead in an OPM column, so banks have none.
       opm: quarters ? valueAtLatest(quarters, /^OPM %$/) : null,
@@ -114,7 +116,7 @@ export function summariseFundamentals(input: SummaryInput): FundamentalsSummary 
     .filter((v): v is number => v !== null);
   return {
     source,
-    roe: lastValue(row(balance, /^Return on equity/)?.values),
+    roe: meaningfulRoe(lastValue(row(balance, /^Return on equity/)?.values)),
     roce: lastValue(row(balance, /^Return on capital/)?.values),
     opm: revenue !== null && revenue > 0 && operating !== null ? (operating / revenue) * 100 : null,
     sales_growth_yoy: quarters ? yoyGrowth(quarters, "Revenue") : null,

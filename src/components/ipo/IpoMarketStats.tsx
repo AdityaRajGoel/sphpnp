@@ -5,6 +5,7 @@ import AnimatedNumber from "@/components/ui/animated-number";
 import { formatSubscription, type Ipo } from "@/lib/ipo";
 import { formatCrore } from "@/lib/fundamentals";
 import { signedPercent } from "@/lib/format-market";
+import { listedInYear } from "@/lib/ipo-statistics";
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const signed = (v: number | null, digits = 1) => (v === null ? "—" : signedPercent(v, digits));
@@ -16,7 +17,8 @@ export type IpoStats = {
   upcoming: number;
   /** Mean total subscription of issues open or closed and awaiting listing. */
   avgLiveSubscription: number | null;
-  listedThisYear: Ipo[];
+  /** Listings of the past twelve months: a calendar year would start empty every January. */
+  listedLately: Ipo[];
   /** Of those, how many carry a recorded listing gain. */
   withGain: number;
   avgListingGain: number | null;
@@ -29,11 +31,10 @@ export type IpoStats = {
 
 /** Everything the strip shows, from the catalogue alone. `today` is an ISO date. */
 export function ipoStats(ipos: Ipo[], today: string): IpoStats {
-  const year = today.slice(0, 4);
   const open = ipos.filter((i) => i.status === "open");
   // Counted by listing date alone: the catalogue records a listing gain for few
   // issues, and a count that required one would report no listings at all.
-  const listed = ipos.filter((i) => i.status === "listed" && !!i.listing_date?.startsWith(year));
+  const listed = listedInYear(ipos, today);
   const withGain = listed.filter((i) => i.listing_gain_pct !== null);
   const soon = new Date(Date.parse(`${today}T00:00:00Z`) + 2 * 86_400_000).toISOString().slice(0, 10);
   const byGain = [...withGain].sort((a, b) => b.listing_gain_pct! - a.listing_gain_pct!);
@@ -43,7 +44,7 @@ export function ipoStats(ipos: Ipo[], today: string): IpoStats {
     upcoming: ipos.filter((i) => i.status === "upcoming").length,
     // Replaces the average open-issue GMP, which is no longer published (SEBI PR 75/2026).
     avgLiveSubscription: mean(ipos.filter((i) => (i.status === "open" || i.status === "closed") && i.subscription_total !== null).map((i) => i.subscription_total!)),
-    listedThisYear: listed,
+    listedLately: listed,
     withGain: withGain.length,
     avgListingGain: mean(withGain.map((i) => i.listing_gain_pct!)),
     positiveListings: withGain.filter((i) => i.listing_gain_pct! > 0).length,
@@ -55,8 +56,8 @@ export function ipoStats(ipos: Ipo[], today: string): IpoStats {
 }
 
 /**
- * The IPO market at a glance: what is open and closing, how this year's
- * listings have done, and where demand is heaviest - above the calendar.
+ * The IPO market at a glance: what is open and closing, how the past
+ * year's listings have done, and where demand is heaviest - above the calendar.
  */
 export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: string }) {
   const s = useMemo(() => ipoStats(ipos, today), [ipos, today]);
@@ -65,7 +66,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
 
   return (
     <section aria-labelledby="ipo-market" className="mb-10">
-      <h2 id="ipo-market" className="text-h3 mb-4">IPO market this year</h2>
+      <h2 id="ipo-market" className="text-h3 mb-4">The IPO market over 12 months</h2>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Open now</div>
@@ -78,14 +79,14 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           <div className="text-xs text-muted-foreground">open, or closed and awaiting listing</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Average listing gain, {today.slice(0, 4)}</div>
+          <div className="text-xs text-muted-foreground">Average listing gain, 12 months</div>
           <AnimatedNumber value={s.avgListingGain} format={(v) => signed(v)} className={`mt-1 block text-2xl font-bold sm:text-3xl ${tone(s.avgListingGain)}`} />
           <div className="text-xs text-muted-foreground">
-            {s.listedThisYear.length} listings · {hitRate === null ? "listing prices not yet recorded" : `${hitRate.toFixed(0)}% of ${s.withGain} listed above issue`}
+            {s.listedLately.length} listings · {hitRate === null ? "listing prices not yet recorded" : `${hitRate.toFixed(0)}% of ${s.withGain} listed above issue`}
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Raised by this year's listings</div>
+          <div className="text-xs text-muted-foreground">Raised by those listings</div>
           <div className="mt-1 text-2xl font-bold tabular-nums sm:whitespace-nowrap sm:text-3xl">{s.raisedCr <= 0 ? "—" : formatCrore(s.raisedCr)}</div>
           <div className="text-xs text-muted-foreground">where issue size is known</div>
         </Card>
@@ -120,7 +121,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
         </Card>
         <Card className="p-4">
           <h3 className="text-sm font-semibold mb-2">Best and worst listings</h3>
-          {!s.best ? <p className="text-sm text-muted-foreground">No listings with a recorded listing price this year.</p> : (
+          {!s.best ? <p className="text-sm text-muted-foreground">No listings with a recorded listing price yet.</p> : (
             <ul className="space-y-1.5">
               {[s.best, s.worst].filter((i): i is Ipo => i !== null).map((i) => (
                 <li key={i.id} className="relative flex items-baseline justify-between gap-2 py-0.5 text-sm">
@@ -132,7 +133,7 @@ export default function IpoMarketStats({ ipos, today }: { ipos: Ipo[]; today: st
           )}
         </Card>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Listing gain is the listing-day price against the issue price. Past listings do not indicate future ones. Not investment advice.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Listing gain is the listing-day price against the issue price. Past listings do not indicate future ones. Not investment advice. <Link to="/ipo-statistics" className="underline underline-offset-2 hover:text-secondary">IPO statistics by month, demand and lead manager</Link></p>
     </section>
   );
 }

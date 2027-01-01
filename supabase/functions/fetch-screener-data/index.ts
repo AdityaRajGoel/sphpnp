@@ -442,19 +442,21 @@ async function loadIndexUniverse(sb: ReturnType<typeof createClient>): Promise<U
   return NSE_SYMBOLS;
 }
 
-/** P/E on consolidated earnings at the last close, by symbol. Empty on a failed read: Yahoo's then stands. */
-async function loadConsolidatedPe(sb: ReturnType<typeof createClient>): Promise<Map<string, number>> {
+type KnownFigures = { pe: number | null; marketCap: number | null };
+
+/** P/E on consolidated earnings and the market cap at the last close, by symbol. Empty on a failed read: Yahoo's then stand. */
+async function loadKnownFigures(sb: ReturnType<typeof createClient>): Promise<Map<string, KnownFigures>> {
   try {
-    const rows = await allPages<{ symbol: string; pe: number | null }>((from, to) =>
-      sb.from("stock_lite_metrics").select("symbol,pe").gt("pe", 0).order("symbol").range(from, to));
-    return new Map(rows.map((r) => [r.symbol, Number(r.pe)]));
+    const rows = await allPages<{ symbol: string; pe: number | null; market_cap_cr: number | null }>((from, to) =>
+      sb.from("stock_lite_metrics").select("symbol,pe,market_cap_cr").gt("market_cap_cr", 0).order("symbol").range(from, to));
+    return new Map(rows.map((r) => [r.symbol, { pe: r.pe === null ? null : Number(r.pe), marketCap: Number(r.market_cap_cr) }]));
   } catch (e) {
-    console.error("consolidated P/E read failed:", (e as Error).message);
+    console.error("P/E and market cap read failed:", (e as Error).message);
     return new Map();
   }
 }
 
-async function processBatch(stocks: UniverseStock[], crumb: string, cookie: string, peBySymbol: Map<string, number>, batchSize = 15, delayMs = 400) {
+async function processBatch(stocks: UniverseStock[], crumb: string, cookie: string, known: Map<string, KnownFigures>, batchSize = 15, delayMs = 400) {
   const results: any[] = [];
   for (let i = 0; i < stocks.length; i += batchSize) {
     const batch = stocks.slice(i, i + batchSize);
@@ -464,7 +466,14 @@ async function processBatch(stocks: UniverseStock[], crumb: string, cookie: stri
     for (const stock of batch) {
       const q = quoteMap.get(stock.yahoo);
       if (q && isStaleQuote(q, Date.now())) console.warn(`[stale-quote] ${stock.symbol}: last traded over a week ago; not written`);
-      else if (q) results.push(buildStockRow(stock, q, peBySymbol.get(stock.symbol) ?? null));
+      else if (q) {
+        const figures = known.get(stock.symbol);
+        const row = buildStockRow(stock, q, figures?.pe ?? null, figures?.marketCap ?? null);
+        // Without a price the row would only look fresh, and the exchange's close would never fill it:
+        // Bagmane REIT stood at Rs 0 that way until 1 Jan 2027.
+        if (row.price === undefined) console.warn(`[no-price] ${stock.symbol}: not written`);
+        else results.push(row);
+      }
     }
 
     if (i + batchSize < stocks.length) {
@@ -496,7 +505,7 @@ async function fillFromExchange(sb: ReturnType<typeof createClient>, universe: U
     .from("screener_stocks")
     .select("symbol")
     .in("symbol", universe.map((s) => s.symbol))
-    .lt("updated_at", cutoff);
+    .or(`updated_at.lt.${cutoff},price.lte.0`);
   if (staleErr || !stale?.length) return;
 
   const { data: latest } = await sb.from("eq_eod").select("trade_date").order("trade_date", { ascending: false }).limit(1);
@@ -516,7 +525,10 @@ async function fillFromExchange(sb: ReturnType<typeof createClient>, universe: U
     const held = bySymbol.get(bar.symbol);
     if (!held || (held.exchange !== "NSE" && bar.exchange === "NSE")) bySymbol.set(bar.symbol, bar);
   }
-  const rows = [...bySymbol.values()].flatMap(({ exchange: _exchange, ...bar }) => exchangeCloseRow(bar) ?? []);
+  const { data: visits, error: visitsErr } = await sb.from("stock_profiles").select("symbol,screener_market_cap,screener_price").in("symbol", [...bySymbol.keys()]);
+  if (visitsErr) console.error("exchange fallback: market cap read failed:", visitsErr.message);
+  const visitOf = new Map((visits ?? []).map((v: { symbol: string; screener_market_cap: number | null; screener_price: number | null }) => [v.symbol, { market_cap: v.screener_market_cap, price: v.screener_price }]));
+  const rows = [...bySymbol.values()].flatMap(({ exchange: _exchange, ...bar }) => exchangeCloseRow(bar, visitOf.get(bar.symbol) ?? null) ?? []);
   // UPDATE, not upsert: these rows exist, and an upsert's insert half fails the
   // NOT NULL name/sector columns a partial quote does not carry.
   const filled: string[] = [];
@@ -539,7 +551,7 @@ async function refreshFromYahoo(sb: ReturnType<typeof createClient>): Promise<vo
   const { crumb, cookie } = await getYahooCrumb();
   // 20 a call: Yahoo's v7 quote takes a list, and at 5 a call ~505 stocks
   // took ~80s of the function's 150s.
-  const stockData = await processBatch(universe, crumb, cookie, await loadConsolidatedPe(sb), 20, 400);
+  const stockData = await processBatch(universe, crumb, cookie, await loadKnownFigures(sb), 20, 400);
   console.log(`Got data for ${stockData.length} stocks`);
 
   if (stockData.length > 0) {

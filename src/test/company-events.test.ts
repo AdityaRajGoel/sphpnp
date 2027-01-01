@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseCompanyEvent, parseEventList } from "../../supabase/functions/_shared/company-events";
-import { eventKey, partyName, rupees, timeText } from "../../supabase/functions/_shared/company-event-text";
+import { dealRupees, eventKey, partyName, rupees, targetFigures, timeText } from "../../supabase/functions/_shared/company-event-text";
 
 /** Real NSE filings from 2026, cut to their facts. */
 const event = (name: string) => parseCompanyEvent(readFileSync(resolve(__dirname, `fixtures/filings/events/${name}.xml`), "utf8"))!;
@@ -33,6 +33,47 @@ describe("rupees", () => {
     expect(rupees(1_000_000_000, "Rs. 10 crore")).toBeNull();
     expect(rupees(5.09e16, null)).toBeNull();
     expect(rupees(0, "Aggregate consideration of INR 8,932 million")).toBe(8_932_000_000);
+  });
+});
+
+/** Forms on deals and new companies take the amount in crore; five companies typed plain rupees into that box (1 Jan 2027). */
+describe("rupees typed into a box marked crore", () => {
+  const CRORE = 1e7;
+  it("takes the rupee figure the text gives", () => {
+    expect(dealRupees(100_000 * CRORE, "Subscription to shares", "Paid-up share capital of Rs. 1,00,000/- (Rupees One Lakh only ) divided into 10,000 equity shares of Rs. 10/- each")).toBe(100_000);
+    expect(dealRupees(100_000 * CRORE, "subscription", "with paid up share capital of Rs. 100000 (10000 equity shares of 10 each)")).toBe(100_000);
+  });
+  it("leaves out a round figure too large to believe that no text confirms", () => {
+    expect(dealRupees(450_000 * CRORE, "Cash")).toBeNull();
+    expect(dealRupees(25_000 * CRORE, "Cash consideration")).toBeNull();
+    expect(dealRupees(338_950 * CRORE, "Subscription to share capital not exceeding CAD 5,000")).toBeNull();
+  });
+  it("keeps a large deal the text confirms, or that is stated to the lakh", () => {
+    expect(dealRupees(16_300 * CRORE, "Aggregate consideration of INR 16,300 Crores (Indian Rupees Sixteen Thousand Three Hundred Crores Only).")).toBe(16_300 * CRORE);
+    expect(dealRupees(363_866_100_000, "Paid in cash to shareholders who have tendered shares in Tender Offer")).toBe(363_866_100_000);
+    expect(dealRupees(800 * CRORE, "Cash consideration")).toBe(800 * CRORE);
+  });
+  it("is not put off by a price per share beside the deal", () => {
+    expect(dealRupees(483.91 * CRORE, "Rs. 38.55 per share aggregating to Rs. 483.91 Cr.")).toBe(483.91 * CRORE);
+    expect(dealRupees(25 * CRORE, "Cash consideration", "₹25 crore, representing subscription money to acquire 2,50,00,000 equity shares of ₹10 each.")).toBe(25 * CRORE);
+  });
+  it("leaves out a figure whose words say another amount", () => {
+    expect(dealRupees(3_995 * CRORE, "consideration of INR 39,95,00,00,000/- (Indian Rupees Thirty-Nine Crore Ninety-Five Lakh Only).")).toBeNull();
+    expect(dealRupees(460 * CRORE, "INR 460,00,00,000 (Indian Rupees Four Hundred Sixty Crores only)")).toBe(460 * CRORE);
+  });
+});
+
+describe("accounts of a company being bought", () => {
+  const cr = (n: number) => n * 1e7;
+  it("drops figures that cannot belong to one company", () => {
+    expect(targetFigures(cr(45_808), cr(-837_754), cr(7)).target_profit).toBeNull();
+    expect(targetFigures(null, null, cr(100_000)).target_net_worth).toBeNull();
+    expect(targetFigures(0, cr(-90_000), cr(10_000)).target_net_worth).toBeNull();
+  });
+  it("keeps a large bank's and a small company's", () => {
+    expect(targetFigures(cr(709_617), cr(85_168), cr(472_895)).target_turnover).toBe(cr(709_617));
+    expect(targetFigures(cr(142_471), cr(2_483), cr(29_910)).target_net_worth).toBe(cr(29_910));
+    expect(targetFigures(cr(12), cr(-40), 0)).toEqual({ target_turnover: cr(12), target_profit: cr(-40), target_net_worth: null });
   });
 });
 

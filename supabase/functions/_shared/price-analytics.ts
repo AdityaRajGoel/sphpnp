@@ -336,7 +336,7 @@ export type CorporateAction = { ex_date: string; action_type?: string | null; de
  * for them. Everything else that cannot be parsed into a ratio is treated as a
  * gap in what we can correct for, and refuses the symbol.
  */
-const NO_PRICE_EFFECT = /dividend|meeting|agm|buy\s*-?\s*back/i;
+export const NO_PRICE_EFFECT = /dividend|meeting|agm|buy\s*-?\s*back/i;
 
 /**
  * Post-action shares per pre-action share, or null when the description is not

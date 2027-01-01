@@ -18,18 +18,28 @@ export function siteUrl(url: string, api: string, host: string): string | null {
   return CARRIED.test(path) ? path : null;
 }
 
-/** The API answers in JSON, so a web page with one of these codes did not come from it. */
-const isNotLetThrough = (answer: Response): boolean =>
-  NOT_LET_THROUGH.includes(answer.status) && (answer.headers.get("content-type") ?? "").startsWith("text/html");
+/** The API answers in JSON, so an error that is a web page did not come from it. */
+const isErrorPage = (answer: Response): boolean => !answer.ok && (answer.headers.get("content-type") ?? "").startsWith("text/html");
+const isNotLetThrough = (answer: Response): boolean => NOT_LET_THROUGH.includes(answer.status) && isErrorPage(answer);
+
+const TOO_MANY = 429;
+/** Pages show the message of a failed call, and the web server's is a page of HTML. */
+function readable(answer: Response): Response {
+  if (!isErrorPage(answer)) return answer;
+  const message = answer.status === TOO_MANY
+    ? "Too many requests came from your connection at once. Please wait a minute and load the page again."
+    : "The data service did not answer. Please try again in a few minutes.";
+  return new Response(JSON.stringify({ message }), { status: answer.status, statusText: answer.statusText, headers: { "Content-Type": "application/json" } });
+}
 
 export function siteFetchFor(api: string, host: string, send: Send = (input, init) => fetch(input, init)): Send {
   let isOpen = true;
   return async (input, init) => {
     const own = isOpen ? siteUrl(String(input), api, host) : null;
-    if (!own) return send(input, init);
+    if (!own) return readable(await send(input, init));
     const answer = await send(own, init);
-    if (!isNotLetThrough(answer)) return answer;
+    if (!isNotLetThrough(answer)) return readable(answer);
     isOpen = false;
-    return send(input, init);
+    return readable(await send(input, init));
   };
 }

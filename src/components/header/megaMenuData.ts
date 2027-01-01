@@ -293,7 +293,7 @@ const pathOf = (href: string) => href.split("#")[0];
 
 // Deep pages that belong to a section without being listed in its menu.
 const SECTION_PREFIXES: Record<string, string[]> = {
-  IPO: ["/ipo"],
+  IPO: ["/ipo", "/ipo-statistics"],
   Markets: ["/stock/", "/indices", "/sectors/", "/ipo-pipeline", "/markets/", "/commodities", "/fii-dii-data", "/mutual-funds", "/etfs", "/bonds", "/reits", "/nps", "/directors", "/themes", "/daily", "/large-holders", "/credit-ratings", "/insider-trades", "/connections", "/calendar"],
   Global: ["/global-markets"],
   Learn: ["/learn"],

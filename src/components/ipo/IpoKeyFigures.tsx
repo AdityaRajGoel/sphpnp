@@ -55,7 +55,9 @@ function latestPriceNote(ipo: Ipo): string | undefined {
   const price = formatRupees(ipo.latest_close, 2);
   const kind = ipo.nse_symbol ? "close" : "last traded";
   const on = ipo.latest_close_date ? `, ${shortDate(ipo.latest_close_date)}` : "";
-  return `${price} ${kind}${on}`;
+  // After a bonus or a split the price alone looks like a loss: an IPO share is then several shares.
+  const became = (ipo.shares_since_issue ?? 1) === 1 ? "" : `; one IPO share is now ${ipo.shares_since_issue!.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  return `${price} ${kind}${on}${became}`;
 }
 
 /**

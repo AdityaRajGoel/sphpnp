@@ -13,7 +13,7 @@ import TabRow, { type Tab } from "@/components/TabRow";
 export type FaqEntry = { q: string; a: string };
 /** India's economy, page by page. */
 export const ECONOMY_TABS: Tab[] = [
-  { label: "Overview", href: "/economy" }, { label: "Growth", href: "/economy/growth" }, { label: "Inflation", href: "/economy/inflation" }, { label: "Industry", href: "/economy/industry" }, { label: "Jobs", href: "/economy/jobs" },
+  { label: "Overview", href: "/economy" }, { label: "Growth", href: "/economy/growth" }, { label: "Inflation", href: "/economy/inflation" }, { label: "Industry", href: "/economy/industry" }, { label: "Jobs", href: "/economy/jobs" }, { label: "Government", href: "/economy/government" },
   { label: "Rates and rupee", href: "/economy/rates" }, { label: "Forex reserves", href: "/economy/reserves" }, { label: "Release calendar", href: "/economy/calendar" },
 ];
 type Crumb = { name: string; url?: string };

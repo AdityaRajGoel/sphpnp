@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readJsonObject } from "../_shared/request-body.ts";
 import { deriveIpoStatus, isOrphanIpo, istDate } from "../_shared/ipo-status.ts";
-import { listingFigures, performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink, withoutLatestClose } from "../_shared/ipo-listing.ts";
+import { listingFigures, performanceBySlug, type EodBar, type ListingPerformance, type NseIpoLink, type ShareAction, withoutLatestClose } from "../_shared/ipo-listing.ts";
 import { listingFields, type ListingFigures } from "../_shared/ipo-listing-day.ts";
 
 const cors = {
@@ -90,6 +90,16 @@ async function listingBars(supabase: ReturnType<typeof client>, slugs: string[])
   return (data ?? []) as EodBar[];
 }
 
+/** Splits, bonus shares and the like since the oldest listing: without them a share that became six looks like a loss. */
+async function shareActions(supabase: ReturnType<typeof client>, links: NseIpoLink[]): Promise<ShareAction[]> {
+  const since = links.flatMap((l) => l.listing_date ?? []).sort()[0];
+  if (!since) return [];
+  const { data, error } = await supabase.from("fundamentals_corporate_actions").select("symbol,ex_date,action_type,description")
+    .in("symbol", links.map((l) => l.symbol)).gte("ex_date", since).order("ex_date", { ascending: false }).limit(1000);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ShareAction[];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...cors, "Content-Type": "application/json" } });
@@ -112,7 +122,9 @@ Deno.serve(async (req) => {
     if (needsListing.length > 0) {
       try {
         const { data: links } = await supabase.from("nse_ipos").select("symbol,ipo_slug,issue_price,listing_date").in("ipo_slug", needsListing);
-        performance = performanceBySlug((links ?? []) as NseIpoLink[], await listingBars(supabase, needsListing));
+        const linked = (links ?? []) as NseIpoLink[];
+        const [bars, actions] = await Promise.all([listingBars(supabase, needsListing), shareActions(supabase, linked)]);
+        performance = performanceBySlug(linked, bars, actions);
       } catch (e) {
         pricesRead = false;
         console.error("listing performance skipped:", e instanceof Error ? e.message : e);

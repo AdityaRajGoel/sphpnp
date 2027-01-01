@@ -75,6 +75,7 @@ const CalculatorsHubPage = lazy(() => import("./pages/calculators/CalculatorsHub
 const LumpsumCalculatorPage = lazy(() => import("./pages/calculators/LumpsumCalculatorPage"));
 const StepUpSipCalculatorPage = lazy(() => import("./pages/calculators/StepUpSipCalculatorPage"));
 const MarketActivityPage = lazy(() => import("./pages/MarketActivityPage"));
+const IndustriesPage = lazy(() => import("./pages/IndustriesPage"));
 const ReturnsByYearPage = lazy(() => import("./pages/ReturnsByYearPage"));
 const PastValueCalculatorPage = lazy(() => import("./pages/PastValueCalculatorPage"));
 const SwpCalculatorPage = lazy(() => import("./pages/calculators/SwpCalculatorPage"));
@@ -89,6 +90,7 @@ const TaxSavingInvestmentsPage = lazy(() => import("./pages/calculators/TaxSavin
 const StockPage = lazy(() => import("./pages/StockPage"));
 const IpoPage = lazy(() => import("./pages/IpoPage"));
 const IpoDetailPage = lazy(() => import("./pages/IpoDetailPage"));
+const IpoStatisticsPage = lazy(() => import("./pages/IpoStatisticsPage"));
 const IpoPipelinePage = lazy(() => import("./pages/IpoPipelinePage"));
 const MarketListPage = lazy(() => import("./pages/MarketListPage"));
 const MarketListsHubPage = lazy(() => import("./pages/MarketListsHubPage"));
@@ -165,6 +167,7 @@ const IndiaGrowthPage = lazy(() => import("./pages/IndiaGrowthPage"));
 const IndiaInflationPage = lazy(() => import("./pages/IndiaInflationPage"));
 const IndiaIndustryPage = lazy(() => import("./pages/IndiaIndustryPage"));
 const IndiaJobsPage = lazy(() => import("./pages/IndiaJobsPage"));
+const GovernmentFinancesPage = lazy(() => import("./pages/GovernmentFinancesPage"));
 const MandiPricesPage = lazy(() => import("./pages/MandiPricesPage"));
 const MutualFundsPage = lazy(() => import("./pages/MutualFundsPage"));
 const MutualFundPage = lazy(() => import("./pages/MutualFundPage"));
@@ -299,6 +302,7 @@ const AnimatedRoutes = () => {
         <Route path="/economy/inflation" element={<IndiaInflationPage />} />
         <Route path="/economy/industry" element={<IndiaIndustryPage />} />
         <Route path="/economy/jobs" element={<IndiaJobsPage />} />
+        <Route path="/economy/government" element={<GovernmentFinancesPage />} />
         <Route path="/commodities/mandi-prices" element={<MandiPricesPage />} />
         <Route path="/regulatory-updates" element={<RegulatoryUpdatesPage />} />
         <Route path="/updates" element={<UpdatesPage />} />
@@ -317,6 +321,7 @@ const AnimatedRoutes = () => {
         <Route path="/markets/delivery" element={<DeliveryPage />} />
         <Route path="/markets/borrowing" element={<BorrowingPage />} />
         <Route path="/markets/activity" element={<MarketActivityPage />} />
+        <Route path="/markets/industries" element={<IndustriesPage />} />
         <Route path="/markets/returns-by-year" element={<ReturnsByYearPage />} />
         <Route path="/us-drug-approvals" element={<UsDrugsPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />
@@ -398,6 +403,7 @@ const AnimatedRoutes = () => {
         <Route path="/stock/:symbol" element={<StockPage />} />
         <Route path="/ipo" element={<IpoPage />} />
         <Route path="/ipo/:slug" element={<IpoDetailPage />} />
+        <Route path="/ipo-statistics" element={<IpoStatisticsPage />} />
         <Route path="/ipo-pipeline" element={<IpoPipelinePage />} />
         <Route path="/indices" element={<MarketListsHubPage />} />
         <Route path="/indices/:slug" element={<MarketListPage kind="index" />} />

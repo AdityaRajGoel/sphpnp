@@ -102,6 +102,14 @@ export function ipoEntries(ipos: readonly IpoDates[], from: string, to: string):
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export type LockIn = { slug: string; name: string; issue_size_crore: number | null; half_free_on: string | null; rest_free_on: string | null };
+
+/** Anchor investors buy before an IPO opens and must hold: half their shares for 30 days, the rest for 90. */
+export function lockInEntries(rows: readonly LockIn[], from: string, to: string): Entry[] {
+  return rows.flatMap((r) => ([["half", r.half_free_on, "Lock-in ends for half of the anchor investors' shares"], ["rest", r.rest_free_on, "Lock-in ends for the rest of the anchor investors' shares"]] as const)
+    .flatMap(([part, date, text]) => (inWindow(date, from, to) ? [{ ...plainEntry, id: `lockin|${r.slug}|${part}`, date, kind: "ipos" as const, name: r.name, text, rank: r.issue_size_crore, href: `/ipo/${encodeURIComponent(r.slug)}` }] : [])));
+}
+
 export type MaturingBond = { symbol: string; kind: "government" | "state" | "treasury_bill"; issuer: string; coupon: number | null; matures_on: string };
 
 export function bondEntries(bonds: readonly MaturingBond[], from: string, to: string): Entry[] {

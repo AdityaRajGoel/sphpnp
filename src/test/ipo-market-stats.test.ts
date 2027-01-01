@@ -25,13 +25,17 @@ describe("ipoStats", () => {
     const s = ipoStats([
       ipo({ slug: "a", listing_date: "2026-07-21", issue_size_crore: 126 }),
       ipo({ slug: "b", listing_date: "2026-08-01", issue_size_crore: 450 }),
-      ipo({ slug: "c", listing_date: "2025-12-01", issue_size_crore: 999 }),
+      ipo({ slug: "c", listing_date: "2025-09-14", issue_size_crore: 999 }),
     ], today);
-    expect(s.listedThisYear).toHaveLength(2);
+    expect(s.listedLately).toHaveLength(2);
     expect(s.raisedCr).toBe(576);
     expect(s.withGain).toBe(0);
     expect(s.avgListingGain).toBeNull();
     expect(s.best).toBeNull();
+  });
+
+  it("still has a year of listings on the first day of January", () => {
+    expect(ipoStats([ipo({ slug: "a", listing_date: "2026-12-30", issue_size_crore: 126 })], "2027-01-01").listedLately).toHaveLength(1);
   });
 
   it("averages and ranks only the gains that exist", () => {

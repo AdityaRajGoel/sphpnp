@@ -2,8 +2,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getIpos } from "@/lib/ipo";
 import {
-  WINDOW, actionEntries, bondEntries, companyEntries, economyEntries, expiryEntries, holidayEntries, ipoEntries, mcxEntries, worldEntries,
-  type ActionRow, type Entry, type MaturingBond, type PayoutDate,
+  WINDOW, actionEntries, bondEntries, companyEntries, economyEntries, expiryEntries, holidayEntries, ipoEntries, lockInEntries, mcxEntries, worldEntries,
+  type ActionRow, type Entry, type LockIn, type MaturingBond, type PayoutDate,
 } from "@/lib/market-calendar";
 import { addDays } from "@/lib/results-calendar";
 import { resultsBetween } from "@/lib/world-stocks";
@@ -16,7 +16,7 @@ const table = (name: string) => supabase.from(name as never) as Query;
 
 /** `asOf` is the newest day any row of the source was read or dated; null when the table carries none. */
 type Read = { entries: Entry[]; asOf: string | null };
-export type SourceId = "meetings" | "actions" | "ipos" | "bonds" | "mcx" | "world";
+export type SourceId = "meetings" | "actions" | "ipos" | "lockIns" | "bonds" | "mcx" | "world";
 export type CalendarData = { entries: Entry[]; asOf: Partial<Record<SourceId, string>>; failed: SourceId[] };
 
 const newest = (days: (string | null | undefined)[]): string | null => days.reduce<string | null>((max, d) => (d && (!max || d > max) ? d.slice(0, 10) : max), null);
@@ -44,6 +44,13 @@ async function ipos(from: string, to: string): Promise<Read> {
   return { entries, asOf: newest(all.filter((i) => shown.has(`/ipo/${encodeURIComponent(i.slug)}`)).map((i) => i.data_as_of)) };
 }
 
+/** From the last 120 days of IPOs: a few dozen rows. */
+async function lockIns(from: string, to: string): Promise<Read> {
+  const rows = await allPages<LockIn & { data_as_of: string | null }>((a, b) =>
+    table("ipo_lock_ins").select("slug,name,issue_size_crore,half_free_on,rest_free_on,data_as_of").order("slug").range(a, b) as unknown as Page<LockIn & { data_as_of: string | null }>);
+  return { entries: lockInEntries(rows, from, to), asOf: newest(rows.map((r) => r.data_as_of)) };
+}
+
 async function bonds(from: string, to: string): Promise<Read> {
   const rows = await allPages<MaturingBond & { updated_at: string }>((a, b) =>
     table("nse_bonds").select("symbol,kind,issuer,coupon,matures_on,updated_at").in("kind", ["government", "state", "treasury_bill"])
@@ -62,7 +69,7 @@ async function world(from: string, to: string): Promise<Read> {
   return { entries: worldEntries(rows, from, to), asOf: newest(rows.map((r) => r.as_of)) };
 }
 
-const READS: Record<SourceId, (from: string, to: string) => Promise<Read>> = { meetings, actions, ipos, bonds, mcx, world };
+const READS: Record<SourceId, (from: string, to: string) => Promise<Read>> = { meetings, actions, ipos, lockIns, bonds, mcx, world };
 
 export async function loadCalendar(today: string): Promise<CalendarData> {
   const to = addDays(today, WINDOW);

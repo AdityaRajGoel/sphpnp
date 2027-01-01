@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { listingPerformance, performanceBySlug, type EodBar, listingFigures, withoutLatestClose } from "../../supabase/functions/_shared/ipo-listing";
+import { listingPerformance, performanceBySlug, sharesSince, type EodBar, listingFigures, withoutLatestClose } from "../../supabase/functions/_shared/ipo-listing";
 
 const link = { symbol: "DEEPA", ipo_slug: "deepa-jewellers", issue_price: 177, listing_date: "2026-09-08" };
 const bars: EodBar[] = [
@@ -24,6 +24,23 @@ describe("listingPerformance", () => {
     expect(listingPerformance({ ...link, issue_price: null }, bars)).toBeNull();
     expect(listingPerformance({ ...link, symbol: "NONE" }, bars)).toBeNull();
     expect(listingPerformance({ ...link, listing_date: "2026-08-20" }, bars)).toBeNull();
+  });
+});
+
+describe("splits and bonus shares after the listing", () => {
+  const action = (description: string, ex_date = "2026-09-10", action_type = "bonus") => ({ symbol: "DEEPA", ex_date, action_type, description });
+  it("are counted in the change since the issue, not read as a fall", () => {
+    const p = listingPerformance(link, [bars[1], { symbol: "DEEPA", trade_date: "2026-09-11", open: 41, close: 42 }], [action("BONUS 5:1")])!;
+    expect([p.latest_close, p.shares_since_issue]).toEqual([42, 6]);
+    expect(p.gain_since_issue_pct).toBeCloseTo((42 * 6 / 177 - 1) * 100, 10);
+  });
+  it("multiply when there are two, and one event listed twice counts once", () => {
+    const split = action("Face Value Split (Sub-Division) - From Rs 10/- Per Share To Re 1/- Per Share", "2026-09-11", "split");
+    expect(sharesSince([action("Bonus 1:1"), action("BONUS 1:1"), split], "DEEPA", "2026-09-08", "2026-09-12")).toBe(20);
+  });
+  it("leave the change out when the effect on the price is not known, and ignore dividends and older events", () => {
+    expect(sharesSince([action("Rights 3:25 @ Premium Rs 1799/-", "2026-09-10", "rights")], "DEEPA", "2026-09-08", "2026-09-12")).toBeNull();
+    expect(sharesSince([action("Dividend - Rs 2 Per Share", "2026-09-10", "dividend"), action("Bonus 1:1", "2026-09-08"), { ...action("Bonus 1:1"), symbol: "OTHER" }], "DEEPA", "2026-09-08", "2026-09-12")).toBe(1);
   });
 });
 

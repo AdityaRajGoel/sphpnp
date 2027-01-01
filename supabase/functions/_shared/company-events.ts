@@ -6,7 +6,7 @@
  * Left out: staff options, court cases, employee fraud, loans, guarantees and pacts between
  * shareholders. They name private people or say nothing about the business.
  */
-import { countryName, partyName, rupees, said, short, timeText } from "./company-event-text.ts";
+import { dealRupees, countryName, partyName, rupees, said, short, targetFigures, timeText } from "./company-event-text.ts";
 import { nseTimestamp } from "./nse-disclosures.ts";
 import { clip, readFacts, toDate, toNumber, toPercent } from "./xbrl-facts.ts";
 
@@ -157,7 +157,7 @@ function acquisition(doc: Doc): Parts {
   const country = countryName(doc.one("CountryInWhichTheAcquiredEntityHasPresence"));
   return {
     party: partyName(doc.one("NameOfTheTargetEntity")), country, abroad: country ? country !== "India" : null,
-    amount: rupees(doc.num("CostOfAcquisitionOrThePriceAtWhichTheSharesAreAcquired") || doc.num("AmountOfCashConsiderationForAcquisitionEvent"), doc.one("DetailsOfConsiderationForAcquisitionEvent")),
+    amount: dealRupees(doc.num("CostOfAcquisitionOrThePriceAtWhichTheSharesAreAcquired") || doc.num("AmountOfCashConsiderationForAcquisitionEvent"), doc.one("DetailsOfConsiderationForAcquisitionEvent")),
     pct: doc.pct("PercentageOfControlAcquired") || null,
     title: short(doc.one("IndustryToWhichTheEntityBeingAcquiredBelongs"), TITLE_MAX),
     detail: short(doc.one("BriefBackgroundAboutTheEntityAcquiredInTermsOfProductsLineOfBusinessAcquired"), DETAIL_MAX)
@@ -166,7 +166,7 @@ function acquisition(doc: Doc): Parts {
     extra: compact({
       by: acquirer && !sameCompany(acquirer, company) && !/self/i.test(doc.one("RelationshipOfAcquirerWithTheListedEntity") ?? "") ? acquirer : null,
       existing_pct: doc.pct("ExistingPercentageOfShareholdingHeldByAcquirer") || null,
-      target_turnover: doc.num("TurnoverOfTargetEntity") || null, target_profit: doc.num("ProfitAfterTaxOfTargetEntity") || null, target_net_worth: doc.num("NetWorthOfTargetEntity") || null,
+      ...targetFigures(doc.num("TurnoverOfTargetEntity"), doc.num("ProfitAfterTaxOfTargetEntity"), doc.num("NetWorthOfTargetEntity")),
     }),
   };
 }
@@ -176,7 +176,7 @@ function newCompany(doc: Doc): Parts {
   const holder = partyName(doc.one("NameOfHoldingCompany"));
   return {
     party: partyName(doc.one("NameOfTheIncorporatedEntity")), country, abroad: country ? country !== "India" : null,
-    amount: rupees(doc.num("AmountOfCashConsiderationForIncorporation"), doc.one("DetailsOfConsiderationForIncorporation")),
+    amount: dealRupees(doc.num("AmountOfCashConsiderationForIncorporation"), doc.one("DetailsOfConsiderationForIncorporation"), doc.one("DetailsOfCostOfSubscriptionOrThePriceAtWhichTheSharesAreSubscribed")),
     pct: doc.pct("PercentageOfShareholdingOrControl") || null,
     title: short(doc.one("IndustryToWhichTheEntityBeingIncorporatedBelongs"), TITLE_MAX),
     detail: short(doc.one("BriefBackgroundAboutTheEntityIncorporatedInTermsOfProductsOrLineOfBusiness"), DETAIL_MAX),
@@ -190,7 +190,7 @@ function sale(doc: Doc): Parts {
   return {
     // Forms filed before May 2026 name the same facts "...OfSaleOrDisposalUnit...".
     party: partyName(doc.one("NameOfUnitOrDivisionOrSubsidiaryOfTheListedEntity", "NameOfSaleOrDisposalUnitOrDivisionOrSubsidiaryOfTheListedEntity")),
-    amount: rupees(doc.num("AmountOfCashConsiderationForSaleOrDisposal") ?? doc.num("AmountOfCashConsiderationForSlumpSaleEvent"), price),
+    amount: dealRupees(doc.num("AmountOfCashConsiderationForSaleOrDisposal") ?? doc.num("AmountOfCashConsiderationForSlumpSaleEvent"), price),
     title: short(doc.one("AreaOfBusinessOfTheSlumpSaleEntities"), TITLE_MAX),
     detail: short(price, DETAIL_MAX),
     timeline: toDate(doc.one("TheExpectedDateOfCompletionOfSaleOrDisposal", "TheExpectedDateOfCompletionOfSlumpSaleEvent")),

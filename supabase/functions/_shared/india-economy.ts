@@ -6,6 +6,8 @@
  * A set of rows with a part missing throws: the last good report stays.
  */
 
+import type { AccountsReport } from "./government-accounts.ts";
+
 export type Row = Record<string, unknown>;
 /** Percent a year earlier unless said otherwise; sizes in rupees crore. Dates are the first day of the month or quarter. */
 export interface GrowthReport {
@@ -42,7 +44,7 @@ export interface JobsReport {
   taking: { period: string; all: number; men: number; women: number }[];
   states: { quarter: string; before: string | null; rows: { name: string; now: number; before: number | null }[] };
 }
-export interface IndiaReports { "india-growth": GrowthReport; "india-prices": PricesReport; "india-industry": IndustryReport; "india-jobs": JobsReport }
+export interface IndiaReports { "india-growth": GrowthReport; "india-prices": PricesReport; "india-industry": IndustryReport; "india-jobs": JobsReport; "india-accounts": AccountsReport }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const text = (value: unknown): string => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
@@ -224,7 +226,7 @@ export function jobsReport(raw: { unemployment: Row[]; taking: Row[]; states: Ro
 // ---------------------------------------------------------------------------
 
 const KEYS: Record<keyof IndiaReports, string[]> = {
-  "india-growth": ["quarters", "industries", "spending"], "india-prices": ["divisions", "rises", "states"], "india-industry": ["sectors", "uses", "industries", "history"], "india-jobs": ["unemployment", "taking"],
+  "india-growth": ["quarters", "industries", "spending"], "india-prices": ["divisions", "rises", "states"], "india-industry": ["sectors", "uses", "industries", "history"], "india-jobs": ["unemployment", "taking"], "india-accounts": ["budget", "months", "taxes"],
 };
 /** A posted report as a `market_reports` row, or null when it is not one of ours or has an empty part. */
 export function reportRow(key: unknown, data: unknown): { key: string; data: unknown; source: string; as_of: string } | null {
@@ -233,5 +235,5 @@ export function reportRow(key: unknown, data: unknown): { key: string; data: unk
   const report = data as Record<string, unknown>;
   const period = text(report.period);
   if (!/^\d{4}-\d{2}-01$/.test(period) || !parts.every((p) => Array.isArray(report[p]) && (report[p] as unknown[]).length > 0)) return null;
-  return { key: key as string, data, source: "mospi", as_of: period };
+  return { key: key as string, data, source: key === "india-accounts" ? "cga" : "mospi", as_of: period };
 }

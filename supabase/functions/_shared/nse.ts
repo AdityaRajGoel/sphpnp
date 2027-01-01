@@ -59,7 +59,9 @@ export function toIsoDate(indian: string): string | null {
   const m = /^(\d{2})-([A-Za-z]{3})-(\d{4})/.exec(indian?.trim() ?? "");
   if (!m) return null;
   const mm = MONTHS[m[2]];
-  return mm ? `${m[3]}-${mm}-${m[1]}` : null;
+  // NSE has printed "20-Sep-0024" for 2024.
+  const year = m[3].startsWith("00") ? `20${m[3].slice(2)}` : m[3];
+  return mm ? `${year}-${mm}-${m[1]}` : null;
 }
 
 /**

@@ -6,6 +6,7 @@ const LABEL: Record<SourceId, string> = {
   meetings: "Board meetings: NSE and BSE announcements",
   actions: "Ex-dates and payouts: exchange corporate action lists",
   ipos: "IPO dates: our IPO list, from exchange and public issue pages",
+  lockIns: "Lock-in dates of anchor investors: each IPO's issue details",
   bonds: "Bond repayment dates: NSE list of bonds",
   mcx: "Commodity expiries: MCX contract calendar",
   world: "Foreign results dates: company data we collect for each market",

@@ -80,7 +80,7 @@ const AMOUNT = /(?:(?:rs|inr|₹|rupees)\.?\s*)?([\d,]+(?:\.\d+)?)\s*(?:\/-)?\s*
 /** Million and billion are rupees only when the text says so. */
 const WESTERN = /(?:rs|inr|₹)\.?\s*([\d,]+(?:\.\d+)?)\s*(million|mn|billion|bn)\b/gi;
 const PLAIN = /(?:rs|inr|₹)\.?\s*([\d,]{6,}(?:\.\d+)?)/i;
-const FOREIGN = /\b(?:usd|us\$|eur|euro|gbp|aed|sar|omr|jpy|cny|sgd)\b|\$|€|£/i;
+const FOREIGN = /\b(?:usd|us\$|eur|euro|gbp|aed|sar|omr|jpy|cny|sgd|cad|aud|chf|hkd)\b|\$|€|£/i;
 
 const number = (text: string) => Number(text.replace(/,/g, ""));
 
@@ -114,6 +114,68 @@ function inRupees(filed: number | null, text: string | null | undefined): number
     return inUnit === undefined ? null : Math.round(inUnit);
   }
   return amounts.length > 0 ? Math.round(amounts[0]) : null;
+}
+
+/** A whole number of crore this large, with nothing beside it saying crore, has each time been rupees typed into a crore box. */
+const UNCONFIRMED_CRORE = 10_000;
+const WORDS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const IN_WORDS = /rupees\s+((?:[a-z]+[\s-]+){1,8}?)crores?\b/i;
+
+/** "Rupees Thirty-Nine Crore Ninety-Five Lakh" as 39 crore: the crores only, enough to check the digits. Null for a word it does not know. */
+function croreInWords(text: string): number | null {
+  const words = IN_WORDS.exec(text)?.[1].toLowerCase().split(/[\s-]+/).filter((w) => w !== "" && w !== "and");
+  if (!words?.length) return null;
+  let total = 0, part = 0;
+  for (const w of words) {
+    const unit = WORDS.indexOf(w), ten = TENS.indexOf(w);
+    if (unit >= 0) part += unit;
+    else if (ten >= 0) part += (ten + 2) * 10;
+    else if (w === "hundred") part = (part || 1) * 100;
+    else if (w === "thousand") { total += (part || 1) * 1000; part = 0; }
+    else return null;
+  }
+  return total + part > 0 ? (total + part) * CRORE : null;
+}
+
+const near = (a: number, b: number) => a / b < UNIT_MISTAKE && b / a < UNIT_MISTAKE;
+
+/**
+ * The amount of a deal or a new company's capital, whose form takes crore. Some type rupees into
+ * it, so that Rs 1,00,000 of capital is filed as Rs 1,00,000 crore; the text beside it, where it
+ * gives the rupees, is then right.
+ */
+export function dealRupees(filed: number | null, ...texts: (string | null | undefined)[]): number | null {
+  const text = texts.filter(Boolean).join(" ");
+  const typed = filed === null ? 0 : Math.round(filed / CRORE);
+  const amounts = stated(text);
+  if (typed > 0 && !amounts.some((a) => near(filed!, a))) {
+    if (amounts.some((a) => Math.abs(a - typed) < 1)) return typed;
+    if (typed >= UNCONFIRMED_CRORE && filed! % CRORE === 0) return null;
+  }
+  const value = rupees(filed, text);
+  const words = croreInWords(text);
+  return value !== null && words !== null && !near(value, words) && !amounts.some((a) => a !== value && near(a, value)) ? null : value;
+}
+
+export type TargetFigures = { target_turnover: number | null; target_profit: number | null; target_net_worth: number | null };
+/** Net worth beside a year's sales, for any company with accounts worth showing. */
+const NET_WORTH_TO_SALES = [0.02, 50] as const;
+
+/**
+ * The accounts of a company being bought, filed in crore like the price. Figures in tens of
+ * thousands of crore are kept only when they agree with one another: SBI's do, while a start-up's
+ * loss of 8,37,754 crore on sales of 45,808 crore is rupees typed into the same box.
+ */
+export function targetFigures(turnover: number | null, profit: number | null, netWorth: number | null): TargetFigures {
+  const none = { target_turnover: null, target_profit: null, target_net_worth: null };
+  const all = [turnover, profit, netWorth].map((n) => Math.abs(n ?? 0));
+  if (Math.max(...all) >= UNCONFIRMED_CRORE * CRORE) {
+    const [sales, result, worth] = all;
+    const ratio = sales > 0 ? worth / sales : 0;
+    if (result >= sales || ratio < NET_WORTH_TO_SALES[0] || ratio > NET_WORTH_TO_SALES[1]) return none;
+  }
+  return { target_turnover: turnover || null, target_profit: profit || null, target_net_worth: netWorth || null };
 }
 
 const words = (text: string | null) => (text ?? "").toLowerCase().replace(/&/g, " and ").replace(/\b(?:limited|ltd|private|pvt|the)\b/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 240);

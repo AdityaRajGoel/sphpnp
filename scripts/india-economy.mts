@@ -1,6 +1,7 @@
 // India's GDP by quarter, prices by item, factory output by industry and the monthly labour force
 // survey, from the statistics ministry's API, as four reports for /economy/growth, /inflation,
-// /industry and /jobs. Parsing: supabase/functions/_shared/india-economy.ts; stored by sync-economy.
+// /industry and /jobs, and the government's monthly accounts for /economy/government (lib/cga.mts).
+// Parsing: supabase/functions/_shared/india-economy.ts and government-accounts.ts; stored by sync-economy.
 // A report that cannot be made whole is skipped and the others still go.
 //
 // Run: node --experimental-strip-types scripts/india-economy.mts [--dry out.json]
@@ -8,6 +9,7 @@
 
 import { writeFileSync } from "node:fs";
 import { growthReport, industryReport, jobsReport, pricesReport, reportRow, type IndiaReports } from "../supabase/functions/_shared/india-economy.ts";
+import { accounts } from "./lib/cga.mts";
 import { rowsOf, type Row } from "./lib/mospi.mts";
 
 const MONTHS_BACK = 5;
@@ -63,7 +65,7 @@ async function jobs() {
 
 const reports: { key: keyof IndiaReports; data: unknown }[] = [];
 const problems: string[] = [];
-const collect = { "india-growth": growth, "india-prices": prices, "india-industry": industry, "india-jobs": jobs } satisfies Record<keyof IndiaReports, () => Promise<unknown>>;
+const collect = { "india-growth": growth, "india-prices": prices, "india-industry": industry, "india-jobs": jobs, "india-accounts": accounts } satisfies Record<keyof IndiaReports, () => Promise<unknown>>;
 for (const [key, make] of Object.entries(collect) as [keyof IndiaReports, () => Promise<unknown>][]) {
   try {
     const data = await make();

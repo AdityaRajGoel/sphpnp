@@ -71,12 +71,26 @@ const OPTIONAL_QUOTE_FIELDS: ReadonlyArray<{
   { column: "prev_close", field: "regularMarketPreviousClose" },
 ];
 
+/** Yahoo's market cap this far from the exchange's price times the shares in issue has missed a bonus or a split. */
+const MARKET_CAP_GAP = 0.25;
+
+/**
+ * Yahoo's market cap in crore, or `known` (stock_lite_metrics, at the last close) where Yahoo gives
+ * none or is far from it. Yahoo never counted LIC's 1:1 bonus of 29 May 2026 and showed half its
+ * worth for seven months. The gap is wide because `known` is a day old while the market is open.
+ */
+function marketCapCrore(q: YahooQuoteLike, known: number | null): number | null {
+  const yahoo = hasUsableMarketCap(q) ? Math.round((q.marketCap as number) / 10000000) : null;
+  if (known === null || !(known > 0)) return yahoo;
+  return yahoo === null || Math.abs(yahoo / known - 1) > MARKET_CAP_GAP ? Math.round(known) : yahoo;
+}
+
 /**
  * `consolidatedPe` is the P/E on the company's consolidated earnings (stock_lite_metrics), the one
  * every other page shows. Yahoo's stays on old earnings per share after a split or bonus - Bosch
  * read 3.1 against 62 (Dec 2026) - so it is used only where the other is missing.
  */
-export function buildStockRow(stock: StockMeta, q: YahooQuoteLike, consolidatedPe: number | null = null): Record<string, unknown> {
+export function buildStockRow(stock: StockMeta, q: YahooQuoteLike, consolidatedPe: number | null = null, knownMarketCap: number | null = null): Record<string, unknown> {
   const row: Record<string, unknown> = {
     symbol: stock.symbol,
     name: stock.name,
@@ -99,9 +113,8 @@ export function buildStockRow(stock: StockMeta, q: YahooQuoteLike, consolidatedP
   // market_cap keeps its own pre-existing rule (hasUsableMarketCap) and unit
   // conversion (raw Yahoo value -> crores) rather than being folded into
   // OPTIONAL_QUOTE_FIELDS, which assumes a 1:1 field-to-column passthrough.
-  if (hasUsableMarketCap(q)) {
-    row.market_cap = Math.round((q.marketCap as number) / 10000000);
-  }
+  const marketCap = marketCapCrore(q, knownMarketCap);
+  if (marketCap !== null) row.market_cap = marketCap;
 
   return row;
 }
@@ -149,10 +162,12 @@ export type ExchangeBar = {
 /**
  * A screener quote from NSE's own daily close (eq_eod), for a listed stock Yahoo
  * gave nothing usable for. Without it the row froze: ITC Hotels sat at its
- * 3 August price for six weeks. Only the day's fields are set; market cap, P/E
- * and the 52-week range keep their stored values. Null without a usable close.
+ * 3 August price for six weeks. Only the day's fields are set, and the market cap
+ * where screener.in's last visit gives one: moved to this close, and left alone when the price
+ * has moved further than trading explains (a bonus or split since). P/E and the 52-week range
+ * keep their stored values. Null without a usable close.
  */
-export function exchangeCloseRow(bar: ExchangeBar): Record<string, unknown> | null {
+export function exchangeCloseRow(bar: ExchangeBar, visit: { market_cap: number | null; price: number | null } | null = null): Record<string, unknown> | null {
   const close = typeof bar.close === "number" && Number.isFinite(bar.close) && bar.close > 0 ? bar.close : null;
   if (close === null) return null;
   const prev = typeof bar.prev_close === "number" && bar.prev_close > 0 ? bar.prev_close : null;
@@ -163,6 +178,7 @@ export function exchangeCloseRow(bar: ExchangeBar): Record<string, unknown> | nu
     day_high: bar.high,
     day_low: bar.low,
     volume: bar.volume,
+    ...(visit?.market_cap && visit.price && close / visit.price > 0.7 && close / visit.price < 1.5 ? { market_cap: Math.round(visit.market_cap * close / visit.price) } : {}),
     ...(prev === null ? {} : { prev_close: prev, change: close - prev, change_pct: ((close - prev) / prev) * 100 }),
     updated_at: new Date().toISOString(),
   };

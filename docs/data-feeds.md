@@ -315,7 +315,7 @@ Shown on `/economy`, `/economy/rates` and `/regulatory-updates`. All fetched by 
 
 ### The economy in detail (28 Dec 2026)
 
-`scripts/india-economy.mts` (second step of `jobs/mospi.sh`, weekdays 10:00 and 18:00) makes four reports from
+`scripts/india-economy.mts` (second step of `jobs/mospi.sh`, weekdays 10:00 and 18:00) makes five reports, four of them from
 MoSPI's API, parsed in `_shared/india-economy.ts` and stored by `sync-economy` in `market_reports`:
 
 | Key | Page | From |
@@ -324,6 +324,13 @@ MoSPI's API, parsed in `_shared/india-economy.ts` and stored by `sync-economy` i
 | `india-prices` | `/economy/inflation` | CPI 2024 (12 kinds, 358 items, 36 states) and WPI 2022-23 (32 groups, about 950 items) |
 | `india-industry` | `/economy/industry` | IIP 2022-23, by sector, kind of goods and 23 manufacturing industries |
 | `india-jobs` | `/economy/jobs` | Periodic Labour Force Survey, monthly since April 2025; states quarterly |
+| `india-accounts` | `/economy/government` | the Union government's monthly accounts since April 2016, from the Controller General of Accounts |
+
+- **The accounts** (`scripts/lib/cga.mts`, `_shared/government-accounts.ts`) are web pages made in Word:
+  `cga.nic.in/writereaddata/MonthAccount/<month><year>/`, with `DATA` (beside the Budget), `DTL1` (receipts, spending,
+  deficit) and `DTL3` (taxes). They hold typing slips, so a month that does not fit its running total is settled from
+  the totals after it, and a report whose deficit differs between two pages is not stored. Closed years are kept from
+  our own stored report: the first run reads nine older years, every later one three pages.
 
 - **Terms:** [mospi.gov.in/CopyrightPolicy](https://www.mospi.gov.in/CopyrightPolicy) allows reuse, commercial use
   included, with prominent credit. Figures we work out must be marked as ours and not shown as official, which
@@ -393,6 +400,7 @@ Traps. Website URLs are company-typed free text: `normalizeWebUrl` keeps only pl
 | `stock_period_returns` (stored view, refreshed 19:45, 01:00 and 08:00) | `eq_eod`, `fundamentals_corporate_actions`, `nse_securities` | Price change over 1 week to 1 year on the gainers and losers lists. Split and bonus adjusted; a period with a demerger, a rights issue or an unexplained jump is left empty | 20270101100000 |
 | `market_activity_daily` and the view `market_activity_months` (`sync-market-data`, dataset `market_activity`) | `archives/equities/mkt/MADDMMYY.csv` | Value and number of trades on the cash market and total market value since January 2016, on `/markets/activity`. The file is published in the evening; weekend sessions are not read | 20270102100000 |
 | `index_span_closes` (view) | `index_month_closes`, `index_valuation_daily` | Every NSE index over 3 months to 10 years on `/indices`, to the last month end | 20270102110000 |
+| views `industry_moves` and `ipo_lock_ins` | no feed: worked out from `listed_company_figures` with `stock_period_returns`, and from the issue pages in `ipos.details` | `/markets/industries`; anchor lock-in dates on `/calendar` | 20270102130000 |
 | `index_month_closes` and the view `index_months` | `ind_close_all_DDMMYYYY.csv`, one file a month from Dec 2015 to Aug 2024 (`sync-market-data`, dataset `index_months`, run by hand until `wrapped`) | Month-by-month tables on `/indices/*`, `/markets/returns-by-year`, `/global-markets/moves-together`, `/past-value-calculator` | 20270101110000 |
 | `results_up_runs`, `dividend_year_runs` (views) | `stock_statements` | Quarters in a row of higher sales and profit, and years in a row with a dividend, for `/screens` | live |
 | `large_holder_changes` (`sync-market-data {"dataset":"large_holders"}`) | NSE, the same Regulation 29 answer as `nse_sast_disclosures`, a week at a time | One row per filing for `/large-holders`. A private person or family trust is stored without a name (a table constraint enforces it); where the words do not settle it, the holder is treated as a person. `since` reaches back up to 14 months | in the `market-data` pass |

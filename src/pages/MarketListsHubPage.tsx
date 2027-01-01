@@ -96,6 +96,7 @@ export default function MarketListsHubPage() {
 
           <section aria-labelledby="sectors" className="mt-10">
             <h2 id="sectors" className="text-h3">Sectors</h2>
+            <p className="mt-1 text-sm text-muted-foreground"><Link to="/markets/industries" className="underline underline-offset-4 hover:text-secondary">Compare 120 smaller industries</Link> over a day to a year.</p>
             {universe.isLoading ? <Skeleton className="mt-3 h-40 w-full" /> : (
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {sectors.map((s) => (

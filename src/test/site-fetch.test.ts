@@ -42,9 +42,22 @@ describe("a data call on the live site", () => {
   test("is not sent twice when the database itself refuses it, or the server is in trouble", async () => {
     for (const answer of [json(403), json(404), page(502), page(429), page(524)]) {
       const send = vi.fn().mockResolvedValue(answer);
-      expect(await siteFetchFor(API, LIVE, send)(call, { method: "POST", body: "{}" })).toBe(answer);
+      expect((await siteFetchFor(API, LIVE, send)(call, { method: "POST", body: "{}" })).status).toBe(answer.status);
       expect(send).toHaveBeenCalledTimes(1);
     }
+  });
+
+  test("passes the database's own answer on untouched", async () => {
+    for (const answer of [json(), json(404), json(500)]) expect(await siteFetchFor(API, LIVE, async () => answer)(call)).toBe(answer);
+  });
+
+  test("gives words in place of the web server's page of HTML", async () => {
+    for (const [status, words] of [[429, "Too many requests"], [502, "did not answer"]] as const) {
+      const { message } = await (await siteFetchFor(API, LIVE, async () => page(status))(call)).json();
+      expect(message).toContain(words);
+      expect(message).not.toContain("<");
+    }
+    expect((await (await siteFetchFor(API, "localhost", async () => page(503))(call)).json()).message).toContain("did not answer");
   });
 
   test("is not sent twice when the connection drops", async () => {

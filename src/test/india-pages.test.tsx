@@ -14,6 +14,7 @@ vi.mock("@/components/WhatsAppButton", () => ({ default: () => null }));
 vi.mock("@/components/economy/TrendChart", () => ({ default: ({ label }: { label: string }) => <div role="img" aria-label={label} /> }));
 vi.mock("@/lib/market-reports", async (original) => ({ ...(await original<typeof import("@/lib/market-reports")>()), getReport: (key: string) => Promise.resolve(reports[key] ?? null) }));
 
+import GovernmentFinancesPage from "@/pages/GovernmentFinancesPage";
 import IndiaGrowthPage from "@/pages/IndiaGrowthPage";
 import IndiaIndustryPage from "@/pages/IndiaIndustryPage";
 import IndiaInflationPage from "@/pages/IndiaInflationPage";
@@ -62,6 +63,16 @@ describe("the pages about India's economy", () => {
     show(<IndiaJobsPage />, "/economy/jobs");
     expect(await cellsOf(/Unemployment by group/, /Aged 15 to 29/)).toEqual(["14.0%", "14.0%"]);
     expect(await cellsOf(/Unemployment by state/, /Kerala/)).toEqual(["8.7%"]);
+  });
+  it("shows the government's year beside its Budget, and credits its own source", async () => {
+    const months = Array.from({ length: 13 }, (_, i) => ({ period: new Date(Date.UTC(2025, 3 + i, 1)).toISOString().slice(0, 10), tax: 100_000, nonTax: 10_000, received: 120_000, revenueSpent: 150_000, interest: 40_000, capital: 50_000, spent: 200_000, deficit: 80_000 }));
+    const taxes = months.map(({ period }) => ({ period, gross: 200_000, corporate: 40_000, income: 60_000, trading: 5_000, gst: 70_000, customs: 10_000, excise: 10_000, states: 50_000 }));
+    reports["india-accounts"] = { period: "2026-04-01", revised: false, budget: [{ key: "deficit", year: 1_600_000, soFar: 80_000, before: 4.2 }], months, taxes };
+    show(<GovernmentFinancesPage />, "/economy/government");
+    expect(await cellsOf(/2026-27 Budget/, /Fiscal deficit/)).toEqual(["16,00,000", "80,000", "5.0%", "4.2%"]);
+    expect(await cellsOf(/Central taxes collected/, /^GST/)).toEqual(["₹70,000 crore", "₹35", "0.0%"]);
+    expect(await cellsOf(/accounts by year/, /2025-26/)).toEqual(["14,40,000", "24,00,000", "6,00,000", "4,80,000", "9,60,000"]);
+    expect(screen.getByText(/Source: Controller General of Accounts.*Government of India/)).toBeInTheDocument();
   });
   it("says so when the figures cannot be read", async () => {
     show(<IndiaJobsPage />, "/economy/jobs");

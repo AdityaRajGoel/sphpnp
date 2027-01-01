@@ -117,6 +117,9 @@ export default function IpoPage() {
           <Button asChild variant="outline" size="sm" className="h-9">
             <Link to="/ipo-pipeline">See the IPO pipeline <ArrowRight aria-hidden="true" /></Link>
           </Button>
+          <Button asChild variant="outline" size="sm" className="h-9">
+            <Link to="/ipo-statistics">IPO statistics <ArrowRight aria-hidden="true" /></Link>
+          </Button>
           <HeaderStat label="Apply in minutes" value="UPI mandate · ASBA" />
         </PageHeader>
         <GmpNotice />

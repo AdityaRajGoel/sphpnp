@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  actionEntries, bondEntries, companyEntries, countLines, dividendAmount, economyEntries, expiryEntries, filterKinds, groupDay, holidayEntries, ipoEntries,
+  actionEntries, bondEntries, companyEntries, countLines, dividendAmount, economyEntries, expiryEntries, filterKinds, groupDay, holidayEntries, ipoEntries, lockInEntries,
   mcxEntries, parseShow, showParam, tradingDaysFrom, withCompanies, worldEntries, largestNames,
 } from "@/lib/market-calendar";
 import { toIcs } from "@/lib/market-calendar-ics";
@@ -41,6 +41,14 @@ describe("companyEntries", () => {
     const row = (over: Record<string, unknown>) => ({ event_key: "k", symbol: "TCS", company: "TCS Limited", event_date: "2027-01-11", purpose: "Financial Results/Dividend", detail: null, source: "nse" as const, ...over });
     const got = companyEntries([row({}), row({ event_key: "b", symbol: null, company: "Small Co", purpose: "Fund Raising", source: "bse" })], FROM, TO);
     expect(got.map((e) => [e.kind, e.href])).toEqual(expect.arrayContaining([["results", "/stock/TCS"], ["meetings", null]]));
+  });
+});
+
+describe("lockInEntries", () => {
+  it("shows each of the two dates that falls in the window, and links to the IPO", () => {
+    const row = { slug: "x", name: "X Ltd", issue_size_crore: 10, half_free_on: "2027-01-05", rest_free_on: "2027-03-06" };
+    expect(lockInEntries([row], FROM, TO).map((e) => [e.date, e.kind, e.text, e.href])).toEqual([["2027-01-05", "ipos", "Lock-in ends for half of the anchor investors' shares", "/ipo/x"]]);
+    expect(lockInEntries([{ ...row, half_free_on: null, rest_free_on: null }], FROM, TO)).toEqual([]);
   });
 });
 

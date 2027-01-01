@@ -7,6 +7,7 @@
  * figure is written and which columns fit.
  */
 import { formatEps } from "@/lib/unlisted-format";
+import { headlineRoe, meaningfulRoe } from "../../supabase/functions/_shared/headline-roe.ts";
 
 export type IndianApiKind = "quarter_results" | "yoy_results" | "balancesheet" | "cashflow" | "ratios";
 export type GoogleFinanceKind =
@@ -112,11 +113,12 @@ const rupeesOrAbsent = (n: number | null) => (n === null ? ABSENT : formatEps(n)
  * question. A metric the source did not report shows as absent.
  */
 export function keyMetricCards(km: KeyMetrics, roe: RoePoint[], ratios: StatementRow[], fallback: FallbackStats = NO_FALLBACK, quotedPe: number | null = null): Card[] {
-  const latestRoe = roe.length > 0 ? roe[roe.length - 1] : null;
+  const latestRoe = headlineRoe(roe);
+  const otherRoe = meaningfulRoe(fallback.roe_pct);
   // IndianAPI first; the fallbacks (screener.in, then Google Finance) only where it reported nothing.
   const or = (primary: number | null, secondary: number | null) => primary ?? secondary;
   const roceRow = ratios.find((r) => r.label === "ROCE %");
-  const roce = roceRow ? [...roceRow.values].reverse().find((v): v is number => v !== null) ?? null : null;
+  const roce = roceRow?.values.at(-1) ?? null;
   return [
     { label: "P/E (TTM)", value: fixed(quotedPe !== null && quotedPe > 0 ? quotedPe : or(metric(km, "valuation", "pPerEBasicExcludingExtraordinaryItemsTTM"), fallback.pe), 1) },
     // Upstream's own key, typos included ("Iitems", "12onth").
@@ -124,7 +126,7 @@ export function keyMetricCards(km: KeyMetrics, roe: RoePoint[], ratios: Statemen
     { label: "Price / Book", value: fixed(or(metric(km, "valuation", "priceToBookMostRecentFiscalYear"), fallback.pb ?? null), 2) },
     {
       label: latestRoe ? `ROE (${fiscalLabel(latestRoe.period_end)})` : "ROE",
-      value: latestRoe ? `${latestRoe.roe.toFixed(1)}%` : fallback.roe_pct === null ? ABSENT : `${fallback.roe_pct.toFixed(1)}%`,
+      value: latestRoe ? `${latestRoe.roe.toFixed(1)}%` : otherRoe === null ? ABSENT : `${otherRoe.toFixed(1)}%`,
       hint: "Net profit over average shareholders' equity",
     },
     { label: "ROCE (latest year)", value: roce === null ? ABSENT : `${Number.isInteger(roce) ? roce : roce.toFixed(1)}%` },
