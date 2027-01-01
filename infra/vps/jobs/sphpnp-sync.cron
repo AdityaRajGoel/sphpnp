@@ -105,6 +105,10 @@ J=/opt/sphpnp/jobs/sync.sh
 # The results season's totals (/results, /sectors/*) are stored, not worked out on each visit: about a second
 # an hour. Results arrive at night, and a quarter joins the list the day after it ends.
 20 *  * * *     deploy flock -n /tmp/results-season.lock docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qc 'refresh materialized view concurrently results_season' >/dev/null || echo "$(date '+\%F \%T') results-season refresh FAILED" >> "/var/log/sphpnp-sync/$(date +\%F).log"
+# Price changes over a week to a year (/markets/top-gainers, /markets/top-losers): about ten seconds, after the
+# 19:00 and 00:15 market-data passes, and at 08:00 in case a split or bonus was listed overnight.
+45 19 * * 1-5   deploy flock -n /tmp/period-returns.lock docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qc 'refresh materialized view concurrently stock_period_returns' >/dev/null || echo "$(date '+\%F \%T') period-returns refresh FAILED" >> "/var/log/sphpnp-sync/$(date +\%F).log"
+0 1,8 * * 2-6   deploy flock -n /tmp/period-returns.lock docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -qc 'refresh materialized view concurrently stock_period_returns' >/dev/null || echo "$(date '+\%F \%T') period-returns refresh FAILED" >> "/var/log/sphpnp-sync/$(date +\%F).log"
 10 8  * * *     deploy flock -n /tmp/build-screener.lock $J once build-screener-fundamentals '{}' 150
 40 23 * * *     deploy flock -n /tmp/sync-scores.lock $J loop sync-fundamental-scores 12
 35 9,12,15,18 * * 1-6 deploy flock -n /tmp/sync-announcements.lock $J once sync-announcements '{}' 120
@@ -161,8 +165,8 @@ J=/opt/sphpnp/jobs/sync.sh
 50 8,13,18 * * 1-6 deploy flock -n /tmp/ipo-browser.lock /opt/sphpnp/jobs/ipo-browser.sh
 # Heartbeat to an outside monitor (jobs/heartbeat.sh); a no-op until heartbeat.url exists.
 */5 * * * * deploy /opt/sphpnp/jobs/heartbeat.sh
-# NSE's lists of every listed security (names for the lighter stock pages), weekly.
-10 7 * * 0 deploy flock -n /tmp/securities.lock $J once sync-market-data '{"dataset":"securities"}' 200
+# NSE's lists of every listed security (names for the lighter stock pages), daily: a company that lists midweek has a page that day.
+10 7 * * * deploy flock -n /tmp/securities.lock $J once sync-market-data '{"dataset":"securities"}' 200
 # MCX futures from MCX's own market watch in headless Chromium (MCX's CDN refuses plain
 # clients): every 5 minutes through MCX hours, which run to 23:30/23:55.
 */5 9-23 * * 1-5 deploy flock -n /tmp/host-mcx.lock /opt/sphpnp/jobs/host-mcx.sh

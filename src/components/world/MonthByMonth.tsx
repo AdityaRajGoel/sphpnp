@@ -6,7 +6,8 @@ import WhenNear from "@/components/ui/WhenNear";
 import { MonthsBody, MonthsSection } from "@/components/world/MonthByMonthView";
 import { monthByMonth, unfinishedMonth, withoutTinyLevels, type MonthTable } from "@/lib/month-by-month";
 import { istToday, shortDate } from "@/lib/market-data";
-import { getSeries, USD } from "@/lib/moves-together-data";
+import { storedName } from "@/lib/market-lists";
+import { getSeries, NSE_PREFIX, USD } from "@/lib/moves-together-data";
 import { seriesFrom, type Series } from "@/lib/moves-together";
 import { NIFTY, type LongStats } from "@/lib/world-instruments";
 
@@ -24,8 +25,8 @@ const tableOf = (series: Series, asOf: string | null): MonthTable | null => mont
 function Fetched({ symbol, name, subtitle, source }: { symbol: string; name: string; subtitle: string; source: (date: string) => string }) {
   const query = useQuery({ queryKey: ["month-by-month", symbol], queryFn: async () => (await getSeries([symbol])).get(symbol)!, staleTime: HOUR, retry: 1 });
   const stored = query.data;
-  // The dollar's levels are rupees per dollar, not a ₹1 lakh series: nothing in them is too small to use.
-  const table = stored ? tableOf(symbol === USD ? stored.series : withoutTinyLevels(stored.series), stored.asOf) : null;
+  // The dollar's levels are rupees per dollar and NSE's are index points, not a ₹1 lakh series: nothing in them is too small to use.
+  const table = stored ? tableOf(symbol === USD || symbol.startsWith(NSE_PREFIX) ? stored.series : withoutTinyLevels(stored.series), stored.asOf) : null;
   if (stored && !table) return null;
   return (
     <MonthsSection subtitle={subtitle}>
@@ -52,25 +53,10 @@ export default function MonthByMonth({ symbol, name, stats }: { symbol: string; 
   );
 }
 
-type IndexDay = { trade_date: string; close: number | null };
-
-/** For an Indian index page: the Nifty 50 from its ten-year series, the rest from NSE's daily closes. */
-export function IndexMonths({ indexName, name, days }: { indexName: string; name: string; days: IndexDay[] | undefined }) {
-  const daily = useMemo(() => {
-    const series = new Map((days ?? []).flatMap((d): [string, number][] => (d.close && Number(d.close) > 0 ? [[d.trade_date.slice(0, 7), Number(d.close)]] : [])));
-    const asOf = days?.at(-1)?.trade_date ?? null;
-    const table = tableOf(series, asOf);
-    return table && asOf ? { table, asOf } : null;
-  }, [days]);
-  if (indexName === "NIFTY 50") {
-    return <WhenNear className={TALL}><Fetched symbol={NIFTY} name={name} subtitle={POINTS} source={(date) => `From Yahoo Finance prices for the index, up to ${date}.`} /></WhenNear>;
-  }
-  if (!daily) return null;
-  return (
-    <WhenNear key={indexName} className={daily.table.calendar ? TALL : SHORT}>
-      <MonthsSection subtitle={POINTS}>
-        <MonthsBody table={daily.table} name={name} source={`From NSE's daily index closes, up to ${shortDate(daily.asOf)}.`} />
-      </MonthsSection>
-    </WhenNear>
-  );
+/** For an Indian index page: the Nifty 50 from its ten-year series, the rest from NSE's own month-end closes. */
+export function IndexMonths({ indexName, name }: { indexName: string; name: string }) {
+  const own = indexName === "NIFTY 50";
+  const symbol = own ? NIFTY : `${NSE_PREFIX}${storedName(indexName)}`;
+  const source = (date: string) => (own ? `From Yahoo Finance prices for the index, up to ${date}.` : `From NSE's daily index files, up to ${date}.`);
+  return <WhenNear key={symbol} className={TALL}><Fetched symbol={symbol} name={name} subtitle={POINTS} source={source} /></WhenNear>;
 }

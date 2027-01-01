@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import NotFound from "@/pages/NotFound";
 import IndexOverview from "@/components/markets/IndexOverview";
+import IndexPointsSection from "@/components/markets/IndexPointsSection";
 import IndexFollowers from "@/components/links/IndexFollowers";
 import SectorBlocks, { SectorBlocksLoading } from "@/components/sectors/SectorBlocks";
 import SectorNav from "@/components/sectors/SectorNav";
@@ -200,7 +201,9 @@ export default function MarketListPage({ kind }: { kind: "index" | "sector" }) {
             />
           )}
 
-          {kind === "index" && <IndexMonths indexName={indexName!} name={title} days={history.data} />}
+          {weights && history.data && <IndexPointsSection title={title} weights={weights} days={history.data} names={new Map(rows.map((r) => [r.symbol, r.name]))} />}
+
+          {kind === "index" && <IndexMonths indexName={indexName!} name={title} />}
 
           {industries.length > 1 && (
             <section aria-labelledby="industries" className="mt-8">

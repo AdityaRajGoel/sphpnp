@@ -2,7 +2,7 @@
 //
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
-//          | "constituents" | "index_weights" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
+//          | "constituents" | "index_weights" | "index_months" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
 //          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "trusts" | "site_index"
 //          | "gift_nifty" | "daily_edition" | "macro_ingest", backfill?: true, since?: "YYYY-MM-DD", rows?: [...] }
 //
@@ -226,6 +226,41 @@ async function backfill(ctx: Ctx, dataset: string, limitDays: number, perCall: n
 
 const indexValuationFor = (ctx: Ctx) => async (date: string) =>
   await upsert(ctx.sb, "index_valuation_daily", parseIndexCloseAll(await fetchText(`${ARCHIVE}/content/indices/ind_close_all_${ddmmyyyy(date)}.csv`)), "index_name,trade_date");
+
+/** Month-end closes before index_valuation_daily begins, one file a month, back to December 2015 when NSE's names became today's. */
+async function indexMonths(ctx: Ctx): Promise<Record<string, unknown>> {
+  const job = "backfill:index_months", oldest = "2015-12";
+  const daily = await ctx.sb.from("index_valuation_daily").select("trade_date").order("trade_date").limit(1).maybeSingle();
+  const newest = await ctx.sb.from("index_valuation_daily").select("trade_date").order("trade_date", { ascending: false }).limit(1).maybeSingle();
+  if (!daily.data || !newest.data) throw new Error("index_months: no daily index file is stored yet");
+  const named = await ctx.sb.from("index_valuation_daily").select("index_name").eq("trade_date", newest.data.trade_date).limit(1000);
+  if (named.error) throw new Error(`index_months: ${named.error.message}`);
+  // NSE has changed the case of some names since ("NIFTY Midcap 100"); an index it no longer publishes is not kept.
+  const names = new Map((named.data ?? []).map((r) => [String(r.index_name).toLowerCase(), String(r.index_name)]));
+  const { data: cursor } = await ctx.sb.from("sync_cursors").select("cursor").eq("job", job).maybeSingle();
+  let month = String(cursor?.cursor ?? daily.data.trade_date).slice(0, 7), rows = 0;
+  while (month > oldest && Date.now() - ctx.started < RUN_BUDGET_MS) {
+    // Day 0 of a month is the last day of the one before it.
+    const end = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 0)).toISOString().slice(0, 10);
+    let found = false;
+    for (const date of weekdaysBack(end, 5)) {
+      try {
+        const closes = parseIndexCloseAll(await fetchText(`${ARCHIVE}/content/indices/ind_close_all_${ddmmyyyy(date)}.csv`)).flatMap((r) => {
+          const index_name = names.get(r.index_name.toLowerCase());
+          return index_name && r.close !== null && r.close > 0 ? [{ index_name, trade_date: r.trade_date, close: r.close }] : [];
+        });
+        rows += await upsert(ctx.sb, "index_month_closes", closes, "index_name,trade_date");
+        found = true;
+      } catch (e) { if (!(e instanceof NotFound)) throw e; }
+      await sleep(800);
+      if (found) break;
+    }
+    if (!found) throw new Error(`index_months: no file in the last week of ${end.slice(0, 7)}`);
+    month = end.slice(0, 7);
+    await ctx.sb.from("sync_cursors").upsert({ job, cursor: `${month}-01`, updated_at: new Date().toISOString() }, { onConflict: "job" });
+  }
+  return { rows, cursor: month, wrapped: month <= oldest };
+}
 
 const participantOiFor = (ctx: Ctx) => async (date: string) =>
   await upsert(ctx.sb, "participant_oi_daily", parseParticipantOi(await fetchText(`${ARCHIVE}/content/nsccl/fao_participant_oi_${ddmmyyyy(date)}.csv`)), "trade_date,client_type");
@@ -547,6 +582,8 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
       }
       return counts;
     }
+    case "index_months":
+      return await indexMonths(ctx);
     case "index_weights": {
       for (const url of weightUrls(today)) {
         const zip = await fetchBytes(url);

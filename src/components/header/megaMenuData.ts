@@ -145,6 +145,7 @@ export const megaMenuItems: MegaMenuItem[] = [
           { label: "Global Results Calendar", href: "/global-markets/results", icon: Calendar, description: "Who reports in the next eight weeks" },
           { label: "World Economies", href: "/global-markets/economy", icon: Landmark, description: "Growth, inflation and income, India beside 30" },
           { label: "Compare Countries", href: "/global-markets/compare", icon: GitCompare, description: "Ten years of returns beside the Nifty 50" },
+          { label: "Returns by Year", href: "/markets/returns-by-year", icon: BarChart3, description: "Shares, gold, bonds and oil, in rupees" },
         ],
       },
       {

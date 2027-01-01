@@ -27,7 +27,7 @@ export function indexTitle(name: string): string {
 
 /** index_valuation_daily's name for an index, where it differs by more than case. */
 const STORED_NAME: Record<string, string> = { "NIFTY HEALTHCARE": "Nifty Healthcare Index" };
-const storedName = (indexName: string) => STORED_NAME[indexName] ?? indexName;
+export const storedName = (indexName: string) => STORED_NAME[indexName] ?? indexName;
 
 export const indexBySlug = (slug: string | undefined) => INDEX_NAMES.find((n) => listSlug(n) === slug) ?? null;
 

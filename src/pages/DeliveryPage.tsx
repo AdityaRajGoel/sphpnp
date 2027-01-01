@@ -11,8 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { SectionExplainer, Term } from "@/components/ui/term";
 import { segmentItem, segmentTrack } from "@/components/ui/segmented";
-import { deliveryBoard, deliveryHistory, latestEodDate, type DeliveryRow } from "@/lib/derivs-data";
-import { shareCount, shortDate } from "@/lib/market-data";
+import { CAPS, CAP_NOTE, CASH_NOTE, SEGMENTS, Segmented } from "@/components/markets/MoverFilters";
+import { deliveryBoard, deliveryHistory, deliveryUniverse, latestEodDate, type DeliveryRow } from "@/lib/derivs-data";
+import { inScope, type MoverScope } from "@/lib/home-movers";
+import { MOVERS_QUERY } from "@/lib/movers-universe";
+import { foSymbols, shareCount, shortDate } from "@/lib/market-data";
 import { isPrerender } from "@/lib/prerender";
 
 const STALE_MS = 15 * 60_000;
@@ -20,6 +23,7 @@ const STALE_MS = 15 * 60_000;
 const MIN_TURNOVER_LACS = 500;
 const LACS_PER_CRORE = 100;
 const AVERAGE_WINDOW = 20;
+const TOP_ROWS = 50;
 const SYMBOL_PATTERN = /^[A-Z0-9&-]{1,20}$/;
 
 const FAQ = [
@@ -101,6 +105,22 @@ function Lookup({ live }: { live: boolean }) {
   );
 }
 
+/** The top 50 inside a segment and size filter; null until what it ranks from has loaded. Nothing loads while no filter is set. */
+function useScopedBoard(date: string | null, scope: MoverScope, view: "active" | "delivery") {
+  const on = scope.segment !== "all" || scope.cap !== "all";
+  const all = useQuery({ queryKey: ["delivery-universe", date], queryFn: () => deliveryUniverse(date!, MIN_TURNOVER_LACS), staleTime: STALE_MS, enabled: on && date !== null });
+  const fno = useQuery({ queryKey: ["fo-symbols"], queryFn: foSymbols, staleTime: 24 * 60 * 60_000, retry: 1, enabled: scope.segment !== "all" });
+  const sizes = useQuery({ ...MOVERS_QUERY, enabled: scope.cap !== "all" });
+  const needed = [all, ...(scope.segment !== "all" ? [fno] : []), ...(scope.cap !== "all" ? [sizes] : [])];
+  const rows = useMemo(() => {
+    if (!all.data || (scope.segment !== "all" && !fno.data) || (scope.cap !== "all" && !sizes.data)) return null;
+    const inside = inScope(all.data, sizes.data?.caps ?? new Map(), fno.data ?? new Set<string>(), scope);
+    const ranked = view === "active" ? inside : inside.filter((r) => r.deliv_pct !== null).sort((a, b) => b.deliv_pct! - a.deliv_pct!);
+    return ranked.slice(0, TOP_ROWS);
+  }, [all.data, fno.data, sizes.data, scope, view]);
+  return { on, rows, query: needed.find((q) => q.isError) ?? needed.find((q) => !q.data) ?? all };
+}
+
 /** /markets/delivery: the day's most traded stocks and highest delivery percentages, and any stock's delivery history. */
 export default function DeliveryPage() {
   const live = !isPrerender();
@@ -108,7 +128,9 @@ export default function DeliveryPage() {
   const dateQ = useQuery({ queryKey: ["eod-latest-date"], queryFn: latestEodDate, staleTime: STALE_MS, enabled: live });
   const date = dateQ.data ?? null;
   const q = useQuery({ queryKey: ["delivery-board", date], queryFn: () => deliveryBoard(date!, MIN_TURNOVER_LACS), staleTime: STALE_MS, enabled: live && date !== null });
-  const rows = view === "active" ? q.data?.active ?? [] : q.data?.delivery ?? [];
+  const [scope, setScope] = useState<MoverScope>({ segment: "all", cap: "all" });
+  const scoped = useScopedBoard(date, scope, view);
+  const rows = scoped.on ? scoped.rows ?? [] : view === "active" ? q.data?.active ?? [] : q.data?.delivery ?? [];
   const asOf = date ? shortDate(date) : null;
 
   return (
@@ -125,14 +147,18 @@ export default function DeliveryPage() {
         <button type="button" aria-pressed={view === "active"} onClick={() => setView("active")} className={segmentItem(view === "active")}>Most traded by value</button>
         <button type="button" aria-pressed={view === "delivery"} onClick={() => setView("delivery")} className={segmentItem(view === "delivery")}>Highest delivery %</button>
       </div>
-      <Loaded live={live} query={date === null ? dateQ : q} empty={date === null || rows.length === 0} emptyText="Daily figures appear after the first collection from NSE." height="h-96">
+      <div className="mb-3 flex flex-wrap gap-3">
+        <Segmented label="Segment" options={SEGMENTS} value={scope.segment} onChange={(segment) => setScope((s) => ({ ...s, segment }))} />
+        <Segmented label="Company size" options={CAPS} value={scope.cap} onChange={(cap) => setScope((s) => ({ ...s, cap }))} />
+      </div>
+      <Loaded live={live} query={date === null ? dateQ : scoped.on ? scoped.query : q} empty={date === null || rows.length === 0} emptyText={scoped.on ? "No stock matches these filters." : "Daily figures appear after the first collection from NSE."} height="h-96">
         <h2 className="mb-2 font-heading text-base font-semibold">
-          {view === "active" ? "Top 50 by value traded" : "Top 50 by delivery %"}
+          {view === "active" ? `Top ${TOP_ROWS} by value traded` : `Top ${TOP_ROWS} by delivery %`}
           {asOf && <span className="ml-2 text-sm font-normal text-muted-foreground">NSE equity segment, {asOf}</span>}
         </h2>
         <Board rows={rows} caption={view === "active" ? "Most traded NSE stocks by value" : "NSE stocks with the highest delivery percentage"} />
         <p className="mt-2 text-xs text-muted-foreground">
-          Source: NSE daily bhavcopy · as of {asOf}. {view === "delivery" ? `Only stocks that traded at least ₹${MIN_TURNOVER_LACS / LACS_PER_CRORE} crore are ranked. ` : ""}Equity (EQ) series only.
+          Source: NSE daily bhavcopy · as of {asOf}. {view === "delivery" || scoped.on ? `Only stocks that traded at least ₹${MIN_TURNOVER_LACS / LACS_PER_CRORE} crore are ranked. ` : ""}Equity (EQ) series only.{scoped.on && <> {CAP_NOTE} {CASH_NOTE}</>}
         </p>
       </Loaded>
       <Lookup live={live} />

@@ -76,6 +76,13 @@ export async function deliveryBoard(date: string, minLacs: number): Promise<{ ac
   return { active: ((a.data ?? []) as unknown as DeliveryRow[]).map(toDelivery), delivery: ((d.data ?? []) as unknown as DeliveryRow[]).map(toDelivery) };
 }
 
+/** Every stock that traded at least `minLacs` lakh on the day, by value: what a size or segment filter picks its top 50 from. */
+export async function deliveryUniverse(date: string, minLacs: number): Promise<DeliveryRow[]> {
+  const data = await allPages<DeliveryRow>((from, to) => NSE_EQ(table("eq_eod")).eq("trade_date", date).gte("turnover_lacs", minLacs)
+    .order("turnover_lacs", { ascending: false }).order("symbol").range(from, to) as never);
+  return data.map(toDelivery);
+}
+
 /** One stock's last `days` sessions of delivery %, oldest first. */
 export async function deliveryHistory(symbol: string, days = 90): Promise<DeliveryRow[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);

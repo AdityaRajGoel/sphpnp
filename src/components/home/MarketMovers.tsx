@@ -1,5 +1,5 @@
 import { signedPercent } from "@/lib/format-market";
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
@@ -8,18 +8,15 @@ import MarketTreemap from "@/components/home/MarketTreemap";
 import SectionHeader from "@/components/ui/section-header";
 import { usePrefersReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { isPrerender } from "@/lib/prerender";
-import { Segment, segmentTrack } from "@/components/ui/segmented";
-import { fetchUniverseFile } from "@/lib/universe-file";
-import { readUniverseTable } from "@/lib/universe-table";
-import { liteStock, withLite } from "@/hooks/useScreenerStocks";
-import { toQuotes } from "@/hooks/useScreenerUniverse";
+import { CAPS, CAP_NOTE, CASH_NOTE, SEGMENTS, Segmented } from "@/components/markets/MoverFilters";
+import { MOVERS_QUERY } from "@/lib/movers-universe";
 import { foSymbols, istToday } from "@/lib/market-data";
 import { istDateTime } from "@/lib/market-movers";
 import { shortDay } from "@/lib/ist";
 import { priceSession } from "@/lib/price-session";
 import {
-  breadthCounts, capBuckets, inScope, latestSession, pickMovers, tradedValueCr,
-  type CapBucket, type MoverFilter, type MoverList, type MoverScope,
+  breadthCounts, inScope, pickMovers, tradedValueCr,
+  type CapBucket, type MoverFilter, type MoverList,
 } from "@/lib/home-movers";
 
 const ROWS = 10;
@@ -27,16 +24,6 @@ const LISTS: { id: MoverList; label: string }[] = [
   { id: "gainers", label: "Gainers" },
   { id: "losers", label: "Losers" },
   { id: "active", label: "Most active" },
-];
-const SEGMENTS: { id: MoverScope["segment"]; label: string }[] = [
-  { id: "all", label: "All stocks" },
-  { id: "fno", label: "F&O" },
-];
-const CAPS: { id: MoverScope["cap"]; label: string }[] = [
-  { id: "all", label: "All caps" },
-  { id: "large", label: "Large" },
-  { id: "mid", label: "Mid" },
-  { id: "small", label: "Small" },
 ];
 const CAP_TAG: Record<CapBucket, string> = { large: "Large", mid: "Mid", small: "Small" };
 const FULL_LIST = [
@@ -52,30 +39,6 @@ const EMPTY: Record<MoverList, string> = {
 
 const num = (v: number, d = 2) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (v: number) => signedPercent(v);
-
-/** Every quote the screener serves, live and end-of-day, cut to the freshest session. */
-async function loadMovers() {
-  const file = await fetchUniverseFile();
-  const live = toQuotes(file ? file.quotes : await readUniverseTable("quotes"));
-  const all = withLite(live, (file?.lite ?? []).map(liteStock));
-  const session = latestSession(all);
-  const asOf = session.reduce((max, r) => (r.updated_at > max ? r.updated_at : max), "");
-  // Sizes rank the whole universe, before the session cut, so a stock's bucket never depends on whether it has traded yet.
-  return { caps: capBuckets(all), session, asOf };
-}
-
-function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  const group = useId();
-  return (
-    <div role="group" aria-label={label} className={segmentTrack}>
-      {options.map((o) => (
-        <Segment key={o.id} group={group} selected={value === o.id} onClick={() => onChange(o.id)} className="min-h-11 md:min-h-0">
-          {o.label}
-        </Segment>
-      ))}
-    </div>
-  );
-}
 
 function Tag({ children }: { children: string }) {
   return <span className="rounded-md border border-border px-1.5 py-px font-sans text-xs font-medium leading-4 text-muted-foreground">{children}</span>;
@@ -116,20 +79,20 @@ export default function MarketMovers() {
   const ref = useRef<HTMLElement>(null);
   const near = useInView(ref, { once: true, margin: "600px 0px" });
   const enabled = near && !isPrerender();
-  const movers = useQuery({ queryKey: ["home-movers"], queryFn: loadMovers, staleTime: 5 * 60_000, retry: 1, enabled });
+  const movers = useQuery({ ...MOVERS_QUERY, enabled });
   const fno = useQuery({ queryKey: ["fo-symbols"], queryFn: foSymbols, staleTime: 24 * 60 * 60_000, retry: 1, enabled });
   const [filter, setFilter] = useState<MoverFilter>({ list: "gainers", segment: "all", cap: "all" });
   const set = <K extends keyof MoverFilter>(key: K) => (value: MoverFilter[K]) => setFilter((f) => ({ ...f, [key]: value }));
 
   const fnoSet = fno.data;
   const view = useMemo(() => {
-    if (!movers.data || (filter.segment === "fno" && !fnoSet)) return null;
+    if (!movers.data || (filter.segment !== "all" && !fnoSet)) return null;
     const { session, caps } = movers.data;
     const fnoNames = fnoSet ?? new Set<string>();
     return { rows: pickMovers(session, caps, fnoNames, filter, ROWS), breadth: breadthCounts(inScope(session, caps, fnoNames, filter)) };
   }, [movers.data, fnoSet, filter]);
 
-  const fnoFailed = filter.segment === "fno" && fno.isError;
+  const fnoFailed = filter.segment !== "all" && fno.isError;
   const failed = movers.isError || fnoFailed;
   const loading = !failed && !view;
   const asOf = movers.data?.asOf ?? "";
@@ -251,7 +214,7 @@ export default function MarketMovers() {
             </div>
           )}
           <p className="mt-auto pt-8 font-sans text-sm text-muted-foreground">
-            Company size ranks market cap across the stocks we track: the largest 100 are large, the next 150 mid, the rest small.
+            {CAP_NOTE} {CASH_NOTE}
           </p>
         </aside>
       </div>

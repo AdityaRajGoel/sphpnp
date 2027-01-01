@@ -24,7 +24,8 @@ export type MoverRow = {
 
 export type CapBucket = "large" | "mid" | "small";
 export type MoverList = "gainers" | "losers" | "active";
-export type MoverScope = { segment: "all" | "fno"; cap: "all" | CapBucket };
+/** "cash" is a stock that trades in the cash market only, with no futures or options on it. */
+export type MoverScope = { segment: "all" | "fno" | "cash"; cap: "all" | CapBucket };
 export type MoverFilter = MoverScope & { list: MoverList };
 export type BreadthCounts = { total: number; advances: number; declines: number; unchanged: number; highs: number; lows: number };
 
@@ -71,9 +72,12 @@ export function latestSession<T extends MoverRow>(rows: readonly T[]): T[] {
 /** ₹ crore traded: price times shares. */
 export const tradedValueCr = (r: MoverRow): number => (r.price * r.volume) / CRORE;
 
+const inSegment = (symbol: string, fno: ReadonlySet<string>, segment: MoverScope["segment"]) =>
+  segment === "all" || fno.has(symbol) === (segment === "fno");
+
 /** The rows inside a segment and size filter. */
-export function inScope<T extends MoverRow>(rows: readonly T[], caps: ReadonlyMap<string, CapBucket>, fno: ReadonlySet<string>, scope: MoverScope): T[] {
-  return rows.filter((r) => (scope.segment === "all" || fno.has(r.symbol)) && (scope.cap === "all" || caps.get(r.symbol) === scope.cap));
+export function inScope<T extends { symbol: string }>(rows: readonly T[], caps: ReadonlyMap<string, CapBucket>, fno: ReadonlySet<string>, scope: MoverScope): T[] {
+  return rows.filter((r) => inSegment(r.symbol, fno, scope.segment) && (scope.cap === "all" || caps.get(r.symbol) === scope.cap));
 }
 
 /** The top n of one list inside a filter. Inputs are left as they were. */

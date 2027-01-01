@@ -4,12 +4,18 @@ import { motion, AnimatePresence } from "motion/react";
 import { TrendingUp, TrendingDown, Activity, ArrowUpToLine, ArrowDownToLine, LineChart, IndianRupee } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { signedPercent } from "@/lib/format-market";
+import { useQuery } from "@tanstack/react-query";
+import { CAPS, SEGMENTS, Segmented } from "@/components/markets/MoverFilters";
+import { capBuckets, inScope, type MoverScope } from "@/lib/home-movers";
+import { foSymbols } from "@/lib/market-data";
 
 export type MoverStock = {
   symbol: string;
   name: string;
   price: number;
   change_pct: number;
+  /** ₹ crore. */
+  market_cap: number;
   volume: number;
   high_52: number;
   low_52: number;
@@ -47,13 +53,18 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
 
   const session = useMemo(() => newestSession(stocks), [stocks]);
   const { when } = session;
+  const [scope, setScope] = useState<MoverScope>({ segment: "all", cap: "all" });
+  const fno = useQuery({ queryKey: ["fo-symbols"], queryFn: foSymbols, staleTime: 24 * 60 * 60_000, retry: 1, enabled: scope.segment !== "all" });
+  const caps = useMemo(() => capBuckets(stocks), [stocks]);
+  const waiting = scope.segment !== "all" && !fno.data;
   const rows = useMemo(() => {
-    const withPrice = session.rows.filter((s) => s.price > 0);
+    if (waiting) return [];
+    const withPrice = inScope(session.rows, caps, fno.data ?? new Set<string>(), scope).filter((s) => s.price > 0);
     switch (tab) {
       case "gainers":
-        return [...withPrice].sort((a, b) => b.change_pct - a.change_pct).slice(0, TOP_N);
+        return withPrice.filter((s) => s.change_pct > 0).sort((a, b) => b.change_pct - a.change_pct).slice(0, TOP_N);
       case "losers":
-        return [...withPrice].sort((a, b) => a.change_pct - b.change_pct).slice(0, TOP_N);
+        return withPrice.filter((s) => s.change_pct < 0).sort((a, b) => a.change_pct - b.change_pct).slice(0, TOP_N);
       case "active":
         return [...withPrice].filter((s) => s.volume > 0).sort((a, b) => b.volume - a.volume).slice(0, TOP_N);
       case "turnover":
@@ -74,7 +85,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
       default:
         return [];
     }
-  }, [session, tab]);
+  }, [session, tab, caps, fno.data, scope, waiting]);
 
   // The metric shown on the right of each row depends on the active tab.
   const metric = (s: MoverStock) => {
@@ -86,7 +97,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
     }
     if (tab === "low") {
       const pct = s.low_52 > 0 ? ((s.price - s.low_52) / s.low_52) * 100 : 0;
-      return { text: `+${pct.toFixed(1)}%`, cls: "text-destructive", sub: "above 52W low" };
+      return { text: signedPercent(pct, 1), cls: "text-destructive", sub: "from 52W low" };
     }
     const up = s.change_pct >= 0;
     return { text: signedPercent(s.change_pct), cls: up ? "text-gain" : "text-destructive", sub: when };
@@ -99,7 +110,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
           <Activity className="w-5 h-5 text-brand-orange" />
           Market Movers
         </h2>
-        <span className="text-xs text-muted-foreground">Live · NSE universe</span>
+        <span className="text-xs text-muted-foreground">NSE universe</span>
       </div>
 
       {/* Tab bar */}
@@ -120,6 +131,11 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
         })}
       </div>
 
+      <div className="mb-3 flex flex-wrap gap-3">
+        <Segmented label="Segment" options={SEGMENTS} value={scope.segment} onChange={(segment) => setScope((s) => ({ ...s, segment }))} />
+        <Segmented label="Company size" options={CAPS} value={scope.cap} onChange={(cap) => setScope((s) => ({ ...s, cap }))} />
+      </div>
+
       {/* Ranked list */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -131,7 +147,7 @@ const MarketMovers = ({ stocks, onPick }: MarketMoversProps) => {
           className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5"
         >
           {rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center col-span-full">No data available yet.</p>
+            <p className="text-sm text-muted-foreground py-6 text-center col-span-full">{waiting && fno.isError ? "The F&O stock list did not load. Choose All stocks, or reload the page." : waiting ? "Loading the F&O stock list…" : "No stock matches these filters."}</p>
           ) : (
             rows.map((s, i) => {
               const m = metric(s);

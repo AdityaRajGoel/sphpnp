@@ -19,9 +19,9 @@ export const GRID: Asset[] = [
   asset(USD, "US dollar in rupees", "US dollar"), asset(EUR, "Euro in rupees", "Euro"), asset("BTC-USD", "Bitcoin"),
 ];
 
-/** NSE's sector indices, stored by day since September 2024. */
+/** NSE's sector indices, by month since December 2015 (index_months). */
 const SECTORS = ["Nifty Bank", "Nifty Financial Services", "Nifty IT", "Nifty Pharma", "Nifty Auto", "Nifty FMCG", "Nifty Metal", "Nifty Energy", "Nifty Realty", "Nifty Infrastructure", "Nifty PSU Bank", "Nifty Media", "Nifty Next 50"];
-const SECTOR_PREFIX = "nse:";
+export const NSE_PREFIX = "nse:";
 
 export const isRupeeRate = (symbol: string): boolean => symbol.endsWith("INR=X");
 
@@ -36,7 +36,7 @@ const inMoney = (i: (typeof INSTRUMENTS)[number]) => kindOf(i) === "price" || ki
 /** Every choice of "pick any two", before asking which have a series. */
 export const GROUPS: Group[] = [
   { label: "Indices", assets: [asset(NIFTY, "Nifty 50"), ...catalog((i) => kindOf(i) === "index" && i.item.symbol !== NIFTY)] },
-  { label: "Indian sector indices", assets: SECTORS.map((name) => asset(`${SECTOR_PREFIX}${name}`, name)) },
+  { label: "Indian sector indices", assets: SECTORS.map((name) => asset(`${NSE_PREFIX}${name}`, name)) },
   { label: "Currencies in rupees", assets: INSTRUMENTS.filter((i) => isRupeeRate(i.item.symbol)).map(({ item }) => asset(item.symbol, `${item.name} in rupees`)) },
   { label: "Commodities", assets: catalog((i) => i.market.slug === "commodities" && inMoney(i)) },
   { label: "Coins", assets: catalog((i) => i.market.slug === "crypto" && inMoney(i)) },
@@ -58,9 +58,10 @@ async function dollarInRupees(): Promise<Stored> {
   return { series: monthEndSeries(bars.map((b) => ({ date: b.trade_date, close: Number(b.close) }))), asOf: bars.at(-1)?.trade_date ?? null };
 }
 
-async function sectorIndex(name: string): Promise<Stored> {
+/** ilike with no wildcard: our lists and NSE's file differ in the case of a name. */
+async function nseIndex(name: string): Promise<Stored> {
   const days = await allPages<{ trade_date: string; close: number | null }>((from, to) =>
-    supabase.from("index_valuation_daily" as never).select("trade_date,close").eq("index_name", name).order("trade_date").range(from, to));
+    supabase.from("index_months" as never).select("trade_date,close").ilike("index_name", name).order("trade_date").range(from, to));
   return { series: monthEndSeries(days.map((d) => ({ date: d.trade_date, close: Number(d.close) }))), asOf: days.at(-1)?.trade_date ?? null };
 }
 
@@ -73,10 +74,10 @@ async function instruments(symbols: string[]): Promise<Map<string, Stored>> {
 
 /** Monthly rupee levels for each symbol asked for; one with nothing stored comes back empty. */
 export async function getSeries(symbols: string[]): Promise<Map<string, Stored>> {
-  const sectors = symbols.filter((s) => s.startsWith(SECTOR_PREFIX));
-  const stored = await instruments(symbols.filter((s) => !s.startsWith(SECTOR_PREFIX)));
+  const indices = symbols.filter((s) => s.startsWith(NSE_PREFIX));
+  const stored = await instruments(symbols.filter((s) => !s.startsWith(NSE_PREFIX)));
   const extra = await Promise.all([
-    ...sectors.map(async (s): Promise<[string, Stored]> => [s, await sectorIndex(s.slice(SECTOR_PREFIX.length))]),
+    ...indices.map(async (s): Promise<[string, Stored]> => [s, await nseIndex(s.slice(NSE_PREFIX.length))]),
     ...(symbols.includes(USD) && !stored.get(USD)?.series.size ? [dollarInRupees().then((d): [string, Stored] => [USD, d])] : []),
   ]);
   const all = new Map([...stored, ...extra]);
@@ -85,12 +86,12 @@ export async function getSeries(symbols: string[]): Promise<Map<string, Stored>>
 
 /** Which catalog symbols have a monthly series. Sector indices and the dollar always do. */
 export async function getAvailable(): Promise<Set<string>> {
-  const symbols = GROUPS.flatMap((g) => g.assets.map((a) => a.symbol)).filter((s) => !s.startsWith(SECTOR_PREFIX));
+  const symbols = GROUPS.flatMap((g) => g.assets.map((a) => a.symbol)).filter((s) => !s.startsWith(NSE_PREFIX));
   const chunks = Array.from({ length: Math.ceil(symbols.length / IN_CHUNK) }, (_, i) => symbols.slice(i * IN_CHUNK, (i + 1) * IN_CHUNK));
   const found = await Promise.all(chunks.map(async (chunk) => {
     const { data, error } = await table().select("symbol").in("symbol", chunk).not("stats->growth->from" as never, "is", null);
     if (error) throw new Error(error.message);
     return ((data ?? []) as unknown as { symbol: string }[]).map((r) => r.symbol);
   }));
-  return new Set([USD, ...SECTORS.map((s) => `${SECTOR_PREFIX}${s}`), ...found.flat()]);
+  return new Set([USD, ...SECTORS.map((s) => `${NSE_PREFIX}${s}`), ...found.flat()]);
 }

@@ -93,7 +93,10 @@ export default function AssetRatios({ symbol }: { symbol?: string }) {
         {isLoading ? ids.map((id) => <Skeleton key={id} className="h-[26rem]" />) : ratios.map((r) => <RatioCard key={r.id} ratio={r} />)}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">Source: Yahoo Finance for gold, silver, copper, Brent and the dollar, NSE for the Nifty 50, EODHD for earlier dollar rates. Figures only, not investment advice.</p>
-      <Link to="/global-markets/moves-together" className={`${linkStyle} text-sm`}>See which markets move together</Link>
+      <div className="flex flex-wrap gap-x-5">
+        <Link to="/global-markets/moves-together" className={`${linkStyle} text-sm`}>See which markets move together</Link>
+        <Link to="/markets/returns-by-year" className={`${linkStyle} text-sm`}>See returns by year</Link>
+      </div>
     </section>
   );
 }

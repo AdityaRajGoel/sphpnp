@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { allPages } from "../../supabase/functions/_shared/paging";
 import { dedupeCalendarEvents } from "@/lib/calendar-events";
 import { INDEX_UNDERLYINGS } from "../../supabase/functions/_shared/option-chain";
 import type { FlowRecord, OiRecord } from "@/lib/fii-dii";
@@ -198,10 +199,21 @@ export async function upcomingEvents(from: string, days = 30): Promise<CalendarE
   return dedupeCalendarEvents(await rows<CalendarEvent>(table("corporate_calendar").select("*").gte("event_date", from).lte("event_date", to).order("event_date").limit(400)));
 }
 
-/** The tracked universe, to link a symbol only when the site has a page for it. */
+/** Every company on NSE's securities list, to link a symbol only when the site has a page for it: funds and bonds have none under /stock. */
 export async function trackedSymbols(): Promise<Set<string>> {
-  const data = await rows<{ symbol: string }>(table("screener_stocks").select("symbol"));
+  const data = await allPages<{ symbol: string }>((from, to) => table("nse_securities").select("symbol").order("symbol").range(from, to) as never);
   return new Set(data.map((d) => d.symbol));
+}
+
+export type Listing = { names: Map<string, string>; funds: Set<string> };
+
+/** Which of the given symbols are companies, by name, and which are exchange-traded funds. One in neither listed too recently for the lists. */
+export async function listingOf(symbols: string[]): Promise<Listing> {
+  const [companies, funds] = await Promise.all([
+    rows<{ symbol: string; name: string }>(table("nse_securities").select("symbol,name").in("symbol", symbols)),
+    rows<{ symbol: string }>(table("nse_etfs").select("symbol").in("symbol", symbols)),
+  ]);
+  return { names: new Map(companies.map((d) => [d.symbol, d.name])), funds: new Set(funds.map((d) => d.symbol)) };
 }
 
 // ---------------------------------------------------------------------------
