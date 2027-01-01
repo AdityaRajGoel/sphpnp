@@ -70,6 +70,7 @@ describe("formatMetric", () => {
   it("writes each unit its own way and a dash for none", () => {
     expect(formatMetric(4.25, "signed_pct")).toBe("+4.3%");
     expect(formatMetric(2.4, "sigma")).toBe("+2.4σ");
+    expect(formatMetric(-12.5, "rupees")).toBe("−₹12.50");
     expect(formatMetric(3, "rank")).toBe("#3");
     expect(formatMetric(null, "pct")).toBe("—");
   });

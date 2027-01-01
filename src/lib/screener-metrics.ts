@@ -206,7 +206,7 @@ export function formatMetric(value: number | null, unit: MetricUnit): string {
     case "signed_pct": return signedPercent(value, 1);
     case "points": return signedNumber(value, 1);
     case "sigma": return signedNumber(value, 1, "σ");
-    case "rupees": return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    case "rupees": return `${value < 0 ? "−" : ""}₹${Math.abs(value).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     case "crore": return formatCrore(value);
     case "percentile": return value.toFixed(0);
     case "rank": return `#${value.toFixed(0)}`;

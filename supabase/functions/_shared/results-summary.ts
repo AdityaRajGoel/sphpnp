@@ -29,7 +29,11 @@ export function fiscalQuarter(periodEnd: string): string {
   return `Q${q} FY${String(fy).slice(2)}`;
 }
 
-const crore = (rupees: number) => `₹${Math.round(rupees / 1e7).toLocaleString("en-IN")} Cr`;
+const crore = (rupees: number) => {
+  const cr = Math.abs(rupees) / 1e7;
+  // Whole crores hide a small company's figures: a loss of ₹20 lakh read "₹-0 Cr".
+  return `${rupees < 0 ? "−" : ""}₹${cr.toLocaleString("en-IN", { maximumFractionDigits: cr >= 100 ? 0 : cr >= 1 ? 1 : 2 })} Cr`;
+};
 const growth = (now: number | null, then: number | null) =>
   now === null || then === null || then <= 0 ? null : ((now - then) / then) * 100;
 const signed = (pct: number) => `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;

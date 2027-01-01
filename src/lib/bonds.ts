@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { istToday } from "@/lib/market-data";
 import type { BondKind } from "../../supabase/functions/_shared/nse-bonds";
 
 /** Reads for the bonds listed on NSE (migration 20261229110000, sync-market-data "bonds"). */
@@ -35,7 +36,9 @@ export type BondQuery = { kind: BondKind; term: string; tradedOnly: boolean; sor
 export const searchWord = (term: string): string => term.replace(/[,()*%\\"]/g, " ").replace(/\s+/g, " ").trim();
 
 export async function fetchBonds({ kind, term, tradedOnly, sort, limit }: BondQuery): Promise<{ rows: BondRow[]; total: number }> {
-  let query = table("nse_bonds").select(COLUMNS, { count: "exact" }).eq("kind", kind);
+  let query = table("nse_bonds").select(COLUMNS, { count: "exact" }).eq("kind", kind)
+    // NSE's list keeps a bond for some days after it has been repaid.
+    .or(`matures_on.is.null,matures_on.gte.${istToday()}`);
   const word = searchWord(term);
   if (word) query = query.or(`issuer.ilike.%${word}%,symbol.ilike.%${word}%`);
   if (tradedOnly) query = query.not("traded_on", "is", null);

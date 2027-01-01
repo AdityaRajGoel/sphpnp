@@ -65,7 +65,7 @@ function roundTicksIn(values: (number | null)[], steps: number) {
 }
 /** Lines are 2px with no dot per point; the hovered point gets one, ringed in the card colour. */
 const LINE = { strokeWidth: 2, dot: false, activeDot: { r: 4, strokeWidth: 2, stroke: "hsl(var(--card))" }, connectNulls: true } as const;
-const crore = (v: unknown) => (typeof v === "number" ? `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr` : "—");
+const crore = (v: unknown) => (typeof v === "number" ? `${v < 0 ? "−" : ""}₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr` : "—");
 const pct = (v: unknown) => (typeof v === "number" ? `${v.toFixed(1)}%` : "—");
 const perShare = (v: unknown) => (typeof v === "number" ? formatEps(v) : "—");
 const dayDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });

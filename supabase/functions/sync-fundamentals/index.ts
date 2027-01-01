@@ -485,6 +485,12 @@ Deno.serve(async (req) => {
       summary.parsed++;
     }
 
+    // Some companies file in the wrong unit. Run for every company, not only after a new filing:
+    // the figures that show it can come days later (migration 20270103100000).
+    const { data: repaired, error: repairErr } = await supabase.rpc("repair_income_units", { p_symbols: [symbol] });
+    if (repairErr) console.error(`unit check failed for ${symbol}:`, repairErr.message);
+    else if (repaired?.length) console.log(`unit check corrected ${symbol}:`, JSON.stringify(repaired));
+
     try {
       const actions = await fetchCorporateActions(symbol);
       if (actions.length) {

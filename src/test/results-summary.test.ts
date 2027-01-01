@@ -32,6 +32,11 @@ describe("resultsSummary", () => {
     expect(s.text).toBe("Q1 FY27: revenue ₹10,000 Cr, net profit ₹1,000 Cr, net margin 10.0%");
   });
 
+  it("puts a loss's minus before the rupee sign, and does not round a small one to nothing", () => {
+    expect(resultsSummary([row("2026-09-30", "nse_xbrl", true, 250e7, -68e7)])!.text).toBe("Q2 FY27: revenue ₹250 Cr, net profit −₹68 Cr, net margin -27.2%");
+    expect(resultsSummary([row("2026-09-30", "nse_xbrl", true, 3.24e7, -0.2e7)])!.text).toContain("revenue ₹3.2 Cr, net profit −₹0.2 Cr");
+  });
+
   it("returns null without a revenue figure", () => {
     expect(resultsSummary([row("2026-06-30", "nse_xbrl", true, 0, 1)])).toBeNull();
   });

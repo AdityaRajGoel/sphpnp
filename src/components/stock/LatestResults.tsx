@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileBarChart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { resultsSummary, type IncomeRow } from "../../../supabase/functions/_shared/results-summary";
+import { crore } from "@/lib/filing-facts";
 import { signedPercent } from "@/lib/format-market";
 
 /** The latest quarter in one line, against the same quarter a year earlier. */
@@ -25,8 +26,8 @@ export default function LatestResults({ symbol }: { symbol: string }) {
       <FileBarChart className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
       <span className="font-semibold">Latest results · {data.label}</span>
       <span className="text-muted-foreground">({data.basis})</span>
-      <span>Revenue {`₹${Math.round(data.revenue / 1e7).toLocaleString("en-IN")} Cr`}{data.revenue_yoy !== null && <b className={`ml-1 ${tone(data.revenue_yoy)}`}>{signedPercent(data.revenue_yoy, 1)}</b>}</span>
-      {data.profit !== null && <span>Profit {`₹${Math.round(data.profit / 1e7).toLocaleString("en-IN")} Cr`}{data.profit_yoy !== null && <b className={`ml-1 ${tone(data.profit_yoy)}`}>{signedPercent(data.profit_yoy, 1)}</b>}</span>}
+      <span>Revenue {crore(data.revenue)}{data.revenue_yoy !== null && <b className={`ml-1 ${tone(data.revenue_yoy)}`}>{signedPercent(data.revenue_yoy, 1)}</b>}</span>
+      {data.profit !== null && <span>Profit {crore(data.profit)}{data.profit_yoy !== null && <b className={`ml-1 ${tone(data.profit_yoy)}`}>{signedPercent(data.profit_yoy, 1)}</b>}</span>}
       {data.net_margin !== null && <span>Margin {data.net_margin.toFixed(1)}%</span>}
       <span className="text-xs text-muted-foreground">YoY vs the same quarter last year</span>
     </p>
