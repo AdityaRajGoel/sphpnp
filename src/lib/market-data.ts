@@ -169,7 +169,7 @@ export async function marketSnapshots<P = Mover[]>(kinds: string[]): Promise<Sna
 }
 
 export async function recentDeals(limit = 200): Promise<Deal[]> {
-  return rows<Deal>(table("deal_history").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price").order("trade_date", { ascending: false }).limit(limit));
+  return rows<Deal>(table("deals_once").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price").order("trade_date", { ascending: false }).limit(limit));
 }
 
 export type MwplRow = { symbol: string; name: string | null; utilisation_pct: number; limit_next_day: string | null; as_of: string };
@@ -241,7 +241,7 @@ export async function loadStockMarketData(symbol: string, today: string): Promis
     rows<{ lot_size: number }>(table("fo_lot_sizes").select("lot_size").eq("symbol", symbol).limit(1)),
     rows<Week52>(table("week52_levels").select("adj_high,high_date,adj_low,low_date,as_of").eq("symbol", symbol).eq("series", "EQ").limit(1)),
     rows<CalendarEvent>(table("corporate_calendar").select("*").eq("symbol", symbol).gte("event_date", today).order("event_date").limit(10)),
-    rows<Deal>(table("deal_history").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price").eq("symbol", symbol).order("trade_date", { ascending: false }).limit(50)),
+    rows<Deal>(table("deals_once").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price").eq("symbol", symbol).order("trade_date", { ascending: false }).limit(50)),
     rows<EodPoint>(table("eq_eod").select("trade_date,exchange,close,volume,deliv_pct,high,low").eq("symbol", symbol).in("series", ["EQ", "BE", "A", "B", "T", "X", "XT", "Z", "M", "MT"]).order("trade_date", { ascending: false }).limit(600)),
   ]);
   return {

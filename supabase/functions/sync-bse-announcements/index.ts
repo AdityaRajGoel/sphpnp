@@ -21,6 +21,7 @@ import {
 } from "../_shared/bse.ts";
 import { cursorAfter, nextBatch } from "../_shared/batch-cursor.ts";
 import { allPages } from "../_shared/paging.ts";
+import { currentOnly, renamedSymbols } from "../_shared/renamed-stocks.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -46,6 +47,7 @@ async function universe(supabase: SupabaseClient): Promise<Universe | string> {
   let profiles: { symbol: string; bse_code: string | null }[];
   try {
     profiles = await allPages((from, to) => supabase.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null).order("symbol").range(from, to));
+    profiles = currentOnly(profiles, await renamedSymbols(supabase));
   } catch (e) {
     return `profiles: ${(e as Error).message}`;
   }

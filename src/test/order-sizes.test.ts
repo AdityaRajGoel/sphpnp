@@ -34,6 +34,15 @@ describe("countedOrders", () => {
     expect(countedOrders([a, order({ party: "Princeton Digital Group", amount: 1.5e9, event_date: "2026-12-09", symbol: "OTHER" })])).toHaveLength(2);
     expect(countedOrders([a, order({ party: "Princeton Digital Group", amount: 1.5e9, event_date: "2027-11-20" })])).toHaveLength(2);
   });
+  it("counts once an award told in round crores and signed to the rupee, and only with the same customer and title", () => {
+    const title = "Development of Satellite Township Phase-I, Package-3 (Group Housing 02) at Bemina, Srinagar";
+    const award = order({ party: "NBCC (India) Limited", title, amount: 9_014_300_000, event_date: "2026-11-10" });
+    const signed = { ...award, event_key: "signed", amount: 9_014_305_797, event_date: "2026-11-23" };
+    expect(countedOrders([award, signed])).toEqual([award]);
+    expect(countedOrders([award, { ...signed, party: "Gurugram Metro Rail Limited" }])).toHaveLength(2);
+    expect(countedOrders([award, { ...signed, title: "Package-4 (Group Housing 03) at Bemina, Srinagar, with two years of upkeep" }])).toHaveLength(2);
+    expect(countedOrders([award, { ...signed, amount: 9_200_000_000 }])).toHaveLength(2);
+  });
   it("never merges orders that gave no value", () => {
     expect(countedOrders([order({ party: NHAI }), order({ party: NHAI, event_date: "2026-12-01" })])).toHaveLength(2);
   });

@@ -219,7 +219,7 @@ export default function InvestorDealsPage() {
       )}
 
       <p className="mt-10 text-xs text-muted-foreground">
-        From NSE and BSE bulk and block deal disclosures, stored as published; value is quantity times the reported price, and names are grouped by spelling only, so two different firms with a similar name are not merged unless they are spelled alike.
+        From NSE and BSE bulk and block deal disclosures, stored as published; value is quantity times the reported price, a block deal that is also in the bulk list counts once, and names are grouped by spelling only, so two different firms with a similar name are not merged unless they are spelled alike.
         Information only, not investment advice or a recommendation to buy or sell any security.
         See <Link to="/bulk-block-deals" className="underline underline-offset-4 hover:text-secondary">all bulk and block deals</Link> or the <Link to="/bulk-block-deals/investors" className="underline underline-offset-4 hover:text-secondary">list of investors</Link>.
       </p>

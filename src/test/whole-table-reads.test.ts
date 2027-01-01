@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * 3,275 companies, and /economy had lost India's inflation to foreign rates in the same table.
  */
 const LARGE = [
-  "bse_announcements", "company_directors", "company_profiles", "corporate_calendar", "deal_history", "eq_eod", "fundamentals_balance", "fundamentals_cashflow",
+  "bse_announcements", "company_directors", "company_profiles", "corporate_calendar", "deal_history", "deals_once", "eq_eod", "fundamentals_balance", "fundamentals_cashflow",
   "fundamentals_corporate_actions", "fundamentals_filings", "fundamentals_income", "index_month_closes", "index_months", "macro_monthly", "mcx_futures_daily", "mf_schemes", "nps_navs", "nse_52wk",
   "nse_announcements", "nse_insider_trades", "nse_securities", "nse_shareholding_filings", "option_chain_eod", "related_party_links", "stock_filing_facts",
   "stock_filings", "stock_fundamental_scores", "stock_fundamentals_summary", "stock_period_returns", "stock_price_analytics", "stock_profiles", "stock_statements", "week52_levels", "world_instruments", "world_stocks",

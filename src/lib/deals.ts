@@ -97,11 +97,12 @@ export function searchFilter(term: string): string | null {
   return ["symbol", "company", "client"].map((c) => `${c}.ilike.${quoted}`).join(",");
 }
 
-const table = () => supabase.from("deal_history" as never) as ReturnType<typeof supabase.from>;
+/** NSE lists a large block deal as a bulk deal too. deals_once has it once, as the block deal; one kind alone is NSE's whole list. */
+const table = (kind: DealFilters["kind"]) => supabase.from((kind === "all" ? "deals_once" : "deal_history") as never) as ReturnType<typeof supabase.from>;
 
 /** Range, kind, side and search applied on the server. */
 function filtered(f: DealFilters, today: string, count?: "exact") {
-  let query = table().select(DEAL_COLUMNS, count ? { count } : undefined).gte("trade_date", rangeStart(f.range, today));
+  let query = table(f.kind).select(DEAL_COLUMNS, count ? { count } : undefined).gte("trade_date", rangeStart(f.range, today));
   if (f.kind !== "all") query = query.eq("kind", f.kind);
   if (f.side !== "all") query = query.eq("side", f.side);
   const search = searchFilter(f.q);

@@ -109,7 +109,7 @@ export async function fetchRedFlagInputsMany(sb: Sb, symbols: string[], now = Da
   // ponytail: one .in() per table caps at PostgREST's 1,000 rows; fine for a portfolio, page it if batches grow.
   const [holdings, trades, surveillance, filings] = await Promise.all([
     rows(sb.from("nse_shareholding_filings").select("symbol, quarter_end, promoter_pct, promoter_pledged_pct").in("symbol", symbols).gte("quarter_end", isoDaysAgo(now, 550)).order("quarter_end", { ascending: false }).limit(1000)),
-    rows(sb.from("nse_insider_trades").select("symbol, category, transaction, mode, value, traded_to").in("symbol", symbols).gte("traded_to", isoDaysAgo(now, 90)).in("transaction", ["buy", "sell"]).limit(1000)),
+    rows(sb.from("nse_insider_trades").select("symbol, category, transaction, mode, value, traded_to").in("symbol", symbols).gte("traded_to", isoDaysAgo(now, 90)).in("transaction", ["buy", "sell"]).ilike("security", "equity%").eq("repeated", false).not("value_fits", "is", false).limit(1000)),
     rows(sb.from("surveillance_flags").select("symbol, flag, stage, as_of").in("symbol", symbols)),
     rows(sb.from("bse_announcements").select("symbol, subject, critical, published_at").in("symbol", symbols).gte("published_at", isoDaysAgo(now, 30)).order("published_at", { ascending: false }).limit(1000)),
   ]);

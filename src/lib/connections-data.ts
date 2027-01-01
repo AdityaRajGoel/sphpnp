@@ -25,7 +25,7 @@ export const loadLinkPairs = () =>
     table("related_party_links").select("filer,target,target_kind").order("filer").order("target_kind").order("target").range(from, to) as unknown as Page<RelatedPartyLink>);
 
 async function loadDeals(symbol: string): Promise<Deal[]> {
-  const { data, error } = await (table("deal_history").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price")
+  const { data, error } = await (table("deals_once").select("deal_key,trade_date,kind,symbol,company,client,side,quantity,price")
     .eq("symbol", symbol).in("kind", ["bulk", "block"]).order("trade_date", { ascending: false }).order("deal_key").limit(DEALS_READ) as unknown as Page<Deal>);
   if (error) throw new Error(error.message);
   return data ?? [];

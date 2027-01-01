@@ -35,6 +35,7 @@ import { syncTrusts } from "./trusts.ts";
 import { readSiteSources } from "../_shared/site-index-read.ts";
 import { parseEtfList, parseEtfs } from "../_shared/nse-etf.ts";
 import { allPages } from "../_shared/paging.ts";
+import { currentOnly, renamedSymbols } from "../_shared/renamed-stocks.ts";
 import { parseLargeHolders, weekWindows } from "../_shared/large-holders.ts";
 import { parseCdBhavcopy, parseFoVolatility } from "../_shared/nse-derivatives.ts";
 import { parseFoBhavcopy, summariseUnderlyings, unzipFirstFile } from "../_shared/fo-bhavcopy.ts";
@@ -296,7 +297,7 @@ async function bseCodes(sb: SupabaseClient): Promise<Map<string, string>> {
   // Paged: one read stopped at 1,000 of the 2,549 companies with a code, so the rest had no BSE bars.
   const profiles = await allPages<{ symbol: string; bse_code: string | null }>((from, to) =>
     sb.from("stock_profiles").select("symbol,bse_code").not("bse_code", "is", null).order("symbol").range(from, to));
-  return new Map(profiles.filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [String(p.bse_code), p.symbol]));
+  return new Map(currentOnly(profiles, await renamedSymbols(sb)).filter((p) => /^\d{6}$/.test(String(p.bse_code))).map((p) => [String(p.bse_code), p.symbol]));
 }
 
 const eqEodFor = (ctx: Ctx, codes: Map<string, string>) => async (date: string) => {
@@ -312,6 +313,9 @@ const eqEodFor = (ctx: Ctx, codes: Map<string, string>) => async (date: string) 
   } catch (e) {
     if (!(e instanceof NotFound)) console.error(`BSE bhavcopy ${date}: ${(e as Error).message}`);
   }
+  // A company with a new symbol brings its history along. Logged, not thrown: the next run does it again.
+  const { error: renameError } = await ctx.sb.rpc("carry_renamed_records");
+  if (renameError) console.error(`renamed companies ${date}: ${renameError.message}`);
   return rows;
 };
 

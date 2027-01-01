@@ -313,7 +313,7 @@ export default function BulkBlockDealsPage() {
 
         <FilingLinks here="/bulk-block-deals" />
         <p className="mt-8 text-xs text-muted-foreground">
-          From NSE&apos;s daily bulk deal, block deal and short-selling disclosures, stored as published after each session; value is quantity times the reported price. Information only, not investment advice or a recommendation to buy or sell any security.
+          From NSE&apos;s daily bulk deal, block deal and short-selling disclosures, stored as published after each session; value is quantity times the reported price. NSE also puts a large block deal in its bulk list; here it is shown and counted once, as a block deal, unless you pick one list. Information only, not investment advice or a recommendation to buy or sell any security.
           See also <Link to="/fii-dii-data" className="underline underline-offset-4 hover:text-secondary">FII &amp; DII data</Link> and <Link to="/market-pulse" className="underline underline-offset-4 hover:text-secondary">Market Pulse</Link>.
         </p>
       </main>

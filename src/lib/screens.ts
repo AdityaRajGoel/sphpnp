@@ -385,7 +385,7 @@ export const SCREENS: ScreenDef[] = [
       if (error) throw new Error(error.message);
       const latest = (head as { trade_date: string }[] | null)?.[0];
       if (!latest) return { rows: [], asOf: null };
-      const deals = await allPages<Deal>((a, b) => (supabase.from("deal_history" as never) as ReturnType<typeof supabase.from>).select("*").eq("trade_date", latest.trade_date).in("kind", ["bulk", "block"]).order("deal_key").range(a, b) as unknown as PromiseLike<{ data: Deal[] | null; error: { message: string } | null }>);
+      const deals = await allPages<Deal>((a, b) => (supabase.from("deals_once" as never) as ReturnType<typeof supabase.from>).select("*").eq("trade_date", latest.trade_date).in("kind", ["bulk", "block"]).order("deal_key").range(a, b) as unknown as PromiseLike<{ data: Deal[] | null; error: { message: string } | null }>);
       const out = latestDeals(deals);
       return { rows: out.rows, asOf: out.date };
     },

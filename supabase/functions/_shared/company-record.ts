@@ -55,9 +55,9 @@ export async function fetchCompanyRecord(sb: Sb, symbol: string, timeoutMs = 4_0
   };
   const [shareholding, insider, pledge, deals, delivery, filings, score, business, board, events, orders, annual] = await Promise.all([
     rows(sb.from("nse_shareholding_filings").select("quarter_end, promoter_pct").eq("symbol", symbol).order("quarter_end", { ascending: false }).limit(5)),
-    rows(sb.from("nse_insider_trades").select("person, category, transaction, mode, value, traded_to").eq("symbol", symbol).gte("traded_to", daysAgo(90)).in("transaction", ["buy", "sell", "pledge"]).order("value", { ascending: false }).limit(40)),
+    rows(sb.from("nse_insider_trades").select("person, category, transaction, mode, value, traded_to").eq("symbol", symbol).gte("traded_to", daysAgo(90)).in("transaction", ["buy", "sell", "pledge"]).ilike("security", "equity%").eq("repeated", false).not("value_fits", "is", false).order("value", { ascending: false }).limit(40)),
     rows(sb.from("nse_shareholding_filings").select("shp_date:quarter_end, pledged_pct_of_promoter:promoter_pledged_pct").eq("symbol", symbol).not("promoter_pledged_pct", "is", null).order("quarter_end", { ascending: false }).limit(1)),
-    rows(sb.from("deal_history").select("trade_date, kind, client, side, quantity, price").eq("symbol", symbol).gte("trade_date", daysAgo(30)).in("kind", ["bulk", "block"]).order("trade_date", { ascending: false }).limit(5)),
+    rows(sb.from("deals_once").select("trade_date, kind, client, side, quantity, price").eq("symbol", symbol).gte("trade_date", daysAgo(30)).in("kind", ["bulk", "block"]).order("trade_date", { ascending: false }).limit(5)),
     rows(sb.from("eq_eod").select("trade_date, deliv_pct").eq("symbol", symbol).eq("exchange", "NSE").order("trade_date", { ascending: false }).limit(20)),
     rows(sb.from("bse_announcements").select("subject, critical, published_at").eq("symbol", symbol).gte("published_at", daysAgo(30)).order("published_at", { ascending: false }).limit(6)),
     rows(sb.from("stock_fundamental_scores").select("period_end, piotroski_score, piotroski_testable, net_debt_to_equity, cash_conversion, fcf_yield, revenue_cagr_3y, profit_cagr_3y").eq("symbol", symbol).order("period_end", { ascending: false }).limit(1)),

@@ -54,6 +54,13 @@ const WINDOW_BUDGET_MS = 120_000;
 const ARCHIVE_DELAY_MS = 300;
 const MAX_WINDOW_DAYS = 90;
 
+/** Marks repeats and corrects a price typed as the value (migration 20270103140000). The trades are stored either way. */
+async function checkInsiderTrades(supabase: ReturnType<typeof createClient>, scope: { p_symbols?: string[]; p_days?: number }) {
+  const { data, error } = await supabase.rpc("repair_insider_trades", scope);
+  if (error) console.error("insider trade check failed:", error.message);
+  return error ? { check: error.message } : { check: (data ?? [])[0] ?? null };
+}
+
 async function syncInsiderWindow(supabase: ReturnType<typeof createClient>, days: number) {
   const from = new Date(Date.now() - days * 86_400_000);
   const filings = parsePitWindow(await nseJson(`https://www.nseindia.in/api/corporates-pit-gg?index=equities&from_date=${nseDay(from)}&to_date=${nseDay(new Date())}`));
@@ -80,7 +87,8 @@ async function syncInsiderWindow(supabase: ReturnType<typeof createClient>, days
     await sleep(ARCHIVE_DELAY_MS);
   }
   // ponytail: a filing whose XBRL 404s (newest ones often do for a while) or has no trade lines is retried every run; add a seen table if it piles up.
-  return { filings: filings.length, unread: todo.length - read, read, trades, failed: failures.length, failures: failures.slice(0, 10) };
+  const checked = await checkInsiderTrades(supabase, { p_days: days + 7 });
+  return { ...checked, filings: filings.length, unread: todo.length - read, read, trades, failed: failures.length, failures: failures.slice(0, 10) };
 }
 
 /**
@@ -255,6 +263,8 @@ Deno.serve(async (req) => {
     // stock done instead of repeating the batch - and dying on it - forever.
     await supabase.from("sync_cursors").upsert({ job: JOB, cursor: batch[done - 1], updated_at: new Date().toISOString() }, { onConflict: "job" });
   }
+
+  if (counts.trades > 0) await checkInsiderTrades(supabase, { p_symbols: batch.slice(0, done) });
 
   const finished = wrapped && done >= batch.length;
   await supabase.from("sync_cursors").upsert(

@@ -87,6 +87,13 @@ describe("fetchDealsPage", () => {
     expect(rec.calls).toContainEqual(["order", ["quantity", { ascending: true, nullsFirst: false }]]);
     expect(rec.calls).toContainEqual(["range", [200, 299]]);
   });
+  it("reads each deal once across kinds, and NSE's own list for one kind", async () => {
+    await fetchDealsPage(DEFAULT_FILTERS, "2026-12-11", 0);
+    expect(rec.calls[0]).toEqual(["from", ["deals_once"]]);
+    rec.calls = [];
+    await fetchDealsPage({ ...DEFAULT_FILTERS, kind: "bulk" }, "2026-12-11", 0);
+    expect(rec.calls[0]).toEqual(["from", ["deal_history"]]);
+  });
   it("throws the database error", async () => {
     rec.result = { data: [], error: { message: "timeout" }, count: 0 };
     await expect(fetchDealsPage(DEFAULT_FILTERS, "2026-12-11", 0)).rejects.toThrow("timeout");

@@ -43,6 +43,10 @@ export async function recentInsiderTrades(days = 30): Promise<BoardTrade[]> {
     .gte("traded_to", since)
     .in("transaction", ["buy", "sell"])
     .ilike("mode", "market%")
+    // Shares only, each trade once, and no value that does not fit the price (migration 20270103140000).
+    .ilike("security", "equity%")
+    .eq("repeated", false)
+    .not("value_fits", "is", false)
     .order("disclosure_id")
     .range(from, to) as unknown as PromiseLike<{ data: BoardTrade[] | null; error: { message: string } | null }>);
 }

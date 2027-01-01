@@ -65,8 +65,8 @@ export function ownTrades(trades: readonly OwnTrade[], name: string): OwnTrade[]
 
 export async function loadOwnTrades(name: string, symbols: readonly string[]): Promise<OwnTrade[]> {
   const { data, error } = await table("nse_insider_trades")
-    .select("symbol,disclosure_id,person,category,transaction,mode,quantity,value,traded_to,disclosed_at,xbrl_url")
-    .in("symbol", [...symbols]).order("disclosed_at", { ascending: false, nullsFirst: false }).limit(TRADES_READ);
+    .select("symbol,disclosure_id,person,category,transaction,mode,security,quantity,value,value_fits,traded_to,disclosed_at,xbrl_url")
+    .in("symbol", [...symbols]).eq("repeated", false).order("disclosed_at", { ascending: false, nullsFirst: false }).limit(TRADES_READ);
   if (error) throw new Error(error.message);
   return ownTrades((data ?? []) as unknown as OwnTrade[], name);
 }
