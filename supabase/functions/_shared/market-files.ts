@@ -180,11 +180,15 @@ export type MarketActivity = { trade_date: string; value_cr: number; quantity_la
 /** The totals at the top of NSE's market activity file (MADDMMYY.csv). Null when the day or its traded value is missing. */
 export function parseMarketActivity(csv: string): MarketActivity | null {
   const head = csv.slice(0, 2_000);
-  const figure = (label: string) => num(new RegExp(`^,\\s*${label}[^,]*,\\s*([\\d.]+)`, "mi").exec(head)?.[1]);
-  const trade_date = isoDate(/^,\s*(\d{1,2}-[A-Za-z]{3}-\d{4})/m.exec(head)?.[1]);
+  const figure = (label: string) => num(new RegExp(`^,\\s*${label}[^,]*,\\s*([\\d.]+(?:E[+-]?\\d+)?)`, "mi").exec(head)?.[1]);
+  // The file of 5 December 2019 was saved again by hand and writes its day "5-Dec-19".
+  const day = /^,\s*(\d{1,2}-[A-Za-z]{3}-)(?:20)?(\d{2})\b/m.exec(head);
+  const trade_date = day ? isoDate(`${day[1]}20${day[2]}`) : null;
   const value_cr = figure("Traded Value");
+  // The Diwali session of 1 November 2024 came with a total market value of 0.
+  const market_cap_cr = figure("Total Market Capitalisation") || null;
   if (!trade_date || !value_cr) return null;
-  return { trade_date, value_cr, quantity_lakh: figure("Traded Quantity"), trades: figure("Number of Trades"), market_cap_cr: figure("Total Market Capitalisation") };
+  return { trade_date, value_cr, quantity_lakh: figure("Traded Quantity"), trades: figure("Number of Trades"), market_cap_cr };
 }
 
 // ---------------------------------------------------------------------------

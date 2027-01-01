@@ -20,6 +20,13 @@ describe("NSE's market activity file", () => {
   it("reads the four totals above the index table", () => {
     expect(parseMarketActivity(FILE)).toEqual({ trade_date: "2026-12-31", value_cr: 91302.84, quantity_lakh: 51873.25, trades: 33972033, market_cap_cr: 50135794.63 });
   });
+  it("reads the file saved again by hand, with a short year and empty columns", () => {
+    const saved = ",5-Dec-19,,,,,,\r\nThe Nifty witnessed a movement,,,,,,,\r\n,,,,,,,\r\n, Traded Value (Rs. In Crores),34043.24,,,,,\r\n, Traded Quantity (in Lakhs),17971.18,,,,,\r\n, Number of Trades,1.1E+07,,,,,\r\n, Total Market Capitalisation (Rs. Crores),15223724.06,,,,,\r\n";
+    expect(parseMarketActivity(saved)).toEqual({ trade_date: "2019-12-05", value_cr: 34043.24, quantity_lakh: 17971.18, trades: 11000000, market_cap_cr: 15223724.06 });
+  });
+  it("takes a market value of 0 as not given", () => {
+    expect(parseMarketActivity(FILE.replace("50135794.63", "0"))).toMatchObject({ value_cr: 91302.84, market_cap_cr: null });
+  });
   it("gives nothing when the traded value is missing, rather than a zero", () => {
     expect(parseMarketActivity(FILE.replace(/, Traded Value.*\n/, ""))).toBeNull();
     expect(parseMarketActivity("<html>error</html>")).toBeNull();

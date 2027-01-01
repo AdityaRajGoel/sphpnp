@@ -205,6 +205,10 @@ async function syncLargeHolders(ctx: Ctx, today: string, asked: unknown) {
   return { rows, skipped, since };
 }
 
+/** A file that opens but cannot be read. */
+class Unreadable extends Error {}
+const MAX_UNREADABLE = 2;
+
 /** Walk back through dates from the stored cursor, `perCall` files a call, to `limitDays` of history. */
 async function backfill(ctx: Ctx, dataset: string, limitDays: number, perCall: number, handle: (date: string) => Promise<number>) {
   const job = `backfill:${dataset}`;
@@ -212,14 +216,20 @@ async function backfill(ctx: Ctx, dataset: string, limitDays: number, perCall: n
   const oldestAllowed = new Date(Date.now() - limitDays * 86_400_000).toISOString().slice(0, 10);
   const from = data?.cursor ? weekdaysBack(data.cursor as string, 2)[1] : istDate();
   let rows = 0, files = 0, missing = 0, last: string | null = data?.cursor ?? null;
+  const unreadable: string[] = [];
   for (const date of weekdaysBack(from, perCall)) {
     if (date < oldestAllowed || Date.now() - ctx.started > RUN_BUDGET_MS) break;
-    try { rows += await handle(date); files++; } catch (e) { if (e instanceof NotFound) missing++; else throw e; }
+    try { rows += await handle(date); files++; } catch (e) {
+      if (e instanceof NotFound) missing++;
+      // One odd file is passed over and named; several mean the layout changed, and the walk must stop.
+      else if (e instanceof Unreadable && unreadable.length < MAX_UNREADABLE) { unreadable.push(date); console.error(e.message); }
+      else throw e;
+    }
     last = date;
     await ctx.sb.from("sync_cursors").upsert({ job, cursor: last, updated_at: new Date().toISOString() }, { onConflict: "job" });
     await sleep(800);
   }
-  return { rows, files, missing, cursor: last, wrapped: !last || last <= oldestAllowed || weekdaysBack(last, 2)[1] < oldestAllowed };
+  return { rows, files, missing, unreadable, cursor: last, wrapped: !last || last <= oldestAllowed || weekdaysBack(last, 2)[1] < oldestAllowed };
 }
 
 // ---------------------------------------------------------------------------
@@ -232,7 +242,7 @@ const ACTIVITY_SINCE = "2016-01-01";
 const marketActivityFor = (ctx: Ctx) => async (date: string) => {
   const row = parseMarketActivity(await fetchText(`${ARCHIVE}/archives/equities/mkt/MA${ddmmyyyy(date).slice(0, 4)}${date.slice(2, 4)}.csv`));
   // A file that opens but holds no total is a changed layout, not a holiday.
-  if (!row) throw new Error(`market_activity: no totals in the file of ${date}`);
+  if (!row) throw new Unreadable(`market_activity: no totals in the file of ${date}`);
   return await upsert(ctx.sb, "market_activity_daily", [row], "trade_date");
 };
 
