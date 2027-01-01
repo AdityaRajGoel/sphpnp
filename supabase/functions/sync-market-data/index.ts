@@ -2,7 +2,7 @@
 //
 //   POST { dataset: "index_valuation" | "participant_oi" | "option_chain" | "fo_bhavcopy" | "eq_eod"
 //          | "pledges" | "deals" | "nse_ipos" | "fpi" | "fpi_sectors" | "week52" | "movers"
-//          | "constituents" | "index_weights" | "index_months" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
+//          | "constituents" | "index_weights" | "index_months" | "market_activity" | "securities" | "surveillance" | "mwpl" | "oi_spurts" | "lot_sizes" | "calendar"
 //          | "cd_derivatives" | "fo_volatility" | "sast" | "credit_ratings" | "announcements" | "etfs" | "bonds" | "trusts" | "site_index"
 //          | "gift_nifty" | "daily_edition" | "macro_ingest", backfill?: true, since?: "YYYY-MM-DD", rows?: [...] }
 //
@@ -22,7 +22,7 @@ import { istDate } from "../_shared/ipo-status.ts";
 import { canonicalIpoKey, ipoAliases } from "../_shared/ipo-parse.ts";
 import { symbolResolver } from "../_shared/ticker.ts";
 import {
-  ddmmyyyy, isoDate, parseAsm, parseBseBhavcopy, parseConstituents, parseDeals, parseFoBan, parseGsm, parseIndexCloseAll,
+  ddmmyyyy, isoDate, parseAsm, parseBseBhavcopy, parseConstituents, parseDeals, parseFoBan, parseGsm, parseIndexCloseAll, parseMarketActivity,
   parseCombineOi, parseLotSizes, parseMovers, parseOiSpurts, parseNseBhavdataFull, parseNseIpos, parseParticipantOi, parsePledges, parseWeek52,
   NSE_IX_RATES_URL, parseBandHitters, parseBreadth, parseGiftNiftyFutures, parseMarketStatus, parseVix, pickGiftNifty, parsePreOpen, parseVariations, parseWeek52Live,
   weekdaysBack, yyyymmdd, withGiftNifty, type GiftNiftyQuote, type MarketStatus,
@@ -226,6 +226,15 @@ async function backfill(ctx: Ctx, dataset: string, limitDays: number, perCall: n
 
 const indexValuationFor = (ctx: Ctx) => async (date: string) =>
   await upsert(ctx.sb, "index_valuation_daily", parseIndexCloseAll(await fetchText(`${ARCHIVE}/content/indices/ind_close_all_${ddmmyyyy(date)}.csv`)), "index_name,trade_date");
+
+/** The first year of the market activity history. NSE's file goes back further, but the site's other ten-year tables do not. */
+const ACTIVITY_SINCE = "2016-01-01";
+const marketActivityFor = (ctx: Ctx) => async (date: string) => {
+  const row = parseMarketActivity(await fetchText(`${ARCHIVE}/archives/equities/mkt/MA${ddmmyyyy(date).slice(0, 4)}${date.slice(2, 4)}.csv`));
+  // A file that opens but holds no total is a changed layout, not a holiday.
+  if (!row) throw new Error(`market_activity: no totals in the file of ${date}`);
+  return await upsert(ctx.sb, "market_activity_daily", [row], "trade_date");
+};
 
 /** Month-end closes before index_valuation_daily begins, one file a month, back to December 2015 when NSE's names became today's. */
 async function indexMonths(ctx: Ctx): Promise<Record<string, unknown>> {
@@ -581,6 +590,16 @@ async function run(ctx: Ctx, dataset: string, body: Record<string, unknown>): Pr
         await sleep(700);
       }
       return counts;
+    }
+    case "market_activity": {
+      if (body.backfill) return await backfill(ctx, dataset, Math.ceil((Date.now() - Date.parse(ACTIVITY_SINCE)) / 86_400_000), 110, marketActivityFor(ctx));
+      // The last few sessions again each run: the day's file appears in the evening, and a missed run is made good.
+      let rows = 0;
+      for (const date of weekdaysBack(today, 4)) {
+        try { rows += await marketActivityFor(ctx)(date); } catch (e) { if (!(e instanceof NotFound)) throw e; }
+        await sleep(600);
+      }
+      return { rows };
     }
     case "index_months":
       return await indexMonths(ctx);

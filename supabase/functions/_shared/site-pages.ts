@@ -13,6 +13,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   page("/markets/top-gainers", "Market movers", "Gainers, losers, circuits, 52-week highs", "top gainers, gainers, top losers, losers, upper circuit, lower circuit, movers"),
   page("/markets/delivery", "Most active and delivery", "Top traded stocks and delivery %", "delivery percentage, most active, most traded"),
   page("/markets/borrowing", "Margin funding and share lending", "Stocks held with borrowed money, and shares lent out", "mtf, margin trading facility, margin funding, share lending, slb, slbm, stock lending, borrow shares, leverage"),
+  page("/markets/activity", "Market activity", "Value traded on NSE by day, month and year, and total market value", "nse turnover, traded value, total market cap, market capitalisation of nse, trading volume, busiest day, number of trades"),
   page("/markets/returns-by-year", "Returns by year", "Shares, bonds, gold, silver, oil and bitcoin, year by year", "asset class returns, yearly returns, annual returns, calendar year returns, gold vs nifty, best performing asset"),
   page("/us-drug-approvals", "US drug approvals and recalls", "What the US regulator approved and what was recalled, by Indian drug maker", "usfda, us fda, fda approval, anda, drug recall, pharma, generic approval, class i recall"),
   page("/markets/gift-nifty", "GIFT Nifty", "Pre-market cue and pre-open prices", "gift nifty, sgx nifty, pre market, pre open"),

@@ -84,6 +84,7 @@ const routes = [
   '/markets/volatility',
   '/markets/delivery',
   '/markets/borrowing',
+  '/markets/activity',
   '/markets/returns-by-year',
   '/us-drug-approvals',
   '/global-markets',

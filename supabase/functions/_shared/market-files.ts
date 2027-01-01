@@ -175,6 +175,18 @@ export function parseParticipantOi(csv: string): ParticipantOi[] {
   });
 }
 
+export type MarketActivity = { trade_date: string; value_cr: number; quantity_lakh: number | null; trades: number | null; market_cap_cr: number | null };
+
+/** The totals at the top of NSE's market activity file (MADDMMYY.csv). Null when the day or its traded value is missing. */
+export function parseMarketActivity(csv: string): MarketActivity | null {
+  const head = csv.slice(0, 2_000);
+  const figure = (label: string) => num(new RegExp(`^,\\s*${label}[^,]*,\\s*([\\d.]+)`, "mi").exec(head)?.[1]);
+  const trade_date = isoDate(/^,\s*(\d{1,2}-[A-Za-z]{3}-\d{4})/m.exec(head)?.[1]);
+  const value_cr = figure("Traded Value");
+  if (!trade_date || !value_cr) return null;
+  return { trade_date, value_cr, quantity_lakh: figure("Traded Quantity"), trades: figure("Number of Trades"), market_cap_cr: figure("Total Market Capitalisation") };
+}
+
 // ---------------------------------------------------------------------------
 // Daily prices
 // ---------------------------------------------------------------------------

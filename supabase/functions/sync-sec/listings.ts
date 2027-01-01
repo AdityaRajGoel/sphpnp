@@ -1,6 +1,6 @@
 // Companies new to a US exchange: the days' lists of forms since the last look, then the cover of each new prospectus.
 import type { SyncObservation } from "../_shared/observation.ts";
-import { dayUrl, daysListed, daysListUrls } from "../_shared/sec-insiders.ts";
+import { dayUrl, daysListed, daysListUrls, foldersOpened } from "../_shared/sec-insiders.ts";
 import { allPages, store, type Db, type Outcome } from "../_shared/sync-store.ts";
 import { filingUrl, listingForms, newListings, parseListing, type ListingForm, type UsListing, type UsListings } from "../_shared/us-listings.ts";
 import { paced, read, readStart, readText } from "./reader.ts";
@@ -23,8 +23,7 @@ async function held<T>(db: Db, key: string): Promise<T | null> {
 /** The forms of the days after `since`, stopping before the first day whose list would not open. */
 async function readLists(since: string, today: string): Promise<FormsRead & { failed: string[]; days: number }> {
   const folders = await Promise.all(daysListUrls(since, today).map(read));
-  // 404: the first days of a quarter, before its folder is made.
-  if (folders.some((f, i) => !f.body && !(f.status === 404 && i === folders.length - 1))) throw new Error(`the daily list answered ${folders.map((f) => f.status).join(", ")}`);
+  if (!foldersOpened(folders)) throw new Error(`the daily list answered ${folders.map((f) => f.status).join(", ")}`);
   const days = folders.flatMap((f) => daysListed(f.body)).filter((day) => day > since && day < today);
   const lists = new Map<string, ListingForm[]>();
   await paced(days, async (day) => {

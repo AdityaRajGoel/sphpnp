@@ -10,6 +10,7 @@ import PageTransition from "@/components/PageTransition";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScreenerUniverse } from "@/hooks/useScreenerUniverse";
 import { Card } from "@/components/ui/card";
+import IndexSpansSection from "@/components/markets/IndexSpansSection";
 import ValuationSentence from "@/components/markets/ValuationSentence";
 import { INDEX_NAMES, indexTitle, listSlug, loadIndexBoard, tally } from "@/lib/market-lists";
 import { shortDate } from "@/lib/market-data";
@@ -90,6 +91,8 @@ export default function MarketListsHubPage() {
               From NSE's daily index file, end of day. Also see <Link to="/commodities" className="underline underline-offset-4 hover:text-secondary">commodity prices</Link> and <Link to="/markets/gift-nifty" className="underline underline-offset-4 hover:text-secondary">GIFT Nifty</Link>.
             </p>
           </section>
+
+          <IndexSpansSection />
 
           <section aria-labelledby="sectors" className="mt-10">
             <h2 id="sectors" className="text-h3">Sectors</h2>

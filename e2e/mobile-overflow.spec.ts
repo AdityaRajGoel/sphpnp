@@ -21,6 +21,7 @@ const PAGES = [
   { path: "/markets/top-gainers?segment=fno", name: "top gainers with a filter" },
   { path: "/markets/delivery", name: "delivery" },
   { path: "/markets/top-gainers?period=1m", name: "top gainers over a month" },
+  { path: "/markets/activity", name: "market activity" },
   { path: "/markets/returns-by-year", name: "returns by year" },
   { path: "/themes", name: "themes" },
   { path: "/themes/data-centres", name: "a theme" },

@@ -74,6 +74,7 @@ const SIPCalculatorPage = lazy(() => import("./pages/SIPCalculatorPage"));
 const CalculatorsHubPage = lazy(() => import("./pages/calculators/CalculatorsHubPage"));
 const LumpsumCalculatorPage = lazy(() => import("./pages/calculators/LumpsumCalculatorPage"));
 const StepUpSipCalculatorPage = lazy(() => import("./pages/calculators/StepUpSipCalculatorPage"));
+const MarketActivityPage = lazy(() => import("./pages/MarketActivityPage"));
 const ReturnsByYearPage = lazy(() => import("./pages/ReturnsByYearPage"));
 const PastValueCalculatorPage = lazy(() => import("./pages/PastValueCalculatorPage"));
 const SwpCalculatorPage = lazy(() => import("./pages/calculators/SwpCalculatorPage"));
@@ -315,6 +316,7 @@ const AnimatedRoutes = () => {
         <Route path="/markets/volatility" element={<FoVolatilityPage />} />
         <Route path="/markets/delivery" element={<DeliveryPage />} />
         <Route path="/markets/borrowing" element={<BorrowingPage />} />
+        <Route path="/markets/activity" element={<MarketActivityPage />} />
         <Route path="/markets/returns-by-year" element={<ReturnsByYearPage />} />
         <Route path="/us-drug-approvals" element={<UsDrugsPage />} />
         <Route path="/global-markets" element={<GlobalMarketsPage />} />

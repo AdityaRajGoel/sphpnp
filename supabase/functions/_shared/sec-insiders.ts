@@ -96,6 +96,13 @@ export function daysListUrls(from: string, to: string): string[] {
     urls.push(`${ARCHIVES}edgar/daily-index/${quarter}/index.json`);
   }
 }
+/**
+ * Whether the quarters' folders could be read. In the first days of a quarter its folder is not there
+ * yet, and the SEC says so with a 404 or, on 1 Jan 2027, a 403. A 403 alone could be a block on us, so
+ * it counts as "not there yet" only when an earlier quarter's folder opened in the same run.
+ */
+export const foldersOpened = (folders: { status: number; body: unknown }[]): boolean =>
+  folders.every((f, i) => Boolean(f.body) || (i === folders.length - 1 && (f.status === 404 || (f.status === 403 && i > 0))));
 export const dayUrl = (day: string): string => `${ARCHIVES}edgar/daily-index/${quarterOf(day)}/form.${day.replaceAll("-", "")}.idx`;
 
 /** The days a quarter's folder has a list for, oldest first. Weekends and holidays have none. */

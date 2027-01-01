@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
@@ -115,6 +116,7 @@ export default function MarketHistorySection() {
       {/* One above the other: the twelve-month grid needs the full width. */}
       <div className="mt-4 grid gap-4">
         <AdvanceDeclineChart />
+        <p className="text-sm"><Link to="/markets/activity" className="inline-flex min-h-11 items-center font-medium text-secondary underline-offset-4 hover:underline">How much is traded each day, and what the market is worth, since 2016</Link></p>
         <MonthlyReturnsGrid />
       </div>
     </section>

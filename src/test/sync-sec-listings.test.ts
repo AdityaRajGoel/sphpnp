@@ -66,6 +66,15 @@ describe("new US listings", () => {
     stored["us-listings"] = { until: "2026-12-24", listings: [{ cik: 2, name: "Held Co", date: "2026-12-01" }] };
     expect(await run()).toMatchObject({ blocked: true });
   });
+  it("reads the last quarter's days on the first days of a new one, before its folder is made", async () => {
+    vi.setSystemTime(new Date("2027-01-01T04:00:00Z"));
+    answers["QTR1/index.json"] = 403;
+    expect(await run()).toMatchObject({ written: 1, failed: [], blocked: false });
+  });
+  it("does not take a refusal of every folder for a new quarter", async () => {
+    answers["QTR4/index.json"] = 403;
+    await expect(run()).rejects.toThrow("403");
+  });
   it("names a prospectus that will not open and keeps its forms for another try", async () => {
     answers["7-1.txt"] = 500;
     stored["us-listings"] = { until: "2026-12-24", listings: [{ cik: 2, name: "Held Co", date: "2026-12-01" }] };

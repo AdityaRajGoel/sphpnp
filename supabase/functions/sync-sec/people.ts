@@ -1,7 +1,7 @@
 // The people behind the US companies: what insiders buy and sell, what the chief executive is paid, and who holds more than 5%.
 import type { SyncObservation } from "../_shared/observation.ts";
 import { isTurnedAway } from "../_shared/sec-filings.ts";
-import { dayUrl, daysListed, daysListUrls, formsOfDay, INSIDER_SETS_URL, insiderSets, nextInsiderWork, parseForm4, parseInsiderSet, withoutMistypedPrices, type InsiderMark, type InsiderSet, type InsiderTrade } from "../_shared/sec-insiders.ts";
+import { dayUrl, daysListed, daysListUrls, foldersOpened, formsOfDay, INSIDER_SETS_URL, insiderSets, nextInsiderWork, parseForm4, parseInsiderSet, withoutMistypedPrices, type InsiderMark, type InsiderSet, type InsiderTrade } from "../_shared/sec-insiders.ts";
 import { parsePay, payDue } from "../_shared/sec-pay.ts";
 import { reportFiles } from "../_shared/sec-sales.ts";
 import { currentStakes, parseStake, stakesDue, stakeUrl, type StakeRead } from "../_shared/sec-stakes.ts";
@@ -97,8 +97,7 @@ export async function syncInsiders(db: Db, observation: SyncObservation): Promis
   }
   const today = new Date().toISOString().slice(0, 10);
   const lists = await Promise.all(daysListUrls(work.next.day, today).map(read));
-  // 404: the first days of a quarter, before its folder is made. A quarter that is over has one.
-  if (lists.some((l, i) => !l.body && !(l.status === 404 && i === lists.length - 1))) throw new Error(`the daily list answered ${lists.map((l) => l.status).join(", ")}`);
+  if (!foldersOpened(lists)) throw new Error(`the daily list answered ${lists.map((l) => l.status).join(", ")}`);
   const days = lists.flatMap((l) => daysListed(l.body)).filter((day) => day > work.next.day && day < today);
   const { trades, failed, next } = await readDays(work.next, days, ours);
   const errors = await saveInsiders(db, trades, prices, next, observation);
